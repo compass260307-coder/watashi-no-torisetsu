@@ -1,9 +1,11 @@
 // Cloudflare Workers の入口。OpenNext が生成した処理 (.open-next/worker.js) を包み、
-// Vercel が基盤側でやっていた2つのことを補う。
+// Vercel が基盤側でやっていた3つのことを補う。
 //   1. ページ本体の保存期間: 事前生成したページには CDN 向けの s-maxage だけが付く。
 //      Vercel は利用者へ返す前に「毎回確認する」指定へ置き換えるので、同じにそろえる。
 //   2. 定期実行: vercel.json の crons と同じ時刻に、同じ入口を同じ認証で呼ぶ。
 //      時刻は wrangler.jsonc の triggers.crons (UTC) と対で管理する。
+//   3. www なしのアドレスからの転送: watashi-torisetsu.com に来たリクエストを、
+//      パスとクエリを保ったまま www 付きへ 307 で送る (Vercel のドメイン設定と同じ動き)。
 import handler from "../.open-next/worker.js";
 
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from "../.open-next/worker.js";
@@ -20,6 +22,17 @@ const CRON_ORIGIN = "https://www.watashi-torisetsu.com";
 
 const BROWSER_REVALIDATE = "public, max-age=0, must-revalidate";
 
+const APEX_HOST = "watashi-torisetsu.com";
+const CANONICAL_HOST = "www.watashi-torisetsu.com";
+
+function redirectApexToCanonical(request) {
+  const url = new URL(request.url);
+  if (url.hostname !== APEX_HOST) return null;
+  url.hostname = CANONICAL_HOST;
+  url.protocol = "https:";
+  return Response.redirect(url.toString(), 307);
+}
+
 function withBrowserCacheControl(response) {
   const cacheControl = response.headers.get("cache-control");
   if (!cacheControl || !/s-maxage/i.test(cacheControl) || /(^|[,\s])max-age=/i.test(cacheControl)) {
@@ -32,6 +45,8 @@ function withBrowserCacheControl(response) {
 
 const worker = {
   async fetch(request, env, ctx) {
+    const redirect = redirectApexToCanonical(request);
+    if (redirect) return redirect;
     return withBrowserCacheControl(await handler.fetch(request, env, ctx));
   },
 
