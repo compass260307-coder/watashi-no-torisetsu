@@ -116,7 +116,7 @@ const contractChecks = [
     label: "Japanese full access price test (2026-11-29) bills JPY 980 from JPY 1,980 with a JPY 1,000 coupon for one day, and can be switched off",
     valid:
       accessProducts.includes('"ja_full_access_price_test_980_v1_20261129" as const') &&
-      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_980_START_AT =\n  "2026-11-29T00:45:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_980_START_AT =\n  "2026-11-29T00:30:00+09:00" as const;') &&
       accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_980_END_AT =\n  "2026-11-30T00:00:00+09:00" as const;') &&
       accessProducts.includes("export const FULL_ACCESS_TEST_980_LIST_PRICE_JPY = 1980;") &&
       accessProducts.includes("export const FULL_ACCESS_TEST_980_PRICE_JPY = 980;") &&
