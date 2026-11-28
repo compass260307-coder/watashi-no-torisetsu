@@ -3,9 +3,9 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import {
-  FULL_ACCESS_PRICE_TEST_899_END_AT,
-  FULL_ACCESS_PRICE_TEST_899_START_AT,
-  FULL_ACCESS_PRICE_TEST_899_VERSION,
+  FULL_ACCESS_PRICE_TEST_980_END_AT,
+  FULL_ACCESS_PRICE_TEST_980_START_AT,
+  FULL_ACCESS_PRICE_TEST_980_VERSION,
   FULL_ACCESS_PRICE_TEST_END_AT,
   FULL_ACCESS_PRICE_TEST_PAUSE_END_AT,
   FULL_ACCESS_PRICE_TEST_PAUSE_START_AT,
@@ -77,20 +77,20 @@ function priceTestEnabled() {
   return process.env.FULL_ACCESS_PRICE_TEST !== "off" && Date.now() < PRICE_TEST_END_MS;
 }
 
-// ===== 次の価格テスト（FULL_ACCESS_PRICE_TEST_899_VERSION。¥699 と ¥899） =====
-// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_899_START_AT で開始時刻を前倒しして両方の群を試せる。本番ビルドでは無視する。
-const devPriceTest899StartAt =
+// ===== 次の価格テスト（FULL_ACCESS_PRICE_TEST_980_VERSION。¥699 と ¥980） =====
+// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_980_START_AT で開始時刻を前倒しして両方の群を試せる。本番ビルドでは無視する。
+const devPriceTest980StartAt =
   process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
-    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_899_START_AT?.trim() || null
+    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_980_START_AT?.trim() || null
     : null;
-const PRICE_TEST_899_START_MS = Date.parse(devPriceTest899StartAt ?? FULL_ACCESS_PRICE_TEST_899_START_AT);
-const PRICE_TEST_899_END_MS = Date.parse(FULL_ACCESS_PRICE_TEST_899_END_AT);
+const PRICE_TEST_980_START_MS = Date.parse(devPriceTest980StartAt ?? FULL_ACCESS_PRICE_TEST_980_START_AT);
+const PRICE_TEST_980_END_MS = Date.parse(FULL_ACCESS_PRICE_TEST_980_END_AT);
 
 // 開始時刻から終了時刻のあいだだけ動く。環境変数で止められる。全員を¥499に戻しているあいだも動かさない。
-function priceTest899Enabled() {
+function priceTest980Enabled() {
   const now = Date.now();
-  return process.env.FULL_ACCESS_PRICE_TEST_899 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&
-    now >= PRICE_TEST_899_START_MS && now < PRICE_TEST_899_END_MS;
+  return process.env.FULL_ACCESS_PRICE_TEST_980 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&
+    now >= PRICE_TEST_980_START_MS && now < PRICE_TEST_980_END_MS;
 }
 
 // テストの対象外の人・テストが止まっているときの額。終了時刻までは従来の¥499、終了時刻からは全員¥699。
@@ -103,14 +103,14 @@ export function jaFullAccessPriceAssignmentForUser(
   userId: string,
   diagnosisCompletedAt: string | null | undefined,
 ): JaFullAccessPriceAssignment {
-  if (priceTest899Enabled()) {
+  if (priceTest980Enabled()) {
     // 開始後に初めて診断した人だけが対象。開始前に診断した人は¥699のまま。
-    const completed899Ms = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
-    if (!Number.isFinite(completed899Ms) || completed899Ms < PRICE_TEST_899_START_MS) return standardAssignment();
-    const digest899 = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_899_VERSION}:${userId}`).digest();
-    return digest899[0] % 2 === 0
-      ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_899_VERSION, arm: "control" } }
-      : { arm: "test899", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_899_VERSION, arm: "test" } };
+    const completed980Ms = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
+    if (!Number.isFinite(completed980Ms) || completed980Ms < PRICE_TEST_980_START_MS) return standardAssignment();
+    const digest980 = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_980_VERSION}:${userId}`).digest();
+    return digest980[0] % 2 === 0
+      ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_980_VERSION, arm: "control" } }
+      : { arm: "test980", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_980_VERSION, arm: "test" } };
   }
   if (!priceTestEnabled() || !diagnosisCompletedAt) return standardAssignment();
   const completedMs = Date.parse(diagnosisCompletedAt);
@@ -126,7 +126,7 @@ export function jaFullAccessPriceAssignmentForUser(
 export async function resolveJaFullAccessPriceAssignment(
   buyer: Pick<FullAccessBuyer, "id"> | null,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest899Enabled()) || !buyer) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled()) || !buyer) return standardAssignment();
   const { data, error } = await supabaseAdmin
     .from("users")
     .select("id, diagnosis_completed_at")
@@ -146,7 +146,7 @@ export async function resolveJaFullAccessPriceAssignmentForRequest(
   request: NextRequest,
   ownerToken: string,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest899Enabled())) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled())) return standardAssignment();
   if (ownerToken) {
     const { data, error } = await supabaseAdmin
       .from("users")
