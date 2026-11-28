@@ -188,11 +188,15 @@ function fullAccessOffer(
   motion: FullAccessTreasureMotion,
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
+  couponJpy: number,
 ): TreasureOffer {
   return {
     dialogLabel: "Aliceからのプレゼント",
     lead: ["診断してくれた", "あなたへのプレゼント"],
-    couponSrc: "/result-upgrade/coupon-full-access-800.webp",
+    // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980の群だけ。
+    couponSrc: couponJpy === 1000
+      ? "/result-upgrade/coupon-full-access-1000.webp"
+      : "/result-upgrade/coupon-full-access-800.webp",
     couponLabel: (couponJpy) => `リリース記念 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン（完全版に使えます）`,
     offerSummary: (priceJpy, count) =>
       `クーポンを使うと、完全版が ${priceJpy.toLocaleString("ja-JP")}円。次の${count}つがすべて解放されます。`,
@@ -258,7 +262,7 @@ export function FullAccessTreasure({
   // 同じタブで受け取り済みなら、宝箱を開け直させずに値札と特典から見せる。
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
     (fullAccessCouponReceived() ? "offer" : startOpening ? "opening" : "chest"));
-  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, surface, friendName));
+  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, surface, friendName, priceOffer.couponAmount));
   const shownAt = useRef<number | null>(null);
   const offerShownAt = useRef<number | null>(null);
   const stage = useRef<TreasureStage>(startAt === "offer" ? "offer" : "chest");

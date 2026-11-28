@@ -201,9 +201,9 @@ const JA_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION =
 // ¥699だけを直接表示・課金する。
 const JA_FULL_ACCESS_TEST_CHECKOUT_DISPLAY_VERSION =
   "ja_full_access_checkout_plain_699_v2_20261124";
-// 次の価格テスト（FULL_ACCESS_PRICE_TEST_899_VERSION）で¥899の群に入った人の決済画面。作りは同じで、¥899だけを直接表示・課金する。
-const JA_FULL_ACCESS_TEST_899_CHECKOUT_DISPLAY_VERSION =
-  "ja_full_access_checkout_plain_899_v1_20261126";
+// 次の価格テスト（FULL_ACCESS_PRICE_TEST_980_VERSION）で¥980の群に入った人の決済画面。作りは同じで、¥980だけを直接表示・課金する。
+const JA_FULL_ACCESS_TEST_980_CHECKOUT_DISPLAY_VERSION =
+  "ja_full_access_checkout_plain_980_v1_20261129";
 // 韓国版完全版も、2026-11-17の明示判断により日本版と同じ表示にする。通常価格₩12,900と
 // 「출시 기념」クーポンを出さず、実売価格₩4,900だけを表示・課金する。請求額は変えない。
 const KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION =
@@ -1173,8 +1173,8 @@ export async function POST(request: NextRequest) {
   const checkoutDisplayMetadata: Record<string, string> =
     usesPlainJapaneseFullAccessCheckout
       ? {
-          checkout_display_version: jaPriceAssignment.arm === "test899"
-            ? JA_FULL_ACCESS_TEST_899_CHECKOUT_DISPLAY_VERSION
+          checkout_display_version: jaPriceAssignment.arm === "test980"
+            ? JA_FULL_ACCESS_TEST_980_CHECKOUT_DISPLAY_VERSION
             : jaPriceAssignment.arm === "test"
             ? JA_FULL_ACCESS_TEST_CHECKOUT_DISPLAY_VERSION
             : JA_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION,
