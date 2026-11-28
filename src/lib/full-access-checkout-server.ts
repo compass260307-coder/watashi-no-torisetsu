@@ -6,6 +6,8 @@ import {
   FULL_ACCESS_PRICE_TEST_980_END_AT,
   FULL_ACCESS_PRICE_TEST_980_START_AT,
   FULL_ACCESS_PRICE_TEST_980_VERSION,
+  FULL_ACCESS_PRICE_TEST_ABC_START_AT,
+  FULL_ACCESS_PRICE_TEST_ABC_VERSION,
   FULL_ACCESS_PRICE_TEST_END_AT,
   FULL_ACCESS_PRICE_TEST_PAUSE_END_AT,
   FULL_ACCESS_PRICE_TEST_PAUSE_START_AT,
@@ -54,8 +56,11 @@ export type JaFullAccessPriceAssignment = {
   arm: JaFullAccessPriceArm;
   /** テストの対象者（開始後に診断した人）か。対象外の人は control と同じ¥499だが、集計では分ける。 */
   enrolled: boolean;
-  /** 対象者のとき、どのテストのどちらの群か（決済の記録用。control＝安い方、test＝高い方）。 */
-  test?: { version: string; arm: "control" | "test" };
+  /**
+   * 対象者のとき、どのテストのどの群か（決済の記録用）。2つの額のテストは control＝安い方、test＝高い方。
+   * 3つの額のテストは control＝¥699、test_980＝¥980、test_299＝¥299。
+   */
+  test?: { version: string; arm: "control" | "test" | "test_980" | "test_299" };
 };
 
 const NOT_ENROLLED: JaFullAccessPriceAssignment = { arm: "control", enrolled: false };
@@ -93,6 +98,15 @@ function priceTest980Enabled() {
     now >= PRICE_TEST_980_START_MS && now < PRICE_TEST_980_END_MS;
 }
 
+// ===== 3つの額のテスト（FULL_ACCESS_PRICE_TEST_ABC_VERSION。¥699・¥980・¥299） =====
+// 上の ¥699 と ¥980 のテストの途中から、新しく診断する人を3等分する。終了時刻と止め方（FULL_ACCESS_PRICE_TEST_980=off）は共通。
+// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_ABC_START_AT で開始時刻を前倒しできる。本番ビルドでは無視する。
+const devPriceTestAbcStartAt =
+  process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
+    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_ABC_START_AT?.trim() || null
+    : null;
+const PRICE_TEST_ABC_START_MS = Date.parse(devPriceTestAbcStartAt ?? FULL_ACCESS_PRICE_TEST_ABC_START_AT);
+
 // テストの対象外の人・テストが止まっているときの額。終了時刻までは従来の¥499、終了時刻からは全員¥699。
 // ¥499に戻すときは、環境変数 FULL_ACCESS_JA_PRICE=499 を設定して再デプロイする。
 function standardAssignment(): JaFullAccessPriceAssignment {
@@ -107,6 +121,14 @@ export function jaFullAccessPriceAssignmentForUser(
     // 開始後に初めて診断した人だけが対象。開始前に診断した人は¥699のまま。
     const completed980Ms = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
     if (!Number.isFinite(completed980Ms) || completed980Ms < PRICE_TEST_980_START_MS) return standardAssignment();
+    // 3つの額のテストの開始後に初めて診断した人は、3等分する。それより前の人は下の半々のまま。
+    if (process.env.FULL_ACCESS_PRICE_TEST_ABC !== "off" && completed980Ms >= PRICE_TEST_ABC_START_MS) {
+      const bucket = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_ABC_VERSION}:${userId}`).digest().readUInt32BE(0) % 3;
+      if (bucket === 0) return { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_ABC_VERSION, arm: "control" } };
+      return bucket === 1
+        ? { arm: "test980", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_ABC_VERSION, arm: "test_980" } }
+        : { arm: "test299", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_ABC_VERSION, arm: "test_299" } };
+    }
     const digest980 = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_980_VERSION}:${userId}`).digest();
     return digest980[0] % 2 === 0
       ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_980_VERSION, arm: "control" } }

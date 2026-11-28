@@ -133,6 +133,22 @@ const contractChecks = [
       commercePage.includes("FULL_ACCESS_TEST_980_PRICE_JPY.toLocaleString"),
   },
   {
+    label: "Japanese full access three-way price test (2026-11-29) adds a JPY 299 arm from JPY 1,299 with a JPY 1,000 coupon, and can be switched off",
+    valid:
+      accessProducts.includes('"ja_full_access_price_test_abc_v1_20261129" as const') &&
+      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_ABC_START_AT =\n  "2026-11-29T01:30:00+09:00" as const;') &&
+      accessProducts.includes("export const FULL_ACCESS_TEST_299_LIST_PRICE_JPY = 1299;") &&
+      accessProducts.includes("export const FULL_ACCESS_TEST_299_PRICE_JPY = 299;") &&
+      regionalPricing.includes("saleAmount: FULL_ACCESS_TEST_299_PRICE_JPY,") &&
+      regionalPricing.includes("listAmount: FULL_ACCESS_TEST_299_LIST_PRICE_JPY,") &&
+      read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_PRICE_TEST_ABC !== "off" && completed980Ms >= PRICE_TEST_ABC_START_MS') &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_299_v1_20261129"') &&
+      catalogIncludes("`ja_full_access_price_test_abc_v1_20261129`") &&
+      catalogIncludes("`ja_full_access_checkout_plain_299_v1_20261129`") &&
+      catalogIncludes("`FULL_ACCESS_PRICE_TEST_ABC=off`") &&
+      commercePage.includes("FULL_ACCESS_TEST_299_PRICE_JPY.toLocaleString"),
+  },
+  {
     label: "Japanese full access price change records its effective time",
     valid: accessProducts.includes(
       '"2026-09-21T10:02:00+09:00" as const',

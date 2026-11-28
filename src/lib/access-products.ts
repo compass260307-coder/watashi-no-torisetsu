@@ -332,6 +332,18 @@ export const FULL_ACCESS_PRICE_TEST_980_END_AT =
   "2026-11-30T00:00:00+09:00" as const;
 export const FULL_ACCESS_TEST_980_LIST_PRICE_JPY = 1980;
 export const FULL_ACCESS_TEST_980_PRICE_JPY = 980;
+// 2026-11-29の明示判断で、上のテストに ¥299 の群を足し、3つの額（¥699・¥980・¥299）のテストにする。
+// 下の開始時刻から上の終了時刻までに初めて診断した人を、人ごとに3等分へ固定で分ける。
+// ¥299 の群は 通常価格 ¥1,299 − ¥1,000 クーポン = 請求額 ¥299。
+// それより前に ¥699 と ¥980 のテストに入った人は、その群のまま変えない。
+// 3つの額のテストだけを止めるときは環境変数 FULL_ACCESS_PRICE_TEST_ABC=off（新しく診断する人は ¥699 と ¥980 の半々に戻る）。
+// FULL_ACCESS_PRICE_TEST_980=off なら、両方とも止まって全員 ¥699。
+export const FULL_ACCESS_PRICE_TEST_ABC_VERSION =
+  "ja_full_access_price_test_abc_v1_20261129" as const;
+export const FULL_ACCESS_PRICE_TEST_ABC_START_AT =
+  "2026-11-29T01:30:00+09:00" as const;
+export const FULL_ACCESS_TEST_299_LIST_PRICE_JPY = 1299;
+export const FULL_ACCESS_TEST_299_PRICE_JPY = 299;
 export const PREMIUM_BUNDLE_LIST_PRICE_JPY = 1980;
 export const PREMIUM_BUNDLE_PRICE_JPY = 1299;
 // 旧完全版からのアップグレード価格。新規完全版の価格テストとは独立させる。
