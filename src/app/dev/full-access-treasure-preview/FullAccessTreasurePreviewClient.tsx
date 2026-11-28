@@ -60,7 +60,7 @@ export function FullAccessTreasurePreviewClient() {
         <h1 className="text-[22px] font-black text-[#2E2E5C]">完全版の宝箱クーポン演出</h1>
         <p className="text-[13px] text-[#66657B]">計測と決済は行いません。</p>
         <div className="flex gap-2" role="group" aria-label="値札の額">
-          {([["control", "¥1,299 − ¥800 = ¥499"], ["test", "¥1,499 − ¥800 = ¥699"], ["test980", "¥2,180 − ¥1,200 = ¥980"]] as const).map(([value, label]) => (
+          {([["control", "¥1,299 − ¥800 = ¥499"], ["test", "¥1,499 − ¥800 = ¥699"], ["test980", "¥1,980 − ¥1,000 = ¥980"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"

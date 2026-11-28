@@ -193,9 +193,9 @@ function fullAccessOffer(
   return {
     dialogLabel: "Aliceからのプレゼント",
     lead: ["診断してくれた", "あなたへのプレゼント"],
-    // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,200 は価格テストの¥980の群だけ。
-    couponSrc: couponJpy === 1200
-      ? "/result-upgrade/coupon-full-access-1200.webp"
+    // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980の群だけ。
+    couponSrc: couponJpy === 1000
+      ? "/result-upgrade/coupon-full-access-1000.webp"
       : "/result-upgrade/coupon-full-access-800.webp",
     couponLabel: (couponJpy) => `リリース記念 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン（完全版に使えます）`,
     offerSummary: (priceJpy, count) =>
