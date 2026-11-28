@@ -327,7 +327,7 @@ export const FULL_ACCESS_TEST_PRICE_JPY = 699;
 export const FULL_ACCESS_PRICE_TEST_980_VERSION =
   "ja_full_access_price_test_980_v1_20261129" as const;
 export const FULL_ACCESS_PRICE_TEST_980_START_AT =
-  "2026-11-29T02:00:00+09:00" as const;
+  "2026-11-29T00:45:00+09:00" as const;
 export const FULL_ACCESS_PRICE_TEST_980_END_AT =
   "2026-11-30T00:00:00+09:00" as const;
 export const FULL_ACCESS_TEST_980_LIST_PRICE_JPY = 1980;
