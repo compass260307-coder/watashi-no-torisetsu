@@ -3,6 +3,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 
 import { supabaseAdmin } from "@/lib/supabase-server";
+import { platformClientAddress } from "@/lib/request-client-address";
 
 export type JsonObject = Record<string, unknown>;
 
@@ -93,6 +94,10 @@ export async function readJsonObject(
 }
 
 function clientAddress(request: Request): string {
+  // 配信基盤が保証する値があれば、それだけを使う (Cloudflare)。無ければ従来どおり (Vercel)。
+  const platform = platformClientAddress(request);
+  if (platform) return platform.slice(0, 128);
+
   const forwarded = request.headers.get("x-forwarded-for");
   const firstForwarded = forwarded?.split(",")[0]?.trim();
   if (firstForwarded) return firstForwarded.slice(0, 128);
