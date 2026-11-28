@@ -341,7 +341,7 @@ export const FULL_ACCESS_TEST_980_PRICE_JPY = 980;
 export const FULL_ACCESS_PRICE_TEST_ABC_VERSION =
   "ja_full_access_price_test_abc_v1_20261129" as const;
 export const FULL_ACCESS_PRICE_TEST_ABC_START_AT =
-  "2026-11-29T01:30:00+09:00" as const;
+  "2026-11-29T01:25:00+09:00" as const;
 export const FULL_ACCESS_TEST_299_LIST_PRICE_JPY = 1299;
 export const FULL_ACCESS_TEST_299_PRICE_JPY = 299;
 export const PREMIUM_BUNDLE_LIST_PRICE_JPY = 1980;

@@ -136,7 +136,7 @@ const contractChecks = [
     label: "Japanese full access three-way price test (2026-11-29) adds a JPY 299 arm from JPY 1,299 with a JPY 1,000 coupon, and can be switched off",
     valid:
       accessProducts.includes('"ja_full_access_price_test_abc_v1_20261129" as const') &&
-      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_ABC_START_AT =\n  "2026-11-29T01:30:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_ABC_START_AT =\n  "2026-11-29T01:25:00+09:00" as const;') &&
       accessProducts.includes("export const FULL_ACCESS_TEST_299_LIST_PRICE_JPY = 1299;") &&
       accessProducts.includes("export const FULL_ACCESS_TEST_299_PRICE_JPY = 299;") &&
       regionalPricing.includes("saleAmount: FULL_ACCESS_TEST_299_PRICE_JPY,") &&
