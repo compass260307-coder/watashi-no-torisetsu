@@ -7,6 +7,8 @@ import {
   FULL_ACCESS_PRICE_JPY,
   FULL_ACCESS_PRICE_KRW,
   FULL_ACCESS_TEST_LIST_PRICE_JPY,
+  FULL_ACCESS_TEST_299_LIST_PRICE_JPY,
+  FULL_ACCESS_TEST_299_PRICE_JPY,
   FULL_ACCESS_TEST_980_LIST_PRICE_JPY,
   FULL_ACCESS_TEST_980_PRICE_JPY,
   FULL_ACCESS_TEST_PRICE_JPY,
@@ -60,7 +62,8 @@ export function fullAccessMarketForCountry(country: string | null): FullAccessMa
 // 日本円の完全版の価格テスト（FULL_ACCESS_PRICE_TEST_VERSION）。control は従来の¥499、test は¥699。
 // テストの打ち切り（2026-11-25夜）からは、全員に test と同じ¥699を出す。
 // test980 は次の価格テスト（FULL_ACCESS_PRICE_TEST_980_VERSION）で¥980を見る群。
-export type JaFullAccessPriceArm = "control" | "test" | "test980";
+// test299 は3つの額のテスト（FULL_ACCESS_PRICE_TEST_ABC_VERSION）で¥299を見る群。
+export type JaFullAccessPriceArm = "control" | "test" | "test980" | "test299";
 
 export type JaFullAccessOffer = {
   arm: JaFullAccessPriceArm;
@@ -88,6 +91,12 @@ const JA_FULL_ACCESS_OFFERS: Record<JaFullAccessPriceArm, JaFullAccessOffer> = {
     listAmount: FULL_ACCESS_TEST_980_LIST_PRICE_JPY,
     couponAmount: FULL_ACCESS_TEST_980_LIST_PRICE_JPY - FULL_ACCESS_TEST_980_PRICE_JPY,
   },
+  test299: {
+    arm: "test299",
+    saleAmount: FULL_ACCESS_TEST_299_PRICE_JPY,
+    listAmount: FULL_ACCESS_TEST_299_LIST_PRICE_JPY,
+    couponAmount: FULL_ACCESS_TEST_299_LIST_PRICE_JPY - FULL_ACCESS_TEST_299_PRICE_JPY,
+  },
 };
 
 export function jaFullAccessOfferForArm(arm: JaFullAccessPriceArm): JaFullAccessOffer {
@@ -96,7 +105,7 @@ export function jaFullAccessOfferForArm(arm: JaFullAccessPriceArm): JaFullAccess
 
 /**
  * 見積もり（日本円）の請求額から、画面に出す通常価格・クーポン額を引く。
- * 日本円の完全版として売っている額（¥499 / ¥699 / テストの¥980）でなければ null。
+ * 日本円の完全版として売っている額（¥499 / ¥699 / テストの¥980・¥299）でなければ null。
  */
 export function jaFullAccessOfferForQuote(
   quote: FullAccessQuote | null | undefined,
