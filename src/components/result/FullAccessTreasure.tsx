@@ -16,6 +16,10 @@ import {
   FULL_ACCESS_TREASURE_MOTION_TEST_VERSION,
   type FullAccessTreasureMotion,
 } from "@/lib/full-access-treasure-motion";
+import {
+  FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
+  type FullAccessTreasureReceive,
+} from "@/lib/full-access-treasure-receive";
 import { normalizePaywallSource } from "@/lib/paywall-source";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import { track } from "@/lib/track";
@@ -189,6 +193,7 @@ function fullAccessOffer(
   ctaSource: string | undefined,
   layout: FullAccessTreasureLayout,
   motion: FullAccessTreasureMotion,
+  receive: FullAccessTreasureReceive,
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
 ): TreasureOffer {
@@ -202,6 +207,7 @@ function fullAccessOffer(
     benefits: fullAccessBenefits(ctaSource, surface, friendName),
     benefitStyle: layout,
     settledMotion: motion === "on",
+    autoReceive: receive === "auto",
     // 先頭はその人が開けようとしたもの。勝手に次へ回さず、本人が指で送る。
     autoRotate: false,
     priceLayout: "row",
@@ -211,6 +217,8 @@ function fullAccessOffer(
 // 宝箱の中の進み具合（2026-11-25 追加）。開いた人がどの場面で閉じているかを見る。
 // chest_opened: 宝箱を押して開けた / coupon_received: 「受け取る」を押した / closed: 戻るで閉じた。
 // closed には、そのときの場面（chest: 開ける前 / coupon: クーポンが出たところ / offer: 値札と特典）を付ける。
+// 「受け取る」を待たずに進む群（lib/full-access-treasure-receive.ts の auto）では、coupon_received は
+// 値下げの演出へ進んだ時点で送り、値下げの演出の間に戻った人の closed は場面が pricing になる。
 type TreasureStep = "chest_opened" | "coupon_received" | "closed";
 type TreasureStage = "chest" | "coupon" | "pricing" | "offer";
 
@@ -227,6 +235,8 @@ type Props = {
   layout?: FullAccessTreasureLayout;
   /** 7つが並び終わったあとの動き（A/B の群。lib/full-access-treasure-motion.ts）。未指定は on。 */
   motion?: FullAccessTreasureMotion;
+  /** クーポンが出たあとの進み方（A/B の群。lib/full-access-treasure-receive.ts）。未指定は tap（「受け取る」を押す）。 */
+  receive?: FullAccessTreasureReceive;
   /** 鍵つきの友達タブから開いたとき、その友達の呼び名（例「ゆかさん」）。先頭の特典の説明に使う。 */
   friendName?: string;
   /** ページ末尾に置いた宝箱を押して開いたとき。閉じた宝箱で待たず、開くところから始める。 */
@@ -249,6 +259,7 @@ export function FullAccessTreasure({
   previewArm = "control",
   layout = FULL_ACCESS_TREASURE_LAYOUT,
   motion = "on",
+  receive = "tap",
   friendName,
   startOpening = false,
   priceState,
@@ -261,7 +272,7 @@ export function FullAccessTreasure({
   // 同じタブで受け取り済みなら、宝箱を開け直させずに値札と特典から見せる。
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
     (fullAccessCouponReceived() ? "offer" : startOpening ? "opening" : "chest"));
-  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, surface, friendName));
+  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName));
   const shownAt = useRef<number | null>(null);
   const offerShownAt = useRef<number | null>(null);
   const stage = useRef<TreasureStage>(startAt === "offer" ? "offer" : "chest");
@@ -296,6 +307,8 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_motion_test: FULL_ACCESS_TREASURE_MOTION_TEST_VERSION,
+        treasure_receive: receive,
+        treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         step,
         start: startAt,
         displayed_price_minor: priceOffer.saleAmount,
@@ -343,6 +356,8 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_motion_test: FULL_ACCESS_TREASURE_MOTION_TEST_VERSION,
+        treasure_receive: receive,
+        treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         displayed_price_minor: priceOffer.saleAmount,
       },
     });
@@ -351,7 +366,7 @@ export function FullAccessTreasure({
     } catch {
       /* noop */
     }
-  }, [layout, motion, ownerToken, previewMode, priceOffer, startAt, surface, variant]);
+  }, [layout, motion, ownerToken, previewMode, priceOffer, receive, startAt, surface, variant]);
 
   return (
     <ResultUpgradeTreasure
