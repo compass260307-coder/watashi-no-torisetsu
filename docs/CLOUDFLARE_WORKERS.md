@@ -13,6 +13,8 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
 |---|---|---|
 | PDF 用ブラウザの起動 | `src/lib/pdf-browser.ts` (同梱の Chromium) | `src/lib/pdf-browser.cloudflare.ts` (browser binding `BROWSER`) |
 | 接続元の国 | `src/lib/request-country.ts` (`x-vercel-ip-country`) | `src/lib/request-country.cloudflare.ts` (`cf.country`) |
+| 回数制限に使う接続元のアドレス | `src/lib/request-client-address.ts` (従来どおり `x-forwarded-for`) | `src/lib/request-client-address.cloudflare.ts` (`cf-connecting-ip`) |
+| Stripe との通信 | `src/lib/stripe-http-client.ts` (SDK の既定 = Node.js の https) | `src/lib/stripe-http-client.cloudflare.ts` (fetch) |
 | LINE 用画像の変換 | `src/lib/line-upgrade-image-render.ts` (sharp) | `src/lib/line-upgrade-image-render.cloudflare.ts` (images binding `IMAGES`) |
 | 自己診断レポートの小説 PDF | `src/lib/self-report-story-pdf.ts` (同梱ファイル) | `src/lib/self-report-story-pdf.cloudflare.ts` (R2 binding `PRIVATE_FILES`) |
 
@@ -26,6 +28,8 @@ npm run cf:build -- --site-url=<確認用の URL> --noindex
 npx opennextjs-cloudflare deploy
 ```
 
+本番の設定でビルドするときは `--env-file=<本番の値を書いたファイル>` を付ける。リポジトリ内の `.env.local` (開発用) の値が混ざらない。
+
 - `opennextjs-cloudflare build` を直接実行しない。`.env.local` の中身が成果物に書き出され、秘密の値が Worker のプログラム本体に入る。`npm run cf:build` (`scripts/cloudflare-build.mjs`) は `.env` 系のファイルを退避してビルドし、成果物に秘密の値が残っていないことを検査する。
 - 秘密の値は Cloudflare 側に secret として登録する (`npx wrangler secret bulk <ファイル>`、または配置時の `-- --secrets-file <ファイル>`)。登録に使ったファイルは残さない。
 - `NEXT_PUBLIC_` で始まる値はビルド時に埋め込まれる。`NEXT_PUBLIC_SITE_URL` は、状態を変える API の Origin チェック (`src/lib/origin-check.ts`) にも使うので、配置先の URL と一致させる。
@@ -34,6 +38,8 @@ npx opennextjs-cloudflare deploy
 ## 定期実行
 
 `vercel.json` の `crons` と同じ3本を、`wrangler.jsonc` の `env.production.triggers.crons` (UTC) と `cloudflare/worker.mjs` の `CRON_PATHS` で対にして管理する。時刻や入口を変えるときは、3か所をそろえて直す。確認用の環境では定期実行を動かさない。
+
+ドメインを Cloudflare へ切り替えるまでは、`env.production.triggers.crons` を空にしておく。本番用の Worker を先に配置しても、Vercel の定期実行と二重に動かないようにするため。切り替えのとき、`vercel.json` の `crons` を消すのと同時に時刻を入れる。
 
 手元での確認:
 
@@ -52,6 +58,8 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
 ```
 
 ## 注意点
+
+- 依存パッケージに「Node.js 用」と「Workers 用」の2種類のビルドがあるとき、このビルドには Node.js 用が組み込まれる。Node.js の https で通信する部品は、Workers では応答を返さないまま止まる (Stripe SDK で実際に起きた)。外部と通信するパッケージを足すときは、fetch で通信することを確かめる。
 
 - 事前生成したページは静的ファイル置き場から読む (`staticAssetsIncrementalCache`)。時間や操作による再生成 (ISR / `revalidate`) を使い始めるときは、書き込みできる保存先 (R2) に替える。
 - `public/_headers` は Workers の静的ファイル用の設定。`next.config.ts` の `headers()` は、Workers では静的ファイルに効かない。

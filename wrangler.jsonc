@@ -21,8 +21,11 @@
       "images": { "binding": "IMAGES" },
       "browser": { "binding": "BROWSER" },
       "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "watashi-private-files" }],
-      // vercel.json の crons と同じ時刻 (UTC)。呼び先は cloudflare/worker.mjs の CRON_PATHS。
-      "triggers": { "crons": ["0 * * * *", "20 * * * *", "50 19 * * *"] }
+      // 定期実行は、ドメインを Cloudflare へ切り替えるときに有効にする。それまでは空にしておく
+      // (Vercel の定期実行と二重に動くのを防ぐ)。切り替えのとき、vercel.json の crons を消すのと
+      // 同時に、ここを ["0 * * * *", "20 * * * *", "50 19 * * *"] にする
+      // (vercel.json と同じ時刻・UTC。呼び先は cloudflare/worker.mjs の CRON_PATHS)。
+      "triggers": { "crons": [] }
     }
   }
 }

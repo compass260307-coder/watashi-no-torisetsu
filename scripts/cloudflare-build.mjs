@@ -12,6 +12,8 @@
 //   npm run cf:build -- --site-url=https://example.workers.dev --noindex
 //     --site-url  NEXT_PUBLIC_SITE_URL として埋め込む URL (省略時は .env の値)
 //     --noindex   全ページに X-Robots-Tag: noindex を付ける (確認用の環境向け)
+//     --env-file  値を読むファイル。指定すると、リポジトリ内の .env 系の値は使わない
+//                 (本番の設定でビルドするとき、開発用の値が混ざるのを防ぐ)
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, renameSync, statSync } from "node:fs";
 import path from "node:path";
@@ -68,6 +70,11 @@ function* walk(target) {
 const args = process.argv.slice(2);
 const siteUrl = args.find((arg) => arg.startsWith("--site-url="))?.slice("--site-url=".length);
 const noindex = args.includes("--noindex");
+const envFile = args.find((arg) => arg.startsWith("--env-file="))?.slice("--env-file=".length);
+if (envFile && !existsSync(envFile)) {
+  console.error(`[cf:build] --env-file が見つかりません: ${envFile}`);
+  process.exit(1);
+}
 
 const leftover = ENV_FILES.filter((name) => existsSync(path.join(root, name + ASIDE_SUFFIX)));
 if (leftover.length > 0) {
@@ -83,8 +90,12 @@ if (leftover.length > 0) {
 // 同じ (すでに設定済みの環境変数 > .env.production.local > .env.local > .env.production > .env)。
 const present = ENV_FILES.filter((name) => existsSync(path.join(root, name)));
 const fileValues = {};
-for (const name of [".env", ".env.production", ".env.local", ".env.production.local"]) {
-  if (present.includes(name)) Object.assign(fileValues, parseEnvFile(path.join(root, name)));
+if (envFile) {
+  Object.assign(fileValues, parseEnvFile(envFile));
+} else {
+  for (const name of [".env", ".env.production", ".env.local", ".env.production.local"]) {
+    if (present.includes(name)) Object.assign(fileValues, parseEnvFile(path.join(root, name)));
+  }
 }
 const buildEnv = { ...fileValues, ...process.env, DEPLOY_TARGET: "cloudflare" };
 if (siteUrl) buildEnv.NEXT_PUBLIC_SITE_URL = siteUrl;

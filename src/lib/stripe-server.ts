@@ -6,6 +6,8 @@
 
 import Stripe from "stripe";
 
+import { platformStripeHttpClient } from "@/lib/stripe-http-client";
+
 export class StripeNotConfiguredError extends Error {
   constructor() {
     super("STRIPE_SECRET_KEY is not configured");
@@ -19,10 +21,13 @@ export function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) return null;
   if (!cachedStripe) {
+    // 通信の部品は配信基盤ごとに選ぶ (Vercel は SDK の既定、Cloudflare は fetch)。
+    const httpClient = platformStripeHttpClient();
     cachedStripe = new Stripe(key, {
       // apiVersion を省略すると、インストール済み Stripe SDK の既定バージョンを使う。
       // 互換性検証済みの別バージョンへ固定するときだけ明示する。
       typescript: true,
+      ...(httpClient ? { httpClient } : {}),
     });
   }
   return cachedStripe;
