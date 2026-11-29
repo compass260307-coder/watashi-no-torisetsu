@@ -72,6 +72,15 @@ const header: HeaderContent = {
     run: "Reset",
     cancel: "Cancel",
   },
+  logout: {
+    label: "Sign out",
+    title: "Sign out?",
+    lead: "You will be signed out on this device. Sign in again with the same email to return to your results and purchases.",
+    run: "Sign out",
+    cancel: "Cancel",
+    failed: "We couldn't sign you out. Please wait a moment and try again.",
+    ariaClose: "Close",
+  },
 };
 const footer: FooterContent = {
   columns: [

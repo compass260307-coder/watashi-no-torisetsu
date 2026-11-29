@@ -76,6 +76,15 @@ const header: HeaderContent = {
     run: "초기화",
     cancel: "취소",
   },
+  logout: {
+    label: "로그아웃",
+    title: "로그아웃할까요?",
+    lead: "이 기기에서 로그아웃돼요. 같은 이메일로 다시 로그인하면 진단 결과와 구매한 내용을 그대로 볼 수 있어요.",
+    run: "로그아웃",
+    cancel: "취소",
+    failed: "로그아웃하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    ariaClose: "닫기",
+  },
 };
 const footer: FooterContent = {
   columns: [
