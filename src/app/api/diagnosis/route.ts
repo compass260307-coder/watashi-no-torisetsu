@@ -3,7 +3,8 @@
 // Cookie wn_session の有無で 2 経路:
 //   - 既存 session (Cookie が有効): users 行を UPDATE (option A: 同 user_id 維持)
 //     friend_perceptions / integrated_trisetsu との関連を保つため、新規 INSERT は
-//     しない。invite_code と owner_token は新規生成 (新しいシェア URL として使う)
+//     しない。invite_code と owner_token は今までの値を使い続ける (送った招待リンク・
+//     ブックマーク・メールの結果 URL を再診断のあとも開けるようにする)
 //   - 新規ユーザー (Cookie なし or DB 不一致): createSession で INSERT + Cookie set
 //
 // Cookie 偽造 (DB に存在しない session_token) 時は getSession が null を返すため
@@ -54,6 +55,8 @@ type PreDiagnosisUserRow = {
   email: string | null;
   scores: unknown;
   diagnosis_completed_at: string | null;
+  invite_code?: string | null;
+  owner_token?: string | null;
 };
 
 function parseAnswers(value: unknown): Record<number, AnswerValue> | null {
@@ -237,7 +240,7 @@ export async function POST(request: NextRequest) {
     let preDiagnosisUser: PreDiagnosisUserRow | null = null;
     const preDiagnosisResult = await supabaseAdmin
       .from("users")
-      .select("plan, email, scores, diagnosis_completed_at, acquisition_source, acquisition_campaign, acquisition_medium")
+      .select("plan, email, scores, diagnosis_completed_at, acquisition_source, acquisition_campaign, acquisition_medium, invite_code, owner_token")
       .eq("id", existing.id)
       .maybeSingle();
     if (
@@ -248,7 +251,7 @@ export async function POST(request: NextRequest) {
     ) {
       const legacyResult = await supabaseAdmin
         .from("users")
-        .select("plan, email, scores")
+        .select("plan, email, scores, invite_code, owner_token")
         .eq("id", existing.id)
         .maybeSingle();
       if (legacyResult.error) {
@@ -333,8 +336,11 @@ export async function POST(request: NextRequest) {
     } = {
       type_id: typeId,
       scores: persistedScores,
-      invite_code: inviteCode,
-      owner_token: ownerToken,
+      // 再診断でも招待コードと結果 URL の鍵は変えない。以前は作り直していたため、
+      // 友達に送った招待リンクや前の結果 URL が「見つかりません」になっていた。
+      // 行の読み取りに失敗して値が分からないときだけ、新しく作る。
+      invite_code: preDiagnosisUser?.invite_code || inviteCode,
+      owner_token: preDiagnosisUser?.owner_token || ownerToken,
       preferred_locale: locale,
       // 初回の自己診断完了をコホート起点として固定する。再診断では上書きしない。
       diagnosis_completed_at:
