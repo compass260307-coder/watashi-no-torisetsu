@@ -72,6 +72,15 @@ const header: HeaderContent = {
     run: "Reset",
     cancel: "Batal",
   },
+  logout: {
+    label: "Keluar",
+    title: "Keluar dari akun?",
+    lead: "Kamu akan keluar di perangkat ini. Masuk lagi dengan email yang sama untuk kembali ke hasil tes dan pembelianmu.",
+    run: "Keluar",
+    cancel: "Batal",
+    failed: "Gagal keluar. Tunggu sebentar, lalu coba lagi.",
+    ariaClose: "Tutup",
+  },
 };
 const footer: FooterContent = {
   columns: [

@@ -8,7 +8,8 @@
 //   3. 該当あり:
 //      - magic_links.used_at = now() に UPDATE (単発消費)
 //      - users.email_verified_at が NULL なら now() を SET
-//      - rotateSession(user_id) で session_token を再発行 + Cookie set
+//      - Cookie set。以前からメール確認済みの行は signInSession (既存の session_token を
+//        使い回し、他の端末のログインは残す)。初めて確認が済んだ行は rotateSession
 //      - /zukan-mine に 302 リダイレクト
 //        (/me/[token] は Day 9 で実装、それまで /zukan-mine が永続アクセス点)
 //
@@ -19,7 +20,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requestOrigin } from "@/lib/request-origin";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { rotateSession, getSession } from "@/lib/session";
+import { signInSession, rotateSession, getSession } from "@/lib/session";
+import { loginKeepsOtherDevices } from "@/lib/session-login-token";
 import { isUndiagnosedPlaceholderUser } from "@/lib/placeholder-user";
 
 export const runtime = "nodejs";
@@ -79,7 +81,7 @@ export async function GET(request: NextRequest) {
   // ===== 衝突検知 (v1 インタースティシャル) =====
   // 現 Cookie セッション A が存在し、リンク先アカウント B (userId) と別 user_id のとき、
   // サイレントな切替を避ける。ここでは token をまだ消費せず /login/confirm へ誘導し、
-  // 確認画面で「続ける」(?confirm=1) が押されたときだけ実際に消費 + rotate する。
+  // 確認画面で「続ける」(?confirm=1) が押されたときだけ実際に消費 + Cookie の付け替えをする。
   // A が無い / A.id === B は従来どおり素通し。
   const confirmed = request.nextUrl.searchParams.get("confirm") === "1";
   const current = await getSession(request);
@@ -126,11 +128,14 @@ export async function GET(request: NextRequest) {
 
   // ===== users.email_verified_at を初回のみ SET =====
   // (既に値が入っている場合は触らない、初回確認日時として保持)
-  const { error: userUpdErr } = await supabaseAdmin
+  // 更新できた行が返る = このログインで初めてメール確認が済んだ (下の Cookie の扱いで使う)。
+  const { data: firstVerified, error: userUpdErr } = await supabaseAdmin
     .from("users")
     .update({ email_verified_at: nowIso })
     .eq("id", userId)
-    .is("email_verified_at", null);
+    .is("email_verified_at", null)
+    .select("id")
+    .maybeSingle();
   if (userUpdErr) {
     // 致命ではない (verified 時刻は監査用)、続行
     console.warn(
@@ -152,11 +157,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // ===== session 再発行 + Cookie set =====
+  // ===== session Cookie set =====
+  // 以前からメール確認が済んでいる行は、token を使い回して他の端末のログインを残す。
+  // このログインで初めて確認が済んだ行 (または確認の状態が読めなかった行) は、
+  // 未確認のうちに token を持った端末が残らないよう、従来どおり作り直す。
+  const keepOtherDevices = loginKeepsOtherDevices({
+    firstVerification: Boolean(firstVerified),
+    verificationUnknown: Boolean(userUpdErr),
+  });
   try {
-    await rotateSession(userId);
+    if (keepOtherDevices) await signInSession(userId);
+    else await rotateSession(userId);
   } catch (err) {
-    console.error("[auth/verify-magic-link] rotateSession error:", err);
+    console.error("[auth/verify-magic-link] session cookie error:", err);
     return errorRedirect(request, "server_error");
   }
 
