@@ -1,9 +1,13 @@
 // Cloudflare Workers の入口。OpenNext が生成した処理 (.open-next/worker.js) を包み、
-// Vercel が基盤側でやっていた2つのことを補う。
+// Vercel が基盤側でやっていた3つのことを補う。
 //   1. ページ本体の保存期間: 事前生成したページには CDN 向けの s-maxage だけが付く。
 //      Vercel は利用者へ返す前に「毎回確認する」指定へ置き換えるので、同じにそろえる。
 //   2. 定期実行: vercel.json の crons と同じ時刻に、同じ入口を同じ認証で呼ぶ。
 //      時刻は wrangler.jsonc の triggers.crons (UTC) と対で管理する。
+//   3. www なしのアドレスからの転送: watashi-torisetsu.com に来たリクエストを、
+//      パスとクエリを保ったまま www 付きへ 307 で送る (Vercel のドメイン設定と同じ動き)。
+//   4. HSTS: 「次回からも必ず HTTPS で開く」指示を、Vercel が返しているのと同じ値で返す。
+//      静的ファイルは Worker を通らないので、同じ値を public/_headers にも書いてある。
 import handler from "../.open-next/worker.js";
 
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from "../.open-next/worker.js";
@@ -19,20 +23,42 @@ const CRON_PATHS = {
 const CRON_ORIGIN = "https://www.watashi-torisetsu.com";
 
 const BROWSER_REVALIDATE = "public, max-age=0, must-revalidate";
+const HSTS = "max-age=63072000";
 
-function withBrowserCacheControl(response) {
+const APEX_HOST = "watashi-torisetsu.com";
+const CANONICAL_HOST = "www.watashi-torisetsu.com";
+
+function redirectApexToCanonical(request) {
+  const url = new URL(request.url);
+  if (url.hostname !== APEX_HOST) return null;
+  url.hostname = CANONICAL_HOST;
+  url.protocol = "https:";
+  return new Response(null, {
+    status: 307,
+    headers: { location: url.toString(), "strict-transport-security": HSTS },
+  });
+}
+
+function needsBrowserCacheControl(response) {
   const cacheControl = response.headers.get("cache-control");
-  if (!cacheControl || !/s-maxage/i.test(cacheControl) || /(^|[,\s])max-age=/i.test(cacheControl)) {
-    return response;
-  }
+  return Boolean(cacheControl) && /s-maxage/i.test(cacheControl) && !/(^|[,\s])max-age=/i.test(cacheControl);
+}
+
+// 応答のヘッダーを整える。本文はそのまま流す。
+function finalizeResponse(response) {
+  // 101 (WebSocket への切り替え) は作り直せないので触らない。
+  if (response.status === 101) return response;
   const patched = new Response(response.body, response);
-  patched.headers.set("cache-control", BROWSER_REVALIDATE);
+  if (needsBrowserCacheControl(response)) patched.headers.set("cache-control", BROWSER_REVALIDATE);
+  if (!patched.headers.has("strict-transport-security")) patched.headers.set("strict-transport-security", HSTS);
   return patched;
 }
 
 const worker = {
   async fetch(request, env, ctx) {
-    return withBrowserCacheControl(await handler.fetch(request, env, ctx));
+    const redirect = redirectApexToCanonical(request);
+    if (redirect) return redirect;
+    return finalizeResponse(await handler.fetch(request, env, ctx));
   },
 
   async scheduled(controller, env, ctx) {
