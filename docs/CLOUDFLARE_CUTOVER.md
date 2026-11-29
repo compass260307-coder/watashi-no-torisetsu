@@ -28,7 +28,7 @@
 
 ## 事前の準備 (切り替えの日より前)
 
-1. **常に HTTPS を使う**: Cloudflare のゾーン設定で「Always Use HTTPS」をオンにする。オフのままだと `http://` で来たリクエストがそのまま表示される (Vercel は 308 で `https://` へ送っている)。あわせて HSTS を `max-age=63072000` で有効にする (Vercel が返している値と同じ)。どちらも Proxied のアドレスにだけ効くので、切り替え前にオンにしても本番は変わらない。
+1. **常に HTTPS を使う**: Cloudflare のゾーン設定で「Always Use HTTPS」をオンにする。オフのままだと `http://` で来たリクエストがそのまま表示される (Vercel は 308 で `https://` へ送っている)。Proxied のアドレスにだけ効くので、切り替え前にオンにしても本番は変わらない。HSTS (`max-age=63072000`、Vercel が返している値と同じ) は、Worker の入口と `public/_headers` が付けるので、ゾーン側の HSTS 設定は要らない。
 2. **main からの自動反映**: main に入った変更が Cloudflare にも出るようにする (`.github/workflows/cloudflare-deploy.yml`)。切り替えた時点でこれが無いと、Cloudflare だけ古い内容のままになる。切り替えの前は `CF_SITE_URL` を workers.dev の URL、`CF_NOINDEX` を `1` にしておき、切り替えの日に `CF_SITE_URL=https://www.watashi-torisetsu.com`、`CF_NOINDEX` を空にする。
 3. **本番の設定値**: Vercel の環境変数と、Cloudflare の secret をそろえる。Vercel 側は読み戻せない設定 (Sensitive) なので、追加・変更があった分は Cloudflare にも入れる。切り替えの直前に差分を確認する。
 

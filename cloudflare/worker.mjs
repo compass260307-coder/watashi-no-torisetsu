@@ -6,6 +6,8 @@
 //      時刻は wrangler.jsonc の triggers.crons (UTC) と対で管理する。
 //   3. www なしのアドレスからの転送: watashi-torisetsu.com に来たリクエストを、
 //      パスとクエリを保ったまま www 付きへ 307 で送る (Vercel のドメイン設定と同じ動き)。
+//   4. HSTS: 「次回からも必ず HTTPS で開く」指示を、Vercel が返しているのと同じ値で返す。
+//      静的ファイルは Worker を通らないので、同じ値を public/_headers にも書いてある。
 import handler from "../.open-next/worker.js";
 
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from "../.open-next/worker.js";
@@ -21,6 +23,7 @@ const CRON_PATHS = {
 const CRON_ORIGIN = "https://www.watashi-torisetsu.com";
 
 const BROWSER_REVALIDATE = "public, max-age=0, must-revalidate";
+const HSTS = "max-age=63072000";
 
 const APEX_HOST = "watashi-torisetsu.com";
 const CANONICAL_HOST = "www.watashi-torisetsu.com";
@@ -30,16 +33,24 @@ function redirectApexToCanonical(request) {
   if (url.hostname !== APEX_HOST) return null;
   url.hostname = CANONICAL_HOST;
   url.protocol = "https:";
-  return Response.redirect(url.toString(), 307);
+  return new Response(null, {
+    status: 307,
+    headers: { location: url.toString(), "strict-transport-security": HSTS },
+  });
 }
 
-function withBrowserCacheControl(response) {
+function needsBrowserCacheControl(response) {
   const cacheControl = response.headers.get("cache-control");
-  if (!cacheControl || !/s-maxage/i.test(cacheControl) || /(^|[,\s])max-age=/i.test(cacheControl)) {
-    return response;
-  }
+  return Boolean(cacheControl) && /s-maxage/i.test(cacheControl) && !/(^|[,\s])max-age=/i.test(cacheControl);
+}
+
+// 応答のヘッダーを整える。本文はそのまま流す。
+function finalizeResponse(response) {
+  // 101 (WebSocket への切り替え) は作り直せないので触らない。
+  if (response.status === 101) return response;
   const patched = new Response(response.body, response);
-  patched.headers.set("cache-control", BROWSER_REVALIDATE);
+  if (needsBrowserCacheControl(response)) patched.headers.set("cache-control", BROWSER_REVALIDATE);
+  if (!patched.headers.has("strict-transport-security")) patched.headers.set("strict-transport-security", HSTS);
   return patched;
 }
 
@@ -47,7 +58,7 @@ const worker = {
   async fetch(request, env, ctx) {
     const redirect = redirectApexToCanonical(request);
     if (redirect) return redirect;
-    return withBrowserCacheControl(await handler.fetch(request, env, ctx));
+    return finalizeResponse(await handler.fetch(request, env, ctx));
   },
 
   async scheduled(controller, env, ctx) {

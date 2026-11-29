@@ -2,3 +2,7 @@
 # Workers では静的ファイルに効かないため、URL が更新ごとに変わるものだけここで長期保存にする。
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# HSTS。Vercel が返している値と同じ (ページなど Worker が返す応答には cloudflare/worker.mjs が付ける)。
+/*
+  Strict-Transport-Security: max-age=63072000
