@@ -198,7 +198,7 @@ function fullAccessOffer(
   return {
     dialogLabel: "Aliceからのプレゼント",
     lead: ["診断してくれた", "あなたへのプレゼント"],
-    // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980の群だけ。
+    // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980・¥299の群と、クーポンの額のテストの¥1,000の群。
     couponSrc: couponJpy === 1000
       ? "/result-upgrade/coupon-full-access-1000.webp"
       : "/result-upgrade/coupon-full-access-800.webp",
@@ -312,6 +312,7 @@ export function FullAccessTreasure({
         step,
         start: startAt,
         displayed_price_minor: priceOffer.saleAmount,
+        displayed_coupon_minor: priceOffer.couponAmount,
         // 宝箱が出てからの時間。closed では、値札と特典の画面を見ていた時間も付ける。
         elapsed_ms: Math.round(now - (shownAt.current ?? now)),
         ...(step === "closed"
@@ -358,6 +359,7 @@ export function FullAccessTreasure({
         treasure_receive: receive,
         treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         displayed_price_minor: priceOffer.saleAmount,
+        displayed_coupon_minor: priceOffer.couponAmount,
       },
     });
     try {
