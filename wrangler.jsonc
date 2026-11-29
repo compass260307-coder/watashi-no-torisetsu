@@ -1,0 +1,41 @@
+{
+  // Cloudflare Workers の設定。いちばん上の階層が確認用の環境 (staging)、
+  // env.production が本番。配置は `opennextjs-cloudflare deploy` (本番は `--env production`)。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "cloudflare/worker.mjs",
+  "name": "watashi-no-torisetsu-staging",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "watashi-no-torisetsu-staging" }],
+  "images": { "binding": "IMAGES" },
+  "browser": { "binding": "BROWSER" },
+  // 課金者だけに配るファイル (自己診断レポートの小説 PDF) を置く非公開のバケット。
+  // 中身は確認用の環境と本番で同じなので、同じバケットを読む。
+  "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "watashi-private-files" }],
+  "env": {
+    "production": {
+      "name": "watashi-no-torisetsu",
+      "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "watashi-no-torisetsu" }],
+      "images": { "binding": "IMAGES" },
+      "browser": { "binding": "BROWSER" },
+      "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "watashi-private-files" }],
+      // 本番ドメインの通り道。DNS レコードが「DNS only」の間は何も起きず、レコードを
+      // 「Proxied」にした時点から、このアドレスに来たリクエストを Worker が受ける
+      // (切り替えと戻し方は docs/CLOUDFLARE_CUTOVER.md)。
+      "routes": [
+        { "pattern": "www.watashi-torisetsu.com/*", "zone_name": "watashi-torisetsu.com" },
+        { "pattern": "watashi-torisetsu.com/*", "zone_name": "watashi-torisetsu.com" }
+      ],
+      // routes があると workers.dev の URL は既定で無効になる。切り替え前の確認に使うので
+      // 有効にしておき、切り替えが落ち着いたら false にする (同じ内容が2つの URL で見えるのを防ぐ)。
+      "workers_dev": true,
+      // 定期実行は、ドメインを Cloudflare へ切り替えるときに有効にする。それまでは空にしておく
+      // (Vercel の定期実行と二重に動くのを防ぐ)。切り替えのとき、vercel.json の crons を消すのと
+      // 同時に、ここを ["0 * * * *", "20 * * * *", "50 19 * * *"] にする
+      // (vercel.json と同じ時刻・UTC。呼び先は cloudflare/worker.mjs の CRON_PATHS)。
+      "triggers": { "crons": [] }
+    }
+  }
+}

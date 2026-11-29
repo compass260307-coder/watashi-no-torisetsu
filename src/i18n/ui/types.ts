@@ -51,6 +51,17 @@ export type HeaderContent = {
     run: string;
     cancel: string;
   };
+  // ログアウト。メールアドレスで確認済みのログインをした端末にだけ、
+  // 「ログイン」の代わりに出す (components/login/LogoutDialog.tsx)。
+  logout: {
+    label: string;
+    title: string;
+    lead: string;
+    run: string;
+    cancel: string;
+    failed: string;
+    ariaClose: string;
+  };
 };
 export type FooterLink = {
   label: string;

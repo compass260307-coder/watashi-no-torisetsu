@@ -18,10 +18,12 @@ import type { NextRequest } from "next/server";
 import { nanoid } from "nanoid";
 
 import { isMissingCoreKpiColumn } from "./core-kpis";
+import { resolveLoginSessionToken } from "./session-login-token";
 import {
   SESSION_COOKIE_NAME,
   SESSION_MARKER_COOKIE_NAME,
   SESSION_ACCESS_CACHE_COOKIE_NAME,
+  SESSION_SIGNED_IN_COOKIE_NAME,
 } from "./session-constants";
 import { supabaseAdmin } from "./supabase-server";
 
@@ -272,9 +274,66 @@ export async function createSession(
 }
 
 /**
+ * ログイン成立時に、この端末へ session Cookie を渡す。
+ *
+ * すでに users.session_token があればそれをそのまま使う (作り直さない)。
+ * これにより、スマホと PC など複数の端末で同じアカウントに入ったままでいられる。
+ * token が無い行 (レガシー行など) のときだけ新しく作る。
+ *
+ * 呼んでよいのは、このログインより前からメール確認が済んでいた行だけ
+ * (理由は session-login-token.ts)。それ以外と、ほかの端末をまとめて
+ * 締め出したいときは rotateSession を使う。
+ */
+export async function signInSession(userId: string): Promise<string> {
+  const token = await resolveLoginSessionToken(
+    userId,
+    {
+      async read(id) {
+        const { data, error } = await supabaseAdmin
+          .from("users")
+          .select("session_token")
+          .eq("id", id)
+          .maybeSingle();
+        if (error) {
+          throw new Error(`signInSession read failed: ${error.message}`);
+        }
+        return (data?.session_token as string | null | undefined) ?? null;
+      },
+      async claimIfEmpty(id, fresh) {
+        const { data, error } = await supabaseAdmin
+          .from("users")
+          .update({ session_token: fresh })
+          .eq("id", id)
+          .is("session_token", null)
+          .select("id")
+          .maybeSingle();
+        if (error) {
+          throw new Error(`signInSession claim failed: ${error.message}`);
+        }
+        return Boolean(data);
+      },
+    },
+    generateSessionToken,
+  );
+
+  const c = await cookies();
+  c.set(SESSION_COOKIE_NAME, token, buildCookieOptions());
+  c.set(
+    SESSION_MARKER_COOKIE_NAME,
+    "1",
+    buildSessionMarkerCookieOptions(),
+  );
+  c.set(SESSION_ACCESS_CACHE_COOKIE_NAME, nanoid(16), buildSessionMarkerCookieOptions());
+  c.set(SESSION_SIGNED_IN_COOKIE_NAME, "1", buildSessionMarkerCookieOptions());
+
+  return token;
+}
+
+/**
  * 既存ユーザーの session_token を再生成 (rotate)。
- * マジックリンク verify 成功時、アカウント設定変更後など、
- * セキュリティ重要操作後に呼ぶ。
+ * 初めてメール確認が済んだログインと、全端末をまとめてログアウトさせたいとき
+ * (端末の紛失など) に呼ぶ。確認済みの行への通常のログインでは signInSession を
+ * 使う (rotate すると他の端末が弾かれる)。
  *
  * 旧 token は即座に無効化される (UNIQUE 制約 + UPDATE で上書き)。
  */
@@ -298,6 +357,7 @@ export async function rotateSession(userId: string): Promise<string> {
     buildSessionMarkerCookieOptions(),
   );
   c.set(SESSION_ACCESS_CACHE_COOKIE_NAME, nanoid(16), buildSessionMarkerCookieOptions());
+  c.set(SESSION_SIGNED_IN_COOKIE_NAME, "1", buildSessionMarkerCookieOptions());
 
   return token;
 }
@@ -321,4 +381,22 @@ export async function destroySession(userId: string): Promise<void> {
   c.delete(SESSION_COOKIE_NAME);
   c.delete(SESSION_MARKER_COOKIE_NAME);
   c.delete(SESSION_ACCESS_CACHE_COOKIE_NAME);
+  c.delete(SESSION_SIGNED_IN_COOKIE_NAME);
+}
+
+/**
+ * ログアウト。この端末の Cookie だけを消す。
+ *
+ * session_token は DB に残すので、同じアカウントに入っているほかの端末はそのまま
+ * 使える (ログアウトは端末ごとに行う)。メール未登録の行でも token は残るので、
+ * Cookie を持っているほかの端末から結果に戻れる。
+ *
+ * 全端末をまとめて締め出す必要があるとき (端末の紛失など) は rotateSession を使う。
+ */
+export async function signOutSession(): Promise<void> {
+  const c = await cookies();
+  c.delete(SESSION_COOKIE_NAME);
+  c.delete(SESSION_MARKER_COOKIE_NAME);
+  c.delete(SESSION_ACCESS_CACHE_COOKIE_NAME);
+  c.delete(SESSION_SIGNED_IN_COOKIE_NAME);
 }

@@ -29,12 +29,12 @@ export function FullAccessTreasurePreviewClient() {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(false);
   // 価格テスト（2026-11-22〜）のどちらの群の値札を見るか。
-  const [arm, setArm] = useState<"control" | "test" | "test899">("control");
+  const [arm, setArm] = useState<"control" | "test" | "test980" | "test299">("control");
   const [entry, setEntry] = useState<string>(ENTRIES[0][0]);
   // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から7つが飛び出す）、stack は従来。
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
-  // 並び終わったあとの動き（A/B）。auto は本番と同じく owner_token から決める（このページの owner_token は "preview" で固定）。
-  const [motion, setMotion] = useState<"on" | "off" | "auto">("on");
+  // 並び終わったあとの動き。off が本番（2026-11-28〜）。on は出し分けで試した動きで、見比べるためだけに残している。
+  const [motion, setMotion] = useState<"on" | "off">("off");
   // クーポンが出たあとの進み方（A/B）。auto は「受け取る」を待たずに値下げへ進む。ab は本番と同じく owner_token から決める。
   const [receive, setReceive] = useState<"tap" | "auto" | "ab">("auto");
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
@@ -61,14 +61,14 @@ export function FullAccessTreasurePreviewClient() {
         <p className="text-[12px] font-black tracking-[0.14em] text-[#9A6A24]">LOCAL PREVIEW</p>
         <h1 className="text-[22px] font-black text-[#2E2E5C]">完全版の宝箱クーポン演出</h1>
         <p className="text-[13px] text-[#66657B]">計測と決済は行いません。</p>
-        <div className="flex gap-2" role="group" aria-label="値札の額">
-          {([["control", "¥1,299 − ¥800 = ¥499"], ["test", "¥1,499 − ¥800 = ¥699"], ["test899", "¥1,699 − ¥800 = ¥899"]] as const).map(([value, label]) => (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="値札の額">
+          {([["control", "¥1,299 − ¥800 = ¥499"], ["test", "¥1,499 − ¥800 = ¥699"], ["test980", "¥1,980 − ¥1,000 = ¥980"], ["test299", "¥1,299 − ¥1,000 = ¥299"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
               aria-pressed={arm === value}
               onClick={() => setArm(value)}
-              className={`flex-1 rounded-full border-2 border-[#2E2E5C] px-3 py-2 text-[12px] font-black ${
+              className={`min-w-[45%] flex-1 rounded-full border-2 border-[#2E2E5C] px-3 py-2 text-[12px] font-black ${
                 arm === value ? "bg-[#2E2E5C] text-white" : "text-[#2E2E5C]"
               }`}
             >
@@ -91,8 +91,8 @@ export function FullAccessTreasurePreviewClient() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2" role="group" aria-label="並び終わったあとの動き（A/B）">
-          {([["on", "動きあり"], ["off", "動きなし"], ["auto", "A/Bの割り当て"]] as const).map(([value, label]) => (
+        <div className="flex gap-2" role="group" aria-label="並び終わったあとの動き（あり・なし）">
+          {([["off", "本番: 動きなし"], ["on", "動きあり"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -178,7 +178,7 @@ export function FullAccessTreasurePreviewClient() {
           ctaSource={entry}
           treasurePreviewArm={arm}
           treasurePreviewLayout={layout}
-          treasurePreviewMotion={motion === "auto" ? undefined : motion}
+          treasurePreviewMotion={motion}
           treasurePreviewReceive={receive === "ab" ? undefined : receive}
           onClose={() => setOpen(false)}
         />

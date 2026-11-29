@@ -3,9 +3,11 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 import {
-  FULL_ACCESS_PRICE_TEST_899_END_AT,
-  FULL_ACCESS_PRICE_TEST_899_START_AT,
-  FULL_ACCESS_PRICE_TEST_899_VERSION,
+  FULL_ACCESS_PRICE_TEST_980_END_AT,
+  FULL_ACCESS_PRICE_TEST_980_START_AT,
+  FULL_ACCESS_PRICE_TEST_980_VERSION,
+  FULL_ACCESS_PRICE_TEST_ABC_START_AT,
+  FULL_ACCESS_PRICE_TEST_ABC_VERSION,
   FULL_ACCESS_PRICE_TEST_END_AT,
   FULL_ACCESS_PRICE_TEST_PAUSE_END_AT,
   FULL_ACCESS_PRICE_TEST_PAUSE_START_AT,
@@ -13,6 +15,7 @@ import {
   FULL_ACCESS_PRICE_TEST_VERSION,
 } from "@/lib/access-products";
 import { fullAccessMarketForCountry, type JaFullAccessPriceArm } from "@/lib/full-access-pricing";
+import { hasPlatformRequestCountry, platformRequestCountry } from "@/lib/request-country";
 import { getSession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
 
@@ -20,13 +23,12 @@ export type FullAccessBuyer = { id: string; email: string | null; owner_token: s
 
 export function fullAccessMarketForRequest(request: NextRequest) {
   // ローカル開発だけ、DEV_IP_COUNTRY（例: JP）で接続元の国を指定できる。本番ビルドでは無視する。
+  const onPlatform = hasPlatformRequestCountry();
   const devCountry =
-    process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
+    process.env.NODE_ENV !== "production" && !onPlatform
       ? process.env.DEV_IP_COUNTRY?.trim().toUpperCase() || null
       : null;
-  return fullAccessMarketForCountry(
-    process.env.VERCEL === "1" ? request.headers.get("x-vercel-ip-country") : devCountry,
-  );
+  return fullAccessMarketForCountry(onPlatform ? platformRequestCountry(request) : devCountry);
 }
 
 export async function resolveFullAccessBuyer(
@@ -54,8 +56,11 @@ export type JaFullAccessPriceAssignment = {
   arm: JaFullAccessPriceArm;
   /** テストの対象者（開始後に診断した人）か。対象外の人は control と同じ¥499だが、集計では分ける。 */
   enrolled: boolean;
-  /** 対象者のとき、どのテストのどちらの群か（決済の記録用。control＝安い方、test＝高い方）。 */
-  test?: { version: string; arm: "control" | "test" };
+  /**
+   * 対象者のとき、どのテストのどの群か（決済の記録用）。2つの額のテストは control＝安い方、test＝高い方。
+   * 3つの額のテストは control＝¥699、test_980＝¥980、test_299＝¥299。
+   */
+  test?: { version: string; arm: "control" | "test" | "test_980" | "test_299" };
 };
 
 const NOT_ENROLLED: JaFullAccessPriceAssignment = { arm: "control", enrolled: false };
@@ -77,21 +82,30 @@ function priceTestEnabled() {
   return process.env.FULL_ACCESS_PRICE_TEST !== "off" && Date.now() < PRICE_TEST_END_MS;
 }
 
-// ===== 次の価格テスト（FULL_ACCESS_PRICE_TEST_899_VERSION。¥699 と ¥899） =====
-// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_899_START_AT で開始時刻を前倒しして両方の群を試せる。本番ビルドでは無視する。
-const devPriceTest899StartAt =
+// ===== 次の価格テスト（FULL_ACCESS_PRICE_TEST_980_VERSION。¥699 と ¥980） =====
+// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_980_START_AT で開始時刻を前倒しして両方の群を試せる。本番ビルドでは無視する。
+const devPriceTest980StartAt =
   process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
-    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_899_START_AT?.trim() || null
+    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_980_START_AT?.trim() || null
     : null;
-const PRICE_TEST_899_START_MS = Date.parse(devPriceTest899StartAt ?? FULL_ACCESS_PRICE_TEST_899_START_AT);
-const PRICE_TEST_899_END_MS = Date.parse(FULL_ACCESS_PRICE_TEST_899_END_AT);
+const PRICE_TEST_980_START_MS = Date.parse(devPriceTest980StartAt ?? FULL_ACCESS_PRICE_TEST_980_START_AT);
+const PRICE_TEST_980_END_MS = Date.parse(FULL_ACCESS_PRICE_TEST_980_END_AT);
 
 // 開始時刻から終了時刻のあいだだけ動く。環境変数で止められる。全員を¥499に戻しているあいだも動かさない。
-function priceTest899Enabled() {
+function priceTest980Enabled() {
   const now = Date.now();
-  return process.env.FULL_ACCESS_PRICE_TEST_899 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&
-    now >= PRICE_TEST_899_START_MS && now < PRICE_TEST_899_END_MS;
+  return process.env.FULL_ACCESS_PRICE_TEST_980 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&
+    now >= PRICE_TEST_980_START_MS && now < PRICE_TEST_980_END_MS;
 }
+
+// ===== 3つの額のテスト（FULL_ACCESS_PRICE_TEST_ABC_VERSION。¥699・¥980・¥299） =====
+// 上の ¥699 と ¥980 のテストの途中から、新しく診断する人を3等分する。終了時刻と止め方（FULL_ACCESS_PRICE_TEST_980=off）は共通。
+// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_ABC_START_AT で開始時刻を前倒しできる。本番ビルドでは無視する。
+const devPriceTestAbcStartAt =
+  process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
+    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_ABC_START_AT?.trim() || null
+    : null;
+const PRICE_TEST_ABC_START_MS = Date.parse(devPriceTestAbcStartAt ?? FULL_ACCESS_PRICE_TEST_ABC_START_AT);
 
 // テストの対象外の人・テストが止まっているときの額。終了時刻までは従来の¥499、終了時刻からは全員¥699。
 // ¥499に戻すときは、環境変数 FULL_ACCESS_JA_PRICE=499 を設定して再デプロイする。
@@ -103,14 +117,22 @@ export function jaFullAccessPriceAssignmentForUser(
   userId: string,
   diagnosisCompletedAt: string | null | undefined,
 ): JaFullAccessPriceAssignment {
-  if (priceTest899Enabled()) {
+  if (priceTest980Enabled()) {
     // 開始後に初めて診断した人だけが対象。開始前に診断した人は¥699のまま。
-    const completed899Ms = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
-    if (!Number.isFinite(completed899Ms) || completed899Ms < PRICE_TEST_899_START_MS) return standardAssignment();
-    const digest899 = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_899_VERSION}:${userId}`).digest();
-    return digest899[0] % 2 === 0
-      ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_899_VERSION, arm: "control" } }
-      : { arm: "test899", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_899_VERSION, arm: "test" } };
+    const completed980Ms = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
+    if (!Number.isFinite(completed980Ms) || completed980Ms < PRICE_TEST_980_START_MS) return standardAssignment();
+    // 3つの額のテストの開始後に初めて診断した人は、3等分する。それより前の人は下の半々のまま。
+    if (process.env.FULL_ACCESS_PRICE_TEST_ABC !== "off" && completed980Ms >= PRICE_TEST_ABC_START_MS) {
+      const bucket = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_ABC_VERSION}:${userId}`).digest().readUInt32BE(0) % 3;
+      if (bucket === 0) return { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_ABC_VERSION, arm: "control" } };
+      return bucket === 1
+        ? { arm: "test980", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_ABC_VERSION, arm: "test_980" } }
+        : { arm: "test299", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_ABC_VERSION, arm: "test_299" } };
+    }
+    const digest980 = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_980_VERSION}:${userId}`).digest();
+    return digest980[0] % 2 === 0
+      ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_980_VERSION, arm: "control" } }
+      : { arm: "test980", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_980_VERSION, arm: "test" } };
   }
   if (!priceTestEnabled() || !diagnosisCompletedAt) return standardAssignment();
   const completedMs = Date.parse(diagnosisCompletedAt);
@@ -126,7 +148,7 @@ export function jaFullAccessPriceAssignmentForUser(
 export async function resolveJaFullAccessPriceAssignment(
   buyer: Pick<FullAccessBuyer, "id"> | null,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest899Enabled()) || !buyer) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled()) || !buyer) return standardAssignment();
   const { data, error } = await supabaseAdmin
     .from("users")
     .select("id, diagnosis_completed_at")
@@ -146,7 +168,7 @@ export async function resolveJaFullAccessPriceAssignmentForRequest(
   request: NextRequest,
   ownerToken: string,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest899Enabled())) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled())) return standardAssignment();
   if (ownerToken) {
     const { data, error } = await supabaseAdmin
       .from("users")

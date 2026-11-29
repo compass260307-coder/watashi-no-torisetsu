@@ -13,6 +13,7 @@ import { useNavigationCopy, useNavigationText } from "@/i18n/ui/use-navigation-c
 
 import { DeferredLoginModal as LoginModal, DeferredPaywallOverlay as PaywallOverlay } from "@/components/DeferredOverlays";
 import { AccessibilityStyleDialog, AccessibilityStyleIcon } from "@/components/AccessibilityStyleDialog";
+import { LogoutDialog } from "@/components/login/LogoutDialog";
 import { BrandMark } from "@/components/BrandMark";
 import { TakoLockPopover } from "@/components/TakoLockPopover";
 import { preloadPaywall } from "@/lib/paywall-loader";
@@ -20,6 +21,7 @@ import { accessPaywallVersionForLocale } from "@/lib/access-products";
 import { localeSwitchPath, type SiteLocale } from "@/lib/locale-switch";
 import { loginNotice } from "@/lib/login-recovery";
 import { resetLocalData } from "@/lib/reset-data";
+import { SESSION_SIGNED_IN_COOKIE_NAME } from "@/lib/session-constants";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import { useAishoNavigationAccess } from "@/lib/use-aisho-navigation-access";
@@ -74,6 +76,10 @@ export default function TopHeader({
   const languageTitleId = useId();
   const [loginOpen, setLoginOpen] = useState(false);
   const [loginMessage, setLoginMessage] = useState<string | undefined>();
+  // メールアドレスで確認済みのログインをした端末か (wn_signed_in マーカー)。
+  // true のときは「ログイン」の場所に「ログアウト」を出す。
+  const [signedIn, setSignedIn] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   // データリセットは誤操作防止のためドロワー内で確認ステップを挟む。
   const [confirmReset, setConfirmReset] = useState(false);
   const pathname = usePathname() ?? content.homeHref;
@@ -119,6 +125,11 @@ export default function TopHeader({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOwnerToken(token);
     setHasToken(Boolean(token));
+    setSignedIn(
+      document.cookie
+        .split("; ")
+        .some((entry) => entry === `${SESSION_SIGNED_IN_COOKIE_NAME}=1`),
+    );
     setCurrentSearch(window.location.search);
     const url = new URL(window.location.href);
     if (url.searchParams.get("login") === "1") {
@@ -293,15 +304,15 @@ export default function TopHeader({
                 </span>
               </span>
             ) : n.login ? (
-              // ログインは遷移せずモーダルを開く
+              // ログインは遷移せずモーダルを開く。ログイン済みの端末では「ログアウト」に替える
               <button
                 key={n.href}
                 type="button"
-                onClick={() => setLoginOpen(true)}
+                onClick={() => (signedIn ? setLogoutOpen(true) : setLoginOpen(true))}
                 className={navLinkClass}
                 style={{ color: NAVY }}
               >
-                {n.label}
+                {signedIn ? content.logout.label : n.label}
               </button>
             ) : n.tako && !hasToken ? (
               // 未診断時はロック表示: 遷移せずポップオーバーで解放条件を伝える
@@ -479,12 +490,13 @@ export default function TopHeader({
                   tabIndex={open ? 0 : -1}
                   onClick={() => {
                     setOpen(false);
-                    setLoginOpen(true);
+                    if (signedIn) setLogoutOpen(true);
+                    else setLoginOpen(true);
                   }}
                   className="w-full py-3.5 text-left text-[19px] font-bold transition-colors hover:text-[#5B5BEF]"
                   style={{ color: NAVY }}
                 >
-                  {n.label}
+                  {signedIn ? content.logout.label : n.label}
                 </button>
               ) : n.tako && !hasToken ? (
                 // 未診断時はロック表示。ドロワーを閉じてからポップオーバーを出すと、
@@ -666,6 +678,16 @@ export default function TopHeader({
         <AccessibilityStyleDialog
           copy={content.accessibility}
           onClose={closeA11y}
+          style={fontStyle}
+        />
+      ) : null}
+
+      {/* ログアウトの確認モーダル (開いている間だけ描画)。 */}
+      {logoutOpen ? (
+        <LogoutDialog
+          copy={content.logout}
+          homePath={isKo ? "/ko" : isEn ? "/en" : isId ? "/id" : "/"}
+          onClose={() => setLogoutOpen(false)}
           style={fontStyle}
         />
       ) : null}

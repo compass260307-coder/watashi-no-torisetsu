@@ -25,7 +25,7 @@ import { jaFullAccessOfferForQuote, type JaFullAccessPriceArm } from "@/lib/full
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
 import { FullAccessTreasure } from "./FullAccessTreasure";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
-import { fullAccessTreasureMotionFor, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
+import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { fullAccessTreasureReceiveFor, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { preloadTreasureScene } from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { PAYWALL_OPEN_EVENT } from "@/lib/scroll-to-paywall";
@@ -91,22 +91,16 @@ export function PaywallOverlay({
   treasurePreviewArm?: JaFullAccessPriceArm;
   /** ローカルのプレビュー専用: 宝箱の特典の見せ方を指定する（未指定なら本番と同じ spill）。 */
   treasurePreviewLayout?: FullAccessTreasureLayout;
-  /** ローカルのプレビュー専用: 並び終わったあとの動きを指定する（未指定なら本番と同じく owner_token で決まる）。 */
+  /** ローカルのプレビュー専用: 並び終わったあとの動きを指定する（未指定なら本番と同じ off）。 */
   treasurePreviewMotion?: FullAccessTreasureMotion;
   /** ローカルのプレビュー専用: クーポンが出たあとの進み方を指定する（未指定なら本番と同じく owner_token で決まる）。 */
   treasurePreviewReceive?: FullAccessTreasureReceive;
 }) {
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
-  // 並び終わったあとの動きと、クーポンが出たあとの進み方（どちらも A/B）。
-  // owner_token から決まるまでの一瞬は、暗い背景だけを出す。
-  const assignedMotion = useFullAccessTreasureMotion(cardProps.ownerToken);
-  const treasureMotion = treasurePreviewMotion ?? assignedMotion;
+  // クーポンが出たあとの進み方（A/B）。owner_token から決まるまでの一瞬は、暗い背景だけを出す。
   const assignedReceive = useFullAccessTreasureReceive(cardProps.ownerToken);
   const treasureReceive = treasurePreviewReceive ?? assignedReceive;
-  if (
-    presentation.mode === "pending" ||
-    (presentation.mode === "treasure" && (treasureMotion === null || treasureReceive === null))
-  ) {
+  if (presentation.mode === "pending" || (presentation.mode === "treasure" && treasureReceive === null)) {
     return createPortal(
       <div
         aria-hidden="true"
@@ -127,7 +121,7 @@ export function PaywallOverlay({
         previewMode={cardProps.previewMode}
         previewArm={treasurePreviewArm}
         layout={treasurePreviewLayout ?? FULL_ACCESS_TREASURE_LAYOUT}
-        motion={treasureMotion ?? "on"}
+        motion={treasurePreviewMotion ?? FULL_ACCESS_TREASURE_MOTION}
         receive={treasureReceive ?? "tap"}
         friendName={friendName}
         startOpening={treasureStartOpening}
@@ -144,21 +138,6 @@ export function PaywallOverlay({
       onClose={onClose}
     />
   );
-}
-
-/** 宝箱で7つが並び終わったあとの動き（A/B の群）。owner_token から計算し終えるまでは null。 */
-function useFullAccessTreasureMotion(ownerToken: string | undefined): FullAccessTreasureMotion | null {
-  const [motion, setMotion] = useState<FullAccessTreasureMotion | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void fullAccessTreasureMotionFor(ownerToken).then((value) => {
-      if (!cancelled) setMotion(value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [ownerToken]);
-  return motion;
 }
 
 /** 宝箱でクーポンが出たあとの進み方（A/B の群）。owner_token から計算し終えるまでは null。 */

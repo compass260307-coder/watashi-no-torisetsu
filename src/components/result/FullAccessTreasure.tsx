@@ -12,10 +12,7 @@ import {
   type JaFullAccessPriceArm,
 } from "@/lib/full-access-pricing";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
-import {
-  FULL_ACCESS_TREASURE_MOTION_TEST_VERSION,
-  type FullAccessTreasureMotion,
-} from "@/lib/full-access-treasure-motion";
+import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import {
   FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
   type FullAccessTreasureReceive,
@@ -196,11 +193,15 @@ function fullAccessOffer(
   receive: FullAccessTreasureReceive,
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
+  couponJpy: number,
 ): TreasureOffer {
   return {
     dialogLabel: "Aliceからのプレゼント",
     lead: ["診断してくれた", "あなたへのプレゼント"],
-    couponSrc: "/result-upgrade/coupon-full-access-800.webp",
+    // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980の群だけ。
+    couponSrc: couponJpy === 1000
+      ? "/result-upgrade/coupon-full-access-1000.webp"
+      : "/result-upgrade/coupon-full-access-800.webp",
     couponLabel: (couponJpy) => `リリース記念 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン（完全版に使えます）`,
     offerSummary: (priceJpy, count) =>
       `クーポンを使うと、完全版が ${priceJpy.toLocaleString("ja-JP")}円。次の${count}つがすべて解放されます。`,
@@ -233,7 +234,7 @@ type Props = {
   previewArm?: JaFullAccessPriceArm;
   /** 特典の見せ方（lib/full-access-treasure-layout.ts）。未指定は本番と同じ spill。stack は確認ページ用。 */
   layout?: FullAccessTreasureLayout;
-  /** 7つが並び終わったあとの動き（A/B の群。lib/full-access-treasure-motion.ts）。未指定は on。 */
+  /** 7つが並び終わったあとの動き（lib/full-access-treasure-motion.ts）。未指定は本番と同じ off。on は確認ページ用。 */
   motion?: FullAccessTreasureMotion;
   /** クーポンが出たあとの進み方（A/B の群。lib/full-access-treasure-receive.ts）。未指定は tap（「受け取る」を押す）。 */
   receive?: FullAccessTreasureReceive;
@@ -258,7 +259,7 @@ export function FullAccessTreasure({
   previewMode = false,
   previewArm = "control",
   layout = FULL_ACCESS_TREASURE_LAYOUT,
-  motion = "on",
+  motion = FULL_ACCESS_TREASURE_MOTION,
   receive = "tap",
   friendName,
   startOpening = false,
@@ -272,7 +273,7 @@ export function FullAccessTreasure({
   // 同じタブで受け取り済みなら、宝箱を開け直させずに値札と特典から見せる。
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
     (fullAccessCouponReceived() ? "offer" : startOpening ? "opening" : "chest"));
-  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName));
+  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount));
   const shownAt = useRef<number | null>(null);
   const offerShownAt = useRef<number | null>(null);
   const stage = useRef<TreasureStage>(startAt === "offer" ? "offer" : "chest");
@@ -306,7 +307,6 @@ export function FullAccessTreasure({
         source: normalizePaywallSource(ctaSource),
         treasure_layout: layout,
         treasure_motion: motion,
-        treasure_motion_test: FULL_ACCESS_TREASURE_MOTION_TEST_VERSION,
         treasure_receive: receive,
         treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         step,
@@ -355,7 +355,6 @@ export function FullAccessTreasure({
         presentation: startAt === "offer" ? "treasure_offer" : "treasure",
         treasure_layout: layout,
         treasure_motion: motion,
-        treasure_motion_test: FULL_ACCESS_TREASURE_MOTION_TEST_VERSION,
         treasure_receive: receive,
         treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         displayed_price_minor: priceOffer.saleAmount,

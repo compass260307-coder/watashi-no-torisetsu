@@ -1,4 +1,4 @@
-// 完全版の宝箱で、クーポンが出たあとの進み方の出し分け（A/B。2026-11-28〜）。
+// 完全版の宝箱で、クーポンが出たあとの進み方の出し分け（A/B。2026-11-29〜）。
 //
 // 背景: 宝箱を開けたあと「受け取る」を押さずに終わり、値段を見ないまま離れる人が少なくない
 //   （ページ末尾の宝箱の小窓から入った人で特に多い）。
@@ -10,7 +10,7 @@
 //   宝箱を開けるまで・値札と特典の画面は、どちらも同じ。
 //
 // 群 = sha256(`${VERSION}:${ownerToken}`) の先頭バイトが奇数なら auto、偶数なら tap。
-//   本人を特定できないとき・計算できないときは tap。並び終わったあとの動き（full-access-treasure-motion.ts）や
+//   本人を特定できないとき・計算できないときは tap。価格テスト（full-access-pricing.ts）や
 //   ページ末尾の宝箱の小窓（full-access-promo-chest-test.ts）とは別の文字列で分けるので、互いに独立に半々になる。
 // 計測: 新しいイベント名は足さない。宝箱の paywall_viewed と paywall_plan_viewed（placement: "treasure"）の
 //   metadata に treasure_receive / treasure_receive_test を付ける。
