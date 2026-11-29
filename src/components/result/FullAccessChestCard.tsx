@@ -11,13 +11,17 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fullAccessCouponReceived, subscribeFullAccessCouponReceived } from "@/components/result/FullAccessTreasure";
+import { ROOM_WIDE_SIZES, ROOM_WIDE_SRC } from "@/components/result-upgrade/ResultUpgradeTreasure";
 import styles from "./FullAccessChestCard.module.css";
 
 const ROOM_SRC = "/result-upgrade/treasure-room.webp";
 const CHEST_CLOSED_SRC = "/result-upgrade/treasure-closed.webp";
 const CHEST_OPEN_SRC = "/result-upgrade/treasure-open.webp";
 const ALICE_SRC = "/result-upgrade/alice-cheer.webp";
-// カードの幅は最大460px。宝箱はその54%、Aliceは27%。
+// スマホ・タブレット縦: カードの幅は最大460px。宝箱はその54%、Aliceは27%。
+// PC幅（768px以上の横長の画面）: カードは本文と同じ横長（最大1080px・高さ480px）。舞台は中央に幅約430pxで置き、
+//   左右には全画面の演出と同じ「左右に広がる書斎」の絵を敷く。カードは全画面の演出の一部を切り取った形になり、
+//   押すとそのまま全画面へ広がる。
 const ROOM_SIZES = "(max-width: 492px) 100vw, 460px";
 const CHEST_SIZES = "(max-width: 492px) 54vw, 250px";
 const ALICE_SIZES = "(max-width: 492px) 27vw, 125px";
@@ -52,7 +56,13 @@ export function FullAccessChestCard({ onOpen }: { onOpen: () => void }) {
     <button ref={cardRef} type="button" className={styles.card} onClick={onOpen}>
       {/* data-treasure-origin: 演出がこの舞台の位置・大きさから全画面へ広がる（ResultUpgradeTreasure）。 */}
       <span className={styles.scene} data-treasure-origin="" aria-hidden="true">
-        <Image src={ROOM_SRC} alt="" fill sizes={ROOM_SIZES} className={styles.room} />
+        {/* PC幅だけ: 左右に広がる書斎（CSS で出し分け。スマホでは出さず、読み込まない）。 */}
+        <span className={styles.roomWide}>
+          <Image src={ROOM_WIDE_SRC} alt="" fill sizes={ROOM_WIDE_SIZES} className={styles.room} />
+        </span>
+        <span className={styles.roomPortrait}>
+          <Image src={ROOM_SRC} alt="" fill sizes={ROOM_SIZES} className={styles.room} />
+        </span>
         <span className={styles.shade} />
         <span className={styles.stage}>
           <span className={`${styles.glow} ${received ? styles.glowOn : ""}`} />

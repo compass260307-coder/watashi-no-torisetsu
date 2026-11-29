@@ -47,6 +47,10 @@ const CHEST_CLOSED_SRC = "/result-upgrade/treasure-closed.webp";
 const CHEST_OPEN_SRC = "/result-upgrade/treasure-open.webp";
 const ALICE_SRC = "/result-upgrade/alice-cheer.webp";
 const ROOM_SRC = "/result-upgrade/treasure-room.webp";
+// 横長の画面（PC・タブレット横）で使う、同じ書斎を左右に広げた絵（2399x1599）。中央の900px幅は ROOM_SRC と同じ絵・同じ位置。
+export const ROOM_WIDE_SRC = "/result-upgrade/treasure-room-wide.webp";
+/** 横長の書斎を使う画面の条件（CSS の @media と同じ）。 */
+export const ROOM_WIDE_MEDIA = "(min-aspect-ratio: 7 / 10)";
 const HEART_SRC = "/decorations/heart-pink.webp";
 const FLOWER_SRC = "/decorations/flower-yellow.webp";
 // クーポン券は文字ごと刺しゅうで描いた絵（「完全版購入者さま限定」「¥499 OFF」「結果アップグレードに使えます」）。
@@ -160,6 +164,8 @@ const DENSE = "(min-resolution: 2.5dppx)";
 const ROOM_SIZES = `${DENSE} 32vh, 57vh`;
 // 横長の画面の左右に敷く、ぼかした背景。ぼかすので小さな絵で足りる。
 const ROOM_BLUR_SIZES = "256px";
+// 横長の書斎は、画面の高さの約1.5倍の幅になる。ページ末尾の宝箱の小窓（PC幅）も同じ指定で同じ絵を取り、2回読み込まない。
+export const ROOM_WIDE_SIZES = `${DENSE} 85vh, 150vh`;
 const CHEST_SIZES = `${DENSE} 21vh, 31vh`;
 const ALICE_SIZES = "(max-width: 520px) 28vw, 140px";
 const PRICE_TAG_SIZES = `${DENSE} and (max-width: 520px) 59vw, (max-width: 520px) 88vw, 360px`;
@@ -201,7 +207,11 @@ function warmRawImage(src: string) {
  * 押してから読み込むと、宝箱が落ちてくる動きの間に絵が出ない。
  */
 export function preloadTreasureScene() {
-  warmImage(ROOM_SRC, ROOM_SIZES);
+  if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
+    warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
+  } else {
+    warmImage(ROOM_SRC, ROOM_SIZES);
+  }
   warmImage(CHEST_CLOSED_SRC, CHEST_SIZES);
   warmImage(ALICE_SRC, ALICE_SIZES);
 }
@@ -621,6 +631,10 @@ export function ResultUpgradeTreasure({
         <Image src={ROOM_SRC} alt="" fill sizes={ROOM_BLUR_SIZES} />
       </div>
       <div ref={sceneRef} className={styles.scene}>
+      {/* 横長の画面だけ: 舞台の左右に広がる書斎（CSS で出し分け。縦長の画面では出さず、読み込まない）。 */}
+      <div className={styles.backdropWide} aria-hidden="true">
+        <Image src={ROOM_WIDE_SRC} alt="" fill sizes={ROOM_WIDE_SIZES} />
+      </div>
       <div className={styles.backdrop} aria-hidden="true">
         <Image src={ROOM_SRC} alt="" fill priority sizes={ROOM_SIZES} />
       </div>

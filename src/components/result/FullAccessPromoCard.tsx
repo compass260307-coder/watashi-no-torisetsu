@@ -629,10 +629,11 @@ export function FullAccessPromoCard({
 
   // 自己診断結果ページの末尾の chest 群: 説明のカードの代わりに宝箱そのものを置き、押すとそのまま開く (2026-11-27)。
   // 7つの特典の説明は宝箱の中に任せる。card 群と友達診断ページの末尾は従来のカードのまま。
+  // PC幅（md 以上）では本文と同じ最大1080pxの横長にする（FullAccessChestCard.module.css）。
   if (chestArm === "chest") {
     return (
       <section aria-label={uiText("診断してくれたあなたへのプレゼント")} className="px-4 pt-6 pb-10 md:px-8">
-        <div id={anchorId} ref={cardRef} className="mx-auto w-full max-w-[460px] scroll-mt-[80px]">
+        <div id={anchorId} ref={cardRef} className="mx-auto w-full max-w-[460px] scroll-mt-[80px] md:max-w-[1080px]">
           <FullAccessChestCard
             onOpen={() => scrollToPaywall("promo_chest", anchorId, { opening: true, entry: "promo_chest" })}
           />
