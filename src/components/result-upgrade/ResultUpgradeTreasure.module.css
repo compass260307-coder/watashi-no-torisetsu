@@ -2292,6 +2292,17 @@
   transition: opacity 0.5s ease 0.1s;
 }
 
+/* 画面が舞台より少しだけ横に広いスマホ（Googleアプリなど上下にバーが出るアプリ内ブラウザ）では、
+   背景の絵は画面の幅まで広げているので、暗幕も画面の幅まで広げる（舞台の幅のままだと、左右に明るい帯が残る）。
+   縦長のスマホでは舞台のほうが広いので max() で舞台の幅のまま。横長の画面は末尾の指定で上書きする。 */
+.spillScrim,
+.spillShadeTop {
+  left: 50%;
+  right: auto;
+  width: max(100%, 100vw);
+  transform: translateX(-50%);
+}
+
 .spillScrimOn {
   opacity: 1;
 }
