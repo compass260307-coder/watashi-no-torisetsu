@@ -36,6 +36,15 @@ npx opennextjs-cloudflare deploy
 - 本番 (`env.production`) の配置と、ドメインの向き先の切り替えは、本人の明示承認が要る (`AGENTS.md`)。切り替えと戻し方の手順は [`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md)。
 - `routes` (または custom domain) を付けて配置すると、workers.dev の URL は既定で無効になる。使い続けるときは `workers_dev: true` を明示する。
 
+## main からの自動反映
+
+`.github/workflows/cloudflare-deploy.yml` が、main への push のたびに本番用の Worker (`env.production`) をビルドして配置する。GitHub の Variables の `CF_DEPLOY_ENABLED` が `true` のときだけ動く。
+
+- 配置に使う Cloudflare の API トークンは、GitHub の Secrets の `CLOUDFLARE_API_TOKEN`。
+- ビルドに埋め込む公開値 (`NEXT_PUBLIC_` で始まるもの) は、Variables の `CF_PUBLIC_ENV` に `KEY=VALUE` 形式で並べる。値を足す・変えるときはここも更新する。秘密の値は入れない。
+- 実行時の秘密の値は Cloudflare 側の secret にあり、このワークフローでは扱わない (`--keep-vars` で、配置のたびに消えないようにしている)。
+- Vercel と違い、プルリクエストごとの確認用の環境は作らない。
+
 ## 定期実行
 
 `vercel.json` の `crons` と同じ3本を、`wrangler.jsonc` の `env.production.triggers.crons` (UTC) と `cloudflare/worker.mjs` の `CRON_PATHS` で対にして管理する。時刻や入口を変えるときは、3か所をそろえて直す。確認用の環境では定期実行を動かさない。

@@ -1,0 +1,85 @@
+name: cloudflare-deploy
+
+# main に入った変更を、Cloudflare Workers の本番用 Worker に配置する。
+# 仕組みは docs/CLOUDFLARE_WORKERS.md、切り替えの手順は docs/CLOUDFLARE_CUTOVER.md。
+#
+# 必要な設定 (GitHub の Settings > Secrets and variables > Actions):
+#   Secrets:   CLOUDFLARE_API_TOKEN       Workers を配置できる Cloudflare の API トークン
+#   Variables: CF_DEPLOY_ENABLED          "true" のときだけ動く (準備が整うまで止めておくため)
+#              CLOUDFLARE_ACCOUNT_ID      Cloudflare のアカウント ID
+#              CF_SITE_URL                NEXT_PUBLIC_SITE_URL として埋め込む URL
+#              CF_NOINDEX                 "1" のとき全ページに noindex を付ける (切り替え前だけ)
+#              CF_PUBLIC_ENV              ビルドに埋め込む公開値。NEXT_PUBLIC_ で始まる行を
+#                                         KEY=VALUE 形式で並べたもの (秘密の値は入れない)
+# 実行時の秘密の値は Cloudflare 側の secret に登録してあり、ここでは扱わない。
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "README.md"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "HANDOFF.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同時に2つ配置しない。待っている間に新しい push が来たら、古い待ちは捨てて最新だけを配置する。
+concurrency:
+  group: cloudflare-deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.CF_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Write public build values
+        env:
+          CF_PUBLIC_ENV: ${{ vars.CF_PUBLIC_ENV }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # NEXT_PUBLIC_ で始まる行だけを通す (それ以外が紛れ込んでも埋め込まない)。
+          printf '%s\n' "$CF_PUBLIC_ENV" | grep -E '^NEXT_PUBLIC_[A-Z0-9_]+=' > "$RUNNER_TEMP/cf-build.env"
+          # ビルド中にサーバー側のモジュールを読み込めるようにするための仮の値 (実物ではない)。
+          echo 'SUPABASE_SERVICE_ROLE_KEY=build-time-placeholder-not-a-real-key' >> "$RUNNER_TEMP/cf-build.env"
+          echo "public build values: $(grep -c '^NEXT_PUBLIC_' "$RUNNER_TEMP/cf-build.env")"
+
+      - name: Build for Cloudflare
+        env:
+          CF_SITE_URL: ${{ vars.CF_SITE_URL }}
+          CF_NOINDEX: ${{ vars.CF_NOINDEX }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_SITE_URL"
+          args=("--env-file=$RUNNER_TEMP/cf-build.env" "--site-url=$CF_SITE_URL")
+          if [ "$CF_NOINDEX" = "1" ]; then args+=("--noindex"); fi
+          npm run cf:build -- "${args[@]}"
+
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx opennextjs-cloudflare deploy --env production -- --keep-vars
+
+      - name: Remove build values
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cf-build.env"
