@@ -17,8 +17,11 @@ const ROOM_SRC = "/result-upgrade/treasure-room.webp";
 const CHEST_CLOSED_SRC = "/result-upgrade/treasure-closed.webp";
 const CHEST_OPEN_SRC = "/result-upgrade/treasure-open.webp";
 const ALICE_SRC = "/result-upgrade/alice-cheer.webp";
-// カードの幅は最大460px。宝箱はその54%、Aliceは27%。
+// スマホ・タブレット縦: カードの幅は最大460px。宝箱はその54%、Aliceは27%。
+// PC幅（768px以上）: カードは本文と同じ横長（最大1080px・高さ480px）。舞台は中央に幅約430pxで置き、
+//   左右には同じ絵をぼかして敷く（全画面の演出のPCでの見え方と同じ）。
 const ROOM_SIZES = "(max-width: 492px) 100vw, 460px";
+const ROOM_BLUR_SIZES = "(min-width: 768px) 540px, 1px";
 const CHEST_SIZES = "(max-width: 492px) 54vw, 250px";
 const ALICE_SIZES = "(max-width: 492px) 27vw, 125px";
 
@@ -50,6 +53,10 @@ export function FullAccessChestCard({ onOpen }: { onOpen: () => void }) {
   const lively = arrived && !received;
   return (
     <button ref={cardRef} type="button" className={styles.card} onClick={onOpen}>
+      {/* PC幅だけ: 舞台の左右に、同じ絵をぼかして敷く。スマホでは出さない（読み込まない）。 */}
+      <span className={styles.roomBlur} aria-hidden="true">
+        <Image src={ROOM_SRC} alt="" fill sizes={ROOM_BLUR_SIZES} />
+      </span>
       {/* data-treasure-origin: 演出がこの舞台の位置・大きさから全画面へ広がる（ResultUpgradeTreasure）。 */}
       <span className={styles.scene} data-treasure-origin="" aria-hidden="true">
         <Image src={ROOM_SRC} alt="" fill sizes={ROOM_SIZES} className={styles.room} />
