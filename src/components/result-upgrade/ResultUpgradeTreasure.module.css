@@ -103,6 +103,12 @@
   }
 }
 
+/* 横長の書斎（横長の画面だけ）。舞台の子として置くので、ページの小窓から広がるときも舞台と一緒に動く。
+   絵の中央の900px幅が舞台とぴったり重なる（幅 = 舞台の 2399/900 倍、中央寄せ）。 */
+.backdropWide {
+  display: none;
+}
+
 /* 開いた瞬間から回る、温かい光の筋（控えめ）。 */
 .rays {
   position: absolute;
@@ -2357,5 +2363,54 @@
   .spillScrim {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* 横長の画面（タブレット横・PC）: 縦長の書斎と左右のぼかしの代わりに、左右に広がる書斎を敷く。
+   舞台そのもの（宝箱・Alice・文字・値札・ボタンの位置と大きさ）は変えない。
+   画面が絵より横長（約3:2より横長）のときだけ、絵の外側に従来のぼかしが見える。その境目は絵の端をぼかしてなじませる。
+   背景を暗くする層（陰・光・特典が並んだあとの暗幕）も、舞台の幅ではなく画面の幅に広げる。
+   それぞれの元の指定より後ろに置く必要があるので、ファイルの末尾に置いている。 */
+@media (min-aspect-ratio: 7 / 10) {
+  .backdrop {
+    display: none;
+  }
+
+  .backdropWide {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: block;
+    width: calc(100% * 2399 / 900);
+    height: 100%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+
+  .backdropWide img {
+    object-fit: cover;
+  }
+
+  .backdropShade,
+  .flash,
+  .spillScrim,
+  .spillShadeTop {
+    left: 50%;
+    right: auto;
+    width: max(calc(100% * 2399 / 900), 100vw);
+    transform: translateX(-50%);
+  }
+
+  /* 画面が広くなったぶん、周りの陰は横に広く・中央の明るい範囲は舞台のまわりに保つ。 */
+  .backdropShade {
+    background:
+      radial-gradient(40% 50% at 50% 62%, rgba(13, 26, 51, 0) 0%, rgba(13, 26, 51, 0.25) 62%, rgba(8, 15, 32, 0.7) 100%),
+      linear-gradient(180deg, rgba(8, 15, 32, 0.6) 0%, rgba(8, 15, 32, 0) 26%);
+  }
+
+  .flash {
+    background: radial-gradient(circle at 50% 58%, #fffaf0 0%, rgba(255, 236, 190, 0.8) 9%, rgba(255, 214, 140, 0) 24%);
   }
 }

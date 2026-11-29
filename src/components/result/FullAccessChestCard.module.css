@@ -247,15 +247,22 @@
   50% { transform: translate(-50%, -4px); }
 }
 
-/* PC幅だけ使う、舞台の左右のぼかした絵。 */
-.roomBlur {
+/* 縦長の書斎（スマホ）と、左右に広がる書斎（PC幅）。 */
+.roomPortrait {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.roomWide {
   display: none;
 }
 
-/* PC幅: 本文と同じ横長のカードにする。舞台（宝箱・Alice・文字の位置）はスマホと同じ比率のまま中央に置き、
-   左右には同じ絵をぼかして敷く。押したあとの全画面の演出も、PCでは中央の舞台＋左右のぼかしなので、
-   そのまま広がってつながる。高さは固定（舞台の幅は 高さ × 900/1007）。 */
-@media (min-width: 768px) {
+/* PC幅（横長の画面）: 本文と同じ横長のカードにする。舞台（宝箱・Alice・文字の位置）はスマホと同じ比率のまま中央に置き、
+   左右には全画面の演出と同じ「左右に広がる書斎」を敷く。書斎は舞台の子なので、押すと舞台ごと全画面へ広がって、
+   全画面の演出（PCでは同じ横長の書斎）にそのままつながる。高さは固定（舞台の幅は 高さ × 900/1007）。
+   条件は演出側（ResultUpgradeTreasure.module.css の min-aspect-ratio: 7 / 10）とそろえる。 */
+@media (min-width: 768px) and (min-aspect-ratio: 7 / 10) {
   .card {
     --chest-card-h: 480px;
     aspect-ratio: auto;
@@ -266,31 +273,34 @@
     transform: scale(0.995);
   }
 
-  .roomBlur {
-    position: absolute;
-    inset: -8%;
-    display: block;
-    filter: blur(22px) brightness(0.55);
-    pointer-events: none;
-  }
-
-  .roomBlur img {
-    object-fit: cover;
-  }
-
-  /* 舞台の絵の左右の端を、ぼかした絵へなじませる（境目の縦の線を消す）。宝箱・Aliceは消さない。 */
-  .room,
-  .shade {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-  }
-
   .scene {
     left: calc(50% - var(--chest-card-h) * 450 / 1007);
     width: calc(var(--chest-card-h) * 900 / 1007);
   }
 
-  /* 文字とヒントは舞台の幅の中に収める（スマホと同じ見え方）。 */
+  .roomPortrait {
+    display: none;
+  }
+
+  /* 絵の中央の900px幅が舞台とぴったり重なる。 */
+  .roomWide,
+  .shade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    display: block;
+    width: calc(100% * 2399 / 900);
+    transform: translateX(-50%);
+  }
+
+  .shade {
+    background:
+      radial-gradient(40% 50% at 50% 62%, rgba(13, 26, 51, 0) 0%, rgba(13, 26, 51, 0.25) 62%, rgba(8, 15, 32, 0.7) 100%),
+      linear-gradient(180deg, rgba(8, 15, 32, 0.75) 27%, rgba(8, 15, 32, 0) 48%);
+  }
+
+  /* 文字は舞台の幅の中に収める（スマホと同じ見え方）。 */
   .heading {
     left: calc(50% - var(--chest-card-h) * 450 / 1007);
     right: auto;
