@@ -26,6 +26,15 @@ import {
   type NumbersPayload,
   type NumbersAiCostsDaily,
 } from "@/lib/internal-numbers";
+import {
+  FRIEND_RATE_TARGET,
+  FRIEND_SOURCES_EARLIEST_DAY,
+  FRIEND_SOURCE_GROUPS,
+  longestFriendRateRun,
+  sumFriendSources,
+  type FriendSourceCount,
+  type FriendSourcesPayload,
+} from "@/lib/internal-numbers-friend-sources";
 
 import {
   NUMBERS_GUTTER,
@@ -91,6 +100,25 @@ async function fetchBlock(day: string): Promise<NumbersDayBlock> {
   const body = (await response.json()) as { block: NumbersDayBlock | null };
   if (!body.block) throw new Error("block empty");
   return body.block;
+}
+
+/** 流入別の友達診断率 (日別)。DB の関数がまだ無いときは "not_installed"。 */
+async function fetchFriendSources(
+  from: string,
+  to: string,
+): Promise<FriendSourcesPayload | "not_installed"> {
+  const response = await fetch(
+    `/api/internal/numbers/daily/friend-sources?from=${from}&to=${to}`,
+    { cache: "no-store", credentials: "same-origin" },
+  );
+  if (response.status === 503) {
+    const body = (await response.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    if (body?.error === "friend_sources_not_installed") return "not_installed";
+  }
+  if (!response.ok) throw new Error(`friend sources ${response.status}`);
+  return (await response.json()) as FriendSourcesPayload;
 }
 
 /* ------------------------------------------------------------ グラフの指標 */
@@ -459,6 +487,10 @@ export function NumbersDaily() {
               filling={filling}
               failed={failed}
               todayLoaded={todayPayload !== null}
+            />
+            <FriendSourcesTable
+              days={data.days.map((entry) => entry.day)}
+              today={data.today}
             />
             <AdAccountsTable
               data={data.ad_accounts ?? null}
@@ -1252,6 +1284,182 @@ function DailyTable({
           </p>
         )}
       </div>
+    </Section>
+  );
+}
+
+/* ------------------------------------------- 流入別の友達診断率 (日別) */
+
+type FriendSourcesState = FriendSourcesPayload | "not_installed" | "error";
+
+/** 率を大きく、その元の人数 (もらった人 / 診断した人) を小さく添える。 */
+function FriendRateCell({
+  count,
+  strong = false,
+  mark = false,
+}: {
+  count: FriendSourceCount | undefined;
+  strong?: boolean;
+  /** 目標以上なら色をつける (全体の列だけ)。 */
+  mark?: boolean;
+}) {
+  if (!count || count.diagnosers === 0) {
+    return (
+      <td className={TABLE_CELL}>
+        <span className="text-[var(--nb-faint)]">–</span>
+      </td>
+    );
+  }
+  const rate = count.friendOwners / count.diagnosers;
+  const reached = mark && rate >= FRIEND_RATE_TARGET;
+  return (
+    <td className={TABLE_CELL}>
+      <span
+        className={`${strong ? "font-semibold" : ""} ${reached ? "text-[var(--nb-up)]" : ""}`}
+      >
+        {percent(rate, 2)}
+      </span>
+      <span className="ml-2 inline-block min-w-[6.5em] text-[13px] text-[var(--nb-text-3)]">
+        {numberFormat.format(count.friendOwners)} /{" "}
+        {numberFormat.format(count.diagnosers)}
+      </span>
+    </td>
+  );
+}
+
+/**
+ * 友達診断率を、日付 × 流入 (広告・検索や直接・友達の招待) で並べる。
+ * 月の数字とは別に読む (今日〜7 日前を数え直すので、数秒かかる)。
+ */
+function FriendSourcesTable({ days, today }: { days: string[]; today: string }) {
+  const shown = days
+    .filter((day) => day >= FRIEND_SOURCES_EARLIEST_DAY && day <= today)
+    .sort();
+  const from = shown[0] ?? null;
+  const to = shown[shown.length - 1] ?? null;
+  const key = `${from} ${to}`;
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    state: FriendSourcesState;
+  } | null>(null);
+  useEffect(() => {
+    if (!from || !to) return;
+    let cancelled = false;
+    fetchFriendSources(from, to).then(
+      (state) => {
+        if (!cancelled) setLoaded({ key: `${from} ${to}`, state });
+      },
+      () => {
+        if (!cancelled) setLoaded({ key: `${from} ${to}`, state: "error" });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [from, to]);
+  const state = loaded?.key === key ? loaded.state : null;
+  const payload = state && typeof state === "object" ? state : null;
+  const byDay = new Map((payload?.days ?? []).map((entry) => [entry.day, entry]));
+  const total = payload ? sumFriendSources(payload.days) : null;
+  const run = payload ? longestFriendRateRun(payload.days, payload.today) : 0;
+  const target = percent(FRIEND_RATE_TARGET, 0);
+  const message = "py-12 text-center text-base text-[var(--nb-text-2)]";
+  return (
+    <Section
+      title="友達診断率（流入別）"
+      plain
+      hint={`その日に診断した人のうち、友達の回答を1件以上もらった人の割合です（日別実績の「友達診断率」と同じ数え方）。流入は、広告（X・TikTok）、友達の招待リンクから来た人、それ以外（検索・直接ほか）の3つに分けています。回答はあとから届くので、直近7日ほどの値はこれから増えます。全体が${target}以上の日は色をつけています。${formatNumbersDay(FRIEND_SOURCES_EARLIEST_DAY)}より前の日は出せません`}
+      note={
+        payload
+          ? `全体が${target}以上の日が続いた最長：${run}日（今日を除く）`
+          : undefined
+      }
+    >
+      {shown.length === 0 ? (
+        <p className={message}>
+          流入別の数字は、{formatNumbersDay(FRIEND_SOURCES_EARLIEST_DAY)}
+          以降の日から出せます
+        </p>
+      ) : state === null ? (
+        <p className={message} aria-live="polite">
+          数えています...
+        </p>
+      ) : state === "not_installed" ? (
+        <p className={message}>
+          準備がまだ済んでいません（「属性」ページの集計が入ると出ます）
+        </p>
+      ) : !payload || !total ? (
+        <p role="alert" className="py-8 text-base text-[var(--nb-text-2)]">
+          流入別の友達診断率を取得できませんでした。
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-max border-separate border-spacing-0 text-base">
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  className={`${TABLE_HEAD} sticky left-0 z-[1] pl-0 text-left`}
+                >
+                  日付
+                </th>
+                <th scope="col" className={`${TABLE_HEAD} text-right`}>
+                  全体
+                </th>
+                {FRIEND_SOURCE_GROUPS.map((group) => (
+                  <th
+                    key={group.key}
+                    scope="col"
+                    className={`${TABLE_HEAD} text-right`}
+                  >
+                    {group.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="group">
+                <th scope="row" className={`${TABLE_FIRST} font-semibold`}>
+                  期間の合計
+                </th>
+                <FriendRateCell count={total.all} strong />
+                {FRIEND_SOURCE_GROUPS.map((group) => (
+                  <FriendRateCell
+                    key={group.key}
+                    count={total.groups[group.key]}
+                    strong
+                  />
+                ))}
+              </tr>
+              {[...shown].reverse().map((day) => {
+                const entry = byDay.get(day);
+                return (
+                  <tr
+                    key={day}
+                    className="group hover:bg-[var(--nb-surface-2)]"
+                  >
+                    <th scope="row" className={TABLE_FIRST}>
+                      {formatNumbersDay(day)}
+                      {day === payload.today && (
+                        <span className="ml-2 rounded-[5px] bg-[var(--nb-surface-2)] px-1.5 py-0.5 text-[13px] font-normal leading-none text-[var(--nb-text-2)]">
+                          途中
+                        </span>
+                      )}
+                    </th>
+                    <FriendRateCell count={entry?.all} strong mark />
+                    {FRIEND_SOURCE_GROUPS.map((group) => (
+                      <FriendRateCell
+                        key={group.key}
+                        count={entry?.groups[group.key]}
+                      />
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Section>
   );
 }
