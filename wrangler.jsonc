@@ -31,11 +31,9 @@
       // routes があると workers.dev の URL は既定で無効になる。切り替え前の確認に使うので
       // 有効にしておき、切り替えが落ち着いたら false にする (同じ内容が2つの URL で見えるのを防ぐ)。
       "workers_dev": true,
-      // 定期実行は、ドメインを Cloudflare へ切り替えるときに有効にする。それまでは空にしておく
-      // (Vercel の定期実行と二重に動くのを防ぐ)。切り替えのとき、vercel.json の crons を消すのと
-      // 同時に、ここを ["0 * * * *", "20 * * * *", "50 19 * * *"] にする
-      // (vercel.json と同じ時刻・UTC。呼び先は cloudflare/worker.mjs の CRON_PATHS)。
-      "triggers": { "crons": [] }
+      // 定期実行。vercel.json にあった3本と同じ時刻 (UTC)。呼び先は cloudflare/worker.mjs の CRON_PATHS。
+      // Vercel 側の crons は消してあるので、ここを空にすると定期実行がどこでも動かなくなる。
+      "triggers": { "crons": ["0 * * * *", "20 * * * *", "50 19 * * *"] }
     }
   }
 }
