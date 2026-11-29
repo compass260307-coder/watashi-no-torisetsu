@@ -29,7 +29,7 @@ export function FullAccessTreasurePreviewClient() {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(false);
   // 価格テスト（2026-11-22〜）のどちらの群の値札を見るか。
-  const [arm, setArm] = useState<"control" | "test" | "test980" | "test299">("control");
+  const [arm, setArm] = useState<"control" | "test" | "test980" | "test299" | "test1000">("control");
   const [entry, setEntry] = useState<string>(ENTRIES[0][0]);
   // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から7つが飛び出す）、stack は従来。
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
@@ -62,7 +62,7 @@ export function FullAccessTreasurePreviewClient() {
         <h1 className="text-[22px] font-black text-[#2E2E5C]">完全版の宝箱クーポン演出</h1>
         <p className="text-[13px] text-[#66657B]">計測と決済は行いません。</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="値札の額">
-          {([["control", "¥1,299 − ¥800 = ¥499"], ["test", "¥1,499 − ¥800 = ¥699"], ["test980", "¥1,980 − ¥1,000 = ¥980"], ["test299", "¥1,299 − ¥1,000 = ¥299"]] as const).map(([value, label]) => (
+          {([["control", "¥1,299 − ¥800 = ¥499"], ["test", "¥1,499 − ¥800 = ¥699"], ["test980", "¥1,980 − ¥1,000 = ¥980"], ["test299", "¥1,299 − ¥1,000 = ¥299"], ["test1000", "¥1,699 − ¥1,000 = ¥699"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"

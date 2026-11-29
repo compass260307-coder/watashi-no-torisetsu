@@ -1180,7 +1180,7 @@ export async function POST(request: NextRequest) {
             ? JA_FULL_ACCESS_TEST_299_CHECKOUT_DISPLAY_VERSION
             : jaPriceAssignment.arm === "test980"
             ? JA_FULL_ACCESS_TEST_980_CHECKOUT_DISPLAY_VERSION
-            : jaPriceAssignment.arm === "test"
+            : jaPriceAssignment.arm === "test" || jaPriceAssignment.arm === "test1000"
             ? JA_FULL_ACCESS_TEST_CHECKOUT_DISPLAY_VERSION
             : JA_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION,
         }
