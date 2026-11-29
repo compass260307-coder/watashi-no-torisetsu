@@ -21,6 +21,16 @@
       "images": { "binding": "IMAGES" },
       "browser": { "binding": "BROWSER" },
       "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "watashi-private-files" }],
+      // 本番ドメインの通り道。DNS レコードが「DNS only」の間は何も起きず、レコードを
+      // 「Proxied」にした時点から、このアドレスに来たリクエストを Worker が受ける
+      // (切り替えと戻し方は docs/CLOUDFLARE_CUTOVER.md)。
+      "routes": [
+        { "pattern": "www.watashi-torisetsu.com/*", "zone_name": "watashi-torisetsu.com" },
+        { "pattern": "watashi-torisetsu.com/*", "zone_name": "watashi-torisetsu.com" }
+      ],
+      // routes があると workers.dev の URL は既定で無効になる。切り替え前の確認に使うので
+      // 有効にしておき、切り替えが落ち着いたら false にする (同じ内容が2つの URL で見えるのを防ぐ)。
+      "workers_dev": true,
       // 定期実行は、ドメインを Cloudflare へ切り替えるときに有効にする。それまでは空にしておく
       // (Vercel の定期実行と二重に動くのを防ぐ)。切り替えのとき、vercel.json の crons を消すのと
       // 同時に、ここを ["0 * * * *", "20 * * * *", "50 19 * * *"] にする
