@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { AppResultLocale } from "@/i18n/result";
-import { isFullAccessMarket, type FullAccessQuote } from "@/lib/full-access-pricing";
+import { isFullAccessMarket, isJaFullAccessPriceArm, type FullAccessQuote } from "@/lib/full-access-pricing";
 
 export type FullAccessQuoteState = { quote: FullAccessQuote | null; failed: boolean };
 
@@ -27,11 +27,13 @@ function fetchQuote(locale: AppResultLocale, ownerToken?: string | null) {
     body,
   }).then(async (response): Promise<FullAccessQuote> => {
     if (!response.ok) throw new Error("Price unavailable");
-    const { market, amountMinor } = await response.json();
+    const { market, amountMinor, jaArm } = await response.json();
     if (!isFullAccessMarket(market) || !Number.isSafeInteger(amountMinor) || amountMinor <= 0) {
       throw new Error("Invalid price");
     }
-    const quote: FullAccessQuote = { market, amountMinor };
+    const quote: FullAccessQuote = market === "ja" && isJaFullAccessPriceArm(jaArm)
+      ? { market, amountMinor, jaArm }
+      : { market, amountMinor };
     resolved.set(body, quote);
     return quote;
   }).finally(() => inFlight.delete(body));
