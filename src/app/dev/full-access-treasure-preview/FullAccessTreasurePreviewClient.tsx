@@ -35,6 +35,8 @@ export function FullAccessTreasurePreviewClient() {
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
   // 並び終わったあとの動き。off が本番（2026-11-28〜）。on は出し分けで試した動きで、見比べるためだけに残している。
   const [motion, setMotion] = useState<"on" | "off">("off");
+  // クーポンが出たあとの進み方（A/B）。auto は「受け取る」を待たずに値下げへ進む。ab は本番と同じく owner_token から決める。
+  const [receive, setReceive] = useState<"tap" | "auto" | "ab">("auto");
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
   useEffect(() => {
     document.documentElement.dataset.treasureAmbient = ambient.join(" ");
@@ -104,6 +106,21 @@ export function FullAccessTreasurePreviewClient() {
             </button>
           ))}
         </div>
+        <div className="flex gap-2" role="group" aria-label="クーポンが出たあとの進み方（A/B）">
+          {([["auto", "新: 押さずに進む"], ["tap", "今の本番:「受け取る」"], ["ab", "A/Bの割り当て"]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={receive === value}
+              onClick={() => setReceive(value)}
+              className={`flex-1 rounded-full border-2 border-[#B4532A] px-3 py-2 text-[12px] font-black ${
+                receive === value ? "bg-[#B4532A] text-white" : "text-[#B4532A]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="text-left">
           <p className="text-[12px] font-black text-[#2E2E5C]">動きありの中身（複数選べます）</p>
           <div className="mt-1 grid grid-cols-2 gap-2" role="group" aria-label="並び終わったあとの動き">
@@ -162,6 +179,7 @@ export function FullAccessTreasurePreviewClient() {
           treasurePreviewArm={arm}
           treasurePreviewLayout={layout}
           treasurePreviewMotion={motion}
+          treasurePreviewReceive={receive === "ab" ? undefined : receive}
           onClose={() => setOpen(false)}
         />
       )}

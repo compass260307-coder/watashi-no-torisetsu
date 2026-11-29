@@ -28,6 +28,9 @@ const COUNT_MS = 1050;
 const OFFER_AFTER_LAND_MS = 650;
 // spill では、下がった値段を値札の上でしっかり見せてから、数字を上へ移す。
 const SPILL_OFFER_AFTER_LAND_MS = 1500;
+// 「受け取る」を待たずに進むとき（autoReceive）、宝箱が開いてから値下げの演出へ進むまでの時間。
+// クーポンが浮かび上がって止まり（約1.4秒）、見出しが出てから（約1.6秒）、1秒弱見せる。
+const AUTO_RECEIVE_MS = 2400;
 // 特典が飛び出す演出の時刻（値札と購入ボタンの画面になってからのミリ秒）。値札が上へ移るのを待って、
 // 先頭（その人が開けようとしたもの）を少し長く見せてから、残りを続けて出す。
 const SPILL_FIRST_AT = 1050;
@@ -94,6 +97,11 @@ export type TreasureOffer = {
   settledMotion?: boolean;
   /** false にすると、特典カードを自動では回さない（指で動かす・タップで次へ、だけにする）。既定は true。 */
   autoRotate?: boolean;
+  /**
+   * true にすると、クーポンが出たあと「受け取る」ボタンを出さず、少し見せてからそのまま値下げの演出へ進む。
+   * 自分で進めたわけではないので、値下げの演出の間も戻るボタン（backLabel を指定したとき）を出したままにする。既定は false。
+   */
+  autoReceive?: boolean;
   /**
    * 値札の中の値段の並べ方。"row" は、もとの値段（小さく・取り消し線）と支払う値段（大きく）を横一列に並べる。
    * 省略時は従来どおり、もとの値段を左上に小さく置く。
@@ -317,6 +325,7 @@ export function ResultUpgradeTreasure({
   const offerShown = phase === "offer";
   const spillStyle = offer.benefitStyle === "spill";
   const settledMotion = offer.settledMotion ?? true;
+  const autoReceive = offer.autoReceive ?? false;
   const benefitCount = offer.benefits.length;
   // 一覧に並んだ特典の数（spill）。
   const [spilled, setSpilled] = useState(startAt === "offer" ? benefitCount : 0);
@@ -399,6 +408,23 @@ export function ResultUpgradeTreasure({
   const onCloseRef = useRef(onClose);
   const onDismissRef = useRef(onDismiss);
   const phaseRef = useRef<Phase>(phase);
+  const autoReceiveRef = useRef(autoReceive);
+  const receiveLatest = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    autoReceiveRef.current = autoReceive;
+  }, [autoReceive]);
+
+  // 「受け取る」を待たずに進むとき: クーポンを少し見せてから、押したときと同じ続きへ進む。
+  // 待っている間に戻るで閉じたら、進まない（部品ごと消えるので、ここの後始末で止まる）。
+  useEffect(() => {
+    receiveLatest.current = receive;
+  });
+  useEffect(() => {
+    if (!autoReceive || phase !== "open") return;
+    const timer = window.setTimeout(() => receiveLatest.current(), AUTO_RECEIVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoReceive, phase]);
 
   useEffect(() => {
     onCouponReceivedRef.current = onCouponReceived;
@@ -438,7 +464,9 @@ export function ResultUpgradeTreasure({
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (phaseRef.current === "open") receiveRef.current?.click();
+      // 「受け取る」を待たずに進むときは、クーポンが出たところ・値下げの演出の間は戻るボタンと同じく閉じる。
+      if (autoReceiveRef.current && (phaseRef.current === "open" || phaseRef.current === "pricing")) onDismissRef.current();
+      else if (phaseRef.current === "open") receiveRef.current?.click();
       else if (phaseRef.current === "offer") laterRef.current?.click();
       else if (phaseRef.current === "idle" || phaseRef.current === "intro") onDismissRef.current();
     };
@@ -571,7 +599,7 @@ export function ResultUpgradeTreasure({
       aria-label={offer.dialogLabel}
     >
       {backLabel ? (
-        (phase === "intro" || phase === "idle" || phase === "open" || phase === "offer") && (
+        (phase === "intro" || phase === "idle" || phase === "open" || phase === "offer" || (autoReceive && phase === "pricing")) && (
           <button
             ref={phase === "offer" ? laterRef : undefined}
             type="button"
@@ -789,11 +817,13 @@ export function ResultUpgradeTreasure({
           <div className={styles.revealTop} role="status" aria-live="polite">
             <p className={styles.revealHeadline}>クーポンをゲット！</p>
           </div>
-          <div className={styles.revealBottom}>
-            <button ref={receiveRef} type="button" className={styles.receive} onClick={receive}>
-              受け取る
-            </button>
-          </div>
+          {!autoReceive && (
+            <div className={styles.revealBottom}>
+              <button ref={receiveRef} type="button" className={styles.receive} onClick={receive}>
+                受け取る
+              </button>
+            </div>
+          )}
         </>
       ) : phase === "pricing" ? (
         <div className={styles.revealTop} role="status" aria-live="polite">
