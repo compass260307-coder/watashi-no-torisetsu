@@ -152,7 +152,7 @@ const contractChecks = [
     label: "Japanese full access coupon test (2026-11-30) keeps the JPY 699 charge and only changes the reference price to JPY 1,699 with a JPY 1,000 coupon for one day, and can be switched off",
     valid:
       accessProducts.includes('"ja_full_access_coupon_test_1000_v1_20261130" as const') &&
-      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_START_AT =\n  "2026-11-30T01:00:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_START_AT =\n  "2026-11-30T00:00:00+09:00" as const;') &&
       accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_END_AT =\n  "2026-12-01T00:00:00+09:00" as const;') &&
       accessProducts.includes("export const FULL_ACCESS_COUPON_TEST_LIST_PRICE_JPY = 1699;") &&
       accessProducts.includes("export const FULL_ACCESS_TEST_PRICE_JPY = 699;") &&
@@ -161,7 +161,7 @@ const contractChecks = [
       read("src/lib/full-access-checkout-server.ts").includes("now >= COUPON_TEST_START_MS && now < COUPON_TEST_END_MS") &&
       checkoutRoute.includes('jaPriceAssignment.arm === "test" || jaPriceAssignment.arm === "test1000"') &&
       catalogIncludes("`ja_full_access_coupon_test_1000_v1_20261130`") &&
-      catalogIncludes("2026-11-30 1:00 JST 〜 2026-12-01 0:00 JST") &&
+      catalogIncludes("2026-11-30 0:00 JST 〜 2026-12-01 0:00 JST") &&
       catalogIncludes("`FULL_ACCESS_COUPON_TEST=off`"),
   },
   {

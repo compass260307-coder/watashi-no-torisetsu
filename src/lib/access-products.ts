@@ -352,7 +352,7 @@ export const FULL_ACCESS_TEST_299_PRICE_JPY = 299;
 export const FULL_ACCESS_COUPON_TEST_VERSION =
   "ja_full_access_coupon_test_1000_v1_20261130" as const;
 export const FULL_ACCESS_COUPON_TEST_START_AT =
-  "2026-11-30T01:00:00+09:00" as const;
+  "2026-11-30T00:00:00+09:00" as const;
 export const FULL_ACCESS_COUPON_TEST_END_AT =
   "2026-12-01T00:00:00+09:00" as const;
 export const FULL_ACCESS_COUPON_TEST_LIST_PRICE_JPY = 1699;
