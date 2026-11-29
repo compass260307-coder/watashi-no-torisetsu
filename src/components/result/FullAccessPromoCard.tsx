@@ -61,8 +61,7 @@ import { useFullAccessQuote } from "@/lib/use-full-access-quote";
 import { getLastPaywallSource, scrollToPaywall } from "@/lib/scroll-to-paywall";
 import { FullAccessChestCard } from "@/components/result/FullAccessChestCard";
 import {
-  FULL_ACCESS_PROMO_CHEST_TEST_VERSION,
-  fullAccessPromoChestArmFor,
+  FULL_ACCESS_PROMO_CHEST_ARM,
   type FullAccessPromoChestArm,
 } from "@/lib/full-access-promo-chest-test";
 import { SelfAccessPlanCarousel } from "./SelfAccessPlanCarousel";
@@ -455,27 +454,14 @@ export function FullAccessPromoCard({
     (previewMode
       ? true
       : !!ownerToken && !priceState.failed && (!quote || jaFullAccessOfferForQuote(quote) !== null));
-  // ページ末尾の出し分け（A/B）: 自己診断結果ページの末尾で、宝箱を開くカードの人だけが対象。
-  // 群が決まるまでの一瞬は従来のカードを出し、表示の記録は群が決まってから送る。
+  // ページ末尾: 自己診断結果ページの末尾で、宝箱を開くカードの人は宝箱の小窓（2026-11-29 から全員。lib/full-access-promo-chest-test.ts）。
+  // 見本表示だけ ?promoChest=card で従来のカードを見比べられる。
   const chestTestEligible = usesTreasureCta && surface !== "tako" && !onClose;
-  const [assignedChestArm, setAssignedChestArm] = useState<FullAccessPromoChestArm | null>(null);
-  const chestTestToken = chestTestEligible && !previewMode ? ownerToken : undefined;
-  useEffect(() => {
-    if (!chestTestToken) return;
-    let cancelled = false;
-    void fullAccessPromoChestArmFor(chestTestToken).then((value) => {
-      if (!cancelled) setAssignedChestArm(value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [chestTestToken]);
   const chestArm: FullAccessPromoChestArm | null = !chestTestEligible
     ? null
     : previewMode
-      ? (previewChestArm ?? "chest")
-      : assignedChestArm;
-  const chestArmPending = chestTestEligible && chestArm === null;
+      ? (previewChestArm ?? FULL_ACCESS_PROMO_CHEST_ARM)
+      : FULL_ACCESS_PROMO_CHEST_ARM;
   const salePrice = previewMode ? copy.price.sale
     : quote ? formatFullAccessAmount(quote.market, quote.amountMinor)
     : "—";
@@ -549,8 +535,6 @@ export function FullAccessPromoCard({
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (previewMode) return;
-    // 出し分けの対象の人は、群が決まってから記録する（どちらを見たかを必ず付けるため）。
-    if (chestArmPending) return;
     const el = cardRef.current;
     if (!el) return;
     const page = trackingPageFromPathname(window.location.pathname);
@@ -571,9 +555,7 @@ export function FullAccessPromoCard({
           paywall_version: paywallVersion,
           placement: paywallPlacement,
           surface: surface ?? "self",
-          ...(chestArm
-            ? { promo_chest_arm: chestArm, promo_chest_test: FULL_ACCESS_PROMO_CHEST_TEST_VERSION }
-            : {}),
+          ...(chestArm ? { promo_chest_arm: chestArm } : {}),
         },
       });
       try {
@@ -600,7 +582,6 @@ export function FullAccessPromoCard({
     return () => io.disconnect();
   }, [
     chestArm,
-    chestArmPending,
     ownerToken,
     paywallPlacement,
     paywallProduct,
@@ -830,7 +811,7 @@ export function FullAccessPromoCard({
                     scrollToPaywall(
                       surface === "tako" ? "tako_promo_card" : getLastPaywallSource(),
                       anchorId,
-                      // 自己診断ページの末尾の出し分け: card 群が押した回数を数えられるよう、入口の名前を残す。
+                      // 自己診断ページの末尾を見本で card にしたとき: 押した回数を数えられるよう、入口の名前を残す。
                       chestArm === "card" ? { entry: "promo_card" } : {},
                     )
                   }

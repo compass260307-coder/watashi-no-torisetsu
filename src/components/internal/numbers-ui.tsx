@@ -429,11 +429,19 @@ export function ThemeToggle({
   );
 }
 
-/** 「1日の数字」と「月の推移」の行き来。選んでいるほうに下線を引く。 */
-export function NumbersNav({ current }: { current: "day" | "month" }) {
+/** どのページを開いているか。 */
+export type NumbersPage = "day" | "month" | "demographics";
+
+/** 「1日の数字」「月の推移」「属性」の行き来。選んでいるものに下線を引く。 */
+export function NumbersNav({ current }: { current: NumbersPage }) {
   const items = [
     { key: "day", label: "1日の数字", href: "/internal/numbers" },
     { key: "month", label: "月の推移", href: "/internal/numbers/daily" },
+    {
+      key: "demographics",
+      label: "属性",
+      href: "/internal/numbers/demographics",
+    },
   ] as const;
   return (
     <nav aria-label="数値の見方" className="flex items-stretch gap-6">
@@ -554,7 +562,7 @@ export function NumbersHeader({
   onRefresh,
   busy,
 }: {
-  current: "day" | "month";
+  current: NumbersPage;
   /** 見出しの横 (スマホでは下) に出す、いつの数字かの表示。 */
   status?: ReactNode;
   children: ReactNode;
