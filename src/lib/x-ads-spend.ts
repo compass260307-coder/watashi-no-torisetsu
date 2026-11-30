@@ -569,11 +569,16 @@ async function refreshCampaignDetails(
 ): Promise<void> {
   if (accountIds.length === 0) return;
   const staleBefore = new Date(Date.now() - CAMPAIGN_DETAILS_REFRESH_MS).toISOString();
+  // リンク (utm) が読めなかったものは 1 時間ごとに読み直す (読み方を直したときに早く埋まるよう)。
+  const retryBefore = new Date(Date.now() - HOUR_MS).toISOString();
   const { data, error } = await supabaseAdmin
     .from("x_ad_campaigns")
     .select("campaign_id, account_id, details_fetched_at")
     .in("account_id", accountIds)
-    .or(`details_fetched_at.is.null,details_fetched_at.lt.${staleBefore}`)
+    .or(
+      `details_fetched_at.is.null,details_fetched_at.lt.${staleBefore},` +
+        `and(utm_campaign.is.null,details_fetched_at.lt.${retryBefore})`,
+    )
     .order("details_fetched_at", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
     .limit(CAMPAIGN_DETAILS_PER_RUN);

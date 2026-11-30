@@ -206,18 +206,28 @@ export async function fetchXAdsCampaignDetails(
     details.errors.push(`tweets: ${describe(error)}`);
   }
 
-  // 5. カード (リンク先はカードの中にあることが多い)
+  // 5. カード (リンク先はカードの中にある)。cards/all で見つからないカードがあるため
+  //    (2026-11-30 本番で空の応答を確認)、見つからなければ cards (古い形のカードも含む) でも引く。
   if (cardUris.size > 0) {
-    try {
-      const body = await xAdsGet<{ data?: unknown[] }>(
-        `/accounts/${account}/cards/all`,
-        { card_uris: [...cardUris].slice(0, MAX_IDS).join(","), with_deleted: "true" },
-        credentials,
-      );
-      keep("cards", body);
-      collectUrls(body.data ?? [], urls);
-    } catch (error) {
-      details.errors.push(`cards: ${describe(error)}`);
+    const uris = [...cardUris].slice(0, MAX_IDS).join(",");
+    const lookups: [string, string, Record<string, string>][] = [
+      ["cards", `/accounts/${account}/cards/all`, { card_uris: uris, with_deleted: "true" }],
+      [
+        "cards_legacy",
+        `/accounts/${account}/cards`,
+        { card_uris: uris, include_legacy_cards: "true", with_deleted: "true" },
+      ],
+    ];
+    for (const [step, path, query] of lookups) {
+      try {
+        const body = await xAdsGet<{ data?: unknown[] }>(path, query, credentials);
+        keep(step, body);
+        if ((body.data ?? []).length === 0) continue;
+        collectUrls(body.data, urls);
+        break;
+      } catch (error) {
+        details.errors.push(`${step}: ${describe(error)}`);
+      }
     }
   }
 
