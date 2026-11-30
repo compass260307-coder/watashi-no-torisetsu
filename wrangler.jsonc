@@ -24,6 +24,14 @@
       // メールの送信 (Cloudflare Email Sending)。使うのは secret の EMAIL_PROVIDER が "cloudflare" の
       // ときだけで、送れなければ Resend で送り直す (src/lib/email-transport.cloudflare.ts)。
       "send_email": [{ "name": "EMAIL" }],
+      // 処理待ちの列。結果アップグレードの生成を、応答後の 30 秒の枠ではなく消費側 (最長 15 分) で動かす
+      // (送る側: src/lib/result-upgrade-dispatch.cloudflare.ts、消費側: cloudflare/worker.mjs の queue)。
+      "queues": {
+        "producers": [{ "binding": "RESULT_UPGRADE_QUEUE", "queue": "result-upgrade-generate" }],
+        "consumers": [
+          { "queue": "result-upgrade-generate", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 3 }
+        ]
+      },
       // 本番ドメインの通り道。DNS レコードが「DNS only」の間は何も起きず、レコードを
       // 「Proxied」にした時点から、このアドレスに来たリクエストを Worker が受ける
       // (切り替えと戻し方は docs/CLOUDFLARE_CUTOVER.md)。

@@ -74,6 +74,7 @@ const nextConfig: NextConfig = {
             "@/lib/stripe-http-client": "./src/lib/stripe-http-client.cloudflare.ts",
             "@/lib/site-static-fetch": "./src/lib/site-static-fetch.cloudflare.ts",
             "@/lib/email-transport": "./src/lib/email-transport.cloudflare.ts",
+            "@/lib/result-upgrade-dispatch": "./src/lib/result-upgrade-dispatch.cloudflare.ts",
           },
         }
       : {}),
