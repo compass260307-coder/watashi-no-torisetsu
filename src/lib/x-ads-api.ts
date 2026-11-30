@@ -157,7 +157,7 @@ export interface XAdsHourlyMetrics {
 }
 
 export interface XAdsCampaignHourlyMetrics extends XAdsHourlyMetrics {
-  /** リンクのクリック (url_clicks)。 */
+  /** リンクのクリック (X の応答では link_clicks。2026-11-30 本番の応答で確認)。 */
   urlClicks: number[];
 }
 
@@ -210,7 +210,7 @@ export async function fetchXAdsCampaignsHourly(
             billed_charge_local_micro?: MetricSeries;
             impressions?: MetricSeries;
             clicks?: MetricSeries;
-            url_clicks?: MetricSeries;
+            link_clicks?: MetricSeries;
           };
         }[];
       }[];
@@ -242,7 +242,7 @@ export async function fetchXAdsCampaignsHourly(
             own.spendMicro[h] += spend;
             own.impressions[h] += impressions;
             own.clicks[h] += clicks;
-            own.urlClicks[h] += at(metrics.url_clicks, h);
+            own.urlClicks[h] += at(metrics.link_clicks, h);
           }
         }
       }
