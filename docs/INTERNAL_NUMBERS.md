@@ -16,7 +16,7 @@
 | 広告費の保存 | `src/app/api/internal/numbers/costs/route.ts`、`src/lib/x-ads-export.ts` |
 | 月の推移 | `src/app/internal/numbers/daily/page.tsx`、`src/components/internal/NumbersDaily.tsx`、`src/app/api/internal/numbers/daily/route.ts`、`supabase/migrations/20261122230000_internal_numbers_daily.sql` |
 | データの入口 | `src/app/api/internal/numbers/route.ts` |
-| サーバー費の実額の取り込み | `src/lib/server-costs.ts`、`src/lib/vercel-billing.ts`、`src/app/api/cron/server-costs/route.ts`、`src/app/api/internal/numbers/server-costs/route.ts`、`supabase/migrations/20261126010000_internal_numbers_server_costs.sql` |
+| サーバー費の実額の取り込み | `src/lib/server-costs.ts`、`src/lib/vercel-billing.ts`、`src/lib/cloudflare-billing.ts`、`src/app/api/cron/server-costs/route.ts`、`src/app/api/internal/numbers/server-costs/route.ts`、`supabase/migrations/20261126010000_internal_numbers_server_costs.sql` |
 | 画面 | `src/app/internal/numbers/page.tsx`、`src/components/internal/` |
 | 型と表示用の計算 | `src/lib/internal-numbers.ts` |
 | 閲覧の可否 | `src/lib/internal-numbers-access.ts` |
@@ -196,7 +196,7 @@ Vercel Cron (`/api/cron/x-ads-spend`、毎時 20 分) が X Ads API から、直
   (X の統計の 1 回の上限) 取り直す。GET は試し、POST で保存。長い期間は 7 日ずつ分けて呼ぶ。
   その期間の `ad_spend_hourly` (そのアカウントの分) は X の値で上書きされる
 
-## サーバー費の実額の取り込み (Vercel)
+## サーバー費の実額の取り込み (Vercel・Cloudflare)
 
 利益の「サーバー費」は、診断 1 件あたりの単価 × 診断数の概算で出している。実額と見比べて
 単価を決め直せるよう、ホスティング (Vercel) の料金を取り込んで保存する (2026-11-26)。
@@ -226,6 +226,24 @@ Vercel Cron (`/api/cron/server-costs`、1 日 1 回、UTC 19:50 = 日本時間 4
   日ごと・プロジェクトごとの合計と、応答の形を返す)、`POST` で 1 回保存
 - さかのぼって入れる: `?from=YYYY-MM-DD&to=YYYY-MM-DD` (UTC の日、31 日まで)。GET は試し、POST で保存
 - Supabase には請求額を取る入口が見当たらない (2026-11-26 確認)。入れるなら手入力になる
+
+### Cloudflare の利用料 (2026-11-30 から)
+
+本番を Cloudflare Workers へ移した (2026-11-30) ので、同じ定期実行の中で Cloudflare の利用料も取り込み、
+`server_cost_daily` に `provider = 'cloudflare'` で保存する (入口の読み取り: `src/lib/cloudflare-billing.ts`)。
+
+- 入口: `GET /accounts/{id}/billable-usage?from=YYYY-MM-DD&to=YYYY-MM-DD`。Cloudflare の文書では Alpha。
+  1 日単位 (UTC の 0 時区切り = 日本時間の 9 時区切り)・米ドル・サービスごと (Workers、R2、D1、KV、
+  Browser Rendering など) の行を返し、`project` には `ServiceFamilyName` を入れる。1 日ほど遅れて出る
+- 入るのは無料枠を超えた従量の分だけで、Workers Paid の月額 (5 ドル) は入らない (2026-11-30 実データで確認。
+  11/28・11/29 は全行 0 ドル)。月の推移では、月額をその月の日数で割って毎日足す (「Cloudflare: 月額（日割り）」)
+- 鍵: Cloudflare の Worker の secret `CLOUDFLARE_BILLING_TOKEN` (アカウントの API トークン、
+  権限は Billing: Read だけ) と `CLOUDFLARE_BILLING_ACCOUNT_ID`。どちらかが無ければ取り込まず、定期実行も失敗にしない
+- 日本時間の日への分け直し: 日本時間の 1 日 = 前の日に始まった課金期間 × 9/24 + その日に始まる課金期間 × 15/24。
+  Cloudflare の料金がある日 (2026-11-29 以降) は、Vercel と Cloudflare の両方で前後がそろった日だけが実額になる。
+  提供元ごとの区切りと期間は `src/lib/internal-numbers-server-costs.ts` の `SERVER_COST_PROVIDERS`。
+  Vercel を解約したら、Vercel の `to` に最後の日を入れる (入れないと、それ以降の日がずっと概算になる)
+- 確かめ方: `GET /api/internal/numbers/server-costs?source=cloudflare` (保存しない試し)、`POST` で 1 回保存
 
 ## AI費の保存 (Claude Console の実額と、利用の記録 × 単価)
 
