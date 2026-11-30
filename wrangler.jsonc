@@ -28,9 +28,9 @@
         { "pattern": "www.watashi-torisetsu.com/*", "zone_name": "watashi-torisetsu.com" },
         { "pattern": "watashi-torisetsu.com/*", "zone_name": "watashi-torisetsu.com" }
       ],
-      // routes があると workers.dev の URL は既定で無効になる。切り替え前の確認に使うので
-      // 有効にしておき、切り替えが落ち着いたら false にする (同じ内容が2つの URL で見えるのを防ぐ)。
-      "workers_dev": true,
+      // workers.dev の URL は切り替え前の確認に使っていた。2026-11-30 の切り替えのあとは、
+      // 同じ内容が2つの URL で見えるのを防ぐために閉じている。
+      "workers_dev": false,
       // 処理を DB (Supabase、東京) のそばで動かす。受けた拠点が米国 (日本からの通信の約8%) や
       // 大阪でも、DB との往復は東京で済む。静的ファイルはこれまでどおり利用者に近い拠点から返る。
       // Vercel では関数を hnd1 (東京) に置いていたのと同じ考え方。
