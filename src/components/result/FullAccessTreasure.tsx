@@ -24,6 +24,7 @@ import { trackingPageFromPathname } from "@/lib/tracking-page";
 import type { FullAccessQuoteState } from "@/lib/use-full-access-quote";
 import { useEffect, useRef, useState } from "react";
 import { FullAccessCta } from "./FullAccessCta";
+import { rememberFullAccessCheckoutLeft } from "@/lib/full-access-checkout-return";
 
 // 日本語Webの完全版（¥499）: 課金カードを開くCTAを押したとき、課金カードの代わりに
 // 宝箱から「リリース記念 ¥800 OFF」クーポンを受け取る全画面演出を出す。
@@ -125,19 +126,25 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   },
 ];
 
-// 鍵つきの本文から来た人には、先頭のカード（自己診断結果のすべてを解放）の説明を、押した鍵の中身に合わせる。
+// 鍵つきの本文から来た人には、先頭のカードの見出しを、押した鍵の中身そのものにする（2026-11-30）。
+// それまでは見出しが全員「自己診断結果のすべてを解放」で、押した鍵の中身は小さな2行目にしか出ていなかった。
 // 言葉は、それぞれの鍵のカードの「ここから先には、〜が書かれています。」に合わせる。
-const SECTION_HERO_BODIES: Readonly<Record<string, string>> = {
-  love_payoff_card: "あなたの恋愛の続きも、ぜんぶ読めます",
-  love_endure_card: "恋人が言えずにいる気持ちも、ぜんぶ読めます",
-  career_fit_card: "あなたに合う働き方と避けたい職場も、ぜんぶ読めます",
-  career_relations_card: "職場の人間関係のつくり方も、ぜんぶ読めます",
-  scene_caution_card: "シーン別のつまずきポイントも、ぜんぶ読めます",
-  moshimo_card: "予想外の瞬間に出るあなたの本性も、ぜんぶ読めます",
-  friend_dislike_card: "友達から誤解されやすいポイントも、ぜんぶ読めます",
-  relations_card: "周りの人が言えずにいることも、ぜんぶ読めます",
-  caution_lock_card: "残りの注意点と対処法も、ぜんぶ読めます",
+// ほかのカード（〜をすべて解放）と形をそろえて「〜を解放」にする（2026-11-30 本人の指定）。
+// スマホの幅で1行に収まる長さ（13文字まで）にする。
+const SECTION_HERO_TITLES: Readonly<Record<string, string>> = {
+  love_payoff_card: "あなたの恋愛の続きを解放",
+  love_endure_card: "恋人の言えない本音を解放",
+  career_fit_card: "あなたに合う働き方を解放",
+  career_relations_card: "職場の人間関係のコツを解放",
+  scene_caution_card: "シーン別の注意点を解放",
+  moshimo_card: "とっさに出る本性の章を解放",
+  friend_dislike_card: "誤解されやすい点を解放",
+  relations_card: "周りの人の本音を解放",
+  caution_lock_card: "残りの注意点と対処法を解放",
 };
+// 見出しを押した鍵の中身にしたときの2行目。ほかの鍵つきの本文も一緒に開くことを伝える。
+// 鍵つきの本文は全部で9つ（先頭のカードのふだんの説明「ロック中の9セクション」と同じ数）。
+const SECTION_HERO_REST_BODY = "ほかの8セクションも、ぜんぶ読めます";
 
 // 下部ナビ・ハンバーガーメニューの鍵から来た人には、その機能を先頭にする。
 const NAV_HERO_KEYS: Readonly<Record<string, FullAccessBenefitKey>> = {
@@ -165,17 +172,20 @@ function fullAccessBenefits(
   const takoHero = surface === "tako" && !(ctaSource && NAV_HERO_KEYS[ctaSource]);
   const heroKey: FullAccessBenefitKey = takoHero ? "friends" : (ctaSource && NAV_HERO_KEYS[ctaSource]) || "sections";
   // 鍵つきの友達タブから来た人には、押した友達の名前で説明する。
+  // 鍵つきの本文から来た人には、押した鍵の中身を見出しにする（下部ナビの鍵から来た人は、押した機能が先頭のまま）。
+  const sectionTitle = !takoHero && heroKey === "sections" && ctaSource ? SECTION_HERO_TITLES[ctaSource] : undefined;
   const sectionBody = takoHero
     ? friendName
       ? `${friendName}から見たあなたも、ぜんぶ読めます`
       : undefined
-    : ctaSource
-      ? SECTION_HERO_BODIES[ctaSource]
+    : sectionTitle
+      ? SECTION_HERO_REST_BODY
       : undefined;
   const hero = FULL_ACCESS_BENEFITS.find((benefit) => benefit.key === heroKey) ?? FULL_ACCESS_BENEFITS[0];
   const second = takoHero ? FULL_ACCESS_BENEFITS.find((benefit) => benefit.key === "report") : undefined;
   const rest = FULL_ACCESS_BENEFITS.filter((benefit) => benefit !== hero && benefit !== second);
-  return [sectionBody ? { ...hero, body: sectionBody } : hero, ...(second ? [second] : []), ...rest].map((benefit, index) => ({
+  const heroShown = sectionBody ? { ...hero, ...(sectionTitle ? { title: sectionTitle } : {}), body: sectionBody } : hero;
+  return [heroShown, ...(second ? [second] : []), ...rest].map((benefit, index) => ({
     label: `特典${BENEFIT_NUMBERS[index]}`,
     title: benefit.title,
     short: benefit.short,
@@ -223,6 +233,10 @@ function fullAccessOffer(
 type TreasureStep = "chest_opened" | "coupon_received" | "closed";
 type TreasureStage = "chest" | "coupon" | "pricing" | "offer";
 
+// 値札の画面の購入ボタンの文言。押した先が購入の手続きだと分かる言葉にする（額は入れない。2026-11-30 本人が見比べて選択）。
+// それまでは「全ての機能をアンロック」。
+const FULL_ACCESS_TREASURE_CTA_LABEL = "完全版を購入する";
+
 type Props = {
   ownerToken?: string;
   ctaSource?: string;
@@ -243,6 +257,8 @@ type Props = {
   /** ページ末尾に置いた宝箱を押して開いたとき。閉じた宝箱で待たず、開くところから始める。 */
   startOpening?: boolean;
   priceState?: FullAccessQuoteState;
+  /** 見本表示専用: 購入ボタンの文言を見比べる（未指定は本番と同じ）。 */
+  ctaLabel?: string;
   /**
    * 閉じたとき。宝箱を開けずに「閉じる」を押したときも、値札と特典を見たあと「あとで決める」を
    * 押したときも、課金カードは出さずに元のページへ戻す（2026-11-22 本人指示）。
@@ -264,6 +280,7 @@ export function FullAccessTreasure({
   friendName,
   startOpening = false,
   priceState,
+  ctaLabel = FULL_ACCESS_TREASURE_CTA_LABEL,
   onClose,
 }: Props) {
   // 宝箱は見積もりが日本円の完全版の額と分かってから開く（PaywallModal）ので、通常は見積もりから決まる。
@@ -394,8 +411,10 @@ export function FullAccessTreasure({
           // 紺と金の舞台の中でいちばん目に入るよう、エメラルドにする（2026-11-23 本人が色の見比べから選択）。
           accentColor="linear-gradient(180deg, #3FAE78 0%, #2E8A5B 100%)"
           shadowColor="#1F6441"
+          // 買わずに戻ってきた人に、この画面をもう一度だけ出すために覚える（PaywallModal が拾う）。
+          onCheckoutRedirect={() => rememberFullAccessCheckoutLeft(ctaSource)}
         >
-          全ての機能をアンロック
+          {ctaLabel}
         </FullAccessCta>
       }
       onChestOpened={() => {

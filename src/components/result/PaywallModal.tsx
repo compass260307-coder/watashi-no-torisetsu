@@ -19,7 +19,7 @@ import { useUiText } from "@/i18n/ui/use-ui-copy";
 // open/onClose を自前管理して直接使えるようにした。
 
 import type { AppResultLocale } from "@/i18n/result";
-import type { AccessProduct } from "@/lib/access-products";
+import { THREE_COURSE_PAYWALL_VERSION, type AccessProduct } from "@/lib/access-products";
 import { paywallCardMode, type PaywallCardMode } from "@/lib/feature-flags";
 import { jaFullAccessOfferForQuote, type JaFullAccessPriceArm } from "@/lib/full-access-pricing";
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
@@ -28,7 +28,11 @@ import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/li
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { fullAccessTreasureReceiveFor, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { preloadTreasureScene } from "@/components/result-upgrade/ResultUpgradeTreasure";
+import { takeFullAccessCheckoutReturn } from "@/lib/full-access-checkout-return";
+import { normalizePaywallSource } from "@/lib/paywall-source";
 import { PAYWALL_OPEN_EVENT } from "@/lib/scroll-to-paywall";
+import { track } from "@/lib/track";
+import { trackingPageFromPathname } from "@/lib/tracking-page";
 import type { ThirtyTwoGroup } from "@/lib/thirty-two-content/character-32";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -77,6 +81,7 @@ export function PaywallOverlay({
   treasurePreviewLayout,
   treasurePreviewMotion,
   treasurePreviewReceive,
+  treasurePreviewCtaLabel,
   treasureStartOpening = false,
   ...cardProps
 }: PaywallModalProps & {
@@ -95,6 +100,8 @@ export function PaywallOverlay({
   treasurePreviewMotion?: FullAccessTreasureMotion;
   /** ローカルのプレビュー専用: クーポンが出たあとの進み方を指定する（未指定なら本番と同じく owner_token で決まる）。 */
   treasurePreviewReceive?: FullAccessTreasureReceive;
+  /** ローカルのプレビュー専用: 宝箱の購入ボタンの文言を見比べる（未指定なら本番と同じ）。 */
+  treasurePreviewCtaLabel?: string;
 }) {
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
   // クーポンが出たあとの進み方（A/B）。owner_token から決まるまでの一瞬は、暗い背景だけを出す。
@@ -126,6 +133,7 @@ export function PaywallOverlay({
         friendName={friendName}
         startOpening={treasureStartOpening}
         priceState={presentation.priceState}
+        ctaLabel={treasurePreviewCtaLabel}
         onClose={onClose}
       />
     );
@@ -398,6 +406,18 @@ function PaywallCardOverlay({
   );
 }
 
+/** このページの導線から宝箱が開くか（見本表示を除く）。絵の先読みと、決済画面から戻った人への出し直しの条件。 */
+function warmsTreasureFor(props: PaywallModalProps): boolean {
+  return (
+    (props.surface === "tako" ? Boolean(props.takoTreasure) : Boolean(props.treasureEntry)) &&
+    (props.locale ?? "ja") === "ja" &&
+    !props.previewMode &&
+    !props.legacyPlanStyle &&
+    props.variant !== "aisho" &&
+    (props.cardMode ?? paywallCardMode()) === "legacy"
+  );
+}
+
 export function PaywallModal(
   props: PaywallModalProps & {
     /** 見本表示専用: 宝箱の特典の見せ方を指定する（未指定なら本番と同じ spill）。 */
@@ -429,16 +449,49 @@ export function PaywallModal(
     return () => window.removeEventListener(PAYWALL_OPEN_EVENT, handler);
   }, []);
 
+  // 宝箱の値札から決済画面へ進み、買わずにブラウザの「戻る」などで戻ってきた人に、値札と特典の画面を
+  // もう一度だけ出す（2026-11-30）。クーポンは受け取り済みなので、宝箱を開け直させず値札から始まる。
+  // ページが復元されて宝箱が開いたままのとき（bfcache）は、記憶を消すだけで開き直さない。
+  const returnsToTreasure = warmsTreasureFor(props);
+  const openRef = useRef(false);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+  useEffect(() => {
+    if (!returnsToTreasure) return;
+    const reopen = () => {
+      const returned = takeFullAccessCheckoutReturn();
+      if (!returned) return;
+      track("paywall_plan_viewed", {
+        ownerToken: props.ownerToken ?? null,
+        metadata: {
+          page: trackingPageFromPathname(window.location.pathname),
+          variant: props.variant ?? "self",
+          product: "full_access",
+          paywall_version: THREE_COURSE_PAYWALL_VERSION,
+          placement: "treasure",
+          surface: props.surface ?? "self",
+          source: normalizePaywallSource(returned.source ?? undefined),
+          step: "checkout_return",
+        },
+      });
+      if (openRef.current) return;
+      setSource(returned.source);
+      setFriendName(null);
+      setOpening(false);
+      setOpen(true);
+    };
+    reopen();
+    window.addEventListener("pageshow", reopen);
+    return () => window.removeEventListener("pageshow", reopen);
+    // ページを開いたときと、復元されたときだけ調べる。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returnsToTreasure]);
+
   // このページのどのCTAからも宝箱が開くとき（自己診断結果ページ）は、ページを読んでいる間の空き時間に
   // 最初の場面の絵を読み込んでおく。押してから読み込むと、宝箱が出るまで間が空く。
   // 通信量を節約する設定の人には先読みしない。
-  const warmsTreasure =
-    (props.surface === "tako" ? Boolean(props.takoTreasure) : Boolean(props.treasureEntry)) &&
-    (props.locale ?? "ja") === "ja" &&
-    !props.previewMode &&
-    !props.legacyPlanStyle &&
-    props.variant !== "aisho" &&
-    (props.cardMode ?? paywallCardMode()) === "legacy";
+  const warmsTreasure = returnsToTreasure;
   useEffect(() => {
     if (!warmsTreasure) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
