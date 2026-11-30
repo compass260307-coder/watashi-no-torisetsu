@@ -19,6 +19,7 @@ import type { AppResultLocale } from "@/i18n/result";
 import { InviteTrackOverrideContext } from "@/components/result/tako-invite-card-open";
 import { TakoInviteCardLookContext } from "@/components/result/tako-invite-card-look";
 import { TAKO_INVITE_CARD_LOOK_TEST_VERSION } from "@/lib/tako-invite-card-look";
+import { inviteBrowserDetails, watchInviteReturn } from "@/lib/invite-send-measure";
 
 interface LockedInviteShareProps {
   /** 友達評価の招待 URL (絶対 URL, /friend/[inviteCode])。 */
@@ -112,7 +113,7 @@ export function LockedInviteShare({
         track("tako_invite_ui_shown", {
           ownerToken,
           inviteCode,
-          metadata: { surface: trackSurface, ...cardLookDetails },
+          metadata: { surface: trackSurface, ...cardLookDetails, ...inviteBrowserDetails() },
         });
         observer.disconnect();
       },
@@ -142,6 +143,7 @@ export function LockedInviteShare({
     details = {},
   ) => {
     if (!trackSource) return;
+    const browserDetails = inviteBrowserDetails();
     track("friend_invite_clicked", {
       ownerToken,
       inviteCode,
@@ -150,8 +152,15 @@ export function LockedInviteShare({
         source: trackSource,
         ...(lineIsPrimary ? { ui: "line_primary" } : {}),
         ...cardLookDetails,
+        ...browserDetails,
         ...details,
       },
+    });
+    // 押したあと、ページを離れたか・戻ったかを1回だけ記録する (lib/invite-send-measure.ts)。
+    watchInviteReturn({
+      ownerToken,
+      inviteCode,
+      metadata: { channel, source: trackSource, ...cardLookDetails, ...browserDetails },
     });
   };
 
