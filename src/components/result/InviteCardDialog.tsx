@@ -8,6 +8,8 @@
 import { useEffect } from "react";
 import { LockedInviteShare } from "@/components/result/LockedInviteShare";
 import { TakoEmptyInviteHeader } from "@/components/result/TakoEmptyInviteHeader";
+import { TakoInviteCardLookContext } from "@/components/result/tako-invite-card-look";
+import type { TakoInviteCardLook } from "@/lib/tako-invite-card-look";
 
 interface InviteCardDialogProps {
   /** 見出しの id (ダイアログの aria-labelledby)。同じページに複数置くときは分ける。 */
@@ -21,6 +23,11 @@ interface InviteCardDialogProps {
   inviteCode?: string;
   /** 「結果の見本を見る」の行き先。省略時はリンクを出さない。 */
   demoHref?: string;
+  /**
+   * 見た目の出し分け (lib/tako-invite-card-look.ts)。省略時は従来の見た目で、計測にも群を載せない
+   * (2人目の招待・見本ページ)。
+   */
+  look?: TakoInviteCardLook;
 }
 
 export function InviteCardDialog({
@@ -31,6 +38,7 @@ export function InviteCardDialog({
   ownerToken,
   inviteCode,
   demoHref,
+  look,
 }: InviteCardDialogProps) {
   // 開いている間は背面をスクロールさせない。Esc で閉じる。
   useEffect(() => {
@@ -75,8 +83,9 @@ export function InviteCardDialog({
           </svg>
         </button>
         <div className="px-5 pb-6 pt-8 md:px-8 md:pb-8 md:pt-9">
-          <TakoEmptyInviteHeader titleId={titleId} demoHref={demoHref} />
-          <div className="mt-5">
+          <TakoEmptyInviteHeader titleId={titleId} demoHref={demoHref} look={look} />
+          <div className={look === "sample" ? "mt-4" : "mt-5"}>
+            <TakoInviteCardLookContext.Provider value={look ?? null}>
             <LockedInviteShare
               inviteUrl={inviteUrl}
               trackSource={trackSource}
@@ -87,6 +96,7 @@ export function InviteCardDialog({
               hideQr
               locale="ja"
             />
+            </TakoInviteCardLookContext.Provider>
           </div>
         </div>
       </div>
