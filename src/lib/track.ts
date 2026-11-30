@@ -87,6 +87,8 @@ export function isPreviewMode(): boolean {
 //   result_revisited             結果(/me)の再訪 (ownerToken)
 //   tako_viewed                  本人の友達診断ページ (/tako/[token]) 到達 (ownerToken)
 //   tako_invite_ui_shown         招待送信UIの露出 (metadata.surface: locked_gate / sticky_modal / tako_unlocked / send_sheet)
+//                                surface: "invite_return" は露出ではなく、送るボタンを押したあとに
+//                                ページを離れたか・戻ったかの記録 (lib/invite-send-measure.ts、2026-11-30)。
 //   unmei_nav_badge_shown        課金後「運命」未確認バッジ表示 (ownerToken)
 //   unmei_nav_badge_clicked      未確認バッジ付き「運命」タップ (ownerToken)
 //   unmei_lp_view                運命の設計図LP表示 (metadata.product)
