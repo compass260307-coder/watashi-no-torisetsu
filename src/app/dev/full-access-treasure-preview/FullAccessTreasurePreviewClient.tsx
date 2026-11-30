@@ -42,8 +42,8 @@ export function FullAccessTreasurePreviewClient({
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
   // 並び終わったあとの動き。off が本番（2026-11-28〜）。on は出し分けで試した動きで、見比べるためだけに残している。
   const [motion, setMotion] = useState<"on" | "off">("off");
-  // クーポンが出たあとの進み方（A/B）。auto は「受け取る」を待たずに値下げへ進む。ab は本番と同じく owner_token から決める。
-  const [receive, setReceive] = useState<"tap" | "auto" | "ab">("auto");
+  // クーポンが出たあとの進み方。tap が本番（2026-11-30〜）。auto は出し分けで試した「受け取る」を待たずに値下げへ進む動きで、見比べるためだけに残している。
+  const [receive, setReceive] = useState<"tap" | "auto">("tap");
   // 購入ボタンの文言の見比べ（2026-11-30）。空は本番と同じ文言（完全版を購入する）。
   const [ctaLabel, setCtaLabel] = useState<string>(initialCtaLabel);
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
@@ -149,8 +149,8 @@ export function FullAccessTreasurePreviewClient({
             </button>
           ))}
         </div>
-        <div className="flex gap-2" role="group" aria-label="クーポンが出たあとの進み方（A/B）">
-          {([["auto", "新: 押さずに進む"], ["tap", "今の本番:「受け取る」"], ["ab", "A/Bの割り当て"]] as const).map(([value, label]) => (
+        <div className="flex gap-2" role="group" aria-label="クーポンが出たあとの進み方">
+          {([["tap", "本番:「受け取る」"], ["auto", "押さずに進む"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -222,7 +222,7 @@ export function FullAccessTreasurePreviewClient({
           treasurePreviewArm={arm}
           treasurePreviewLayout={layout}
           treasurePreviewMotion={motion}
-          treasurePreviewReceive={receive === "ab" ? undefined : receive}
+          treasurePreviewReceive={receive}
           treasurePreviewCtaLabel={ctaLabel || undefined}
           onClose={() => setOpen(false)}
         />
