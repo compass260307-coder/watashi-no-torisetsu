@@ -156,15 +156,32 @@ export interface XAdsHourlyMetrics {
   clicks: number[];
 }
 
+export interface XAdsCampaignHourlyMetrics extends XAdsHourlyMetrics {
+  /** リンクのクリック (url_clicks)。 */
+  urlClicks: number[];
+}
+
 type MetricSeries = (number | null)[] | null | undefined;
 
 /** 1 回の統計の問い合わせに入れられるキャンペーンの数。 */
 export const X_ADS_MAX_ENTITY_IDS = 20;
 
+function emptyCampaignSeries(length: number): XAdsCampaignHourlyMetrics {
+  return {
+    spendMicro: new Array<number>(length).fill(0),
+    impressions: new Array<number>(length).fill(0),
+    clicks: new Array<number>(length).fill(0),
+    urlClicks: new Array<number>(length).fill(0),
+  };
+}
+
+const at = (series: MetricSeries, h: number) => Number(series?.[h] ?? 0) || 0;
+
 /**
- * キャンペーンの、時間別の広告費・表示回数・クリック数の合計 (同期の統計)。
- * アカウント全体 (entity=ACCOUNT) では広告費が返ってこないため、キャンペーン単位で
- * 取って足す (2026-11-24 本番の応答で確認)。start・end は正時、期間は 7 日まで。
+ * キャンペーンの、時間別の広告費・表示回数・クリック数 (同期の統計)。全体の合計 (total) と、
+ * キャンペーンごとの値 (byCampaign) の両方を返す。アカウント全体 (entity=ACCOUNT) では
+ * 広告費が返ってこないため、キャンペーン単位で取る (2026-11-24 本番の応答で確認)。
+ * start・end は正時、期間は 7 日まで。
  */
 export async function fetchXAdsCampaignsHourly(
   accountId: string,
@@ -173,22 +190,27 @@ export async function fetchXAdsCampaignsHourly(
   end: string,
   placement: XAdsPlacement,
   credentials: XAdsCredentials,
-): Promise<XAdsHourlyMetrics> {
+): Promise<
+  XAdsHourlyMetrics & { byCampaign: Map<string, XAdsCampaignHourlyMetrics> }
+> {
   const length = Math.round((Date.parse(end) - Date.parse(start)) / 3_600_000);
   const total: XAdsHourlyMetrics = {
     spendMicro: new Array<number>(length).fill(0),
     impressions: new Array<number>(length).fill(0),
     clicks: new Array<number>(length).fill(0),
   };
+  const byCampaign = new Map<string, XAdsCampaignHourlyMetrics>();
   for (let i = 0; i < campaignIds.length; i += X_ADS_MAX_ENTITY_IDS) {
     const ids = campaignIds.slice(i, i + X_ADS_MAX_ENTITY_IDS);
     const body: {
       data?: {
+        id?: string;
         id_data?: {
           metrics?: {
             billed_charge_local_micro?: MetricSeries;
             impressions?: MetricSeries;
             clicks?: MetricSeries;
+            url_clicks?: MetricSeries;
           };
         }[];
       }[];
@@ -206,15 +228,88 @@ export async function fetchXAdsCampaignsHourly(
       credentials,
     );
     for (const entity of body.data ?? []) {
+      const own = entity.id ? emptyCampaignSeries(length) : null;
       for (const segment of entity.id_data ?? []) {
         const metrics = segment.metrics ?? {};
         for (let h = 0; h < length; h += 1) {
-          total.spendMicro[h] += Number(metrics.billed_charge_local_micro?.[h] ?? 0) || 0;
-          total.impressions[h] += Number(metrics.impressions?.[h] ?? 0) || 0;
-          total.clicks[h] += Number(metrics.clicks?.[h] ?? 0) || 0;
+          const spend = at(metrics.billed_charge_local_micro, h);
+          const impressions = at(metrics.impressions, h);
+          const clicks = at(metrics.clicks, h);
+          total.spendMicro[h] += spend;
+          total.impressions[h] += impressions;
+          total.clicks[h] += clicks;
+          if (own) {
+            own.spendMicro[h] += spend;
+            own.impressions[h] += impressions;
+            own.clicks[h] += clicks;
+            own.urlClicks[h] += at(metrics.url_clicks, h);
+          }
         }
       }
+      if (own && entity.id) byCampaign.set(entity.id, own);
     }
   }
-  return total;
+  return { ...total, byCampaign };
+}
+
+/**
+ * キャンペーンごとの、時間別の X で数えたコンバージョン (WEB_CONVERSION)。
+ * 指標は { conversion_custom: { post_engagement: [...], post_view: [...] }, ... } の形で
+ * 返るので、「指標.内訳」ごとに 1 時間ずつの数を返す (0 のものは入れない)。
+ * どの指標が診断完了に当たるかは、ドキュメントに書かれていないため、保存してから見て決める。
+ */
+export async function fetchXAdsCampaignConversionsHourly(
+  accountId: string,
+  campaignIds: string[],
+  start: string,
+  end: string,
+  placement: XAdsPlacement,
+  credentials: XAdsCredentials,
+): Promise<Map<string, Record<string, number>[]>> {
+  const length = Math.round((Date.parse(end) - Date.parse(start)) / 3_600_000);
+  const result = new Map<string, Record<string, number>[]>();
+  for (let i = 0; i < campaignIds.length; i += X_ADS_MAX_ENTITY_IDS) {
+    const ids = campaignIds.slice(i, i + X_ADS_MAX_ENTITY_IDS);
+    const body: {
+      data?: {
+        id?: string;
+        id_data?: { metrics?: Record<string, unknown> }[];
+      }[];
+    } = await xAdsGet(
+      `/stats/accounts/${encodeURIComponent(accountId)}`,
+      {
+        entity: "CAMPAIGN",
+        entity_ids: ids.join(","),
+        start_time: start,
+        end_time: end,
+        granularity: "HOUR",
+        metric_groups: "WEB_CONVERSION",
+        placement,
+      },
+      credentials,
+    );
+    for (const entity of body.data ?? []) {
+      if (!entity.id) continue;
+      const hours = Array.from({ length }, () => ({}) as Record<string, number>);
+      for (const segment of entity.id_data ?? []) {
+        for (const [metric, value] of Object.entries(segment.metrics ?? {})) {
+          // 指標が配列なら内訳なし、オブジェクトなら内訳ごとの配列。
+          const parts: [string, unknown][] = Array.isArray(value)
+            ? [[metric, value]]
+            : value && typeof value === "object"
+              ? Object.entries(value).map(([k, v]) => [`${metric}.${k}`, v])
+              : [];
+          for (const [key, series] of parts) {
+            if (!Array.isArray(series)) continue;
+            for (let h = 0; h < length; h += 1) {
+              const n = Number(series[h] ?? 0) || 0;
+              if (n !== 0) hours[h][key] = (hours[h][key] ?? 0) + n;
+            }
+          }
+        }
+      }
+      result.set(entity.id, hours);
+    }
+  }
+  return result;
 }

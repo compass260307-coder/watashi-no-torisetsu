@@ -1,11 +1,12 @@
 // X Ads API から直近 3 日の時間別の広告費を取り直して保存する (Vercel Cron、毎時)。
+// キャンペーン単位の数字と、キャンペーンの中身 (投稿・リンク・絞り込み) も一緒に保存する。
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 import { syncXAdsSpend } from "@/lib/x-ads-spend";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 function hasValidCronAuthorization(
@@ -38,6 +39,8 @@ export async function GET(request: NextRequest) {
     {
       ok: report.ok,
       saved: report.saved,
+      campaignRowsSaved: report.campaignRowsSaved,
+      campaignDetailsFetched: report.campaignDetailsFetched,
       skipped: report.accounts
         .filter((a) => a.skipped)
         .map((a) => ({ id: a.id, code: a.code, reason: a.skipped })),
