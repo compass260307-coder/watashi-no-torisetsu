@@ -31,6 +31,10 @@
       // routes があると workers.dev の URL は既定で無効になる。切り替え前の確認に使うので
       // 有効にしておき、切り替えが落ち着いたら false にする (同じ内容が2つの URL で見えるのを防ぐ)。
       "workers_dev": true,
+      // 処理を DB (Supabase、東京) のそばで動かす。受けた拠点が米国 (日本からの通信の約8%) や
+      // 大阪でも、DB との往復は東京で済む。静的ファイルはこれまでどおり利用者に近い拠点から返る。
+      // Vercel では関数を hnd1 (東京) に置いていたのと同じ考え方。
+      "placement": { "region": "aws:ap-northeast-1" },
       // 定期実行。vercel.json にあった3本と同じ時刻 (UTC)。呼び先は cloudflare/worker.mjs の CRON_PATHS。
       // Vercel 側の crons は消してあるので、ここを空にすると定期実行がどこでも動かなくなる。
       "triggers": { "crons": ["0 * * * *", "20 * * * *", "50 19 * * *"] }
