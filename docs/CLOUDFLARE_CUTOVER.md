@@ -56,6 +56,8 @@
    - 実際の購入が完了し、権利が付くこと
 7. 落ち着いたら、`wrangler.jsonc` の `env.production.workers_dev` を `false` にして配置し直す。
 
+2026-11-30 に実施した。13:03 に定期実行を移し、13:28 までに `www` と `watashi-torisetsu.com` を Proxied にした。同日、処理を東京で動かす設定 (`placement.region`) を足し、workers.dev の URL を閉じた。
+
 ## 戻すとき
 
 1. DNS の `www` と `watashi-torisetsu.com` の行を DNS only に戻す。
