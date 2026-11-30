@@ -4,6 +4,7 @@
 // 日ごとに並べる。CPA は「サイトで数えた診断 1 件あたりの広告費」(数値画面の CPA と同じ考え方)。
 //   * X で数えた診断完了は、投稿を見ただけの人も含み、アカウントをまたいで重複するので参考に出す。
 //   * 購入・売上は「その日に診断した人が、いままでに」の数。新しい日ほど、あとから増える。
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -48,9 +49,9 @@ interface Range {
   to: string;
 }
 
-const unitYen = (value: number | null) =>
+export const unitYen = (value: number | null) =>
   value === null ? "–" : `¥${value.toFixed(2)}`;
-const signedYen = (value: number | null) =>
+export const signedYen = (value: number | null) =>
   value === null ? "–" : `${value >= 0 ? "+" : "−"}¥${Math.abs(value).toFixed(2)}`;
 
 /* ------------------------------------------------------------------ 取得 */
@@ -269,7 +270,7 @@ interface AccountGroup {
 }
 
 /** アカウント名の「|」より前だけ (「うみちゃん | 性格診断大好き」→「うみちゃん」)。 */
-function accountLabel(row: AdsDayRow): string {
+export function accountLabel(row: AdsDayRow): string {
   const name = row.accountName.split("|")[0].trim();
   return name || row.code || row.accountId || "不明なアカウント";
 }
@@ -296,9 +297,9 @@ function groupByAccount(rows: AdsDayRow[]): AccountGroup[] {
     .sort((a, b) => b.totals.spend - a.totals.spend);
 }
 
-const COHORT_HINT =
+export const COHORT_HINT =
   "購入・売上は、その日に診断した人が、いままでに買った分です。新しい日ほど、あとから増えます。";
-const CPA_HINT =
+export const CPA_HINT =
   "CPAは、サイトで数えた診断（リンクの utm_campaign が同じ人）1件あたりの広告費です。Xで数えた診断完了は、投稿を見ただけの人も含み、アカウントをまたいで重複して数えられるので、参考として右端に出しています。";
 
 function AdsBody({ data }: { data: AdsPayload }) {
@@ -382,23 +383,23 @@ function AdsBody({ data }: { data: AdsPayload }) {
 
 /* ------------------------------------------------------------------ 表 */
 
-const quiet = (value: number | null | undefined) =>
+export const quiet = (value: number | null | undefined) =>
   value === 0 ? "text-[var(--nb-faint)]" : "";
-const tone = (value: number | null) =>
+export const tone = (value: number | null) =>
   value === null ? "" : value >= 0 ? "text-[var(--nb-up)]" : "text-[var(--nb-down)]";
 
-const TABLE_CELL =
+export const TABLE_CELL =
   "whitespace-nowrap border-b border-[var(--nb-border)] px-3 py-[11px] text-right tabular-nums last:pr-0";
-const TABLE_FIRST =
+export const TABLE_FIRST =
   "sticky left-0 whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] py-[11px] pl-0 pr-3 text-left font-medium group-hover:bg-[var(--nb-surface-2)]";
 // 文字の列 (アカウント・投稿・絞り込み)。数字の列と違って左にそろえる。
-const TEXT_CELL =
+export const TEXT_CELL =
   "whitespace-nowrap border-b border-[var(--nb-border)] px-3 py-[11px] text-left";
-const TABLE_HEAD =
+export const TABLE_HEAD =
   "whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] px-3 py-2.5 text-[13px] font-medium text-[var(--nb-text-3)] last:pr-0";
 
 /** 見出し。最初の列は固定、続く textColumns 列 (文字の列) は左、残り (数字) は右にそろえる。 */
-function TableHead({
+export function TableHead({
   labels,
   textColumns = 0,
 }: {
@@ -429,7 +430,7 @@ function TableHead({
 }
 
 /** 1 行分の数字のセル (アカウント別・日別で共通)。 */
-function MetricCells({
+export function MetricCells({
   totals,
   strong,
   peakSpend,
@@ -474,7 +475,7 @@ function MetricCells({
   );
 }
 
-const METRIC_HEAD = [
+export const METRIC_HEAD = [
   "広告費",
   "CPA",
   "診断",
@@ -489,7 +490,7 @@ const METRIC_HEAD = [
   "X計測CPA",
 ];
 
-const METRIC_HINT =
+export const METRIC_HINT =
   "CTRは表示に対するリンクのクリック、CPCはリンクのクリック1回あたり、CPMは1,000回表示あたりの広告費です。「クリック→診断」は、リンクのクリックに対するサイトで数えた診断です。20代は、年代を答えた人の中での割合です。";
 
 function AccountTable({
@@ -520,7 +521,7 @@ function AccountTable({
             {accounts.map((group) => (
               <tr key={group.accountId} className="group hover:bg-[var(--nb-surface-2)]">
                 <th scope="row" className={TABLE_FIRST}>
-                  {group.label}
+                  <AccountLink accountId={group.accountId} label={group.label} />
                 </th>
                 <td className={`${TEXT_CELL} text-[var(--nb-text-2)]`}>
                   {group.targeting}
@@ -535,11 +536,24 @@ function AccountTable({
   );
 }
 
+/** アカウント名。押すとアカウント詳細を、いまの期間のまま開く。 */
+function AccountLink({ accountId, label }: { accountId: string; label: string }) {
+  const search = typeof window === "undefined" ? "" : window.location.search;
+  return (
+    <Link
+      href={`/internal/numbers/ads/${accountId}${search}`}
+      className="underline-offset-2 hover:underline"
+    >
+      {label}
+    </Link>
+  );
+}
+
 /**
  * 投稿。同じ文面で画像だけ違う投稿があるので、文面の頭と投稿 ID の末尾 4 桁を並べる。
  * 押すと X で投稿を開く。全文は、指を置くと出る。
  */
-function PostCell({ row }: { row: AdsDayRow }) {
+export function PostCell({ row }: { row: AdsDayRow }) {
   const text = row.tweetText?.replace(/\s+/g, " ").trim() ?? "";
   const short = text.length > 12 ? `${text.slice(0, 12)}...` : text;
   const id = row.tweetIds[0];
@@ -590,7 +604,9 @@ function DayTable({ accounts }: { accounts: AccountGroup[] }) {
                 <th scope="row" className={`${TABLE_FIRST} tabular-nums`}>
                   {formatNumbersDay(row.day)}
                 </th>
-                <td className={TEXT_CELL}>{group.label}</td>
+                <td className={TEXT_CELL}>
+                  <AccountLink accountId={group.accountId} label={group.label} />
+                </td>
                 <td className={TEXT_CELL}>
                   <PostCell row={row} />
                 </td>

@@ -23,6 +23,8 @@ export interface AdsSiteTotals {
   /** 年代を答えた人と、そのうち 20 代。 */
   answered: number;
   twenties: number;
+  /** 友達の回答を 1 件以上もらった人。 */
+  friendOwners: number;
 }
 
 /** 日 × アカウント (× utm_campaign) の 1 行。 */
@@ -69,6 +71,40 @@ export interface AdsPayload {
   unmatched: AdsUnmatchedSite[];
 }
 
+/** 足し合わせに使う数字 (日の行・時間の升目で共通)。 */
+export type AdsAmounts = Pick<
+  AdsDayRow,
+  | "spend"
+  | "impressions"
+  | "clicks"
+  | "linkClicks"
+  | "xSignUps"
+  | "xSignUpsEngaged"
+  | "xPurchases"
+  | "site"
+>;
+
+/** アカウント 1 つの、日本時間の 日 × 時間 の升目。サイトの数字は診断を終えた時刻で数える。 */
+export interface AdsHourCell extends AdsAmounts {
+  day: string;
+  hour: number;
+}
+
+/** アカウント詳細。 */
+export interface AdsAccountPayload {
+  from: string;
+  to: string;
+  today: string;
+  account: {
+    id: string;
+    name: string;
+    code: string | null;
+    utmCampaigns: string[];
+  };
+  days: AdsDayRow[];
+  hours: AdsHourCell[];
+}
+
 /** 足し合わせた数字 (期間・アカウントの合計)。 */
 export interface AdsTotals {
   spend: number;
@@ -83,6 +119,7 @@ export interface AdsTotals {
   net: number;
   answered: number;
   twenties: number;
+  friendOwners: number;
   /** サイトの数字がつながっていない行の広告費 (CPA の分母から外す分)。 */
   spendWithoutSite: number;
 }
@@ -101,11 +138,12 @@ export function emptyAdsTotals(): AdsTotals {
     net: 0,
     answered: 0,
     twenties: 0,
+    friendOwners: 0,
     spendWithoutSite: 0,
   };
 }
 
-export function sumAdsRows(rows: AdsDayRow[]): AdsTotals {
+export function sumAdsRows(rows: AdsAmounts[]): AdsTotals {
   const total = emptyAdsTotals();
   for (const row of rows) {
     total.spend += row.spend;
@@ -121,6 +159,7 @@ export function sumAdsRows(rows: AdsDayRow[]): AdsTotals {
       total.net += row.site.net;
       total.answered += row.site.answered;
       total.twenties += row.site.twenties;
+      total.friendOwners += row.site.friendOwners;
     } else {
       total.spendWithoutSite += row.spend;
     }
@@ -152,6 +191,8 @@ export function adsRates(total: AdsTotals) {
     /** 1 人あたり売上 − CPA。 */
     margin: perPerson !== null && cpa !== null ? perPerson - cpa : null,
     twentiesShare: ratio(total.twenties, total.answered),
+    /** 友達の回答を 1 件以上もらった人の割合。 */
+    friendRate: ratio(total.friendOwners, total.diagnosers),
   };
 }
 
