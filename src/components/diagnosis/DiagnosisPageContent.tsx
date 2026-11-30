@@ -14,6 +14,7 @@ import {
   type DiagnosisLocaleSettings,
 } from "@/i18n/diagnosis";
 import { resolveAcquisitionForSave } from "@/lib/acquisition";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
 import { hashEmailSha256, readAdAttribution } from "@/lib/ad-attribution";
 import { preloadResultImage } from "@/lib/result-image-preload";
 import { prefetchFullAccessQuote } from "@/lib/use-full-access-quote";
@@ -423,8 +424,25 @@ export default function DiagnosisPageContent({
         ? startedParam
         : settings.questionSet.id
       : undefined;
+    // 広告から来た人がどこで離れるか (着地→1問目→完了) を流入元ごとに分けて見るため、
+    // 開始の記録に流入元と、アプリ内ブラウザの種類を足す (2026-11-30)。
+    // 1問目・完了の記録は同じ session_id でつなぐので、ほかの記録には足さない。
+    // inApp は InAppBrowserModal と同じ判定 (値があれば「Safari/Chromeを推奨」の案内が出ている)。
+    let acq: ReturnType<typeof resolveAcquisitionForSave> | null = null;
+    try {
+      acq = resolveAcquisitionForSave(window.location.search);
+    } catch {
+      // 流入元が読めなくても開始は記録する
+    }
     track("diagnosis_started", {
-      metadata: { locale, questionSet: startedQuestionSet },
+      metadata: {
+        locale,
+        questionSet: startedQuestionSet,
+        acqSource: acq?.source?.slice(0, 100) ?? null,
+        acqCampaign: acq?.campaign?.slice(0, 100) ?? null,
+        acqMedium: acq?.medium?.slice(0, 100) ?? null,
+        inApp: detectInAppBrowser(navigator.userAgent) ?? "none",
+      },
     });
   }, [locale, settings.questionSet, settings.startedStorageKey]);
 
