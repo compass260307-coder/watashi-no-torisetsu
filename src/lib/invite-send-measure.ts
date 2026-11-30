@@ -14,6 +14,9 @@
 //              "stayed"   = 押してから WINDOW_MS のあいだ、ページを離れなかった
 //                           （LINE や X が開かなかった・コピーしたまま貼りに行かなかった）
 //        どちらも無い = 離れたまま戻ってこなかった（または記録が届かなかった）
+//        blips = 1秒未満の「一瞬隠れて戻る」の回数（離れたうちに数えない）。
+//        ※ 2026-11-30 9:42〜の最初の版は一瞬の分も returned と記録した。blips の無い行で
+//          away_ms が 1000 未満のものは、集計から除く。
 //        channel / source は、押したときの friend_invite_clicked と同じ値。
 //
 // 集計するときの注意: tako_invite_ui_shown を「招待カードを見た」として数える集計は、
@@ -24,6 +27,12 @@ import { track } from "@/lib/track";
 
 /** 押してからこの時間のうちにページを離れなければ「離れなかった」と記録する。 */
 const WINDOW_MS = 20_000;
+/**
+ * これより短い「離れて、すぐ戻る」は、離れたうちに数えない。Android の Chrome などは、LINE や X を
+ * 開く直前に、ページが一瞬だけ隠れて戻る（本番の最初の記録が away_ms = 4 だった）。
+ * そこで記録してしまうと、そのあとの本当に離れていた時間が取れない。
+ */
+const BLIP_MS = 1_000;
 /** 離れていた時間の記録の上限（これより長く離れていた人は、この値で記録する）。 */
 const AWAY_CAP_MS = 6 * 60 * 60 * 1000;
 
@@ -92,6 +101,7 @@ export function watchInviteReturn(params: {
 
     const pressedAt = Date.now();
     let leftAt: number | null = document.visibilityState === "hidden" ? pressedAt : null;
+    let blips = 0;
     let done = false;
 
     const record = (details: Record<string, unknown>) => {
@@ -111,18 +121,25 @@ export function watchInviteReturn(params: {
         if (leftAt === null && now - pressedAt <= WINDOW_MS) leftAt = now;
         return;
       }
+      if (leftAt !== null && now - leftAt < BLIP_MS) {
+        // 一瞬だけ隠れて戻った。離れていないものとして、見張りを続ける。
+        blips += 1;
+        leftAt = null;
+        return;
+      }
       if (leftAt !== null) {
         record({
           step: "returned",
           left_after_ms: leftAt - pressedAt,
           away_ms: Math.min(now - leftAt, AWAY_CAP_MS),
+          blips,
         });
       }
     };
 
     const timer = window.setTimeout(() => {
       // 離れている最中は、戻ってきたときに記録する。
-      if (leftAt === null && document.visibilityState !== "hidden") record({ step: "stayed" });
+      if (leftAt === null && document.visibilityState !== "hidden") record({ step: "stayed", blips });
     }, WINDOW_MS);
 
     function cleanup() {
