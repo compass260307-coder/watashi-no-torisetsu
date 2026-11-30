@@ -8,7 +8,12 @@
 //      パスとクエリを保ったまま www 付きへ 307 で送る (Vercel のドメイン設定と同じ動き)。
 //   4. HSTS: 「次回からも必ず HTTPS で開く」指示を、Vercel が返しているのと同じ値で返す。
 //      静的ファイルは Worker を通らないので、同じ値を public/_headers にも書いてある。
+//   5. 欠けた JS: 存在する静的ファイルは Worker を通らずに返るので、/_next/static/chunks/*.js が
+//      ここまで来たら、そのファイルは無い。src/proxy.ts は Vercel 向けに同じアドレスへ HEAD で
+//      確かめているが、Route の Worker から同じゾーンへの fetch は DNS の先 (Vercel) へ行ってしまう。
+//      ここで直接、ページを更新するよう促す小さなスクリプトを返す (Vercel の応答と同じ中身)。
 import handler from "../.open-next/worker.js";
+import { MISSING_STATIC_ASSET_BOOTSTRAP, STATIC_ASSET_RECOVERY_HEADERS } from "../src/lib/static-asset-recovery.mjs";
 
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from "../.open-next/worker.js";
 
@@ -39,6 +44,15 @@ function redirectApexToCanonical(request) {
   });
 }
 
+function missingChunkResponse(request) {
+  if (request.method !== "GET") return null;
+  const { pathname } = new URL(request.url);
+  if (!pathname.startsWith("/_next/static/chunks/") || !pathname.endsWith(".js")) return null;
+  const headers = new Headers(STATIC_ASSET_RECOVERY_HEADERS);
+  headers.set("strict-transport-security", HSTS);
+  return new Response(MISSING_STATIC_ASSET_BOOTSTRAP, { headers });
+}
+
 function needsBrowserCacheControl(response) {
   const cacheControl = response.headers.get("cache-control");
   return Boolean(cacheControl) && /s-maxage/i.test(cacheControl) && !/(^|[,\s])max-age=/i.test(cacheControl);
@@ -58,6 +72,8 @@ const worker = {
   async fetch(request, env, ctx) {
     const redirect = redirectApexToCanonical(request);
     if (redirect) return redirect;
+    const missingChunk = missingChunkResponse(request);
+    if (missingChunk) return missingChunk;
     return finalizeResponse(await handler.fetch(request, env, ctx));
   },
 
