@@ -34,7 +34,7 @@ export default function KoreanPrivacyPage() {
   return (
     <KoreanLegalDocument
       title="개인정보처리방침"
-      lastUpdated="2026년 8월 16일"
+      lastUpdated="2026년 11월 30일"
     >
       <p>
         앨리스 진단 운영팀(이하 “운영자”)은 “앨리스 진단” 한국어
@@ -146,7 +146,7 @@ export default function KoreanPrivacyPage() {
         <tbody>
           <tr>
             <td>Vercel Inc.</td>
-            <td>웹사이트 호스팅·전송 및 AI 요청 중계</td>
+            <td>웹사이트 호스팅·전송(예비 환경)</td>
           </tr>
           <tr>
             <td>Supabase Pte. Ltd.</td>
@@ -158,7 +158,7 @@ export default function KoreanPrivacyPage() {
           </tr>
           <tr>
             <td>Resend, Inc.</td>
-            <td>로그인 링크와 서비스 이메일 발송</td>
+            <td>로그인 링크와 서비스 이메일 발송(예비)</td>
           </tr>
           <tr>
             <td>Anthropic PBC</td>
@@ -169,11 +169,11 @@ export default function KoreanPrivacyPage() {
           </tr>
           <tr>
             <td>Google LLC</td>
-            <td>태그 관리와 서비스 이용 통계 분석</td>
+            <td>태그 관리와 서비스 이용 통계 분석, 캐릭터 이미지 생성(Gemini API)</td>
           </tr>
           <tr>
             <td>Cloudflare, Inc.</td>
-            <td>도메인, 보안과 콘텐츠 전송</td>
+            <td>웹사이트 호스팅·전송, 도메인, 보안, 로그인 링크와 서비스 이메일 발송</td>
           </tr>
           <tr>
             <td>Meta Platforms, Inc. / TikTok Pte. Ltd.</td>
@@ -199,7 +199,7 @@ export default function KoreanPrivacyPage() {
         <tbody>
           <tr>
             <td>Vercel Inc. · 미국 · <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
-            <td>접속·기기 정보, 서비스 요청 정보, AI 요청 중계 정보 · 호스팅, 전송 및 AI Gateway 중계</td>
+            <td>접속·기기 정보, 서비스 요청 정보 · 예비 호스팅 및 전송</td>
             <td>서비스 제공 또는 위탁계약 종료 시까지</td>
           </tr>
           <tr>
@@ -214,7 +214,7 @@ export default function KoreanPrivacyPage() {
           </tr>
           <tr>
             <td>Resend, Inc. · 미국 · <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
-            <td>이메일, 표시 이름, 결과·구매 링크와 발송 내용 · 로그인 및 서비스 이메일 발송</td>
+            <td>이메일, 표시 이름, 결과·구매 링크와 발송 내용 · 로그인 및 서비스 이메일 발송(예비)</td>
             <td>발송 목적 달성 또는 위탁계약 종료 시까지</td>
           </tr>
           <tr>
@@ -224,12 +224,12 @@ export default function KoreanPrivacyPage() {
           </tr>
           <tr>
             <td>Google LLC · 미국 · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
-            <td>온라인 식별자, 접속·기기 정보, 방문 페이지, 유입 경로와 이용 이벤트 · 태그 관리 및 이용 통계</td>
+            <td>온라인 식별자, 접속·기기 정보, 방문 페이지, 유입 경로와 이용 이벤트 · 태그 관리 및 이용 통계 / 이용자가 입력한 캐릭터 질문 답변과 원본 캐릭터 이미지 · 캐릭터 이미지 생성(Gemini API)</td>
             <td>Google의 설정 및 정책에 따른 기간</td>
           </tr>
           <tr>
             <td>Cloudflare, Inc. · 미국 · <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
-            <td>IP 주소와 네트워크 요청 정보 · 보안, 도메인 및 콘텐츠 전송</td>
+            <td>IP 주소, 접속·기기 정보, 서비스 요청 정보, 이메일, 표시 이름과 발송 내용 · 웹사이트 호스팅, 보안, 도메인, 콘텐츠 전송 및 서비스 이메일 발송</td>
             <td>보안·전송 목적 달성 또는 위탁계약 종료 시까지</td>
           </tr>
           <tr>
@@ -340,7 +340,7 @@ export default function KoreanPrivacyPage() {
 
       <hr />
       <p>시행일: 2026년 7월 18일</p>
-      <p>최종 개정일: 2026년 8월 16일</p>
+      <p>최종 개정일: 2026년 11월 30일</p>
     </KoreanLegalDocument>
   );
 }
