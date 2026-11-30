@@ -6,6 +6,7 @@
 //      時刻は wrangler.jsonc の triggers.crons (UTC) と対で管理する。
 //   3. www なしのアドレスからの転送: watashi-torisetsu.com に来たリクエストを、
 //      パスとクエリを保ったまま www 付きへ 307 で送る (Vercel のドメイン設定と同じ動き)。
+//   (ほかに、欠けた JS の応答と、処理待ちの列 (Queues) の消費側もここにある。)
 //   4. HSTS: 「次回からも必ず HTTPS で開く」指示を、Vercel が返しているのと同じ値で返す。
 //      静的ファイルは Worker を通らないので、同じ値を public/_headers にも書いてある。
 //   5. 欠けた JS: 存在する静的ファイルは Worker を通らずに返るので、/_next/static/chunks/*.js が
@@ -98,6 +99,45 @@ const worker = {
       throw new Error(`[cron] ${path} responded ${response.status}: ${detail}`);
     }
     console.log(`[cron] ${path} responded ${response.status}`);
+  },
+
+  // 処理待ちの列 (Cloudflare Queues) の消費側。結果アップグレードの生成 (文章は 70 秒前後) を、
+  // 応答後の 30 秒の枠ではなく、消費側の枠 (最長 15 分) で最後まで動かす。
+  // 送る側は src/lib/result-upgrade-dispatch.cloudflare.ts。1 通ずつ処理する (wrangler.jsonc)。
+  async queue(batch, env, ctx) {
+    if (!env.CRON_SECRET) throw new Error("[queue] CRON_SECRET is not configured");
+    for (const message of batch.messages) {
+      const userId = message.body?.userId;
+      if (typeof userId !== "string") {
+        message.ack();
+        continue;
+      }
+      try {
+        const response = await handler.fetch(
+          new Request(`${CRON_ORIGIN}/api/internal/result-upgrade/run`, {
+            method: "POST",
+            headers: {
+              authorization: `Bearer ${env.CRON_SECRET}`,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ userId, force: message.body?.force === true }),
+          }),
+          env,
+          ctx,
+        );
+        const detail = (await response.text()).slice(0, 300);
+        if (response.ok) {
+          console.log(`[queue] result-upgrade run ${response.status} ${detail}`);
+          message.ack();
+        } else {
+          console.error(`[queue] result-upgrade run ${response.status} ${detail}`);
+          message.retry({ delaySeconds: 60 });
+        }
+      } catch (error) {
+        console.error("[queue] result-upgrade run threw", error instanceof Error ? error.message : error);
+        message.retry({ delaySeconds: 60 });
+      }
+    }
   },
 };
 

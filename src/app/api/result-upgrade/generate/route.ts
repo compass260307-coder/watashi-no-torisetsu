@@ -6,6 +6,7 @@ import { getResultUpgradeSession } from "@/lib/line-result-upgrade";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import type { ResultUpgradeRow } from "@/lib/result-upgrade";
 import { resultUpgradeSpendBlock } from "@/lib/ai-spend-guard";
+import { dispatchResultUpgradeGeneration } from "@/lib/result-upgrade-dispatch";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -84,11 +85,7 @@ export async function POST(request: Request) {
     });
   }
 
-  after(async () => {
-    const { generateResultUpgradeForUser } = await import(
-      "@/lib/result-upgrade/generate"
-    );
-    await generateResultUpgradeForUser(session.id, { force });
-  });
+  // Vercel では応答後に、Cloudflare では処理待ちの列で生成する (result-upgrade-dispatch)。
+  await dispatchResultUpgradeGeneration(session.id, { force });
   return NextResponse.json({ ok: true, state: "pending" });
 }
