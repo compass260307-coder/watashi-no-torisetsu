@@ -35,6 +35,11 @@ import {
 } from "@/components/result/TakoDemoInvite";
 import { REPORT_FRIEND_THRESHOLD } from "@/lib/report-data";
 import { LockedInviteShare } from "@/components/result/LockedInviteShare";
+import {
+  isTakoInviteCardLook,
+  takoInviteCardLookFor,
+  type TakoInviteCardLook,
+} from "@/lib/tako-invite-card-look";
 import { TakoViewTracker } from "@/components/result/TakoViewTracker";
 import { JohariWindow } from "@/components/result/JohariWindow";
 import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
@@ -353,6 +358,15 @@ export async function TakoResultPage({
 
   // ?previewLocked=1: 回答0人の空状態モック。dev / fromPreview=1 のみ。
   const previewLocked = previewAllowed && sp.previewLocked === "1";
+
+  // 日本語・回答0人の招待カードの見た目の出し分け (lib/tako-invite-card-look.ts)。
+  // 作り物のデータで開く確認用の表示 (previewType / previewLocked) では、?inviteLook= で指定できる。
+  const inviteCardLook: TakoInviteCardLook | undefined =
+    locale !== "ja"
+      ? undefined
+      : (previewType || previewLocked) && isTakoInviteCardLook(sp.inviteLook)
+        ? sp.inviteLook
+        : await takoInviteCardLookFor(token);
 
   // 決済着地 (?paid=1&session_id=) の Meta Purchase 計測候補。/me と同じ流儀で、
   // Stripe 検証はレポートデータ取得と並列に進める。
@@ -740,6 +754,7 @@ export async function TakoResultPage({
                 // 見本ページ (同じルート) との行き来で状態を持ち越さない。戻ったときに
                 // 招待カードが最初から開いた状態で作り直されるよう、key を分ける。
                 key="empty"
+                inviteCardLook={inviteCardLook}
                 tabs={[]}
                 panels={[]}
                 invitePanel={

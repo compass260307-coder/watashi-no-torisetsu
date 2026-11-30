@@ -2,6 +2,8 @@
 
 import friendsWaiting from "../../../public/empty-states/tako-friends-waiting-felt.png";
 import { TakoEmptyInviteHeader } from "@/components/result/TakoEmptyInviteHeader";
+import { TakoInviteCardLookContext } from "@/components/result/tako-invite-card-look";
+import type { TakoInviteCardLook } from "@/lib/tako-invite-card-look";
 import {
   InviteTrackOverrideContext,
   STICKY_BAR_INVITE_TRACK,
@@ -74,6 +76,7 @@ export function TakoFriendTabs({
   unlockCta,
   demoHref,
   lockedTabAlwaysOpensPaywall = false,
+  inviteCardLook,
   locale = "ja",
 }: {
   /** 友達タブ (panels と同順)。キャラアイコン + 名前で表示する。 */
@@ -91,6 +94,11 @@ export function TakoFriendTabs({
    * 日本語の友達診断ページで指定する (2026-11-26 本人指示: 2回目に押しても何も起きないより、毎回入口を出す)。
    */
   lockedTabAlwaysOpensPaywall?: boolean;
+  /**
+   * 日本語・友達0人の招待カードの見た目の出し分け (lib/tako-invite-card-look.ts)。
+   * 省略時は従来の見た目で、計測にも群を載せない。
+   */
+  inviteCardLook?: TakoInviteCardLook;
   locale?: AppResultLocale;
 }) {
   const isKo = locale === "ko";
@@ -668,6 +676,7 @@ export function TakoFriendTabs({
                 <TakoEmptyInviteHeader
                   titleId="tako-invite-dialog-title"
                   demoHref={demoHref}
+                  look={inviteCardLook}
                 />
               ) : isJaEmptyInvite ? (
                 // 韓国語・友達0人: 見出しは横幅いっぱいの1行、その下に説明文 (左) と絵 (右) を並べる。
@@ -763,7 +772,9 @@ export function TakoFriendTabs({
                 className={
                   isJaOnlyEmptyInvite
                     ? // 日本語・友達0人: 区切り線を置かず、余白だけで分ける
-                      "mt-5"
+                      inviteCardLook === "sample"
+                      ? "mt-4"
+                      : "mt-5"
                     : `border-t border-[#E8E8F1] pt-5 md:pt-6 ${
                         // 韓国語・友達0人は線の上下の余白をそろえる
                         isJaEmptyInvite ? "mt-4" : "mt-6 md:mt-7"
@@ -773,7 +784,11 @@ export function TakoFriendTabs({
                 <InviteTrackOverrideContext.Provider
                   value={inviteFromStickyBar ? STICKY_BAR_INVITE_TRACK : null}
                 >
-                  {invitePanel}
+                  <TakoInviteCardLookContext.Provider
+                    value={isJaOnlyEmptyInvite ? (inviteCardLook ?? null) : null}
+                  >
+                    {invitePanel}
+                  </TakoInviteCardLookContext.Provider>
                 </InviteTrackOverrideContext.Provider>
               </div>
             </div>

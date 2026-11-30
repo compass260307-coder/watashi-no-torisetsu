@@ -822,6 +822,64 @@ html[data-result-reveal="on"] [data-result-hero-image] {
   animation: fade-in-up 0.5s ease-out both;
 }
 
+/* 友達診断の招待カードの新しい見た目 (lib/tako-invite-card-look.ts の sample)。
+   見本のカードのキャラクターが浮き、星がまたたき、「あなたは？？？」の札が小さく揺れ、
+   LINE のボタンに光が流れる。「動きを減らす」設定では、どれも止める。 */
+@keyframes invite-sample-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+@keyframes invite-sample-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes invite-sample-question {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-3px) rotate(5deg); }
+}
+@keyframes invite-sample-shine {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+.invite-sample-float {
+  transform-origin: 50% 80%;
+  animation: invite-sample-float 3.6s ease-in-out infinite;
+}
+.invite-sample-twinkle {
+  animation: invite-sample-twinkle 1.8s ease-in-out infinite;
+}
+.invite-sample-question {
+  transform: rotate(3deg);
+  animation: invite-sample-question 2.6s ease-in-out infinite;
+}
+.invite-sample-shine a[href^="https://line.me/"] {
+  position: relative;
+  overflow: hidden;
+}
+.invite-sample-shine a[href^="https://line.me/"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: invite-sample-shine 3s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .invite-sample-float,
+  .invite-sample-twinkle,
+  .invite-sample-question,
+  .invite-sample-shine a[href^="https://line.me/"]::after {
+    animation: none;
+  }
+}
+html[data-a11y-motion] .invite-sample-float,
+html[data-a11y-motion] .invite-sample-twinkle,
+html[data-a11y-motion] .invite-sample-question,
+html[data-a11y-motion] .invite-sample-shine a[href^="https://line.me/"]::after {
+  animation: none !important;
+}
+
 .animate-fade-in {
   animation: fade-in 0.4s ease-out both;
 }

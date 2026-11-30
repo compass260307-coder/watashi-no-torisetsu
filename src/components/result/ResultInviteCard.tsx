@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { InviteCardDialog } from "@/components/result/InviteCardDialog";
+import { useTakoInviteCardLook } from "@/components/result/tako-invite-card-look";
 import {
   RESULT_INVITE_CARD_AFTER_TAKO_SOURCE,
   RESULT_INVITE_CARD_AGAIN_AFTER_MS,
@@ -182,8 +183,10 @@ export function ResultInviteCard({
   }, [anchorId, canShowAfterTako, delayMs, nextRound, notYetVisitedTako, ownerToken, previewMode]);
 
   const close = useCallback(() => setOpen(false), []);
+  // 見た目の出し分け。群が決まるまで (一瞬) はカードを出さない。
+  const look = useTakoInviteCardLook(ownerToken);
 
-  if (!open) return null;
+  if (!open || look === null) return null;
 
   // 見た目は友達診断ページの招待カード (TakoFriendTabs の日本語・友達0人) と同じ。
   return (
@@ -195,6 +198,7 @@ export function ResultInviteCard({
       ownerToken={ownerToken}
       inviteCode={inviteCode}
       demoHref={demoHref}
+      look={look}
     />
   );
 }

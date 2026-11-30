@@ -17,6 +17,8 @@ import { KakaoTalkGlyph } from "@/components/icons/KakaoTalkGlyph";
 import { shareToKakaoTalk, kakaoShareFeedback, kakaoShareMetadata, KO_FRIEND_INVITE_TEXT } from "@/lib/kakao-share";
 import type { AppResultLocale } from "@/i18n/result";
 import { InviteTrackOverrideContext } from "@/components/result/tako-invite-card-open";
+import { TakoInviteCardLookContext } from "@/components/result/tako-invite-card-look";
+import { TAKO_INVITE_CARD_LOOK_TEST_VERSION } from "@/lib/tako-invite-card-look";
 
 interface LockedInviteShareProps {
   /** 友達評価の招待 URL (絶対 URL, /friend/[inviteCode])。 */
@@ -72,6 +74,11 @@ export function LockedInviteShare({
   // 上部バーから開いた招待カードは、計測名を上書きする (tako-invite-card-open.ts)。
   // trackSource が無い (計測しない) 置き場では、上書きがあっても計測しない。
   const trackOverride = useContext(InviteTrackOverrideContext);
+  // 招待カードの見た目の出し分け (lib/tako-invite-card-look.ts)。対象でない置き場では null。
+  const cardLook = useContext(TakoInviteCardLookContext);
+  const cardLookDetails = cardLook
+    ? { card_look: cardLook, card_look_test: TAKO_INVITE_CARD_LOOK_TEST_VERSION }
+    : {};
   const trackSource = baseTrackSource ? (trackOverride?.source ?? baseTrackSource) : undefined;
   const trackSurface = baseTrackSource ? (trackOverride?.surface ?? baseTrackSource) : undefined;
   const [copied, setCopied] = useState(false);
@@ -105,7 +112,7 @@ export function LockedInviteShare({
         track("tako_invite_ui_shown", {
           ownerToken,
           inviteCode,
-          metadata: { surface: trackSurface },
+          metadata: { surface: trackSurface, ...cardLookDetails },
         });
         observer.disconnect();
       },
@@ -113,7 +120,9 @@ export function LockedInviteShare({
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [inviteCode, ownerToken, trackSource, trackSurface]);
+    // cardLookDetails は cardLook だけで決まる。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardLook, inviteCode, ownerToken, trackSource, trackSurface]);
 
   // チャネル別に ?ref を付けて、この招待から来た友達の流入元 (acquisition_source) を計測する。
   const lineUrl = isKorean || isEnglish
@@ -140,6 +149,7 @@ export function LockedInviteShare({
         channel,
         source: trackSource,
         ...(lineIsPrimary ? { ui: "line_primary" } : {}),
+        ...cardLookDetails,
         ...details,
       },
     });
@@ -244,8 +254,11 @@ export function LockedInviteShare({
       className={
         compact
           ? lineIsPrimary
-            ? // 日本語: 見出しと左端をそろえるため、カードの横幅いっぱいに使う
-              "w-full"
+            ? // 日本語: 見出しと左端をそろえるため、カードの横幅いっぱいに使う。
+              // 新しい見た目 (sample) では、LINE のボタンに光を流す (globals.css)。
+              cardLook === "sample"
+              ? "invite-sample-shine w-full"
+              : "w-full"
             : "mx-auto w-full max-w-[560px]"
           : "mx-auto max-w-[340px] md:max-w-[288px]"
       }
