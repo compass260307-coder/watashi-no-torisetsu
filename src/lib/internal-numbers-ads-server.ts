@@ -6,7 +6,9 @@ import "server-only";
 //     キャンペーン (utm_campaign) ごとに足す。属性ページと同じ数え方になる。
 import type { DemographicsCell } from "./internal-numbers-demographics";
 import type {
+  AdsAccountPayload,
   AdsDayRow,
+  AdsHourCell,
   AdsPayload,
   AdsSiteTotals,
   AdsUnmatchedSite,
@@ -54,20 +56,30 @@ function days(from: string, to: string): string[] {
   return list;
 }
 
-async function readHourly(from: string, to: string): Promise<HourlyRow[]> {
-  const rows: HourlyRow[] = [];
+interface HourlyRowWithHour extends HourlyRow {
+  hour: number;
+}
+
+async function readHourly(
+  from: string,
+  to: string,
+  campaignIds?: string[],
+): Promise<HourlyRowWithHour[]> {
+  const rows: HourlyRowWithHour[] = [];
   for (let offset = 0; ; offset += PAGE) {
-    const { data, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("x_ad_campaign_hourly")
-      .select("campaign_id, day, spend_jpy, impressions, clicks, url_clicks, conversions")
+      .select("campaign_id, day, hour, spend_jpy, impressions, clicks, url_clicks, conversions")
       .gte("day", from)
-      .lte("day", to)
+      .lte("day", to);
+    if (campaignIds) query = query.in("campaign_id", campaignIds);
+    const { data, error } = await query
       .order("campaign_id")
       .order("day")
       .order("hour")
       .range(offset, offset + PAGE - 1);
     if (error) throw new AdsReadError(`hourly:${error.code}`);
-    rows.push(...((data ?? []) as HourlyRow[]));
+    rows.push(...((data ?? []) as HourlyRowWithHour[]));
     if (!data || data.length < PAGE) return rows;
   }
 }
@@ -93,6 +105,7 @@ const emptySite = (): AdsSiteTotals => ({
   net: 0,
   answered: 0,
   twenties: 0,
+  friendOwners: 0,
 });
 
 /** 1 日分の、X 広告から来て診断した人を utm_campaign ごとに足したもの。 */
@@ -112,6 +125,7 @@ async function readSiteDay(day: string): Promise<Map<string, AdsSiteTotals>> {
     totals.diagnosers += cell.diagnosers;
     totals.purchasersFull += cell.purchasers_full;
     totals.net += Number(cell.net) || 0;
+    totals.friendOwners += Number(cell.friend_owners) || 0;
     if (cell.age) totals.answered += cell.diagnosers;
     if (cell.age === "20s_early" || cell.age === "20s_late") {
       totals.twenties += cell.diagnosers;
@@ -211,4 +225,131 @@ export async function readAds(from: string, to: string, today: string): Promise<
   unmatched.sort((a, b) => b.day.localeCompare(a.day) || b.diagnosers - a.diagnosers);
 
   return { from, to, today, rows: list, unmatched };
+}
+
+interface SiteHourCell {
+  day: string;
+  hour: number;
+  campaign: string;
+  diagnosers: number;
+  purchasers_full: number;
+  net: number;
+  friend_owners: number;
+  answered: number;
+  twenties: number;
+}
+
+/** アカウント 1 つの、日別の行と、日 × 時間の升目。 */
+export async function readAdsAccount(
+  accountId: string,
+  from: string,
+  to: string,
+  today: string,
+): Promise<AdsAccountPayload | null> {
+  const { data: campaignData, error: campaignError } = await supabaseAdmin
+    .from("x_ad_campaigns")
+    .select("campaign_id, account_name, account_code, utm_campaign")
+    .eq("account_id", accountId);
+  if (campaignError) throw new AdsReadError(`campaigns:${campaignError.code}`);
+  const campaigns = (campaignData ?? []) as Pick<
+    CampaignRow,
+    "campaign_id" | "account_name" | "account_code" | "utm_campaign"
+  >[];
+  if (campaigns.length === 0) return null;
+
+  const all = await readAds(from, to, today);
+  const days = all.rows.filter((row) => row.accountId === accountId);
+  // 期間中にサイトとつながった utm (無ければ、保存しているキャンペーンの utm)。
+  const utms = [
+    ...new Set(
+      (days.some((row) => row.utmCampaign)
+        ? days.map((row) => row.utmCampaign)
+        : campaigns.map((c) => c.utm_campaign?.trim().toLowerCase() || null)
+      ).filter((utm): utm is string => Boolean(utm)),
+    ),
+  ];
+
+  const [hourly, siteHours] = await Promise.all([
+    readHourly(
+      from,
+      to,
+      campaigns.map((c) => c.campaign_id),
+    ),
+    Promise.all(
+      utms.map(async (utm) => {
+        const { data, error } = await supabaseAdmin.rpc(
+          "internal_numbers_ads_site_hourly",
+          { p_from: from, p_to: to, p_campaign: utm },
+        );
+        if (error) throw new AdsReadError(`site_hourly:${error.code}`);
+        return ((data as { cells?: SiteHourCell[] } | null)?.cells ?? []);
+      }),
+    ),
+  ]);
+
+  const cells = new Map<string, AdsHourCell>();
+  const cellFor = (day: string, hour: number) => {
+    const key = `${day}|${hour}`;
+    let cell = cells.get(key);
+    if (!cell) {
+      cell = {
+        day,
+        hour,
+        spend: 0,
+        impressions: 0,
+        clicks: 0,
+        linkClicks: 0,
+        xSignUps: 0,
+        xSignUpsEngaged: 0,
+        xPurchases: 0,
+        site: null,
+      };
+      cells.set(key, cell);
+    }
+    return cell;
+  };
+  for (const row of hourly) {
+    const cell = cellFor(row.day, row.hour);
+    const conversions = row.conversions ?? {};
+    cell.spend += num(row.spend_jpy);
+    cell.impressions += num(row.impressions);
+    cell.clicks += num(row.clicks);
+    cell.linkClicks += num(row.url_clicks);
+    cell.xSignUps += num(conversions["conversion_sign_ups.metric"]);
+    cell.xSignUpsEngaged += num(conversions["conversion_sign_ups.post_engagement"]);
+    cell.xPurchases += num(conversions["conversion_purchases.metric"]);
+  }
+  for (const site of siteHours.flat()) {
+    const cell = cellFor(site.day, site.hour);
+    const totals = cell.site ?? emptySite();
+    totals.diagnosers += Number(site.diagnosers) || 0;
+    totals.purchasersFull += Number(site.purchasers_full) || 0;
+    totals.net += Number(site.net) || 0;
+    totals.friendOwners += Number(site.friend_owners) || 0;
+    totals.answered += Number(site.answered) || 0;
+    totals.twenties += Number(site.twenties) || 0;
+    cell.site = totals;
+  }
+  // 広告費があってサイトの数字が 0 の時間も、CPA の分母に入るよう 0 の升を付ける
+  // (utm がつながっているアカウントだけ)。
+  if (utms.length > 0) {
+    for (const cell of cells.values()) cell.site ??= emptySite();
+  }
+
+  const first = campaigns[0];
+  return {
+    from,
+    to,
+    today,
+    account: {
+      id: accountId,
+      name: days[0]?.accountName || first.account_name || "",
+      code: days[0]?.code ?? first.account_code ?? null,
+      utmCampaigns: utms,
+    },
+    days,
+    hours: [...cells.values()].sort(
+      (a, b) => a.day.localeCompare(b.day) || a.hour - b.hour,
+    ),
+  };
 }
