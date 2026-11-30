@@ -10,8 +10,8 @@ import { ratio } from "./internal-numbers";
 
 /** 1 回に出す日数の上限 (サイト側の数字を 1 日ずつ数えるため)。 */
 export const ADS_MAX_DAYS = 14;
-/** キャンペーン単位の数字を保存し始めた日 (取り込みが直近 3 日を取り直すため 11/28 から)。 */
-export const ADS_EARLIEST_DAY = "2026-11-28";
+/** キャンペーン単位の数字がある最初の日 (2026-11-30 に 11/21 までさかのぼって取り込んだ)。 */
+export const ADS_EARLIEST_DAY = "2026-11-21";
 
 /** サイトで数えた、ある utm_campaign から来て診断した人たち。 */
 export interface AdsSiteTotals {

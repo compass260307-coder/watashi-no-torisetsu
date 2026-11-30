@@ -10,6 +10,7 @@ import { supabaseAdmin } from "./supabase-server";
 import {
   fetchXAdsCampaignDetails,
   type XAdsCampaignDetails,
+  type XAdsPostCache,
 } from "./x-ads-campaign-details";
 import {
   X_ADS_PLACEMENTS,
@@ -141,10 +142,12 @@ interface PendingCampaignStats {
 }
 
 /**
- * 1 回の取り込みで中身を読みに行くキャンペーンの数の上限。1 つにつき 4〜5 回問い合わせる
- * (統計とは別の枠)。読み残しは次の回に回す。
+ * 1 回の取り込みで中身を読みに行くキャンペーンの数の上限。1 つにつき 3 回、投稿ごとに 2〜3 回
+ * 問い合わせる (どれも統計とは別の、広い枠)。読み残しは次の回に回す。
  */
-const CAMPAIGN_DETAILS_PER_RUN = 10;
+const CAMPAIGN_DETAILS_PER_RUN = 25;
+/** 中身だけを読み直すとき (確かめる入口から) の 1 回の上限。 */
+export const CAMPAIGN_DETAILS_MAX_PER_CALL = 100;
 /** 中身を読み直す間隔 (PULSE では、前の日のキャンペーンに広告グループを足すことがある)。 */
 const CAMPAIGN_DETAILS_REFRESH_MS = 24 * HOUR_MS;
 
@@ -440,6 +443,7 @@ export async function syncXAdsSpend({
     await saveCampaignStats(pendingCampaigns, window, report);
     await refreshCampaignDetails(
       pendingCampaigns.map((p) => p.accountId),
+      CAMPAIGN_DETAILS_PER_RUN,
       credentials,
       report,
     );
@@ -562,30 +566,55 @@ async function saveCampaignStats(
  * 中身 (投稿・リンク・絞り込み) をまだ読んでいない、または読んでから時間がたった
  * キャンペーンを、上限の数だけ読みに行って保存する。読み残しは次の回。
  */
+/**
+ * 統計を取らずに、キャンペーンの中身 (投稿・リンク・絞り込み) だけを読み直す (確かめる入口から)。
+ * 統計の枠 (15 分 250 回) を使わないので、まとめて埋めるのに使える。
+ */
+export async function refreshXAdsCampaignDetails(
+  limit: number,
+): Promise<{ fetched: number; errors: string[] }> {
+  const credentials = xAdsCredentials();
+  if (!credentials) return { fetched: 0, errors: ["missing_credentials"] };
+  const report = { campaignDetailsFetched: 0, errors: [] as string[] };
+  await refreshCampaignDetails(
+    null,
+    Math.max(1, Math.min(CAMPAIGN_DETAILS_MAX_PER_CALL, limit)),
+    credentials,
+    report,
+  );
+  return { fetched: report.campaignDetailsFetched, errors: report.errors };
+}
+
 async function refreshCampaignDetails(
-  accountIds: string[],
+  /** null なら、すべてのアカウント。 */
+  accountIds: string[] | null,
+  limit: number,
   credentials: NonNullable<ReturnType<typeof xAdsCredentials>>,
-  report: XAdsSyncReport,
+  report: Pick<XAdsSyncReport, "campaignDetailsFetched" | "errors">,
 ): Promise<void> {
-  if (accountIds.length === 0) return;
+  if (accountIds && accountIds.length === 0) return;
   const staleBefore = new Date(Date.now() - CAMPAIGN_DETAILS_REFRESH_MS).toISOString();
   // リンク (utm) が読めなかったものは 1 時間ごとに読み直す (読み方を直したときに早く埋まるよう)。
   const retryBefore = new Date(Date.now() - HOUR_MS).toISOString();
-  const { data, error } = await supabaseAdmin
+  let query = supabaseAdmin
     .from("x_ad_campaigns")
-    .select("campaign_id, account_id, details_fetched_at")
-    .in("account_id", accountIds)
+    .select("campaign_id, account_id, details_fetched_at");
+  if (accountIds) query = query.in("account_id", accountIds);
+  // 読む順: まだ読んでいないもの → 最近の取り込みで数字を保存したもの (updated_at は
+  // 数字の保存のたびに進む。さかのぼって取り込んだ古いキャンペーンより、いま配信中のものを先に)。
+  const { data, error } = await query
     .or(
       `details_fetched_at.is.null,details_fetched_at.lt.${staleBefore},` +
         `and(utm_campaign.is.null,details_fetched_at.lt.${retryBefore})`,
     )
     .order("details_fetched_at", { ascending: true, nullsFirst: true })
-    .order("created_at", { ascending: false })
-    .limit(CAMPAIGN_DETAILS_PER_RUN);
+    .order("updated_at", { ascending: false })
+    .limit(limit);
   if (error) {
     report.errors.push(`campaign details list: ${error.code}`);
     return;
   }
+  const postCache: XAdsPostCache = new Map();
   for (const campaign of data ?? []) {
     let details: XAdsCampaignDetails;
     try {
@@ -593,25 +622,34 @@ async function refreshCampaignDetails(
         campaign.account_id as string,
         campaign.campaign_id as string,
         credentials,
+        { postCache },
       );
     } catch (error) {
       report.errors.push(`campaign details ${campaign.campaign_id}: ${describe(error)}`);
       continue;
     }
+    // 読み取りに失敗した段があるときは、前に読めた中身を空で上書きしない
+    // (失敗の記録と、読んだ時刻だけを残す。リンクが無ければ 1 時間後に読み直す)。
+    const update =
+      details.errors.length > 0
+        ? {
+            details_errors: details.errors,
+            details_fetched_at: new Date().toISOString(),
+          }
+        : {
+            line_items: details.lineItems,
+            tweet_ids: details.tweetIds,
+            tweet_text: details.tweetText,
+            link_urls: details.linkUrls,
+            utm_campaign: details.utmCampaign,
+            utm_content: details.utmContent,
+            targeting: details.targeting,
+            details_errors: details.errors,
+            details_fetched_at: new Date().toISOString(),
+          };
     const { error: saveError } = await supabaseAdmin
       .from("x_ad_campaigns")
-      .update({
-        line_items: details.lineItems,
-        tweet_ids: details.tweetIds,
-        tweet_text: details.tweetText,
-        link_urls: details.linkUrls,
-        utm_campaign: details.utmCampaign,
-        utm_content: details.utmContent,
-        targeting: details.targeting,
-        details_errors: details.errors,
-        details_fetched_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
+      .update(update)
       .eq("campaign_id", campaign.campaign_id as string);
     if (saveError) {
       report.errors.push(`campaign details save ${campaign.campaign_id}: ${saveError.code}`);
