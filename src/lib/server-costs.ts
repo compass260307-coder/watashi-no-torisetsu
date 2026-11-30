@@ -1,7 +1,14 @@
 import "server-only";
 
-// サーバー費の実額を取り込んで server_cost_daily に入れる。いまは Vercel の料金だけ。
+// サーバー費の実額を取り込んで server_cost_daily に入れる。Vercel の料金と、Cloudflare の
+// 利用料 (2026-11-30 に本番を移した先。従量の分だけで、月額は入らない)。
 // 料金はあとから少し動くので、毎回「直近 N 日 (UTC)」を取り直して上書きする。
+import {
+  CloudflareBillingError,
+  cloudflareBillingConfig,
+  fetchCloudflareCharges,
+  type CloudflareCharges,
+} from "./cloudflare-billing";
 import { supabaseAdmin } from "./supabase-server";
 import {
   VercelBillingError,
@@ -61,24 +68,30 @@ export function serverCostBackfillWindow(
   return { fromDay: from, toDay: to };
 }
 
+/** server_cost_daily の provider。 */
+export type ServerCostProvider = "vercel" | "cloudflare";
+
 export interface ServerCostReport {
   ok: boolean;
   dryRun: boolean;
-  provider: "vercel";
+  provider: ServerCostProvider;
   window: ServerCostWindow;
   /** 日ごとの合計 (米ドル)。 */
   days: { day: string; effective: number; billed: number; charges: number }[];
   /** プロジェクトごとの合計 (米ドル)。金額の大きい順。 */
   projects: { project: string; effective: number; billed: number }[];
   total: { effective: number; billed: number; rows: number; invalid: number };
-  shape: VercelCharges["shape"] | null;
+  shape: VercelCharges["shape"] | CloudflareCharges["shape"] | null;
   /** 保存した行数。保存していなければ null。 */
   saved: number | null;
   errors: string[];
 }
 
 function describe(error: unknown): string {
-  if (error instanceof VercelBillingError) {
+  if (
+    error instanceof VercelBillingError ||
+    error instanceof CloudflareBillingError
+  ) {
     return `${error.status} ${error.detail}`.slice(0, 300);
   }
   return error instanceof Error ? error.message.slice(0, 300) : "unknown";
@@ -127,6 +140,23 @@ export async function syncVercelCosts(options: {
     return report;
   }
 
+  return summarizeAndSave(report, charges);
+}
+
+/** 日 × プロジェクトの合計 (米ドル)。どちらの提供元の読み取りも、この形で返す。 */
+interface CostCells {
+  cells: { day: string; project: string; effective: number; billed: number; charges: number }[];
+  rows: number;
+  invalid: number;
+  shape: (VercelCharges | CloudflareCharges)["shape"] & { currencies: string[] };
+}
+
+/** 読んだ料金を、日・プロジェクトで足して報告に入れ、dryRun でなければ保存する。 */
+async function summarizeAndSave(
+  report: ServerCostReport,
+  charges: CostCells,
+): Promise<ServerCostReport> {
+  const { window, dryRun } = report;
   // 期間の外の日が混ざっていたら捨てる (保存する範囲と、入れ替える範囲をそろえる)。
   const cells = charges.cells.filter(
     (cell) => cell.day >= window.fromDay && cell.day <= window.toDay,
@@ -203,7 +233,7 @@ export async function syncVercelCosts(options: {
       window.fromDay,
     );
     const { data, error } = await supabaseAdmin.rpc("server_cost_replace", {
-      p_provider: "vercel",
+      p_provider: report.provider,
       p_from: window.fromDay,
       p_to: lastDay,
       p_rows: cells.map((cell) => ({
@@ -222,4 +252,44 @@ export async function syncVercelCosts(options: {
   }
   report.ok = true;
   return report;
+}
+
+/**
+ * Cloudflare の利用料 (従量の分) を取って、日 × サービスの合計を保存する。
+ * 鍵が無ければ errors に "missing_credentials" だけを入れて返す (定期実行は失敗にしない)。
+ */
+export async function syncCloudflareCosts(options: {
+  days?: number;
+  dryRun?: boolean;
+  range?: ServerCostWindow;
+}): Promise<ServerCostReport> {
+  const dryRun = options.dryRun ?? false;
+  const window = options.range ?? serverCostWindow(options.days ?? 10);
+  const report: ServerCostReport = {
+    ok: false,
+    dryRun,
+    provider: "cloudflare",
+    window,
+    days: [],
+    projects: [],
+    total: { effective: 0, billed: 0, rows: 0, invalid: 0 },
+    shape: null,
+    saved: null,
+    errors: [],
+  };
+
+  const config = cloudflareBillingConfig();
+  if (!config) {
+    report.errors.push("missing_credentials");
+    return report;
+  }
+
+  let charges: CloudflareCharges;
+  try {
+    charges = await fetchCloudflareCharges(config, window.fromDay, window.toDay);
+  } catch (error) {
+    report.errors.push(`fetch: ${describe(error)}`);
+    return report;
+  }
+  return summarizeAndSave(report, charges);
 }

@@ -15,13 +15,48 @@ const MINOR_SHARE = 0.01;
 const OTHERS = "そのほか";
 /** プロジェクトに割り振られない料金 (プランの定額など) の、画面での名前。 */
 const UNATTRIBUTED_LABEL = "プランの定額など";
+
 /**
- * Vercel の 1 日 (課金期間) は日本時間の 17 時に始まる。日本時間の 1 日は、
- * 前の課金期間の後ろ 17 時間と、その日に始まる課金期間の前 7 時間でできている。
- * (夏時間の間は 16 時始まりで 1 時間ずれるが、分け方は変えない。)
+ * サーバー費を取り込んでいる提供元。
+ *
+ * * startHourJst: 1 日 (課金期間) が始まる日本時間の時刻。日本時間の 1 日は、前の日に始まった
+ *   課金期間の後ろ startHourJst 時間と、その日に始まる課金期間の前 (24 − startHourJst) 時間で
+ *   できているので、時間の比で分け直す。Vercel は 17 時 (夏時間の間は 16 時だが分け方は変えない)、
+ *   Cloudflare は UTC の 0 時 = 9 時。
+ * * from / to: 料金がある日本時間の日の範囲 (両端を含む、null は限りなし)。この範囲の日は、
+ *   前後 2 つの課金期間がそろうまで、その日を実額にしない (少ない金額で利益を出さないため)。
+ *   Vercel を解約したら、最後の日を to に入れる。
+ * * prefix: 画面のプロジェクト名の前に付ける名前 (同じ名前のプロジェクトと混ざらないように)。
+ * * monthlyBaseUsd: 取り込む料金に入らない月額。その月の日数で割って毎日足す。
  */
-const SHARE_FROM_PREVIOUS = 17 / 24;
-const SHARE_FROM_SAME = 7 / 24;
+const SERVER_COST_PROVIDERS: {
+  provider: string;
+  startHourJst: number;
+  from: string | null;
+  to: string | null;
+  prefix: string;
+  monthlyBaseUsd: number;
+}[] = [
+  {
+    provider: "vercel",
+    startHourJst: 17,
+    from: null,
+    to: null,
+    prefix: "",
+    monthlyBaseUsd: 0,
+  },
+  {
+    // 2026-11-28 に Workers Paid を始めた。利用料の入口は従量の分だけを返し、月額 5 ドルは入らない。
+    // 11/28 (UTC) の課金期間からなので、前後がそろう 11/29 (日本時間) から。
+    provider: "cloudflare",
+    startHourJst: 9,
+    from: "2026-11-29",
+    to: null,
+    prefix: "Cloudflare: ",
+    monthlyBaseUsd: 5,
+  },
+];
+const CLOUDFLARE_BASE_LABEL = "月額（日割り）";
 
 /** "2026-11-01" を n 日ずらす。 */
 function shiftDay(day: string, delta: number): string {
@@ -30,13 +65,21 @@ function shiftDay(day: string, delta: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** その日が入っている月の日数。 */
+function daysInMonth(day: string): number {
+  const date = new Date(`${day.slice(0, 7)}-01T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + 1, 0);
+  return date.getUTCDate();
+}
+
 /**
- * 取り込んで保存してあるサーバー費の実額 (Vercel の請求額) を、日本時間の日 × プロジェクトの
- * 円で返す。月の推移の「日別実績」のサーバー費と、「サーバー費（プロジェクト別）」の表に使う。
+ * 取り込んで保存してあるサーバー費の実額 (Vercel の請求額と、Cloudflare の利用料 + 月額の日割り) を、
+ * 日本時間の日 × プロジェクトの円で返す。月の推移の「日別実績」のサーバー費に使う。
  * 読めなかったときは null (画面は表の代わりに知らせを出す)。
  *
- * 請求額は米ドルで、1 日の区切りが日本時間の 17 時なので、決まった為替で円に直し、
- * 時間の比で日本時間の日に分け直す。前後 2 つの課金期間がそろった日だけを返す。
+ * 金額は米ドルで、1 日の区切りが提供元ごとにずれるので、決まった為替で円に直し、
+ * 時間の比で日本時間の日に分け直す。その日に料金がある提供元すべてで、前後 2 つの課金期間が
+ * そろった日だけを返す。
  *
  * 1 か月分は「日数 × プロジェクト数」行で、1 回で受け取れる行数に収まる。
  */
@@ -46,12 +89,16 @@ export async function readServerCostsDaily(
 ): Promise<NumbersServerCostsDaily | null> {
   const { data, error } = await supabaseAdmin
     .from("server_cost_daily")
-    .select("day, project, billed_usd")
-    .eq("provider", "vercel")
+    .select("day, provider, project, billed_usd")
+    .in(
+      "provider",
+      SERVER_COST_PROVIDERS.map((entry) => entry.provider),
+    )
     // 月の最初の日には、前の日に始まった課金期間の分も要る。
     .gte("day", shiftDay(from, -1))
     .lte("day", to)
     .order("day")
+    .order("provider")
     .order("project")
     .limit(1000);
   if (error) {
@@ -62,35 +109,54 @@ export async function readServerCostsDaily(
     return null;
   }
 
-  // 課金期間の開始日 → プロジェクト → 円。
-  const billed = new Map<string, Map<string, number>>();
+  // 提供元 → 課金期間の開始日 → プロジェクト → 円。
+  const billed = new Map<string, Map<string, Map<string, number>>>();
   for (const row of data) {
-    const projects = billed.get(row.day) ?? new Map<string, number>();
+    const byDay = billed.get(row.provider) ?? new Map();
+    const projects = byDay.get(row.day) ?? new Map<string, number>();
     projects.set(
       row.project,
       (projects.get(row.project) ?? 0) +
         Number(row.billed_usd) * SERVER_COST_USD_JPY,
     );
-    billed.set(row.day, projects);
+    byDay.set(row.day, projects);
+    billed.set(row.provider, byDay);
   }
 
-  // 日本時間の日 → プロジェクト → 円。前後の課金期間がそろった日だけ。
+  // 日本時間の日 → プロジェクト → 円。料金がある提供元すべてで、前後の課金期間がそろった日だけ。
   const jst = new Map<string, Map<string, number>>();
   for (let day = from; day <= to; day = shiftDay(day, 1)) {
-    const previous = billed.get(shiftDay(day, -1));
-    const same = billed.get(day);
-    if (!previous || !same) continue;
     const projects = new Map<string, number>();
-    for (const [project, amount] of previous) {
-      projects.set(project, amount * SHARE_FROM_PREVIOUS);
+    let complete = true;
+    for (const entry of SERVER_COST_PROVIDERS) {
+      if (entry.from !== null && day < entry.from) continue;
+      if (entry.to !== null && day > entry.to) continue;
+      const byDay = billed.get(entry.provider);
+      const previous = byDay?.get(shiftDay(day, -1));
+      const same = byDay?.get(day);
+      if (!previous || !same) {
+        complete = false;
+        break;
+      }
+      const add = (project: string, amount: number) => {
+        const key = `${entry.prefix}${project}`;
+        projects.set(key, (projects.get(key) ?? 0) + amount);
+      };
+      const fromPrevious = entry.startHourJst / 24;
+      for (const [project, amount] of previous) {
+        add(project, amount * fromPrevious);
+      }
+      for (const [project, amount] of same) {
+        add(project, amount * (1 - fromPrevious));
+      }
+      if (entry.monthlyBaseUsd > 0) {
+        add(
+          CLOUDFLARE_BASE_LABEL,
+          (entry.monthlyBaseUsd * SERVER_COST_USD_JPY) / daysInMonth(day),
+        );
+      }
     }
-    for (const [project, amount] of same) {
-      projects.set(
-        project,
-        (projects.get(project) ?? 0) + amount * SHARE_FROM_SAME,
-      );
-    }
-    jst.set(day, projects);
+    if (complete) jst.set(day, projects);
   }
 
   const totals = new Map<string, number>();
