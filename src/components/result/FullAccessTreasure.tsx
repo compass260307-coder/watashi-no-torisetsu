@@ -13,10 +13,7 @@ import {
 } from "@/lib/full-access-pricing";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
-import {
-  FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
-  type FullAccessTreasureReceive,
-} from "@/lib/full-access-treasure-receive";
+import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { normalizePaywallSource } from "@/lib/paywall-source";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import { track } from "@/lib/track";
@@ -228,7 +225,7 @@ function fullAccessOffer(
 // 宝箱の中の進み具合（2026-11-25 追加）。開いた人がどの場面で閉じているかを見る。
 // chest_opened: 宝箱を押して開けた / coupon_received: 「受け取る」を押した / closed: 戻るで閉じた。
 // closed には、そのときの場面（chest: 開ける前 / coupon: クーポンが出たところ / offer: 値札と特典）を付ける。
-// 「受け取る」を待たずに進む群（lib/full-access-treasure-receive.ts の auto）では、coupon_received は
+// 「受け取る」を待たずに進む auto（lib/full-access-treasure-receive.ts。2026-11-30 から確認ページだけ）では、coupon_received は
 // 値下げの演出へ進んだ時点で送り、値下げの演出の間に戻った人の closed は場面が pricing になる。
 type TreasureStep = "chest_opened" | "coupon_received" | "closed";
 type TreasureStage = "chest" | "coupon" | "pricing" | "offer";
@@ -250,7 +247,7 @@ type Props = {
   layout?: FullAccessTreasureLayout;
   /** 7つが並び終わったあとの動き（lib/full-access-treasure-motion.ts）。未指定は本番と同じ off。on は確認ページ用。 */
   motion?: FullAccessTreasureMotion;
-  /** クーポンが出たあとの進み方（A/B の群。lib/full-access-treasure-receive.ts）。未指定は tap（「受け取る」を押す）。 */
+  /** クーポンが出たあとの進み方（lib/full-access-treasure-receive.ts）。未指定は本番と同じ tap（「受け取る」を押す）。auto は確認ページ用。 */
   receive?: FullAccessTreasureReceive;
   /** 鍵つきの友達タブから開いたとき、その友達の呼び名（例「ゆかさん」）。先頭の特典の説明に使う。 */
   friendName?: string;
@@ -276,7 +273,7 @@ export function FullAccessTreasure({
   previewArm = "control",
   layout = FULL_ACCESS_TREASURE_LAYOUT,
   motion = FULL_ACCESS_TREASURE_MOTION,
-  receive = "tap",
+  receive = FULL_ACCESS_TREASURE_RECEIVE,
   friendName,
   startOpening = false,
   priceState,
@@ -325,7 +322,6 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_receive: receive,
-        treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         step,
         start: startAt,
         displayed_price_minor: priceOffer.saleAmount,
@@ -374,7 +370,6 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_receive: receive,
-        treasure_receive_test: FULL_ACCESS_TREASURE_RECEIVE_TEST_VERSION,
         displayed_price_minor: priceOffer.saleAmount,
         displayed_coupon_minor: priceOffer.couponAmount,
       },
