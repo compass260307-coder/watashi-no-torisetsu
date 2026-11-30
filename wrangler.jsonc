@@ -21,6 +21,9 @@
       "images": { "binding": "IMAGES" },
       "browser": { "binding": "BROWSER" },
       "r2_buckets": [{ "binding": "PRIVATE_FILES", "bucket_name": "watashi-private-files" }],
+      // メールの送信 (Cloudflare Email Sending)。使うのは secret の EMAIL_PROVIDER が "cloudflare" の
+      // ときだけで、送れなければ Resend で送り直す (src/lib/email-transport.cloudflare.ts)。
+      "send_email": [{ "name": "EMAIL" }],
       // 本番ドメインの通り道。DNS レコードが「DNS only」の間は何も起きず、レコードを
       // 「Proxied」にした時点から、このアドレスに来たリクエストを Worker が受ける
       // (切り替えと戻し方は docs/CLOUDFLARE_CUTOVER.md)。

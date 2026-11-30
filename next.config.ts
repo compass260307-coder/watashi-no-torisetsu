@@ -62,7 +62,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
     // Cloudflare 向けビルドでだけ、基盤に依存する処理 (PDF ブラウザの起動、接続元の国とアドレス、
-    // 画像の変換、同梱ファイルの読み込み、Stripe との通信) を Cloudflare 版に差し替える。
+    // 画像の変換、同梱ファイルの読み込み、Stripe との通信、メールの送信) を Cloudflare 版に差し替える。
     ...(isCloudflareBuild
       ? {
           resolveAlias: {
@@ -72,6 +72,7 @@ const nextConfig: NextConfig = {
             "@/lib/line-upgrade-image-render": "./src/lib/line-upgrade-image-render.cloudflare.ts",
             "@/lib/self-report-story-pdf": "./src/lib/self-report-story-pdf.cloudflare.ts",
             "@/lib/stripe-http-client": "./src/lib/stripe-http-client.cloudflare.ts",
+            "@/lib/email-transport": "./src/lib/email-transport.cloudflare.ts",
           },
         }
       : {}),
