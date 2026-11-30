@@ -67,6 +67,20 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
   --file "private/self-report-stories/<ファイル名>" --content-type application/pdf --remote
 ```
 
+## メールの送信
+
+メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Vercel では Resend
+(`email-transport.ts`)、Cloudflare 向けビルドでは `email-transport.cloudflare.ts` に差し替わる。
+
+- Cloudflare 版は、Worker の secret `EMAIL_PROVIDER` が `cloudflare` のときだけ Cloudflare Email Sending
+  (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。送れなかったときは同じ内容を Resend で送り直す。
+  `EMAIL_PROVIDER` が無い・ほかの値のときは、これまでどおり Resend で送る
+- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス) のまま。Cloudflare で送るには、
+  このドメインを Cloudflare の Email Sending に登録しておく (DNS に `cf-bounce.mail` の MX・SPF と DKIM が足される)
+- 料金: Workers Paid に月 3,000 通込み、超えた分は 1,000 通 0.35 ドル。宛先の制限は無い (送信元ドメインの登録が要る)。
+  Email Sending は Beta (2026-11-30 時点)
+- 戻す: `EMAIL_PROVIDER` を消すか別の値にする (配置し直しは不要)
+
 ## 注意点
 
 - 依存パッケージに「Node.js 用」と「Workers 用」の2種類のビルドがあるとき、このビルドには Node.js 用が組み込まれる。Node.js の https で通信する部品は、Workers では応答を返さないまま止まる (Stripe SDK で実際に起きた)。外部と通信するパッケージを足すときは、fetch で通信することを確かめる。

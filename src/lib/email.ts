@@ -8,7 +8,7 @@
 // HTML + plain text を両方送る (受信側のクライアント・spam フィルタ対応)。
 
 import { renderLoginEmailHtml, renderLoginCodeText } from "./login-email";
-import { Resend } from "resend";
+import { sendTransactionalEmail } from "@/lib/email-transport";
 import {
   EN_FULL_ACCESS_PRICE_USD_CENTS,
   formatIdrMinor,
@@ -34,38 +34,27 @@ const ID_SITE_NAME = "Alice Personalities";
 const SITE_URL = resolveSiteUrl();
 type EmailLocale = "ja" | "ko" | "en" | "id";
 
-function getResendClient(): Resend | null {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.warn("[email] RESEND_API_KEY not configured; skipping send");
-    return null;
-  }
-  return new Resend(apiKey);
-}
-
-function getFromAddress(siteName = SITE_NAME): string | null {
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!from) {
+function getFromAddress(siteName = SITE_NAME): { name: string; email: string } | null {
+  const email = process.env.RESEND_FROM_EMAIL?.trim();
+  if (!email) {
     console.warn("[email] RESEND_FROM_EMAIL not configured; skipping send");
     return null;
   }
   // 表示名付きで送る (受信側で「ワタシのトリセツ <noreply@...>」と表示)
-  return `${siteName} <${from}>`;
+  return { name: siteName, email };
 }
 
 export async function sendLoginCodeEmail(args: { to: string; url: string; code?: string; locale: EmailLocale; kind: "login" | "welcome" }): Promise<boolean> {
-  const resend = getResendClient();
   const siteName = args.locale === "ja" ? SITE_NAME : args.locale === "ko" ? KO_SITE_NAME : EN_SITE_NAME;
   const from = getFromAddress(siteName);
-  if (!resend || !from) return false;
+  if (!from) return false;
   try {
-    const result = await resend.emails.send({
+    return await sendTransactionalEmail({
       from, to: args.to,
       subject: `${siteName} - ${args.locale === "ja" ? args.kind === "welcome" ? "アカウント登録のご案内" : "ログインコード" : "Sign in"}`,
       html: renderLoginEmailHtml(args.url, args.locale, args),
       text: renderLoginCodeText(args.url, args.locale, args),
     });
-    return !result.error;
   } catch { return false; }
 }
 
@@ -96,9 +85,8 @@ export async function sendFriendPerceptionEmail(
       : locale === "ko"
         ? KO_SITE_NAME
         : SITE_NAME;
-  const resend = getResendClient();
   const from = getFromAddress(siteName);
-  if (!resend || !from) return;
+  if (!from) return;
 
   const ownerDisplay =
     (args.ownerName ?? "").trim() ||
@@ -123,7 +111,7 @@ export async function sendFriendPerceptionEmail(
       : friendPerceptionCopy.subject(args.perceiverName);
 
   try {
-    const result = await resend.emails.send({
+    const sent = await sendTransactionalEmail({
       from,
       to: args.to,
       subject,
@@ -182,11 +170,8 @@ export async function sendFriendPerceptionEmail(
               friendPerceptionCopy,
             ),
     });
-    if (result.error) {
-      console.error(
-        "[email] sendFriendPerceptionEmail Resend error:",
-        result.error,
-      );
+    if (!sent) {
+      console.error("[email] sendFriendPerceptionEmail send failed");
     }
   } catch (err) {
     console.error("[email] sendFriendPerceptionEmail exception:", err);
@@ -236,9 +221,8 @@ export async function sendDetailedReportEmail(
         : locale === "id"
           ? ID_SITE_NAME
           : SITE_NAME;
-  const resend = getResendClient();
   const from = getFromAddress(siteName);
-  if (!resend || !from) return;
+  if (!from) return;
 
   const greetingName = (args.ownerName ?? "").trim();
   const token = encodeURIComponent(args.ownerToken);
@@ -310,7 +294,7 @@ export async function sendDetailedReportEmail(
     ? formatFullAccessAmount(market, args.purchaseAmountMinor)
     : undefined;
   try {
-    const result = await resend.emails.send({
+    const sent = await sendTransactionalEmail({
       from,
       to: args.to,
       subject,
@@ -443,11 +427,8 @@ export async function sendDetailedReportEmail(
               purchasePriceLabel,
             })),
     });
-    if (result.error) {
-      console.error(
-        "[email] sendDetailedReportEmail Resend error:",
-        result.error,
-      );
+    if (!sent) {
+      console.error("[email] sendDetailedReportEmail send failed");
     }
   } catch (err) {
     console.error("[email] sendDetailedReportEmail exception:", err);
