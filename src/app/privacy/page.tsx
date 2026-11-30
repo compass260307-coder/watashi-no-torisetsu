@@ -15,7 +15,7 @@ export default function PrivacyPage() {
     <>
       <LegalDocument
         title="プライバシーポリシー"
-        lastUpdated="2026 年 8 月 14 日"
+        lastUpdated="2026 年 11 月 30 日"
       >
         <p>
           ワタシのトリセツ運営事務局（以下「当事務局」といいます）は、「ワタシのトリセツ」（以下「本サービス」といいます）における利用者（以下「ユーザー」といいます）の個人情報の取扱いについて、以下のとおりプライバシーポリシー（以下「本ポリシー」といいます）を定めます。
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
             <tr>
               <td>Vercel Inc.</td>
               <td>米国</td>
-              <td>ホスティング、配信、AI GatewayによるAIモデルへの接続・経路制御</td>
+              <td>ホスティング、配信（予備の環境）</td>
             </tr>
             <tr>
               <td>Anthropic, PBC</td>
@@ -169,17 +169,17 @@ export default function PrivacyPage() {
             <tr>
               <td>Resend, Inc.</td>
               <td>米国</td>
-              <td>メール（ログイン用リンク・購入確認等）の配信</td>
+              <td>メール（ログイン用コード・購入確認等）の配信（予備）</td>
             </tr>
             <tr>
               <td>Google LLC</td>
               <td>米国</td>
-              <td>アクセス解析（Google Analytics 4）</td>
+              <td>アクセス解析（Google Analytics 4）、キャラクター画像の生成（Gemini API）</td>
             </tr>
             <tr>
               <td>Cloudflare, Inc.</td>
               <td>米国</td>
-              <td>ドメイン管理、CDN</td>
+              <td>ホスティング、配信、ドメイン管理、セキュリティ、メール（ログイン用コード・購入確認等）の配信</td>
             </tr>
           </tbody>
         </table>
@@ -187,7 +187,7 @@ export default function PrivacyPage() {
           各委託先における個人情報の取扱いは、それぞれの会社のプライバシーポリシーに従います。当事務局は、これら委託先について、必要かつ適切な監督を行います。
         </p>
         <p>
-          AI応答の生成時には、ユーザーが入力したメッセージに加え、応答を個別化するために必要な範囲で、表示名、性格診断結果、32タイプ、既存の星読み鑑定および直近の会話履歴がVercel AI Gatewayを経由してAIモデル提供者へ送信されます。クレジットカード番号等の決済情報は送信しません。
+          AI応答の生成時には、ユーザーが入力したメッセージに加え、応答を個別化するために必要な範囲で、表示名、性格診断結果、32タイプ、既存の星読み鑑定および直近の会話履歴がAIモデル提供者（Anthropic）へ送信されます。キャラクター画像の生成時には、診断結果に応じた元のキャラクター画像と、ユーザーが入力した回答がGoogle（Gemini API）へ送信されます。いずれもクレジットカード番号等の決済情報は送信しません。
         </p>
 
         <h2>第 6 条（外国にある第三者への個人情報の提供）</h2>
@@ -338,7 +338,7 @@ export default function PrivacyPage() {
         <hr />
 
         <p>制定日: 2026 年 6 月 1 日</p>
-        <p>最終改定日: 2026 年 8 月 14 日</p>
+        <p>最終改定日: 2026 年 11 月 30 日</p>
       </LegalDocument>
     </>
   );

@@ -20,7 +20,7 @@ export default function IndonesianPrivacyPage() {
   return (
     <LegalDocument
       title="Kebijakan Privasi"
-      lastUpdated="18 September 2026"
+      lastUpdated="30 November 2026"
       locale="id"
     >
       <p>
@@ -128,14 +128,14 @@ export default function IndonesianPrivacyPage() {
           <tr><th>Penyedia</th><th>Lokasi</th><th>Tujuan</th></tr>
         </thead>
         <tbody>
-          <tr><td>Vercel Inc.</td><td>Amerika Serikat</td><td>Hosting, distribusi, dan perutean model AI melalui AI Gateway</td></tr>
+          <tr><td>Vercel Inc.</td><td>Amerika Serikat</td><td>Hosting dan distribusi cadangan</td></tr>
           <tr><td>Anthropic, PBC</td><td>Amerika Serikat</td><td>Pembuatan respons AI dan teks pembacaan</td></tr>
           <tr><td>Supabase Pte. Ltd.</td><td>Singapura</td><td>Basis data dan autentikasi</td></tr>
           <tr><td>LINE Yahoo Corporation</td><td>Jepang</td><td>Fungsi berbagi dan koneksi LINE bila digunakan</td></tr>
           <tr><td>Stripe, Inc.</td><td>Amerika Serikat</td><td>Pemrosesan pembayaran</td></tr>
-          <tr><td>Resend, Inc.</td><td>Amerika Serikat</td><td>Pengiriman email masuk dan pembelian</td></tr>
+          <tr><td>Resend, Inc.</td><td>Amerika Serikat</td><td>Pengiriman email masuk dan pembelian (cadangan)</td></tr>
           <tr><td>Google LLC</td><td>Amerika Serikat</td><td>Analitik penggunaan</td></tr>
-          <tr><td>Cloudflare, Inc.</td><td>Amerika Serikat</td><td>Domain, CDN, dan keamanan</td></tr>
+          <tr><td>Cloudflare, Inc.</td><td>Amerika Serikat</td><td>Hosting, CDN, domain, keamanan, serta pengiriman email masuk dan pembelian</td></tr>
           <tr><td>Meta Platforms, Inc.</td><td>Amerika Serikat</td><td>Pengukuran konversi bila tag terkait aktif</td></tr>
           <tr><td>TikTok Pte. Ltd.</td><td>Singapura</td><td>Pengukuran konversi bila tag terkait aktif</td></tr>
         </tbody>
@@ -148,8 +148,7 @@ export default function IndonesianPrivacyPage() {
       <p>
         Untuk mempersonalisasi respons AI, pesan Pengguna dapat dikirim bersama
         nama tampilan, hasil Big Five, tipe 32 karakter, pembacaan yang tersimpan,
-        dan bagian percakapan terbaru melalui Vercel AI Gateway kepada penyedia
-        model. Nomor kartu dan data pembayaran lengkap tidak dikirim.
+        dan bagian percakapan terbaru kepada penyedia model (Anthropic). Nomor kartu dan data pembayaran lengkap tidak dikirim.
       </p>
 
       <h2>Pasal 6 (Transfer Internasional)</h2>
@@ -241,7 +240,7 @@ export default function IndonesianPrivacyPage() {
 
       <hr />
       <p>Ditetapkan: 1 Juni 2026</p>
-      <p>Terakhir direvisi: 18 September 2026</p>
+      <p>Terakhir direvisi: 30 November 2026</p>
     </LegalDocument>
   );
 }
