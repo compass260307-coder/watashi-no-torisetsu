@@ -4,7 +4,10 @@
 //   どちらも ?from=YYYY-MM-DD&to=YYYY-MM-DD で、終わった日を 7 日までさかのぼって取れる
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isInternalDashboardViewer } from "@/lib/internal-numbers-access";
+import {
+  canReadInternalNumbers,
+  isInternalDashboardViewer,
+} from "@/lib/internal-numbers-access";
 import { getSession } from "@/lib/session";
 import { listXAdsAccounts, xAdsCredentials, xAdsGet } from "@/lib/x-ads-api";
 import { fetchXAdsCampaignDetails } from "@/lib/x-ads-campaign-details";
@@ -71,7 +74,8 @@ function credentialShape() {
 }
 
 export async function GET(request: NextRequest) {
-  if (!(await isInternalDashboardViewer(await getSession(request)))) {
+  // 読むだけ (保存しない) なので、読み取り専用の鍵でも通す。
+  if (!(await canReadInternalNumbers(request, await getSession(request)))) {
     return json({ error: "not_found" }, 404);
   }
   // debug=<広告アカウントID>: そのアカウントの統計の応答を、加工せずに返す

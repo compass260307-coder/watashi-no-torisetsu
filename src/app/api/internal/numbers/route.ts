@@ -8,7 +8,10 @@ import {
   todayInJst,
   type NumbersPayload,
 } from "@/lib/internal-numbers";
-import { isInternalDashboardViewer } from "@/lib/internal-numbers-access";
+import {
+  hasInternalNumbersReadToken,
+  isInternalDashboardViewer,
+} from "@/lib/internal-numbers-access";
 import { getSession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
 
@@ -32,7 +35,11 @@ async function callWithCosts(name: string, args: Record<string, unknown>) {
 
 export async function GET(request: NextRequest) {
   const user = await getSession(request);
-  if (!(await isInternalDashboardViewer(user))) {
+  // 読み取り専用の鍵は、控えを作る fill= には使えない (読むだけの入口にするため)。
+  const byToken =
+    hasInternalNumbersReadToken(request) &&
+    !request.nextUrl.searchParams.has("fill");
+  if (!byToken && !(await isInternalDashboardViewer(user))) {
     // ページの存在を知らせないため、未ログインと権限なしを区別しない。
     return NextResponse.json(
       { error: "not_found" },
