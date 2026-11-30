@@ -80,11 +80,22 @@ function isUsefulLink(url: string): boolean {
   }
 }
 
+/**
+ * 投稿の本文とリンク (投稿ごとに 1 回読めばよい部分)。1 回の取り込みの中で、同じ投稿を出している
+ * キャンペーン (A/B/C、前の日のもの) どうしで使い回す。
+ */
+export interface XAdsPostLookup {
+  tweetText: string | null;
+  urls: string[];
+  errors: string[];
+}
+export type XAdsPostCache = Map<string, XAdsPostLookup>;
+
 export async function fetchXAdsCampaignDetails(
   accountId: string,
   campaignId: string,
   credentials: XAdsCredentials,
-  { raw = false }: { raw?: boolean } = {},
+  { raw = false, postCache }: { raw?: boolean; postCache?: XAdsPostCache } = {},
 ): Promise<XAdsCampaignDetails> {
   const account = encodeURIComponent(accountId);
   const details: XAdsCampaignDetails = {
@@ -173,6 +184,17 @@ export async function fetchXAdsCampaignDetails(
 
   if (details.tweetIds.length === 0) return details;
 
+  const postKey = `${accountId}:${[...details.tweetIds].sort().join(",")}`;
+  const cached = raw ? undefined : postCache?.get(postKey);
+  if (cached) {
+    details.tweetText = cached.tweetText;
+    details.errors.push(...cached.errors);
+    details.linkUrls = cached.urls;
+    Object.assign(details, utmFromUrls(details.linkUrls));
+    return details;
+  }
+  const errorsBeforePost = details.errors.length;
+
   // 4. 投稿の本文とリンク
   const urls = new Set<string>();
   const cardUris = new Set<string>();
@@ -233,5 +255,10 @@ export async function fetchXAdsCampaignDetails(
 
   details.linkUrls = [...urls].filter(isUsefulLink).slice(0, 20);
   Object.assign(details, utmFromUrls(details.linkUrls));
+  postCache?.set(postKey, {
+    tweetText: details.tweetText,
+    urls: details.linkUrls,
+    errors: details.errors.slice(errorsBeforePost),
+  });
   return details;
 }

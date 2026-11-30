@@ -12,6 +12,7 @@ import { getSession } from "@/lib/session";
 import { listXAdsAccounts, xAdsCredentials, xAdsGet } from "@/lib/x-ads-api";
 import { fetchXAdsCampaignDetails } from "@/lib/x-ads-campaign-details";
 import {
+  refreshXAdsCampaignDetails,
   syncXAdsSpend,
   xAdsBackfillWindow,
   xAdsSyncWindow,
@@ -223,6 +224,13 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin || new URL(origin).host !== request.nextUrl.host) {
     return json({ error: "forbidden" }, 403);
+  }
+  // details=<件数>: 統計は取らず、キャンペーンの中身 (投稿・リンク・絞り込み) だけを読み直して保存する。
+  const details = request.nextUrl.searchParams.get("details");
+  if (details !== null) {
+    const limit = Number(details);
+    if (!Number.isInteger(limit) || limit < 1) return json({ error: "invalid" }, 400);
+    return json(await refreshXAdsCampaignDetails(limit));
   }
   const range = rangeParam(request);
   if (range && "error" in range) return json(range, 400);
