@@ -3,7 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { NUMBERS_EARLIEST_DAY, todayInJst } from "@/lib/internal-numbers";
-import { isInternalDashboardViewer } from "@/lib/internal-numbers-access";
+import { canReadInternalNumbers } from "@/lib/internal-numbers-access";
 import { readAdAccountsDaily } from "@/lib/internal-numbers-ad-accounts";
 import {
   readAiCostsDaily,
@@ -37,7 +37,7 @@ function monthRange(month: string): { from: string; to: string } | null {
 }
 
 export async function GET(request: NextRequest) {
-  if (!(await isInternalDashboardViewer(await getSession(request)))) {
+  if (!(await canReadInternalNumbers(request, await getSession(request)))) {
     return json({ error: "not_found" }, 404);
   }
   const today = todayInJst();

@@ -7,7 +7,7 @@ import {
   shiftNumbersDay,
   todayInJst,
 } from "@/lib/internal-numbers";
-import { isInternalDashboardViewer } from "@/lib/internal-numbers-access";
+import { canReadInternalNumbers } from "@/lib/internal-numbers-access";
 import {
   DEMOGRAPHICS_EARLIEST_DAY,
   DEMOGRAPHICS_MAX_DAYS,
@@ -27,7 +27,7 @@ const json = (body: unknown, status = 200) =>
   NextResponse.json(body, { status, headers: PRIVATE_HEADERS });
 
 export async function GET(request: NextRequest) {
-  if (!(await isInternalDashboardViewer(await getSession(request)))) {
+  if (!(await canReadInternalNumbers(request, await getSession(request)))) {
     return json({ error: "not_found" }, 404);
   }
   const today = todayInJst();

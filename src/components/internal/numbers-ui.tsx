@@ -430,9 +430,9 @@ export function ThemeToggle({
 }
 
 /** どのページを開いているか。 */
-export type NumbersPage = "day" | "month" | "demographics";
+export type NumbersPage = "day" | "month" | "demographics" | "ads";
 
-/** 「1日の数字」「月の推移」「属性」の行き来。選んでいるものに下線を引く。 */
+/** 「1日の数字」「月の推移」「属性」「広告」の行き来。選んでいるものに下線を引く。 */
 export function NumbersNav({ current }: { current: NumbersPage }) {
   const items = [
     { key: "day", label: "1日の数字", href: "/internal/numbers" },
@@ -442,6 +442,7 @@ export function NumbersNav({ current }: { current: NumbersPage }) {
       label: "属性",
       href: "/internal/numbers/demographics",
     },
+    { key: "ads", label: "広告", href: "/internal/numbers/ads" },
   ] as const;
   return (
     <nav aria-label="数値の見方" className="flex items-stretch gap-6">
