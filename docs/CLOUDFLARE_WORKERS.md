@@ -47,9 +47,9 @@ npx opennextjs-cloudflare deploy
 
 ## 定期実行
 
-`vercel.json` の `crons` と同じ3本を、`wrangler.jsonc` の `env.production.triggers.crons` (UTC) と `cloudflare/worker.mjs` の `CRON_PATHS` で対にして管理する。時刻や入口を変えるときは、3か所をそろえて直す。確認用の環境では定期実行を動かさない。
+定期実行は Cloudflare の Cron Triggers で動く (Vercel の `vercel.json` の `crons` は、切り替えのときに消した)。`wrangler.jsonc` の `env.production.triggers.crons` (UTC) と `cloudflare/worker.mjs` の `CRON_PATHS` を対にして管理する。時刻や入口を変える・足すときは、2か所をそろえて直す。確認用の環境では定期実行を動かさない。
 
-ドメインを Cloudflare へ切り替えるまでは、`env.production.triggers.crons` を空にしておく。本番用の Worker を先に配置しても、Vercel の定期実行と二重に動かないようにするため。切り替えのとき、`vercel.json` の `crons` を消すのと同時に時刻を入れる。
+Vercel へ戻すときは、`vercel.json` に `crons` を戻し、`triggers.crons` を空にする (両方で動くと二重実行になる)。
 
 手元での確認:
 
