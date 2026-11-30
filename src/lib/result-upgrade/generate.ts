@@ -3,6 +3,7 @@ import { hasPremiumBundleAccess } from "@/lib/entitlements";
 
 import { randomUUID } from "node:crypto";
 import { anthropic } from "@ai-sdk/anthropic";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGateway, generateText, jsonSchema, Output } from "ai";
 import {
   aiSpendBlockCode,
@@ -17,6 +18,7 @@ import {
   recordAiUsage,
 } from "@/lib/ai-usage.mjs";
 import { resolveSiteUrl } from "@/lib/site-url";
+import { fetchSiteStaticFile } from "@/lib/site-static-fetch";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import {
   allThirtyTwoTypeIds,
@@ -40,6 +42,24 @@ const MAX_ATTEMPTS = 3;
 const STALE_LOCK_MS = 5 * 60_000;
 const THIRTY_TWO_TYPE_IDS = new Set<string>(allThirtyTwoTypeIds());
 const imageGateway = createGateway({ fetch: fetchWithAiSpendGuard });
+
+/**
+ * 画像を作る先。Google の鍵 (GOOGLE_GENERATIVE_AI_API_KEY) があれば Google に直接頼み、無ければ
+ * Vercel の AI Gateway を通す (Gateway の認証は Vercel の上でだけ自動で付くので、Cloudflare では
+ * Google の鍵が要る)。モデル名は Gateway の書き方 ("google/<モデル>") で持ち、Google に直接
+ * 頼むときは "google/" を外す。
+ */
+function resultUpgradeImageModel(model: string) {
+  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
+  if (apiKey && model.startsWith("google/")) {
+    const google = createGoogleGenerativeAI({ apiKey, fetch: fetchWithAiSpendGuard });
+    return {
+      provider: "google" as const,
+      languageModel: google(model.slice("google/".length)),
+    };
+  }
+  return { provider: "vercel-ai-gateway" as const, languageModel: imageGateway(model) };
+}
 
 type GeneratedResultCopy = {
   personalizedTypeName: string;
@@ -202,7 +222,7 @@ async function generatePersonalizedCharacter(
   const model =
     process.env.RESULT_UPGRADE_IMAGE_MODEL ?? "google/gemini-3.1-flash-image";
   const sourceUrl = new URL(row.source_character_path, resolveSiteUrl());
-  const sourceResponse = await fetch(sourceUrl, { cache: "force-cache" });
+  const sourceResponse = await fetchSiteStaticFile(sourceUrl);
   if (!sourceResponse.ok) {
     throw new Error(`source character fetch failed (${sourceResponse.status})`);
   }
@@ -211,16 +231,20 @@ async function generatePersonalizedCharacter(
     sourceResponse.headers.get("content-type")?.split(";", 1)[0] ||
     "image/webp";
   const startedAt = Date.now();
+  const imageModel = resultUpgradeImageModel(model);
   let result;
   try {
     result = await generateText({
-      model: imageGateway(model),
-      providerOptions: {
-        gateway: {
-          user: row.user_id,
-          tags: ["feature:result_upgrade_character", `locale:${row.locale ?? "ja"}`],
-        },
-      },
+      model: imageModel.languageModel,
+      providerOptions:
+        imageModel.provider === "google"
+          ? { google: { responseModalities: ["TEXT", "IMAGE"] } }
+          : {
+              gateway: {
+                user: row.user_id,
+                tags: ["feature:result_upgrade_character", `locale:${row.locale ?? "ja"}`],
+              },
+            },
       messages: [
       {
         role: "user",
@@ -253,7 +277,7 @@ ${answersForPrompt(row.answers)}
     await recordAiUsage(supabaseAdmin, {
       userId: row.user_id,
       feature: "result_upgrade_character",
-      provider: "vercel-ai-gateway",
+      provider: imageModel.provider,
       model,
       modality: "image",
       status: "failed",
@@ -271,7 +295,7 @@ ${answersForPrompt(row.answers)}
   await recordAiUsage(supabaseAdmin, {
     userId: row.user_id,
     feature: "result_upgrade_character",
-    provider: "vercel-ai-gateway",
+    provider: imageModel.provider,
     model,
     modality: "image",
     status: "succeeded",
