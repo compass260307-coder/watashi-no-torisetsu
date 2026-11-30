@@ -25,11 +25,18 @@ const AMBIENTS = [
 ] as const;
 
 // ローカル専用: 計測・Checkoutは実行しない（previewMode）。
-export function FullAccessTreasurePreviewClient() {
+export function FullAccessTreasurePreviewClient({
+  startAtOffer = false,
+  initialCtaLabel = "",
+}: {
+  /** ¥699 の値札の画面を最初から開く（横並びの見比べ用）。 */
+  startAtOffer?: boolean;
+  initialCtaLabel?: string;
+}) {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(false);
   // 価格テスト（2026-11-22〜）のどちらの群の値札を見るか。
-  const [arm, setArm] = useState<"control" | "test" | "test980" | "test299" | "test1000">("control");
+  const [arm, setArm] = useState<"control" | "test" | "test980" | "test299" | "test1000">(startAtOffer ? "test" : "control");
   const [entry, setEntry] = useState<string>(ENTRIES[0][0]);
   // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から7つが飛び出す）、stack は従来。
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
@@ -37,6 +44,8 @@ export function FullAccessTreasurePreviewClient() {
   const [motion, setMotion] = useState<"on" | "off">("off");
   // クーポンが出たあとの進み方（A/B）。auto は「受け取る」を待たずに値下げへ進む。ab は本番と同じく owner_token から決める。
   const [receive, setReceive] = useState<"tap" | "auto" | "ab">("auto");
+  // 購入ボタンの文言の見比べ（2026-11-30）。空は本番と同じ文言（完全版を購入する）。
+  const [ctaLabel, setCtaLabel] = useState<string>(initialCtaLabel);
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
   useEffect(() => {
     document.documentElement.dataset.treasureAmbient = ambient.join(" ");
@@ -55,6 +64,25 @@ export function FullAccessTreasurePreviewClient() {
     setRun((value) => value + 1);
     setOpen(true);
   }
+  // 横並びの見比べ用: クーポンは受け取り済みの扱いにして、値札の画面から開く。
+  useEffect(() => {
+    if (!startAtOffer) return;
+    try {
+      window.sessionStorage.setItem("torisetsu_full_access_coupon_received", "1");
+    } catch {
+      /* noop */
+    }
+    // 画面が裏にあるとタイマーは大きく遅れるので、タイマーを使わずに開く。
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setRun((value) => value + 1);
+      setOpen(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [startAtOffer]);
   return (
     <main className="min-h-screen bg-[#F5F4FB] px-4 py-10">
       <div className="mx-auto max-w-[420px] space-y-4 text-center">
@@ -100,6 +128,21 @@ export function FullAccessTreasurePreviewClient() {
               onClick={() => setMotion(value)}
               className={`flex-1 rounded-full border-2 border-[#7A4FA3] px-3 py-2 text-[12px] font-black ${
                 motion === value ? "bg-[#7A4FA3] text-white" : "text-[#7A4FA3]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="購入ボタンの文言">
+          {([["", "本番: 完全版を購入する"], ["全ての機能をアンロック", "以前: 全ての機能をアンロック"], ["クーポンで購入に進む", "クーポンで購入に進む"], ["クーポンで購入する", "クーポンで購入する"]] as const).map(([value, label]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={ctaLabel === value}
+              onClick={() => setCtaLabel(value)}
+              className={`flex-1 rounded-full border-2 border-[#2E8A5B] px-3 py-2 text-[12px] font-black ${
+                ctaLabel === value ? "bg-[#2E8A5B] text-white" : "text-[#2E8A5B]"
               }`}
             >
               {label}
@@ -180,6 +223,7 @@ export function FullAccessTreasurePreviewClient() {
           treasurePreviewLayout={layout}
           treasurePreviewMotion={motion}
           treasurePreviewReceive={receive === "ab" ? undefined : receive}
+          treasurePreviewCtaLabel={ctaLabel || undefined}
           onClose={() => setOpen(false)}
         />
       )}

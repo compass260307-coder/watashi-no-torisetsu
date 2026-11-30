@@ -25,7 +25,7 @@ import { getLastPaywallSource } from "@/lib/scroll-to-paywall";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import { displayedFullAccessPrice, useFullAccessQuote, type FullAccessQuoteState } from "@/lib/use-full-access-quote";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 function readCookie(name: string): string | null {
   const prefix = `${name}=`;
@@ -64,6 +64,7 @@ export function FullAccessCta({
   accentColor,
   shadowColor,
   priceState,
+  onCheckoutRedirect,
 }: {
   children?: React.ReactNode;
   ownerToken?: string;
@@ -90,6 +91,8 @@ export function FullAccessCta({
   /** CTA下辺の立体影。accentColor と組で指定する（accentColor をグラデーションにするときは必ず指定する）。 */
   shadowColor?: string;
   priceState?: FullAccessQuoteState;
+  /** 決済画面へ移る直前に呼ぶ（買わずに戻ってきた人への出し直し用）。 */
+  onCheckoutRedirect?: () => void;
 }) {
   const uiText = useUiText(locale, "result.FullAccessCta");
   const [loading, setLoading] = useState(false);
@@ -115,6 +118,16 @@ export function FullAccessCta({
         boxShadow: `0 4px 0 ${shadowColor ?? accentColor}`,
       }
     : undefined;
+
+  // 決済画面からブラウザの「戻る」で戻ると、ページが押した瞬間の状態のまま復元されることがある（bfcache）。
+  // そのままだと「読み込み中」で押せないボタンが残るので、復元されたら押せる状態に戻す。
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) setLoading(false);
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
 
   async function handleClick() {
     if (loading) return;
@@ -206,6 +219,7 @@ export function FullAccessCta({
       }
       const data = (await res.json()) as { url?: unknown };
       if (typeof data.url === "string" && data.url.length > 0) {
+        onCheckoutRedirect?.();
         redirectToFullAccessCheckout(data.url);
         return;
       }
