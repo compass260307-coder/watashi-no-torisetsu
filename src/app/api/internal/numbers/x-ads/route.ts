@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isInternalDashboardViewer } from "@/lib/internal-numbers-access";
 import { getSession } from "@/lib/session";
 import { listXAdsAccounts, xAdsCredentials, xAdsGet } from "@/lib/x-ads-api";
+import { fetchXAdsCampaignDetails } from "@/lib/x-ads-campaign-details";
 import {
   syncXAdsSpend,
   xAdsBackfillWindow,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/x-ads-spend";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 300;
 export const dynamic = "force-dynamic";
 
 const PRIVATE_HEADERS = {
@@ -129,6 +130,18 @@ export async function GET(request: NextRequest) {
         ? await stats("CAMPAIGN", active.map((c) => c.id).join(","))
         : null,
     });
+  }
+
+  // campaign=<広告アカウントID>:<キャンペーンID>: そのキャンペーンの中身 (広告グループ・
+  // 投稿・絞り込み・投稿の本文・カード) を、読み取った結果と各段の応答のまま返す。保存しない。
+  const campaign = request.nextUrl.searchParams.get("campaign");
+  if (campaign !== null) {
+    const credentials = xAdsCredentials();
+    const match = /^([a-z0-9]{1,32}):([a-z0-9]{1,32})$/.exec(campaign);
+    if (!credentials || !match) return json({ error: "invalid" }, 400);
+    return json(
+      await fetchXAdsCampaignDetails(match[1], match[2], credentials, { raw: true }),
+    );
   }
 
   // funding=1: 各アカウントの支払い方法 (funding instruments) を返す。クーポンの類が API で

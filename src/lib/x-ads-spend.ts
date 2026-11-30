@@ -8,13 +8,20 @@ import { unstable_cache } from "next/cache";
 
 import { supabaseAdmin } from "./supabase-server";
 import {
+  fetchXAdsCampaignDetails,
+  type XAdsCampaignDetails,
+} from "./x-ads-campaign-details";
+import {
   X_ADS_PLACEMENTS,
   XAdsApiError,
+  fetchXAdsCampaignConversionsHourly,
   fetchXAdsCampaignsHourly,
   listXAdsAccounts,
   listXAdsActiveCampaigns,
   listXAdsCampaigns,
   xAdsCredentials,
+  xAdsGet,
+  type XAdsCampaignHourlyMetrics,
   type XAdsPlacement,
 } from "./x-ads-api";
 import { accountCodeFromCampaignNames } from "./x-ads-export";
@@ -87,8 +94,59 @@ export interface XAdsSyncReport {
   accounts: XAdsSyncAccountReport[];
   /** 記号ごとに保存した行数。 */
   saved: Record<string, number>;
+  /** キャンペーン単位の数字 (x_ad_campaign_hourly) を保存した行数 (アカウント ID ごと)。 */
+  campaignRowsSaved: Record<string, number>;
+  /** キャンペーンの中身 (投稿・リンク・絞り込み) を読んだ数。 */
+  campaignDetailsFetched: number;
+  /** キャンペーンごとの期間の合計 (確かめる入口で見るため。定期実行の応答には出さない)。 */
+  campaigns: XAdsCampaignSummary[];
   errors: string[];
 }
+
+export interface XAdsCampaignSummary {
+  accountId: string;
+  code: string;
+  campaignId: string;
+  name: string;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  urlClicks: number;
+  /** X で数えたコンバージョンの、指標ごとの合計。 */
+  conversions: Record<string, number>;
+}
+
+/** キャンペーン単位の 1 時間分 (x_ad_campaign_stats_replace に渡す形)。 */
+interface CampaignRow {
+  campaign_id: string;
+  day: string;
+  hour: number;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  url_clicks: number;
+  conversions: Record<string, number>;
+}
+
+/** 保存を待つ、1 アカウント分のキャンペーン単位の数字。 */
+interface PendingCampaignStats {
+  accountId: string;
+  campaigns: {
+    campaign_id: string;
+    account_name: string;
+    account_code: string | null;
+    name: string;
+  }[];
+  rows: CampaignRow[];
+}
+
+/**
+ * 1 回の取り込みで中身を読みに行くキャンペーンの数の上限。1 つにつき 4〜5 回問い合わせる
+ * (統計とは別の枠)。読み残しは次の回に回す。
+ */
+const CAMPAIGN_DETAILS_PER_RUN = 10;
+/** 中身を読み直す間隔 (PULSE では、前の日のキャンペーンに広告グループを足すことがある)。 */
+const CAMPAIGN_DETAILS_REFRESH_MS = 24 * HOUR_MS;
 
 /** UTC の時刻 → JST の日付と時。 */
 function jstParts(utcMs: number): { day: string; hour: number } {
@@ -164,6 +222,9 @@ export async function syncXAdsSpend({
     },
     accounts: [],
     saved: {},
+    campaignRowsSaved: {},
+    campaignDetailsFetched: 0,
+    campaigns: [],
     errors: [],
   };
   const credentials = xAdsCredentials();
@@ -197,6 +258,7 @@ export async function syncXAdsSpend({
   const hours = Math.round((window.to - window.from) / HOUR_MS);
   // 記号ごとに足し合わせる (同じ記号のアカウントが 2 つあっても 1 つにまとめる)。
   const byCode = new Map<string, SpendRow[]>();
+  const pendingCampaigns: PendingCampaignStats[] = [];
   // API は「2026-11-21T15:00:00Z」の形 (正時、ミリ秒なし) を受け付ける。
   const start = new Date(window.from).toISOString().replace(".000Z", "Z");
   const end = new Date(window.to).toISOString().replace(".000Z", "Z");
@@ -229,6 +291,9 @@ export async function syncXAdsSpend({
       const spendMicro = new Array<number>(hours).fill(0);
       const impressions = new Array<number>(hours).fill(0);
       const clicks = new Array<number>(hours).fill(0);
+      // キャンペーンごとの値 (配信面を足し合わせたもの)。
+      const byCampaign = new Map<string, XAdsCampaignHourlyMetrics>();
+      const conversionsByCampaign = new Map<string, Record<string, number>[]>();
       // 期間中に配信のあったキャンペーンと、その配信面だけを問い合わせる。
       const active = await listXAdsActiveCampaigns(
         account.id,
@@ -262,6 +327,46 @@ export async function syncXAdsSpend({
             impressions[i] += series.impressions[i] ?? 0;
             clicks[i] += series.clicks[i] ?? 0;
           }
+          for (const [campaignId, own] of series.byCampaign) {
+            const merged = byCampaign.get(campaignId);
+            if (!merged) {
+              byCampaign.set(campaignId, own);
+              continue;
+            }
+            for (let i = 0; i < hours; i += 1) {
+              merged.spendMicro[i] += own.spendMicro[i] ?? 0;
+              merged.impressions[i] += own.impressions[i] ?? 0;
+              merged.clicks[i] += own.clicks[i] ?? 0;
+              merged.urlClicks[i] += own.urlClicks[i] ?? 0;
+            }
+          }
+          // X で数えたコンバージョン。取れなくても広告費の保存は止めない。
+          try {
+            const conversions = await fetchXAdsCampaignConversionsHourly(
+              account.id,
+              ids,
+              start,
+              end,
+              placement as XAdsPlacement,
+              credentials,
+            );
+            for (const [campaignId, series] of conversions) {
+              const merged = conversionsByCampaign.get(campaignId);
+              if (!merged) {
+                conversionsByCampaign.set(campaignId, series);
+                continue;
+              }
+              series.forEach((hour, i) => {
+                for (const [key, n] of Object.entries(hour)) {
+                  merged[i][key] = (merged[i][key] ?? 0) + n;
+                }
+              });
+            }
+          } catch (error) {
+            report.errors.push(
+              `${account.id} ${placement} conversions: ${describe(error)}`,
+            );
+          }
         } catch (error) {
           // X Audience Platform に出していないアカウントでは、この配信面だけ断られる
           // ことがある。X 本体の分が取れていれば続ける。
@@ -283,6 +388,19 @@ export async function syncXAdsSpend({
       if (!knownCodes.has(entry.code)) entry.skipped = "code_not_registered";
       else if (entry.currency !== "JPY") entry.skipped = "currency_not_jpy";
       if (entry.skipped) continue;
+
+      pendingCampaigns.push(
+        await campaignStatsForAccount(
+          account,
+          entry.code,
+          byCampaign,
+          conversionsByCampaign,
+          window.from,
+          hours,
+          credentials,
+          report,
+        ),
+      );
 
       const merged = byCode.get(entry.code);
       if (!merged) {
@@ -319,9 +437,183 @@ export async function syncXAdsSpend({
       if (error) report.errors.push(`save ${code}: ${error.code}`);
       else report.saved[code] = Number(data ?? 0);
     }
+    await saveCampaignStats(pendingCampaigns, window, report);
+    await refreshCampaignDetails(
+      pendingCampaigns.map((p) => p.accountId),
+      credentials,
+      report,
+    );
   }
   report.ok = report.accounts.some((a) => !a.skipped) || accounts.length === 0;
   return report;
+}
+
+/** JST の「YYYY-MM-DD HH:00:00」(タイムゾーンなしの時刻。保存の関数に渡す形)。 */
+function jstTimestamp(utcMs: number): string {
+  const { day, hour } = jstParts(utcMs);
+  return `${day} ${String(hour).padStart(2, "0")}:00:00`;
+}
+
+/** 1 アカウント分の、キャンペーン単位の行を作る (0 だけの時間帯は作らない)。 */
+async function campaignStatsForAccount(
+  account: { id: string; name: string },
+  code: string,
+  byCampaign: Map<string, XAdsCampaignHourlyMetrics>,
+  conversionsByCampaign: Map<string, Record<string, number>[]>,
+  from: number,
+  hours: number,
+  credentials: NonNullable<ReturnType<typeof xAdsCredentials>>,
+  report: XAdsSyncReport,
+): Promise<PendingCampaignStats> {
+  const ids = [...new Set([...byCampaign.keys(), ...conversionsByCampaign.keys()])];
+  // キャンペーンの名前 (今日作ったものも分かるよう、毎回 ID で引く。読み取りの枠は広い)。
+  const names = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    try {
+      const body = await xAdsGet<{ data?: { id: string; name: string }[] }>(
+        `/accounts/${encodeURIComponent(account.id)}/campaigns`,
+        {
+          campaign_ids: ids.slice(i, i + 200).join(","),
+          count: "1000",
+          with_deleted: "true",
+        },
+        credentials,
+      );
+      for (const campaign of body.data ?? []) names.set(campaign.id, campaign.name);
+    } catch (error) {
+      report.errors.push(`${account.id} campaign names: ${describe(error)}`);
+    }
+  }
+
+  const rows: CampaignRow[] = [];
+  for (const campaignId of ids) {
+    const series = byCampaign.get(campaignId);
+    const conversions = conversionsByCampaign.get(campaignId);
+    for (let i = 0; i < hours; i += 1) {
+      const row: CampaignRow = {
+        campaign_id: campaignId,
+        ...jstParts(from + i * HOUR_MS),
+        spend: Math.round((series?.spendMicro[i] ?? 0) / 10_000) / 100,
+        impressions: series?.impressions[i] ?? 0,
+        clicks: series?.clicks[i] ?? 0,
+        url_clicks: series?.urlClicks[i] ?? 0,
+        conversions: conversions?.[i] ?? {},
+      };
+      const empty =
+        row.spend === 0 &&
+        row.impressions === 0 &&
+        row.clicks === 0 &&
+        Object.keys(row.conversions).length === 0;
+      if (!empty) rows.push(row);
+    }
+  }
+  for (const campaignId of ids) {
+    const own = rows.filter((row) => row.campaign_id === campaignId);
+    const conversions: Record<string, number> = {};
+    for (const row of own) {
+      for (const [key, n] of Object.entries(row.conversions)) {
+        conversions[key] = (conversions[key] ?? 0) + n;
+      }
+    }
+    report.campaigns.push({
+      accountId: account.id,
+      code,
+      campaignId,
+      name: names.get(campaignId) ?? "",
+      spend: Math.round(own.reduce((sum, row) => sum + row.spend, 0)),
+      impressions: own.reduce((sum, row) => sum + row.impressions, 0),
+      clicks: own.reduce((sum, row) => sum + row.clicks, 0),
+      urlClicks: own.reduce((sum, row) => sum + row.url_clicks, 0),
+      conversions,
+    });
+  }
+  return {
+    accountId: account.id,
+    campaigns: ids.map((campaignId) => ({
+      campaign_id: campaignId,
+      account_name: account.name,
+      account_code: code,
+      name: names.get(campaignId) ?? "",
+    })),
+    rows,
+  };
+}
+
+/** キャンペーン単位の数字を保存する。失敗しても、アカウント単位の広告費の保存には響かせない。 */
+async function saveCampaignStats(
+  pending: PendingCampaignStats[],
+  window: { from: number; to: number },
+  report: XAdsSyncReport,
+): Promise<void> {
+  for (const item of pending) {
+    const { data, error } = await supabaseAdmin.rpc("x_ad_campaign_stats_replace", {
+      p_account_id: item.accountId,
+      p_campaigns: item.campaigns,
+      p_rows: item.rows,
+      p_from: jstTimestamp(window.from),
+      p_to: jstTimestamp(window.to),
+    });
+    if (error) report.errors.push(`save campaigns ${item.accountId}: ${error.code}`);
+    else report.campaignRowsSaved[item.accountId] = Number(data ?? 0);
+  }
+}
+
+/**
+ * 中身 (投稿・リンク・絞り込み) をまだ読んでいない、または読んでから時間がたった
+ * キャンペーンを、上限の数だけ読みに行って保存する。読み残しは次の回。
+ */
+async function refreshCampaignDetails(
+  accountIds: string[],
+  credentials: NonNullable<ReturnType<typeof xAdsCredentials>>,
+  report: XAdsSyncReport,
+): Promise<void> {
+  if (accountIds.length === 0) return;
+  const staleBefore = new Date(Date.now() - CAMPAIGN_DETAILS_REFRESH_MS).toISOString();
+  const { data, error } = await supabaseAdmin
+    .from("x_ad_campaigns")
+    .select("campaign_id, account_id, details_fetched_at")
+    .in("account_id", accountIds)
+    .or(`details_fetched_at.is.null,details_fetched_at.lt.${staleBefore}`)
+    .order("details_fetched_at", { ascending: true, nullsFirst: true })
+    .order("created_at", { ascending: false })
+    .limit(CAMPAIGN_DETAILS_PER_RUN);
+  if (error) {
+    report.errors.push(`campaign details list: ${error.code}`);
+    return;
+  }
+  for (const campaign of data ?? []) {
+    let details: XAdsCampaignDetails;
+    try {
+      details = await fetchXAdsCampaignDetails(
+        campaign.account_id as string,
+        campaign.campaign_id as string,
+        credentials,
+      );
+    } catch (error) {
+      report.errors.push(`campaign details ${campaign.campaign_id}: ${describe(error)}`);
+      continue;
+    }
+    const { error: saveError } = await supabaseAdmin
+      .from("x_ad_campaigns")
+      .update({
+        line_items: details.lineItems,
+        tweet_ids: details.tweetIds,
+        tweet_text: details.tweetText,
+        link_urls: details.linkUrls,
+        utm_campaign: details.utmCampaign,
+        utm_content: details.utmContent,
+        targeting: details.targeting,
+        details_errors: details.errors,
+        details_fetched_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("campaign_id", campaign.campaign_id as string);
+    if (saveError) {
+      report.errors.push(`campaign details save ${campaign.campaign_id}: ${saveError.code}`);
+    } else {
+      report.campaignDetailsFetched += 1;
+    }
+  }
 }
 
 function describe(error: unknown): string {
