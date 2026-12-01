@@ -7,6 +7,9 @@
 //
 // サーバコンポーネント (状態なし)。CTA は PaywallScrollButton (client) に委譲。
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
+import { LOCK_GIFT_CTA, UNLOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
 import type { AppResultLocale } from "@/i18n/result";
 import type { MoshimoScene } from "@/lib/moshimo-resolve";
 
@@ -52,10 +55,15 @@ function BubbleGlyph({ size = 18 }: { size?: number }) {
 export function MoshimoScenes({
   scenes,
   locale = "ja",
+  lockStyle = "lock",
 }: {
   scenes: MoshimoScene[];
   locale?: AppResultLocale;
+  /** 鍵のカードの見せ方（lib/lock-cta-style.ts）。未指定は本番と同じ lock。 */
+  lockStyle?: LockCtaStyle;
 }) {
+  const gift = lockStyle === "gift" && locale === "ja";
+  const hybrid = lockStyle === "unlock" && locale === "ja";
   const isKorean = locale === "ko";
   const isIndonesian = locale === "id";
   const open = scenes.filter((s) => !s.locked);
@@ -110,11 +118,14 @@ export function MoshimoScenes({
 
           <div className="result-themed-lock-card relative mx-auto max-w-[480px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] px-5 pb-6 pt-7 text-center md:max-w-[640px]">
             <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-              <LockGlyph size={14} />
+              <LockBadgeGlyph style={gift ? "gift" : "lock"} size={14} />
             </span>
             <p className="mb-1.5 text-[19px] font-black text-[#2E2E5C]">
-              {locale === "en" ? "Unlock now" : isIndonesian ? "Buka sekarang" : isKorean ? "지금 잠금 해제" : "今すぐロックを解除"}
+              {locale === "en" ? "Unlock now" : isIndonesian ? "Buka sekarang" : isKorean ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : hybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
             </p>
+            {gift ? (
+              <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">{<LockGiftBody source={"moshimo_card"} />}</p>
+            ) : (
             <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
               {locale === "en"
                 ? "Unlock the Complete Edition to see how you respond in every moment."
@@ -132,11 +143,12 @@ export function MoshimoScenes({
                 ? " 예상치 못한 순간에 드러나는 나의 본모습이 담겨 있어요."
                 : <><span className="inline-block">予想外の瞬間に出る</span><span className="inline-block">あなたの本性が書かれています。</span></>}
             </p>
+            )}
             <PaywallScrollButton
               source="moshimo_card"
               className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
             >
-              {locale === "en" ? "See the complete result" : isIndonesian ? "Lihat hasil lengkap" : isKorean ? "지금 확인하기" : "今すぐアクセス"}
+              {locale === "en" ? "See the complete result" : isIndonesian ? "Lihat hasil lengkap" : isKorean ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : hybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
             </PaywallScrollButton>
           </div>
         </div>

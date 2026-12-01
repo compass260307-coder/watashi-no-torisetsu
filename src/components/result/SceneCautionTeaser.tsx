@@ -8,30 +8,15 @@
 // サーバコンポーネント (状態なし)。CTA は PaywallScrollButton (client) に委譲。
 
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
+import { LOCK_GIFT_CTA, UNLOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
 import { RelationLockGrid } from "@/components/result/RelationLockGrid";
 import { SCENE_CAUTION_ID } from "@/lib/scroll-to-paywall";
 import type { SceneCaution } from "@/lib/part-two-resolve";
 import type { AppResultLocale } from "@/i18n/result";
 
 // 鍵アイコン (RelationsLocked / DeepDiveSections と同一形状)。
-function LockGlyph({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="4" y="10" width="16" height="11" rx="2.5" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
 
 // シーン。色は関係別の見られ方と同系統のパレット。
 const SCENE_ITEMS: { label: string; color: string }[] = [
@@ -117,9 +102,14 @@ export function SceneCautionList({
 
 export function SceneCautionTeaser({
   locale = "ja",
+  lockStyle = "lock",
 }: {
   locale?: AppResultLocale;
+  /** 鍵のカードの見せ方（lib/lock-cta-style.ts）。未指定は本番と同じ lock。 */
+  lockStyle?: LockCtaStyle;
 }) {
+  const gift = lockStyle === "gift" && locale === "ja";
+  const hybrid = lockStyle === "unlock" && locale === "ja";
   const sceneItems = locale === "en" ? EN_SCENE_ITEMS : locale === "id" ? ID_SCENE_ITEMS : locale === "ko" ? KO_SCENE_ITEMS : SCENE_ITEMS;
   return (
     <div className="mt-6">
@@ -136,10 +126,10 @@ export function SceneCautionTeaser({
         {/* 解除カード (上辺アクセント線 + 鍵バッジ) */}
         <div className="result-themed-lock-card relative mx-auto max-w-[480px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] px-5 pb-6 pt-7 text-center md:max-w-[640px]">
           <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-            <LockGlyph size={14} />
+            <LockBadgeGlyph style={gift ? "gift" : "lock"} size={14} />
           </span>
           <p className="mb-1.5 text-[19px] font-black text-[#2E2E5C]">
-            {locale === "en" ? "Unlock now" : locale === "id" ? "Buka sekarang" : locale === "ko" ? "지금 잠금 해제" : "今すぐロックを解除"}
+            {locale === "en" ? "Unlock now" : locale === "id" ? "Buka sekarang" : locale === "ko" ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : hybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
           </p>
           <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
             {locale === "en" ? (
@@ -148,6 +138,8 @@ export function SceneCautionTeaser({
               "Buka Edisi Lengkap untuk melihat situasi yang mungkin membutuhkan perhatian ekstra."
             ) : locale === "ko" ? (
               "여기서부터는 상황별로 걸려 넘어지기 쉬운 지점이 담겨 있어요."
+            ) : gift ? (
+              <LockGiftBody source={"scene_caution_card"} />
             ) : (
               <>
                 ここから先には、<span className="inline-block">シーン別のつまずきポイントが書かれています。</span>
@@ -158,7 +150,7 @@ export function SceneCautionTeaser({
             source="scene_caution_card"
             className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
           >
-            {locale === "en" ? "See the complete result" : locale === "id" ? "Lihat hasil lengkap" : locale === "ko" ? "지금 확인하기" : "今すぐアクセス"}
+            {locale === "en" ? "See the complete result" : locale === "id" ? "Lihat hasil lengkap" : locale === "ko" ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : hybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
           </PaywallScrollButton>
         </div>
       </div>

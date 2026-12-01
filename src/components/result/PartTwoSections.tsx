@@ -14,6 +14,9 @@
 // 解除カード (lockCard: 自己診断＋PDF) は /me が組んで渡す。
 
 import type { ResolvedPartTwo, RelationView } from "@/lib/part-two-resolve";
+import { LOCK_GIFT_CTA, UNLOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
 import type { ContentItem } from "@/lib/mutual-result-content";
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
 import { RelationLockGrid } from "@/components/result/RelationLockGrid";
@@ -33,6 +36,8 @@ interface PartTwoSectionsProps {
   /** 獲得モード用: 見出しの「あなた」をこの名前 (◯◯さん) に置換する。 */
   subjectName?: string;
   locale?: AppResultLocale;
+  /** 鍵のカードの見せ方（lib/lock-cta-style.ts）。未指定は本番と同じ lock。 */
+  lockStyle?: LockCtaStyle;
 }
 
 function SectionHeading({ title }: { title: string }) {
@@ -270,25 +275,6 @@ function RelationList({
   );
 }
 
-function LockGlyph({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="4" y="10" width="16" height="11" rx="2.5" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
-
 // 関係別の見られ方・未解放時 (16P「影響力のある特性」参考):
 // 色付きリングの円に鍵アイコン + 関係ラベルを4つ並べ、下に「今すぐロックを解除」カード。
 // 色は 2026-07-13 指定: 友達=水色 / 恋人=ピンク / 家族=緑 / 上司=黄色。
@@ -320,7 +306,9 @@ const ID_RELATION_LOCK_ITEMS: { label: string; color: string }[] = [
   { label: "Rekan kerja", color: "#F2C14E" },
 ];
 
-function RelationsLocked({ locale }: { locale: AppResultLocale }) {
+function RelationsLocked({ locale, lockStyle = "lock" }: { locale: AppResultLocale; lockStyle?: LockCtaStyle }) {
+  const gift = lockStyle === "gift" && locale === "ja";
+  const hybrid = lockStyle === "unlock" && locale === "ja";
   const relationLockItems =
     locale === "en" ? EN_RELATION_LOCK_ITEMS : locale === "id" ? ID_RELATION_LOCK_ITEMS : locale === "ko" ? KO_RELATION_LOCK_ITEMS : RELATION_LOCK_ITEMS;
   return (
@@ -331,10 +319,10 @@ function RelationsLocked({ locale }: { locale: AppResultLocale }) {
       {/* 解除カード (上辺にアクセント線 + 鍵バッジ)。PC は 16P の比率に合わせ広め */}
       <div className="result-themed-lock-card relative mx-auto max-w-[480px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] px-5 pb-6 pt-7 text-center md:max-w-[640px]">
         <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-          <LockGlyph size={14} />
+          <LockBadgeGlyph style={gift ? "gift" : "lock"} size={14} />
         </span>
         <p className="mb-1.5 text-[19px] font-black text-[#2E2E5C]">
-          {locale === "en" ? "Unlock now" : locale === "id" ? "Buka sekarang" : locale === "ko" ? "지금 잠금 해제" : "今すぐロックを解除"}
+          {locale === "en" ? "Unlock now" : locale === "id" ? "Buka sekarang" : locale === "ko" ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : hybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
         </p>
         <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
           {locale === "en" ? (
@@ -343,6 +331,8 @@ function RelationsLocked({ locale }: { locale: AppResultLocale }) {
             "Buka Edisi Lengkap untuk melihat hal yang mungkin sulit dikatakan orang-orang di setiap bagian hidup Anda."
           ) : locale === "ko" ? (
             "여기서부터는 주변 사람들이 말하지 못한 이야기가 담겨 있어요."
+          ) : gift ? (
+            <LockGiftBody source={"relations_card"} />
           ) : (
             <>
               ここから先には、<span className="inline-block">周りの人が言えずにいることが書かれています。</span>
@@ -354,7 +344,7 @@ function RelationsLocked({ locale }: { locale: AppResultLocale }) {
           source="relations_card"
           className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
         >
-          {locale === "en" ? "See the complete result" : locale === "id" ? "Lihat hasil lengkap" : locale === "ko" ? "지금 확인하기" : "今すぐアクセス"}
+          {locale === "en" ? "See the complete result" : locale === "id" ? "Lihat hasil lengkap" : locale === "ko" ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : hybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
         </PaywallScrollButton>
       </div>
     </div>
@@ -367,6 +357,7 @@ export function PartTwoSections({
   hideLocked = false,
   subjectName,
   locale = "ja",
+  lockStyle = "lock",
 }: PartTwoSectionsProps) {
   const isKorean = locale === "ko";
   const isEnglish = locale === "en";
@@ -461,7 +452,7 @@ export function PartTwoSections({
         {data.relations ? (
           <RelationList relations={data.relations} locale={locale} />
         ) : (
-          <RelationsLocked locale={locale} />
+          <RelationsLocked locale={locale} lockStyle={lockStyle} />
         )}
       </div>
       )}

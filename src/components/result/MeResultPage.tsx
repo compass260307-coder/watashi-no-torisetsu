@@ -91,6 +91,10 @@ import { BigFiveDivergingBars } from "@/components/result/BigFiveDivergingBars";
 import { computeJob, JOB_FRIEND_THRESHOLD, JOBS } from "@/lib/job";
 import { classifyType } from "@/lib/diagnosis";
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
+import { LOCK_GIFT_CTA, UNLOCK_GIFT_BAR, UNLOCK_GIFT_CTA, lockCtaStyleFromParam } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
+import { selfLockCtaArm } from "@/lib/self-lock-cta-test";
 import { ResultReadMarker } from "@/components/result/ResultReadMarker";
 import { MeUnmeiChatLauncher, PaidMeChatPreload } from "@/components/result/MeUnmeiChatLauncher";
 import { PaywallModal } from "@/components/result/PaywallModal";
@@ -1092,6 +1096,16 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
+  // 鍵のカードと上部バーの見せ方（lib/lock-cta-style.ts）。日本語・本人・未課金は出し分け（lib/self-lock-cta-test.ts）で
+  // lock（従来）と unlock（折衷型）を半々にする。開発環境の見本は ?ctaStyle=lock / unlock / gift で指定できる。
+  const lockStyle =
+    process.env.NODE_ENV !== "production" && typeof sp.ctaStyle === "string"
+      ? lockCtaStyleFromParam(sp.ctaStyle)
+      : locale === "ja" && isOwnedResult && !partTwoUnlocked
+        ? selfLockCtaArm(user.id as string)
+        : "lock";
+  const lockGift = lockStyle === "gift" && locale === "ja";
+  const lockHybrid = lockStyle === "unlock" && locale === "ja";
   // 章ごとの読み進みの記録 (ResultReadMarker、2026-12-01)。日本語・未課金の本人の結果ページだけ。
   // ローカルの課金導線QA (?previewType&previewLock=1) では目印の動きを確かめられるよう出す (token は送らない)。
   const trackReadProgress =
@@ -1179,6 +1193,12 @@ async function MeResultPageContent({
         (ヘッダーが隠れてもバーは残る)。解除CTAは未解放時のみ (2026-07-15 指示)。 */}
     <MeStickyHeader
       showUnlockCta={acquisition || publicPreview ? false : !partTwoUnlocked}
+      // 贈り物の見せ方（見本）では、友達診断ページと同じ「特典を受け取る」（プレゼントの箱）にする。
+      {...(lockGift
+        ? { unlockCtaLabel: LOCK_GIFT_CTA, unlockCtaIcon: "gift" as const }
+        : lockHybrid
+          ? { unlockCtaLabel: UNLOCK_GIFT_BAR, unlockCtaIcon: "gift" as const }
+          : {})}
       shareUrl={resultShareUrl}
       friendShareUrl={
         (isOwnedResult ||
@@ -1562,6 +1582,7 @@ async function MeResultPageContent({
             sections={deepDiveSections}
             hideLocked={Boolean(acquisition) || publicPreview}
             locale={locale}
+            lockStyle={lockStyle}
             readProgress={trackReadProgress ? { ownerToken: readProgressToken } : undefined}
             sceneImages={{
               love: sceneImage("love"),
@@ -1646,6 +1667,7 @@ async function MeResultPageContent({
                   : moshimoScenes
             }
             locale={locale}
+            lockStyle={lockStyle}
           />
         </section>
 
@@ -1700,23 +1722,10 @@ async function MeResultPageContent({
               partTwoUnlocked || acquisition || publicPreview ? undefined : (
               <div className="result-themed-lock-card relative w-[84%] max-w-[320px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-4 pb-5 pt-7 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm md:w-full md:max-w-[420px] md:px-6 md:pb-9 md:pt-10">
                 <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="4" y="10" width="16" height="11" rx="2.5" />
-                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                  </svg>
+                  <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
                 </span>
                 <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
-                  {isEnglish ? "Unlock now" : isKorean ? KO_ME_COPY.unlockNow : isIndonesian ? "Buka sekarang" : "今すぐロックを解除"}
+                  {isEnglish ? "Unlock now" : isKorean ? KO_ME_COPY.unlockNow : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
                 </p>
                 <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
                   {isEnglish ? (
@@ -1725,6 +1734,8 @@ async function MeResultPageContent({
                     KO_ME_COPY.friendLockDescription
                   ) : isIndonesian ? (
                     <>Buka Edisi Lengkap untuk melihat bagian diri yang mungkin disalahpahami oleh teman.</>
+                  ) : lockGift ? (
+                    <LockGiftBody source={"friend_dislike_card"} />
                   ) : (
                     <>
                       ここから先には、友達から<span className="inline-block">誤解されやすいポイントが書かれています。</span>
@@ -1735,7 +1746,7 @@ async function MeResultPageContent({
                   source="friend_dislike_card"
                   className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
                 >
-                  {isEnglish ? "See the complete result" : isKorean ? KO_ME_COPY.accessNow : isIndonesian ? "Lihat hasil lengkap" : "今すぐアクセス"}
+                  {isEnglish ? "See the complete result" : isKorean ? KO_ME_COPY.accessNow : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
                 </PaywallScrollButton>
               </div>
             );
@@ -1745,6 +1756,7 @@ async function MeResultPageContent({
                 lockCard={lockCard}
                 hideLocked={Boolean(acquisition) || publicPreview}
                 subjectName={acquisition?.sharerName}
+                lockStyle={lockStyle}
                 locale={locale}
               />
             );
@@ -1861,7 +1873,7 @@ async function MeResultPageContent({
                 ) : acquisition || publicPreview ? null : (
                   // 獲得モード/公開プレビューではロックティザーも出さない
                   // (課金コンテンツは無いものとして扱う)
-                  <SceneCautionTeaser locale={locale} />
+                  <SceneCautionTeaser locale={locale} lockStyle={lockStyle} />
                 )}
                 {/* 解放後の「残りの注意点と対処法」。ロック中に見えていた6つの見出しに、
                     タイプ別の答えを並べる (見出しのスタイルはロック時と同じ)。
@@ -1941,34 +1953,27 @@ async function MeResultPageContent({
                     <div className="absolute inset-0 flex items-center justify-center px-4">
                       <div className="result-themed-lock-card relative w-[84%] max-w-[320px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-4 pb-5 pt-7 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm md:w-full md:max-w-[420px] md:px-6 md:pb-9 md:pt-10">
                         <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <rect x="4" y="10" width="16" height="11" rx="2.5" />
-                            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                          </svg>
+                          <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
                         </span>
                         <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
-                          {isEnglish ? "Unlock now" : isKorean ? "지금 잠금 해제" : isIndonesian ? "Buka sekarang" : "今すぐロックを解除"}
+                          {isEnglish ? "Unlock now" : isKorean ? "지금 잠금 해제" : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
                         </p>
                         <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
+                          {lockGift ? (
+                            <LockGiftBody source={"caution_lock_card"} />
+                          ) : (
+                            <>
                           {isEnglish ? "Unlock the remaining guidance " : isKorean ? "여기서부터는" : isIndonesian ? "Buka panduan lainnya " : "ここから先には、"}
                           <br className="md:hidden" />
                           {isEnglish ? "and complete your personal manual." : isKorean ? " 남은 주의점과 대처법이 담겨 있어요." : isIndonesian ? "dan lengkapi panduan pribadi Anda." : "残りの注意点と対処法が書かれています。"}
+                            </>
+                          )}
                         </p>
                         <PaywallScrollButton
                           source="caution_lock_card"
                           className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
                         >
-                          {isEnglish ? "See the complete result" : isKorean ? "지금 확인하기" : isIndonesian ? "Lihat hasil lengkap" : "今すぐアクセス"}
+                          {isEnglish ? "See the complete result" : isKorean ? "지금 확인하기" : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
                         </PaywallScrollButton>
                       </div>
                     </div>
