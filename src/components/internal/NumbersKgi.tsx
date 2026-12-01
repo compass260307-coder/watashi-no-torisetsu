@@ -13,6 +13,7 @@ import {
   type NumbersPayload,
 } from "@/lib/internal-numbers";
 import {
+  KGI_DAILY_DIAGNOSES_TARGET,
   KGI_DEFINITIONS,
   kgiEstimated,
   kgiMet,
@@ -23,10 +24,19 @@ import {
   type KgiValues,
 } from "@/lib/internal-numbers-kgi";
 
-import { InfoTip, Section } from "./numbers-ui";
+import { InfoTip, Section, numberFormat } from "./numbers-ui";
 
 const unitYen = (value: number) =>
   `${value < 0 ? "−" : ""}¥${Math.abs(value).toFixed(2)}`;
+
+/** 1 日の診断数。partial は、まだ途中の日 (今日)。途中の数は目標と色で比べない。 */
+export interface KgiVolume {
+  label: string;
+  value: number;
+  partial: boolean;
+  hint: string;
+  compare: { label: string; value: number } | null;
+}
 
 export interface KgiCompare {
   label: string;
@@ -37,31 +47,38 @@ export function KgiCard({
   values,
   estimates,
   compare = null,
+  volume = null,
   note,
   emptyText,
 }: {
   values: KgiValues | null;
   estimates: KgiEstimates;
   compare?: KgiCompare | null;
+  volume?: KgiVolume | null;
   note?: ReactNode;
   emptyText: string;
 }) {
   const [main, ...parts] = KGI_DEFINITIONS;
   return (
     <Section
-      title="KGI（診断1件あたり）"
-      hint="目標は2027年2月末の値。費用は「以内」が目標。"
+      title="KGI"
+      hint="目標は2027年2月末の値。金額は診断1件あたりで、費用は「以内」が目標。"
       note={note}
     >
-      {values ? (
-        <div className="grid gap-x-10 gap-y-7 pt-5 xl:grid-cols-[auto_1fr] xl:items-start">
-          <KgiTile
-            definition={main}
-            value={values[main.key]}
-            estimated={kgiEstimated(main.key, estimates)}
-            compare={compare ? { label: compare.label, value: compare.values[main.key] } : null}
-            large
-          />
+      <div className="grid gap-x-10 gap-y-7 pt-5 xl:grid-cols-[auto_1fr] xl:items-start">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 xl:flex xl:gap-x-10">
+          {values ? (
+            <KgiTile
+              definition={main}
+              value={values[main.key]}
+              estimated={kgiEstimated(main.key, estimates)}
+              compare={compare ? { label: compare.label, value: compare.values[main.key] } : null}
+              large
+            />
+          ) : null}
+          {volume ? <VolumeTile volume={volume} /> : null}
+        </div>
+        {values ? (
           <dl className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
             {parts.map((definition) => (
               <KgiTile
@@ -77,13 +94,64 @@ export function KgiCard({
               />
             ))}
           </dl>
-        </div>
-      ) : (
-        <p className="pt-5 text-base leading-relaxed text-[var(--nb-text-2)]">
-          {emptyText}
-        </p>
-      )}
+        ) : (
+          <p className="text-base leading-relaxed text-[var(--nb-text-2)]">
+            {emptyText}
+          </p>
+        )}
+      </div>
     </Section>
+  );
+}
+
+/** 1 日の診断数。目標との差は、終わった日だけで色を付ける。 */
+function VolumeTile({ volume }: { volume: KgiVolume }) {
+  const target = KGI_DAILY_DIAGNOSES_TARGET;
+  const met = volume.value >= target;
+  const tone = volume.partial
+    ? "var(--nb-text)"
+    : met
+      ? "var(--nb-up)"
+      : "var(--nb-down)";
+  return (
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1.5 text-sm text-[var(--nb-text-2)]">
+        {volume.label}
+        <InfoTip text={volume.hint} />
+      </dt>
+      <dd className="mt-0.5">
+        <span className="flex items-center gap-2">
+          <span
+            className="text-[2.25rem] font-semibold leading-[1.25] tracking-[-0.02em] tabular-nums xl:text-[2.75rem]"
+            style={{ color: tone }}
+          >
+            {numberFormat.format(Math.round(volume.value))}
+          </span>
+          {volume.partial && (
+            <span className="shrink-0 whitespace-nowrap rounded-[5px] bg-[var(--nb-surface-2)] px-1.5 py-0.5 text-[13px] leading-none text-[var(--nb-text-2)]">
+              途中
+            </span>
+          )}
+        </span>
+        <span className="mt-0.5 block text-[13px] tabular-nums text-[var(--nb-text-3)]">
+          目標 {numberFormat.format(target)}
+          {" ・ "}
+          <span className="whitespace-nowrap">
+            {met
+              ? "達成"
+              : `あと ${numberFormat.format(Math.round(target - volume.value))}`}
+          </span>
+        </span>
+        {volume.compare && (
+          <span className="block text-[13px] tabular-nums text-[var(--nb-text-3)]">
+            {volume.compare.label}{" "}
+            <span className="text-[var(--nb-text)]">
+              {numberFormat.format(Math.round(volume.compare.value))}
+            </span>
+          </span>
+        )}
+      </dd>
+    </div>
   );
 }
 
@@ -114,14 +182,14 @@ function KgiTile({
         <span className="flex items-center gap-2">
           <span
             className={`font-semibold leading-[1.25] tracking-[-0.02em] tabular-nums ${
-              large ? "text-[2.25rem] xl:text-[2.75rem]" : "text-[1.5rem] xl:text-[1.625rem]"
+              large ? "text-[1.875rem] sm:text-[2.25rem] xl:text-[2.75rem]" : "text-[1.5rem] xl:text-[1.625rem]"
             }`}
             style={{ color: tone }}
           >
             {unitYen(value)}
           </span>
           {estimated && (
-            <span className="rounded-[5px] bg-[var(--nb-surface-2)] px-1.5 py-0.5 text-[13px] leading-none text-[var(--nb-text-2)]">
+            <span className="shrink-0 whitespace-nowrap rounded-[5px] bg-[var(--nb-surface-2)] px-1.5 py-0.5 text-[13px] leading-none text-[var(--nb-text-2)]">
               推定
             </span>
           )}
@@ -181,14 +249,24 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
   const values = now ? kgiPerDiagnosis(now.totals) : null;
   const compareValues = before ? kgiPerDiagnosis(before.totals) : null;
   const { meta } = payload;
+  const compareLabel = `${formatNumbersDay(meta.compare_day)}${meta.is_today ? "の同時刻" : ""}`;
   return (
     <KgiCard
+      volume={{
+        label: "診断数（1日）",
+        value: payload.day.until_cut.diagnoses,
+        partial: meta.is_today,
+        hint: "その日の診断数。目標は月間150万人を30日で割った値。今日は今の時刻までの数なので、目標と色では比べない。",
+        compare: meta.compare_pending
+          ? null
+          : { label: compareLabel, value: payload.compare.until_cut.diagnoses },
+      }}
       values={values}
       estimates={now?.estimates ?? { cost: false, server: false, ai: false }}
       compare={
         compareValues
           ? {
-              label: `${formatNumbersDay(meta.compare_day)}${meta.is_today ? "の同時刻" : ""}`,
+              label: compareLabel,
               values: compareValues,
             }
           : null

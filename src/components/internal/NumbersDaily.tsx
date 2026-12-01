@@ -27,6 +27,7 @@ import {
   type NumbersAiCostsDaily,
 } from "@/lib/internal-numbers";
 import {
+  kgiDailyDiagnoses,
   kgiFromDailyRows,
   kgiPerDiagnosis,
 } from "@/lib/internal-numbers-kgi";
@@ -717,8 +718,20 @@ function MonthKgi({ rows, today }: { rows: NumbersDailyRow[]; today: string }) {
   const kgi = kgiFromDailyRows(rows);
   const values = kgi ? kgiPerDiagnosis(kgi.totals) : null;
   const includesToday = rows.some((row) => row.day === today && row.economics);
+  const daily = kgiDailyDiagnoses(rows, today);
   return (
     <KgiCard
+      volume={
+        daily
+          ? {
+              label: "診断数（1日平均）",
+              value: daily.average,
+              partial: false,
+              hint: `終わった ${daily.days} 日の1日平均（今日は入れない）。目標は月間150万人を30日で割った値。`,
+              compare: null,
+            }
+          : null
+      }
       values={values}
       estimates={kgi?.estimates ?? { cost: false, server: false, ai: false }}
       note={

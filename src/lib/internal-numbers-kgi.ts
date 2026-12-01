@@ -3,6 +3,12 @@
 // 目標が変わったら、ここの数字だけを直す。
 import type { NumbersDailyRow } from "./internal-numbers";
 
+/**
+ * 1 日の診断数の目標。事業計画の 2027-02 末の「月間 150 万人」を 30 日で割った値
+ * (Soraness のゴール「月間の診断数を150万人にする」)。
+ */
+export const KGI_DAILY_DIAGNOSES_TARGET = 50_000;
+
 export type KgiKey = "profit" | "net" | "acquisition" | "server" | "ai" | "fee";
 
 export interface KgiDefinition {
@@ -150,4 +156,22 @@ export function kgiFromDailyRows(rows: NumbersDailyRow[]): {
     if (row.aiEstimated) estimates.ai = true;
   }
   return days > 0 ? { totals, estimates, days } : null;
+}
+
+/**
+ * 月の推移の、1 日あたりの診断数。途中の今日は数えず、終わった日だけで平均する
+ * (途中の日を混ぜると、平均が低く出るため)。
+ */
+export function kgiDailyDiagnoses(
+  rows: NumbersDailyRow[],
+  today: string,
+): { average: number; days: number } | null {
+  let total = 0;
+  let days = 0;
+  for (const row of rows) {
+    if (!row.amounts || row.day >= today) continue;
+    total += row.amounts.diagnoses;
+    days += 1;
+  }
+  return days > 0 ? { average: total / days, days } : null;
 }
