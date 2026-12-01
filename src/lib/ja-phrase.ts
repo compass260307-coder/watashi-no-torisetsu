@@ -62,11 +62,15 @@ function suppressNaturalBreaks(text: string): string {
   );
 }
 
-export function phraseWrapJa(text: string): string {
+// clauseKeepMax: 1行に入る字数が少ない大きな見出しでは小さく渡す (既定は質問文の 18 字)。
+export function phraseWrapJa(
+  text: string,
+  { clauseKeepMax = CLAUSE_KEEP_MAX }: { clauseKeepMax?: number } = {},
+): string {
   if (!JA_PATTERN.test(text)) return text;
   const withCandidates = splitClauses(text)
     .map((clause) =>
-      clause.length > CLAUSE_KEEP_MAX
+      clause.length > clauseKeepMax
         ? parser.parse(clause).join(ZWSP)
         : clause,
     )
