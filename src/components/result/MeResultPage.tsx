@@ -105,6 +105,10 @@ import { PurchaseLoadingScreen } from "@/components/result/PurchaseLoadingScreen
 import { TakoAttentionOnResult } from "@/components/result/TakoAttentionOnResult";
 import { TakoBubbleReplayTrigger } from "@/components/result/TakoBubbleReplayTrigger";
 import { ResultInviteCard } from "@/components/result/ResultInviteCard";
+import {
+  isResultInviteCardTiming,
+  RESULT_INVITE_CARD_FRIENDS_ANCHOR_ID,
+} from "@/lib/result-invite-card-timing";
 import { withTakoEntry } from "@/lib/tako-entry";
 import { MetaPurchaseDataLayer } from "@/components/MetaPurchaseDataLayer";
 import { PreferredLocaleSync } from "@/components/result/PreferredLocaleSync";
@@ -1746,6 +1750,13 @@ async function MeResultPageContent({
             );
           })()}
 
+          {/* 結果ページの招待カード (ResultInviteCard) を、半分の人はこの章を読み終えたところで出す
+              目印 (2026-12-01〜、lib/result-invite-card-timing.ts)。見た目は変えない。 */}
+          <span
+            id={RESULT_INVITE_CARD_FRIENDS_ANCHOR_ID}
+            aria-hidden="true"
+            className="block h-px w-full"
+          />
         </section>
 
         {/* 運命の設計図カード (2枚目): ⑤友達から見たあなた と ⑥注意点 の間にも
@@ -2091,7 +2102,7 @@ async function MeResultPageContent({
         {/* 一番下まで読んだ人に、友達診断ページと同じ招待カードを1回だけ開く (2026-11-23)。
             日本語・未課金・友達の回答がまだ無い本人だけ。出す条件の続きは ResultInviteCard 側。
             ローカルでは ?previewType=...&previewLock=1&inviteCard=1 で確認できる
-            (inviteCardDelay=秒 で待ち時間を変えられる)。 */}
+            (inviteCardDelay=秒 で待ち時間を、inviteCardTiming=friends|end で出す時期の群を変えられる)。 */}
         {locale === "ja" &&
           (isOwnedResult
             ? Boolean(inviteCode) &&
@@ -2113,6 +2124,12 @@ async function MeResultPageContent({
               previewDelayMs={
                 !isOwnedResult && typeof sp.inviteCardDelay === "string"
                   ? Math.max(0, Number(sp.inviteCardDelay) || 0) * 1000
+                  : undefined
+              }
+              // ローカル確認用: &inviteCardTiming=friends|end で出す時期の群を決め打ちする。
+              previewTiming={
+                !isOwnedResult && isResultInviteCardTiming(sp.inviteCardTiming)
+                  ? sp.inviteCardTiming
                   : undefined
               }
             />
