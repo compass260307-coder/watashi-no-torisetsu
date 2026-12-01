@@ -1,4 +1,9 @@
-// 結果ページ (/me) の招待カード (ResultInviteCard) を出す時期の出し分け (A/B、2026-12-01〜)。
+// 結果ページ (/me) の招待カード (ResultInviteCard) を出す時期の出し分け (A/B、2026-12-01、終了・全員 end)。
+//
+// 2026-12-01 11:57〜同日夜に end / friends を半々で出し分けた。friends はカードを見る人・友達の回答をもらう人が
+//   増える向きだったが、完全版の購入が少なめに出る兆しがあったため、本人の判断で同日中に終了し、全員 end (従来) にした。
+//   過去の出し分けを集計し直すときは、下の計算で群を再現する。friends の見せ方は、ローカル確認用の
+//   &inviteCardTiming=friends でだけ出せる。
 //
 // 背景: このカードは「一番下の課金カードが見えてから5秒後」に出る。結果ページを一番下まで
 //   読む人は約半分で、カードを見た人のうち招待を押す人は少ない。友達診断ページの回答0人の画面では、
@@ -18,7 +23,7 @@
 //   にする (end の群は従来どおり me_read_end 系)。
 //   判定 (本人の決定): テスト開始後に診断した日本語の人を owner_token から上の計算で群に分け、
 //   友達診断率 (診断から48時間以内に友達の回答が1件以上) と課金率を比べる。
-// やめるとき: resultInviteCardTimingFor が常にどちらかを返すようにする。
+// 終了後: resultInviteCardTimingFor は常に end を返す (2026-12-01 夜〜)。
 
 export const RESULT_INVITE_CARD_TIMING_TEST_VERSION =
   "ja_result_invite_card_timing_v1_20261201";
@@ -41,6 +46,15 @@ export const RESULT_INVITE_CARD_FRIENDS_AFTER_TAKO_SOURCE =
   "me_friends_end_after_tako";
 
 export async function resultInviteCardTimingFor(
+  ownerToken: string | null | undefined,
+): Promise<ResultInviteCardTiming> {
+  // 出し分けは終了 (2026-12-01、本人の判断)。全員を従来の時期 (一番下の課金カードの5秒後) にする。
+  void ownerToken;
+  return "end";
+}
+
+/** 終了した出し分けの群を、集計のために再現する (sha256 の先頭バイトが奇数なら friends)。本番の表示には使わない。 */
+export async function resultInviteCardTimingArmForAnalysis(
   ownerToken: string | null | undefined,
 ): Promise<ResultInviteCardTiming> {
   if (!ownerToken) return "end";
