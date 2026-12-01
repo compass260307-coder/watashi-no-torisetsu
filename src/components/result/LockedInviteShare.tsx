@@ -45,6 +45,11 @@ interface LockedInviteShareProps {
   locale?: AppResultLocale;
 }
 
+// 招待カードの出し分けの challenge (lib/tako-invite-card-look.ts、日本語だけ) で友達に届く文。
+// お願い (教えて) ではなく、試してもらう形にする。
+const CHALLENGE_SHARE_TEXT_JA =
+  "私のこと何%分かってるか、試してみて！30問・登録なしだよ";
+
 const SHARE_TEXT: Record<AppResultLocale, string> = {
   ja: "友達から見たわたしを教えて！「ワタシのトリセツ」で友達診断テストができるよ",
   ko: KO_FRIEND_INVITE_TEXT,
@@ -91,12 +96,15 @@ export function LockedInviteShare({
   const isKorean = locale === "ko";
   const isEnglish = locale === "en";
   const isIndonesian = locale === "id";
-  const shareText = SHARE_TEXT[locale];
   // 日本語と韓国語は同じ並び (メッセージアプリ / X / その他) と間隔にする。
   const usesCompactShareRow = locale === "ja" || isKorean;
   // 日本語は LINE を横幅いっぱいの主ボタンにし、X・その他は下に小さく並べる (2026-11-19)。
   // 招待の大半は LINE で送られる想定のため、押すものを1つに絞る。
   const lineIsPrimary = locale === "ja";
+  // 出し分けの challenge: 届く文を「試してみて」の形にし、LINE・X のボタンはロゴを外して文字だけにする
+  // (ロゴと文字の LINE・X が重なるため。日本語・友達0人の招待カードだけ)。
+  const challengeLook = lineIsPrimary && cardLook === "challenge";
+  const shareText = challengeLook ? CHALLENGE_SHARE_TEXT_JA : SHARE_TEXT[locale];
 
   // 解除後の「＋」タブはクリックだけでなく、招待UIが実際に見えたかも計測する。
   useEffect(() => {
@@ -288,8 +296,8 @@ export function LockedInviteShare({
             onClick={() => fire("line")}
             className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[#06C755] text-[16px] font-black text-white shadow-[0_6px_16px_rgba(6,199,85,0.22)] outline-none transition hover:bg-[#05B84E] focus-visible:ring-2 focus-visible:ring-[#06C755]/50 focus-visible:ring-offset-2 active:scale-[0.98]"
           >
-            <LineLogo className="h-7 w-7 fill-white" />
-            LINEで友達に送る
+            {challengeLook ? null : <LineLogo className="h-7 w-7 fill-white" />}
+            {challengeLook ? "LINEで招待する" : "LINEで友達に送る"}
           </a>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <a
@@ -299,9 +307,11 @@ export function LockedInviteShare({
               onClick={() => fire("x")}
               className={`${sideButton} border-black bg-black text-white shadow-[0_6px_16px_rgba(0,0,0,0.16)] hover:border-[#2A2A2A] hover:bg-[#2A2A2A]`}
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-white" aria-hidden="true">
-                <path d="M18.244 2H21.5l-7.5 8.59L23 22h-6.844l-5.357-7.012L4.66 22H1.4l8.04-9.196L1 2h6.998l4.84 6.4Zm-1.2 18h1.846L7.04 4H5.09l11.954 16Z" />
-              </svg>
+              {challengeLook ? null : (
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-white" aria-hidden="true">
+                  <path d="M18.244 2H21.5l-7.5 8.59L23 22h-6.844l-5.357-7.012L4.66 22H1.4l8.04-9.196L1 2h6.998l4.84 6.4Zm-1.2 18h1.846L7.04 4H5.09l11.954 16Z" />
+                </svg>
+              )}
               Xで送る
             </a>
             <button

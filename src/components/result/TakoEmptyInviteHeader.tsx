@@ -1,4 +1,6 @@
 // 日本語・友達0人の招待カードの上半分 (見出し「友達から見たあなたは？」・見本リンク・フェルトの絵)。
+// 出し分けの challenge (lib/tako-invite-card-look.ts) では、見出しを「友達は、あなたを何%分かってる？」、
+// 絵をフェルトの封筒 (紙ひこうき) にする。並び・大きさは同じ。
 // 友達診断ページ (TakoFriendTabs) と、自己診断結果ページの招待カード (ResultInviteCard) で
 // 同じ見た目を使うために切り出したもの。
 //
@@ -10,6 +12,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { versionCharacterAssetPath } from "@/lib/character-image";
 import type { TakoInviteCardLook } from "@/lib/tako-invite-card-look";
+import challengeEnvelope from "../../../public/empty-states/tako-invite-challenge-envelope.webp";
 import friendsWaiting from "../../../public/empty-states/tako-friends-waiting-felt.png";
 
 // 見本のカードに出すキャラクター (見本ページ = ゆいさんから見た「フェススター」と同じ)。
@@ -123,6 +126,8 @@ export function TakoEmptyInviteHeader({
   if (look === "sample") {
     return <SampleInviteHeader titleId={titleId} demoHref={demoHref} />;
   }
+  const challenge = look === "challenge";
+  const art = challenge ? challengeEnvelope : friendsWaiting;
   return (
     <div className="text-left">
       {/* 見出しと見本リンクを1列にまとめ、イラストと上下中央でそろえる (カード上部を詰めるため) */}
@@ -132,9 +137,19 @@ export function TakoEmptyInviteHeader({
             id={titleId}
             className="whitespace-nowrap text-[clamp(22px,7vw,26px)] font-black leading-[1.3] text-[#2E2E5C] md:text-[28px]"
           >
-            友達から見た
-            <br className="sm:hidden" />
-            あなたは？
+            {challenge ? (
+              <>
+                友達は、あなたを
+                <br className="sm:hidden" />
+                何%分かってる？
+              </>
+            ) : (
+              <>
+                友達から見た
+                <br className="sm:hidden" />
+                あなたは？
+              </>
+            )}
           </h2>
           {demoHref ? (
             <Link
@@ -150,11 +165,11 @@ export function TakoEmptyInviteHeader({
         </div>
         <div className="flex min-w-0 flex-1 justify-end">
           <Image
-            src={friendsWaiting}
+            src={art}
             alt=""
             aria-hidden="true"
-            width={1402}
-            height={1122}
+            width={art.width}
+            height={art.height}
             sizes="(min-width: 640px) 180px, 40vw"
             className="h-auto w-full max-w-[160px] select-none sm:max-w-[180px]"
           />
