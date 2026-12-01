@@ -91,6 +91,7 @@ import { BigFiveDivergingBars } from "@/components/result/BigFiveDivergingBars";
 import { computeJob, JOB_FRIEND_THRESHOLD, JOBS } from "@/lib/job";
 import { classifyType } from "@/lib/diagnosis";
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
+import { ResultReadMarker } from "@/components/result/ResultReadMarker";
 import { MeUnmeiChatLauncher, PaidMeChatPreload } from "@/components/result/MeUnmeiChatLauncher";
 import { PaywallModal } from "@/components/result/PaywallModal";
 import {
@@ -1087,6 +1088,14 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
+  // 章ごとの読み進みの記録 (ResultReadMarker、2026-12-01)。日本語・未課金の本人の結果ページだけ。
+  // ローカルの課金導線QA (?previewType&previewLock=1) では目印の動きを確かめられるよう出す (token は送らない)。
+  const trackReadProgress =
+    locale === "ja" &&
+    !partTwoUnlocked &&
+    (isOwnedResult ||
+      (process.env.NODE_ENV === "development" && previewLocked && !publicPreview));
+  const readProgressToken = isOwnedResult ? token : null;
   // 完全版の購入直後の準備画面。日本語の本人の full_access 購入なら全員に出す。
   //   2026-11-26 0:00 JST から半分にだけ出す A/B (群 = sha256(`ja_purchase_loading_v1:${user.id}`) の
   //   先頭バイトが奇数なら出す) だったが、同日に本人指示で全員に出すことにした。
@@ -1549,6 +1558,7 @@ async function MeResultPageContent({
             sections={deepDiveSections}
             hideLocked={Boolean(acquisition) || publicPreview}
             locale={locale}
+            readProgress={trackReadProgress ? { ownerToken: readProgressToken } : undefined}
             sceneImages={{
               love: sceneImage("love"),
               career: sceneImage("work"),
@@ -1562,6 +1572,9 @@ async function MeResultPageContent({
             スコア由来のルールベースであるあるシーンの反応を出す。無料シーンは
             シェアの燃料、隠しシーンは課金ゲート (moshimo-resolve がフェイルクローズ)。 */}
         <section className="mt-16">
+          {trackReadProgress && (
+            <ResultReadMarker chapter="moshimo" ownerToken={readProgressToken} />
+          )}
           <div className="mb-4 flex items-center gap-3">
             <span
               aria-hidden="true"
@@ -1643,6 +1656,9 @@ async function MeResultPageContent({
             自己診断＋PDFへの導線だけをカード内に置く。
             他己パートの本体は /tako/[token]。 */}
         <section className="mt-16">
+          {trackReadProgress && (
+            <ResultReadMarker chapter="friends" ownerToken={readProgressToken} />
+          )}
           <div className="mb-4 flex items-center gap-3">
             <span
               aria-hidden="true"
@@ -1772,6 +1788,9 @@ async function MeResultPageContent({
               <section
                 className={`mt-16 ${publicPreview ? "mb-0" : "mb-14"}`}
               >
+                {trackReadProgress && (
+                  <ResultReadMarker chapter="caution" ownerToken={readProgressToken} />
+                )}
                 <div className="mb-4 flex items-center gap-3">
                   <span
                     aria-hidden="true"
@@ -1957,6 +1976,9 @@ async function MeResultPageContent({
             // 余白: 直前の⑥は mb-14 (56px) を持ち、直後の課金カードは -mt-12 で48px食い込む。
             // 上は負のマージンで約36pxに、下はボタンと波線の間が約20pxになるように詰めている。
             <section className="-mt-5 mb-11">
+              {trackReadProgress && (
+                <ResultReadMarker chapter="end" ownerToken={readProgressToken} />
+              )}
               <h2 className="mb-3 text-[22px] font-black leading-tight text-[#2E2E5C] md:text-[26px]">
                 {isEnglish ? "Friend perspective" : isKorean ? "친구 진단" : isIndonesian ? "Penilaian teman" : "友達診断"}
               </h2>
