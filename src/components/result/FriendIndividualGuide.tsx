@@ -217,7 +217,8 @@ export function FriendIndividualGuide({
               ? "Ikuti tes kepribadianku"
             : isKorean
               ? "내 성격도 진단하기"
-              : "自己診断をする"
+              : // 答え終えた友達が「次は自分」と思える問いかけにする (2026-12-01 指示。旧「自己診断をする」)。
+                "あなたの性格タイプは？"
         }
         diagnosisCtaTrackSource={
           diagnoseTrackSource ? "sticky_bar" : undefined

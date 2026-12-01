@@ -122,7 +122,14 @@ export interface UiCopy {
     heading: string;
     bodyLine1: string;
     bodyLine2: string;
-  }>;
+  }> &
+    // 診断前の友達に下部ナビを出すとき (回答を送り終えた画面) の相性診断・完全版。日本語だけ。
+    Partial<Record<"aisho" | "full", {
+    ariaLabel: string;
+    heading: string;
+    bodyLine1: string;
+    bodyLine2: string;
+  }>>;
   nav: Record<"me" | "friend" | "astrologer" | "unmei" | "tarot", string> &
     // 日本語の下部ナビ (2026-11-19〜) だけで使うタブ名。
     Partial<Record<"aisho" | "types" | "full", string>>;

@@ -394,6 +394,10 @@ export function BottomNav() {
   // 未診断者への「自己診断」誘いバッジ (評価送信後ページで付与 / 2026-08-04)。
   const [showMeAttention, setShowMeAttention] = useState(false);
   const navHidden = HIDE_ON_PREFIXES.some((p) => pathname.startsWith(p));
+  // 回答を送り終えた友達 (日本語の /evaluate/sent) には、自己診断の前でもナビを出す
+  // (2026-12-01 見本)。2026-09-20 に「診断前はナビを出さない」にしたとき、この画面の
+  // 「自己診断」の赤バッジ (MeAttentionOnGuide) も一緒に見えなくなっていた。
+  const isGuestNavPage = locale === "ja" && pathname.startsWith("/evaluate/sent/");
   // ナビ自体を検証する開発用ページは、診断データがなくても表示できるようにする。
   const isBottomNavPreview =
     process.env.NODE_ENV === "development" &&
@@ -955,7 +959,7 @@ export function BottomNav() {
     </>
   );
 
-  if (navHidden || (!hasToken && !isBottomNavPreview)) {
+  if (navHidden || (!hasToken && !isBottomNavPreview && !isGuestNavPage)) {
     return overlays;
   }
 
@@ -1028,7 +1032,16 @@ export function BottomNav() {
                 onPointerEnter={preload}
                 onFocus={preload}
                 onTouchStart={preload}
-                onClick={() => openCoursePaywall("full", NAV_FULL_ACCESS_SOURCE)}
+                onClick={() => {
+                  // 診断前 (回答を送り終えた友達) は買う結果がまだ無いので、自己診断の案内を出す。
+                  if (!hasToken && !isCoursePaywallPreview) {
+                    setCourseLockTarget(null);
+                    setCoursePaywallSource(null);
+                    setDiagnosisLockTarget("full");
+                    return;
+                  }
+                  openCoursePaywall("full", NAV_FULL_ACCESS_SOURCE);
+                }}
                 className="relative flex flex-col items-center justify-center gap-1 py-2 select-none touch-manipulation transition-transform duration-100 active:scale-90 active:opacity-70"
                 style={{ color: LOCKED }}
               >
@@ -1050,6 +1063,8 @@ export function BottomNav() {
                   ? "tarot"
                 : it.key === "astrologer"
                   ? "astrologer"
+                : it.key === "aisho"
+                  ? "aisho"
                   : "friend";
             const courseTarget: CourseLockTarget | null =
               it.key === "unmei"

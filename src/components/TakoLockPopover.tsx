@@ -20,7 +20,10 @@ export type DiagnosisLockTarget =
   | "friend"
   | "astrologer"
   | "unmei"
-  | "tarot";
+  | "tarot"
+  // 診断前の友達に下部ナビを出すとき (回答を送り終えた画面) だけ使う。日本語だけ文言がある。
+  | "aisho"
+  | "full";
 
 // ja/ko/en の文言セット。ko は既存の /ko/tako ガードページの言い回し
 // (자기 진단 / 자기 진단 시작하기) に合わせる。
@@ -31,6 +34,8 @@ const LEFT_BY_TARGET: Record<DiagnosisLockTarget, string> = {
   astrologer: "50%",
   unmei: "70%",
   tarot: "90%",
+  aisho: "70%",
+  full: "90%",
 };
 
 interface Props {
@@ -47,7 +52,9 @@ export function TakoLockPopover({
   target = "friend",
 }: Props) {
   const uiText = useNavigationText(locale, "TakoLockPopover");
-  const copy = useNavigationCopy(locale).lock[target];
+  const lockCopy = useNavigationCopy(locale).lock;
+  // 相性診断・完全版の文言は日本語だけ。ほかの言語では友達診断の文言で代える。
+  const copy = lockCopy[target] ?? lockCopy.friend;
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
