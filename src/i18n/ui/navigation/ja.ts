@@ -193,6 +193,18 @@ lock: {
       bodyLine1: "自己診断が完了すると、",
       bodyLine2: "タロット占いを楽しめるよ",
     },
+    aisho: {
+      ariaLabel: "相性診断はロック中",
+      heading: "相性診断はまだロック中",
+      bodyLine1: "自己診断が完了すると、",
+      bodyLine2: "完全版で相性を見られるよ",
+    },
+    full: {
+      ariaLabel: "完全版はロック中",
+      heading: "完全版はまだロック中",
+      bodyLine1: "自己診断が完了すると、",
+      bodyLine2: "完全版を選べるよ",
+    },
   },
 labels: {
     ...diagnosisLabels,
