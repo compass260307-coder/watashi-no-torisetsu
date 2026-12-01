@@ -13,6 +13,8 @@
 //   友達診断ページを見たかどうかは、下部ナビの未確認バッジが消えているかで見分ける。
 // - 出さない相手: このカードを2回見た人。購入済み・友達の回答がある人は親が描画しない。
 //   (11/23〜11/24 は半分の人にだけ出す A/B だった。友達診断率が上がったので全員に出す)
+// - 出す時期の出し分け (2026-12-01〜、lib/result-invite-card-timing.ts): 半分の人は、一番下の課金カード
+//   ではなく「⑤ 友達から見たあなた」の章の終わりが見えてから5秒後に出す (計測は me_friends_end 系)。
 // - 計測: 中身 (InviteCardDialog の LockedInviteShare) が、既存の tako_invite_ui_shown / friend_invite_clicked を
 //   surface / source = "me_read_end" (2回目は "me_read_end_again"、友達診断ページを見たあとの
 //   人に出した分は "me_read_end_after_tako") で送る (新しいイベント名は足さない)。
@@ -33,6 +35,14 @@ import {
   resultInviteCardTakoSeenAtKey,
 } from "@/lib/result-invite-card";
 import { TAKO_ATTENTION_PENDING_KEY } from "@/lib/tako-attention";
+import {
+  RESULT_INVITE_CARD_FRIENDS_AFTER_TAKO_SOURCE,
+  RESULT_INVITE_CARD_FRIENDS_AGAIN_SOURCE,
+  RESULT_INVITE_CARD_FRIENDS_ANCHOR_ID,
+  RESULT_INVITE_CARD_FRIENDS_SOURCE,
+  resultInviteCardTimingFor,
+  type ResultInviteCardTiming,
+} from "@/lib/result-invite-card-timing";
 
 // モーダル (宝箱・課金カード・シェア) が開いている間は出さない。
 const OPEN_DIALOG_SELECTOR = '[role="dialog"], [aria-modal="true"]';
@@ -54,6 +64,8 @@ interface ResultInviteCardProps {
   previewMode?: boolean;
   /** ローカル確認用: 待ち時間の上書き (ミリ秒)。 */
   previewDelayMs?: number;
+  /** ローカル確認用: 出す時期の群を決め打ちする。 */
+  previewTiming?: ResultInviteCardTiming;
 }
 
 export function ResultInviteCard({
@@ -64,11 +76,14 @@ export function ResultInviteCard({
   anchorId = "fullaccess-promo",
   previewMode = false,
   previewDelayMs,
+  previewTiming,
 }: ResultInviteCardProps) {
   const [open, setOpen] = useState(false);
   // いま開いているカードの計測名 (何回目か・友達診断ページを見たあとか、で分ける)。
   const [source, setSource] = useState<string>(RESULT_INVITE_CARD_SOURCE);
   const delayMs = previewDelayMs ?? RESULT_INVITE_CARD_DELAY_MS;
+  // 出す時期の群。決まるまで (一瞬) は見張りを始めない。
+  const timing = useResultInviteCardTiming(ownerToken, previewTiming);
 
   // 次に出すなら何回目か。もう出さない人は null。
   // 保存領域が使えない環境では回数を守れないので、出さない。
@@ -112,7 +127,12 @@ export function ResultInviteCard({
   }, [ownerToken]);
 
   useEffect(() => {
-    const target = document.getElementById(anchorId);
+    if (timing === null) return;
+    // friends の群は ⑤ の章の終わりの目印。目印が無いページでは従来の場所で出す。
+    const target =
+      (timing === "friends"
+        ? document.getElementById(RESULT_INVITE_CARD_FRIENDS_ANCHOR_ID)
+        : null) ?? document.getElementById(anchorId);
     if (!target || typeof IntersectionObserver === "undefined") return;
     let cancelled = false;
     let timer: number | undefined;
@@ -150,12 +170,19 @@ export function ResultInviteCard({
           /* nextRound() が読めているので通常は起きない */
         }
       }
+      const friendsTiming = timing === "friends";
       setSource(
         afterTako
-          ? RESULT_INVITE_CARD_AFTER_TAKO_SOURCE
+          ? friendsTiming
+            ? RESULT_INVITE_CARD_FRIENDS_AFTER_TAKO_SOURCE
+            : RESULT_INVITE_CARD_AFTER_TAKO_SOURCE
           : next === 2
-            ? RESULT_INVITE_CARD_AGAIN_SOURCE
-            : RESULT_INVITE_CARD_SOURCE,
+            ? friendsTiming
+              ? RESULT_INVITE_CARD_FRIENDS_AGAIN_SOURCE
+              : RESULT_INVITE_CARD_AGAIN_SOURCE
+            : friendsTiming
+              ? RESULT_INVITE_CARD_FRIENDS_SOURCE
+              : RESULT_INVITE_CARD_SOURCE,
       );
       setOpen(true);
     };
@@ -180,7 +207,7 @@ export function ResultInviteCard({
       observer?.disconnect();
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [anchorId, canShowAfterTako, delayMs, nextRound, notYetVisitedTako, ownerToken, previewMode]);
+  }, [anchorId, canShowAfterTako, delayMs, nextRound, notYetVisitedTako, ownerToken, previewMode, timing]);
 
   const close = useCallback(() => setOpen(false), []);
   // 見た目の出し分け。群が決まるまで (一瞬) はカードを出さない。
@@ -201,4 +228,27 @@ export function ResultInviteCard({
       look={look}
     />
   );
+}
+
+/** 出す時期の群 (lib/result-invite-card-timing.ts)。決まるまでは null。 */
+function useResultInviteCardTiming(
+  ownerToken: string,
+  previewTiming: ResultInviteCardTiming | undefined,
+): ResultInviteCardTiming | null {
+  const [assigned, setAssigned] = useState<{
+    token: string;
+    timing: ResultInviteCardTiming;
+  } | null>(null);
+  useEffect(() => {
+    if (previewTiming) return;
+    let cancelled = false;
+    void resultInviteCardTimingFor(ownerToken).then((timing) => {
+      if (!cancelled) setAssigned({ token: ownerToken, timing });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerToken, previewTiming]);
+  if (previewTiming) return previewTiming;
+  return assigned && assigned.token === ownerToken ? assigned.timing : null;
 }
