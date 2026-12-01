@@ -21,6 +21,10 @@ import type {
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
 import { ResultItemGrid } from "@/components/result/ResultItemGrid";
 import {
+  ResultReadMarker,
+  isResultReadChapter,
+} from "@/components/result/ResultReadMarker";
+import {
   CAREER_FIT_DECOY_ITEMS,
   CAREER_RELATIONS_DECOY_ITEMS,
   LOVE_ENDURE_DECOY_ITEMS,
@@ -431,6 +435,8 @@ interface DeepDiveSectionsProps {
       /share の獲得モード用 (課金コンテンツは「無いもの」として扱う。2026-07-26)。 */
   hideLocked?: boolean;
   locale?: AppResultLocale;
+  /** 渡すと、章の先頭に読み進みの目印を置く (未課金の本人の結果ページだけ。ResultReadMarker)。 */
+  readProgress?: { ownerToken: string | null };
 }
 
 export function DeepDiveSections({
@@ -441,6 +447,7 @@ export function DeepDiveSections({
   loveFooter,
   hideLocked = false,
   locale = "ja",
+  readProgress,
 }: DeepDiveSectionsProps) {
   if (sections.length === 0) return null;
 
@@ -473,6 +480,9 @@ export function DeepDiveSections({
           「あなたの深掘り」の親見出しは廃止し、カテゴリ名を章 h2 (丸囲み数字) に昇格。 */}
       {unlocked.map((sec, si) => (
         <div key={sec.key} className={si > 0 ? "mb-12 mt-16" : "mb-12"}>
+          {readProgress && isResultReadChapter(sec.key) && (
+            <ResultReadMarker chapter={sec.key} ownerToken={readProgress.ownerToken} />
+          )}
           {/* 章見出し: ①⑤と同じ 16P 風 (丸囲み数字 + 大きめタイトル) */}
           <div className="mb-4 flex items-center gap-3">
             <span
