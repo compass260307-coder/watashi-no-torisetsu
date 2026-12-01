@@ -27,6 +27,10 @@ import {
   type NumbersAiCostsDaily,
 } from "@/lib/internal-numbers";
 import {
+  kgiFromDailyRows,
+  kgiPerDiagnosis,
+} from "@/lib/internal-numbers-kgi";
+import {
   FRIEND_RATE_TARGET,
   FRIEND_SOURCES_EARLIEST_DAY,
   FRIEND_SOURCE_GROUPS,
@@ -49,6 +53,7 @@ import {
   numberFormat,
   percent,
 } from "./numbers-ui";
+import { KgiCard } from "./NumbersKgi";
 import { useNumbersTheme } from "./use-numbers-theme";
 
 type Status = "loading" | "ready" | "error" | "not_installed";
@@ -447,6 +452,7 @@ export function NumbersDaily() {
                 }}
               />
             )}
+            <MonthKgi rows={rows} today={data.today} />
             <MonthSummary
               rows={rows}
               today={data.today}
@@ -703,6 +709,25 @@ function CouponEditor({
         <span className="text-[var(--nb-down)]">保存できませんでした</span>
       ) : null}
     </form>
+  );
+}
+
+/** 月の KGI。広告費が分かる日だけを足して、診断 1 件あたりにする。 */
+function MonthKgi({ rows, today }: { rows: NumbersDailyRow[]; today: string }) {
+  const kgi = kgiFromDailyRows(rows);
+  const values = kgi ? kgiPerDiagnosis(kgi.totals) : null;
+  const includesToday = rows.some((row) => row.day === today && row.economics);
+  return (
+    <KgiCard
+      values={values}
+      estimates={kgi?.estimates ?? { cost: false, server: false, ai: false }}
+      note={
+        kgi
+          ? `広告費が分かる ${kgi.days} 日分${includesToday ? "（今日の途中までを含む）" : ""}・サーバー費に Supabase は入っていない`
+          : null
+      }
+      emptyText="この月は広告費が入っている日がまだないので、利益と獲得コストが出せません。"
+    />
   );
 }
 
