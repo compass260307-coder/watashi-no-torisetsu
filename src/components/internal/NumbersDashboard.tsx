@@ -31,6 +31,7 @@ import {
 } from "./NumbersHourlyChart";
 import { NumbersCostEntry } from "./NumbersCostEntry";
 import { EconomicsCard } from "./NumbersEconomics";
+import { DayKgiCard } from "./NumbersKgi";
 import { useNumbersTheme } from "./use-numbers-theme";
 import {
   FriendFlowCard,
@@ -621,6 +622,9 @@ function Body({
     <div
       className={`grid gap-12 transition-opacity duration-200 xl:gap-14 ${dimmed ? "opacity-60" : ""}`}
     >
+      {/* KGI。診断 1 件あたりの利益と内訳を、目標と並べていちばん上に出す。 */}
+      <DayKgiCard payload={payload} />
+
       {/* いまの数字。指標のタブと、そのすぐ下のグラフで 1 つのまとまり。 */}
       <div className="min-w-0">
         <ComparisonPicker
