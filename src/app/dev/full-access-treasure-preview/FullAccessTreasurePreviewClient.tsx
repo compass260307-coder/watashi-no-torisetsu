@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FullAccessTreasureCopy } from "@/components/result/FullAccessTreasure";
 import { PaywallOverlay } from "@/components/result/PaywallModal";
 
 const CHARACTER_SRC = "/characters/cut/jellyfish_N.webp";
@@ -27,8 +28,14 @@ const AMBIENTS = [
 // ローカル専用: 計測・Checkoutは実行しない（previewMode）。
 export function FullAccessTreasurePreviewClient({
   startAtOffer = false,
+  autoOpen = false,
   initialCtaLabel = "",
+  copy,
 }: {
+  /** 宝箱の画面から自動で開く（見比べ用）。 */
+  autoOpen?: boolean;
+  /** 値札の画面の文言の差し替え（見比べ用）。 */
+  copy?: FullAccessTreasureCopy;
   /** ¥699 の値札の画面を最初から開く（横並びの見比べ用）。 */
   startAtOffer?: boolean;
   initialCtaLabel?: string;
@@ -83,6 +90,25 @@ export function FullAccessTreasurePreviewClient({
       cancelled = true;
     };
   }, [startAtOffer]);
+  // 見比べ用: 宝箱の画面から開く（受け取り済みの印は消す）。
+  useEffect(() => {
+    if (!autoOpen || startAtOffer) return;
+    try {
+      window.sessionStorage.removeItem("torisetsu_full_access_coupon_received");
+    } catch {
+      /* noop */
+    }
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setArm("test");
+      setRun((value) => value + 1);
+      setOpen(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [autoOpen, startAtOffer]);
   return (
     <main className="min-h-screen bg-[#F5F4FB] px-4 py-10">
       <div className="mx-auto max-w-[420px] space-y-4 text-center">
@@ -224,6 +250,7 @@ export function FullAccessTreasurePreviewClient({
           treasurePreviewMotion={motion}
           treasurePreviewReceive={receive}
           treasurePreviewCtaLabel={ctaLabel || undefined}
+          treasurePreviewCopy={copy}
           onClose={() => setOpen(false)}
         />
       )}

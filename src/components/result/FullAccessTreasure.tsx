@@ -16,6 +16,7 @@ import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/li
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { normalizePaywallSource } from "@/lib/paywall-source";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
+import type { FullAccessTrustNote } from "@/lib/full-access-trust-note";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import type { FullAccessQuoteState } from "@/lib/use-full-access-quote";
@@ -61,21 +62,48 @@ function saveCouponReceived() {
 // （2026-11-25。記号的な絵だと、何が手に入るのか想像しにくいため）。
 // 絵の中の文字（見出し・「相性 86%」・「理解度 89%」・チャットの文など）は見本で、その人自身の結果ではない。
 // 特典の中身を変えるときは、絵の中の文字も合わせて作り直す。
-type FullAccessBenefitKey = "sections" | "book" | "chat" | "fortune" | "aisho" | "friends" | "report";
+export type FullAccessBenefitKey = "sections" | "book" | "chat" | "fortune" | "aisho" | "friends" | "report";
 
+// 鍵つきの本文で読める量（先頭のカードの2行目）。
+const SECTIONS_VOLUME_BODY = "全9章・7,000字以上が、ぜんぶ読めます";
+
+// 並び（先頭のカードを除いた2枚目以降）は、友達診断→他己分析レポート→電子書籍→占い師Aliceに悩み相談→占い→相性診断
+// （2026-12-01 本人が見比べて選択。鍵の入口ごとの購入の多い順に、友達診断を前にした）。
+// それまでは 電子書籍→Aliceとチャット→占い→相性診断→友達診断→分析レポート。
 const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: FullAccessBenefitKey })[] = [
   {
     key: "sections",
     short: "診断結果\nぜんぶ",
-    shortBody: "ロック中の9セクションを、すべて読めます",
+    // 読める量を数字で見せる（2026-12-01 本人が見比べて選択）。7,000字は、全32タイプの鍵の後ろの本文を数えた値
+    // （7,412〜8,181字、2026-12-01）から、どのタイプでも言える値にしたもの。鍵つきの本文を足し引きしたら数え直す。
+    shortBody: SECTIONS_VOLUME_BODY,
     title: "自己診断結果のすべてを解放",
-    body: "恋愛・キャリアの深掘りから、周りから見た印象まで、ロック中の9セクションをすべて読めます",
+    body: "恋愛・キャリアの深掘りから、周りから見た印象まで、ロック中の9セクション・7,000字以上をすべて読めます",
     // 星の錠前が外れて、見出しつきのページ（恋愛・仕事・人間関係・注意点・もしも）が飛び出す絵。全員に同じ絵を出す。
     image: "/result-upgrade/benefit-sample-sections.webp",
   },
   {
+    key: "friends",
+    // 1人目の結果は無料なので、有料になる範囲を名前で示す（2026-12-01 本人の指定。それまでは「友達診断の結果」）。
+    short: "2人目以降の\n友達診断",
+    title: "2人目以降の友達診断結果",
+    body: "友達から見たキャラ・性格のギャップ・恋愛傾向まで、友達ごとの結果をすべて読めます",
+    // 友達ごとの結果カード3枚（「友達から見たあなた」「理解度 89%」）。
+    image: "/result-upgrade/benefit-sample-friends.webp",
+  },
+  {
+    key: "report",
+    // 名前を「分析レポート」「みんなから見た分析レポート」から言い換え（2026-12-01 本人が見比べて選択）。
+    short: "他己分析\nレポート",
+    title: "他己分析レポート",
+    body: "友達の回答をまとめた他己分析PDF。回答が増えるたびに何度でも更新できます",
+    // 「みんなから見たあなた」のグラフのページ（自分と友達の比較）。
+    image: "/result-upgrade/benefit-sample-report.webp",
+  },
+  {
     key: "book",
-    short: "専用の\n電子書籍",
+    // 「専用の」から言い換え（2026-12-01 本人の指定）。
+    short: "あなた専用の\n電子書籍",
     title: "16ページ以上の専用電子書籍",
     body: "あなたの性格や特徴を一冊に。保存・印刷して、いつでも読み返せます",
     // 表紙「ワタシのトリセツ」と中の見開き、「16ページ以上」の札。
@@ -83,7 +111,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   },
   {
     key: "chat",
-    short: "Aliceと\nチャット",
+    // 何ができるかが分かる名前に言い換え（2026-12-01 本人の指定。それまでは「Aliceとチャット」）。
+    short: "占い師Aliceに\n悩み相談",
     title: "専属占い師Aliceとのチャット",
     body: "あなたの性格や星を理解したAliceが、恋愛・仕事・人間関係の悩みに答えます",
     // Aliceと、相談と返事のやりとりが映ったスマホ。
@@ -105,22 +134,6 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     // 2体のキャラクターと「相性 86%」、4場面（恋愛・友情・仕事・すれ違い）の札。
     image: "/result-upgrade/benefit-sample-aisho.webp",
   },
-  {
-    key: "friends",
-    short: "友達診断の\n結果",
-    title: "2人目以降の友達診断結果",
-    body: "友達から見たキャラ・性格のギャップ・恋愛傾向まで、友達ごとの結果をすべて読めます",
-    // 友達ごとの結果カード3枚（「友達から見たあなた」「理解度 89%」）。
-    image: "/result-upgrade/benefit-sample-friends.webp",
-  },
-  {
-    key: "report",
-    short: "分析\nレポート",
-    title: "みんなから見た分析レポート",
-    body: "友達の回答をまとめた他己分析PDF。回答が増えるたびに何度でも更新できます",
-    // 「みんなから見たあなた」のグラフのページ（自分と友達の比較）。
-    image: "/result-upgrade/benefit-sample-report.webp",
-  },
 ];
 
 // 鍵つきの本文から来た人には、先頭のカードの見出しを、押した鍵の中身そのものにする（2026-11-30）。
@@ -141,7 +154,8 @@ const SECTION_HERO_TITLES: Readonly<Record<string, string>> = {
 };
 // 見出しを押した鍵の中身にしたときの2行目。ほかの鍵つきの本文も一緒に開くことを伝える。
 // 鍵つきの本文は全部で9つ（先頭のカードのふだんの説明「ロック中の9セクション」と同じ数）。
-const SECTION_HERO_REST_BODY = "ほかの8セクションも、ぜんぶ読めます";
+// 2026-12-01 から、読める量を数字で見せる形（本人が見比べて選択。それまでは「ほかの8セクションも、ぜんぶ読めます」）。
+const SECTION_HERO_REST_BODY = SECTIONS_VOLUME_BODY;
 
 // 下部ナビ・ハンバーガーメニューの鍵から来た人には、その機能を先頭にする。
 const NAV_HERO_KEYS: Readonly<Record<string, FullAccessBenefitKey>> = {
@@ -150,6 +164,25 @@ const NAV_HERO_KEYS: Readonly<Record<string, FullAccessBenefitKey>> = {
   nav_aisho_locked: "aisho",
   nav_locked_tarot: "fortune",
   nav_locked_unmei: "fortune",
+};
+
+/**
+ * 見本表示専用（/dev/full-access-treasure-preview）: 値札の画面の文言を差し替えて見比べる（2026-12-01）。
+ * 本番の呼び出しでは渡さない。未指定の項目は本番と同じ文言になる。
+ */
+export type FullAccessTreasureCopy = {
+  /** 鍵つきの本文から開いたときの、先頭のカードの2行目。 */
+  heroBody?: string;
+  /** 特典カードの短い名前（一覧に出る2行）。 */
+  shorts?: Partial<Record<FullAccessBenefitKey, string>>;
+  /** 2枚目以降の並び（先頭のカードを除いた順）。挙げなかった特典は、もとの順で後ろに付く。 */
+  order?: readonly FullAccessBenefitKey[];
+  /** 宝箱の画面の見出し（2行）。 */
+  lead?: readonly [string, string];
+  /** 購入ボタンのすぐ下の行。 */
+  guarantee?: string;
+  /** false で信頼の1行を出さない。 */
+  trust?: boolean;
 };
 
 const BENEFIT_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦"] as const;
@@ -163,6 +196,7 @@ function fullAccessBenefits(
   ctaSource: string | undefined,
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
+  copy: FullAccessTreasureCopy | undefined,
 ): TreasureBenefit[] {
   // 友達診断ページの鍵（上部バー・鍵つきの友達タブ）から来た人には、友達の結果を先頭に、
   // 友達の回答をまとめたレポートを2番目にする。下部ナビの鍵から来た人は、従来どおり押した機能が先頭。
@@ -176,16 +210,21 @@ function fullAccessBenefits(
       ? `${friendName}から見たあなたも、ぜんぶ読めます`
       : undefined
     : sectionTitle
-      ? SECTION_HERO_REST_BODY
+      ? (copy?.heroBody ?? SECTION_HERO_REST_BODY)
       : undefined;
   const hero = FULL_ACCESS_BENEFITS.find((benefit) => benefit.key === heroKey) ?? FULL_ACCESS_BENEFITS[0];
   const second = takoHero ? FULL_ACCESS_BENEFITS.find((benefit) => benefit.key === "report") : undefined;
-  const rest = FULL_ACCESS_BENEFITS.filter((benefit) => benefit !== hero && benefit !== second);
+  const restDefault = FULL_ACCESS_BENEFITS.filter((benefit) => benefit !== hero && benefit !== second);
+  const rank = (key: FullAccessBenefitKey) => {
+    const index = copy?.order?.indexOf(key) ?? -1;
+    return index === -1 ? 100 + restDefault.findIndex((benefit) => benefit.key === key) : index;
+  };
+  const rest = copy?.order ? [...restDefault].sort((x, y) => rank(x.key) - rank(y.key)) : restDefault;
   const heroShown = sectionBody ? { ...hero, ...(sectionTitle ? { title: sectionTitle } : {}), body: sectionBody } : hero;
   return [heroShown, ...(second ? [second] : []), ...rest].map((benefit, index) => ({
     label: `特典${BENEFIT_NUMBERS[index]}`,
     title: benefit.title,
-    short: benefit.short,
+    short: copy?.shorts?.[benefit.key] ?? benefit.short,
     // 押した鍵に合わせた説明があるときは、一覧でもそれを出す。
     shortBody: sectionBody && index === 0 ? undefined : benefit.shortBody,
     body: benefit.body,
@@ -201,10 +240,11 @@ function fullAccessOffer(
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
   couponJpy: number,
+  copy: FullAccessTreasureCopy | undefined,
 ): TreasureOffer {
   return {
     dialogLabel: "Aliceからのプレゼント",
-    lead: ["診断してくれた", "あなたへのプレゼント"],
+    lead: copy?.lead ?? ["診断してくれた", "あなたへのプレゼント"],
     // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980・¥299の群と、クーポンの額のテストの¥1,000の群。
     couponSrc: couponJpy === 1000
       ? "/result-upgrade/coupon-full-access-1000.webp"
@@ -212,7 +252,7 @@ function fullAccessOffer(
     couponLabel: (couponJpy) => `リリース記念 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン（完全版に使えます）`,
     offerSummary: (priceJpy, count) =>
       `クーポンを使うと、完全版が ${priceJpy.toLocaleString("ja-JP")}円。次の${count}つがすべて解放されます。`,
-    benefits: fullAccessBenefits(ctaSource, surface, friendName),
+    benefits: fullAccessBenefits(ctaSource, surface, friendName, copy),
     benefitStyle: layout,
     settledMotion: motion === "on",
     autoReceive: receive === "auto",
@@ -256,6 +296,10 @@ type Props = {
   priceState?: FullAccessQuoteState;
   /** 見本表示専用: 購入ボタンの文言を見比べる（未指定は本番と同じ）。 */
   ctaLabel?: string;
+  /** 見本表示専用: 値札の画面の文言を見比べる（未指定は本番と同じ）。 */
+  copy?: FullAccessTreasureCopy;
+  /** 信頼の1行を出すか（A/B の群。lib/full-access-trust-note.ts）。未指定は show。 */
+  trustNote?: FullAccessTrustNote;
   /**
    * 閉じたとき。宝箱を開けずに「閉じる」を押したときも、値札と特典を見たあと「あとで決める」を
    * 押したときも、課金カードは出さずに元のページへ戻す（2026-11-22 本人指示）。
@@ -278,6 +322,8 @@ export function FullAccessTreasure({
   startOpening = false,
   priceState,
   ctaLabel = FULL_ACCESS_TREASURE_CTA_LABEL,
+  copy,
+  trustNote = "show",
   onClose,
 }: Props) {
   // 宝箱は見積もりが日本円の完全版の額と分かってから開く（PaywallModal）ので、通常は見積もりから決まる。
@@ -287,7 +333,7 @@ export function FullAccessTreasure({
   // 同じタブで受け取り済みなら、宝箱を開け直させずに値札と特典から見せる。
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
     (fullAccessCouponReceived() ? "offer" : startOpening ? "opening" : "chest"));
-  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount));
+  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount, copy));
   const shownAt = useRef<number | null>(null);
   const offerShownAt = useRef<number | null>(null);
   const stage = useRef<TreasureStage>(startAt === "offer" ? "offer" : "chest");
@@ -322,6 +368,7 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_receive: receive,
+        trust_note: trustNote,
         step,
         start: startAt,
         displayed_price_minor: priceOffer.saleAmount,
@@ -370,6 +417,7 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_receive: receive,
+        trust_note: trustNote,
         displayed_price_minor: priceOffer.saleAmount,
         displayed_coupon_minor: priceOffer.couponAmount,
       },
@@ -379,7 +427,7 @@ export function FullAccessTreasure({
     } catch {
       /* noop */
     }
-  }, [layout, motion, ownerToken, previewMode, priceOffer, receive, startAt, surface, variant]);
+  }, [layout, motion, ownerToken, previewMode, priceOffer, receive, startAt, surface, trustNote, variant]);
 
   return (
     <ResultUpgradeTreasure
@@ -390,7 +438,14 @@ export function FullAccessTreasure({
       startAt={startAt}
       backLabel="戻る"
       // 課金カードの信頼行と同じ文言・同じ数字（無料診断の累計完了者数）。
-      trustNote={`${DIAGNOSIS_COUNT_SNAPSHOT}人以上のお客様から信頼されています`}
+      // 信頼の1行は出し分け中（lib/full-access-trust-note.ts）。数字は無料診断の累計完了者数。
+      trustNote={
+        trustNote === "hide" || copy?.trust === false
+          ? undefined
+          : `${DIAGNOSIS_COUNT_SNAPSHOT}人以上のお客様から信頼されています`
+      }
+      // 月額で引き落とされる不安を先に消す（2026-12-01 本人が見比べて選択。それまでは「買い切り・30日間の返金保証つき」）。
+      guaranteeNote={copy?.guarantee ?? "買い切り（月額なし）・30日間の返金保証つき"}
       purchaseCta={
         <FullAccessCta
           ownerToken={ownerToken}

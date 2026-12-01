@@ -303,6 +303,8 @@ type Props = {
   backLabel?: string;
   /** 購入ボタンの下、返金保証の行の次に出す一言（例: 「◯人以上のお客様から信頼されています」）。backLabel を指定したときだけ出る。 */
   trustNote?: string;
+  /** 購入ボタンのすぐ下の行。未指定は「買い切り・30日間の返金保証つき」。 */
+  guaranteeNote?: string;
 };
 
 /**
@@ -324,6 +326,7 @@ export function ResultUpgradeTreasure({
   onOfferShown,
   backLabel,
   trustNote,
+  guaranteeNote = "買い切り・30日間の返金保証つき",
 }: Props) {
   const [reducedMotion] = useState(prefersReducedMotion);
   const [phase, setPhase] = useState<Phase>(
@@ -879,7 +882,7 @@ export function ResultUpgradeTreasure({
             </div>
             {backLabel ? (
               <div className={styles.offerNotes}>
-                <p className={styles.offerGuarantee}>買い切り・30日間の返金保証つき</p>
+                <p className={styles.offerGuarantee}>{guaranteeNote}</p>
                 {trustNote && (
                   <p className={styles.offerTrust}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

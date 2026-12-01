@@ -23,10 +23,11 @@ import { THREE_COURSE_PAYWALL_VERSION, type AccessProduct } from "@/lib/access-p
 import { paywallCardMode, type PaywallCardMode } from "@/lib/feature-flags";
 import { jaFullAccessOfferForQuote, type JaFullAccessPriceArm } from "@/lib/full-access-pricing";
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
-import { FullAccessTreasure } from "./FullAccessTreasure";
+import { FullAccessTreasure, type FullAccessTreasureCopy } from "./FullAccessTreasure";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
+import { fullAccessTrustNoteFor, type FullAccessTrustNote } from "@/lib/full-access-trust-note";
 import { preloadTreasureScene } from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { takeFullAccessCheckoutReturn } from "@/lib/full-access-checkout-return";
 import { normalizePaywallSource } from "@/lib/paywall-source";
@@ -82,6 +83,7 @@ export function PaywallOverlay({
   treasurePreviewMotion,
   treasurePreviewReceive,
   treasurePreviewCtaLabel,
+  treasurePreviewCopy,
   treasureStartOpening = false,
   ...cardProps
 }: PaywallModalProps & {
@@ -102,9 +104,13 @@ export function PaywallOverlay({
   treasurePreviewReceive?: FullAccessTreasureReceive;
   /** ローカルのプレビュー専用: 宝箱の購入ボタンの文言を見比べる（未指定なら本番と同じ）。 */
   treasurePreviewCtaLabel?: string;
+  /** ローカルのプレビュー専用: 宝箱の値札の画面の文言を見比べる（未指定なら本番と同じ）。 */
+  treasurePreviewCopy?: FullAccessTreasureCopy;
 }) {
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
-  if (presentation.mode === "pending") {
+  // 信頼の1行の出し分け（lib/full-access-trust-note.ts）。見本表示では常に出す（消すのは ?trust=0）。
+  const assignedTrustNote = useFullAccessTrustNote(cardProps.previewMode ? undefined : cardProps.ownerToken);
+  if (presentation.mode === "pending" || (presentation.mode === "treasure" && assignedTrustNote === null)) {
     return createPortal(
       <div
         aria-hidden="true"
@@ -131,6 +137,8 @@ export function PaywallOverlay({
         startOpening={treasureStartOpening}
         priceState={presentation.priceState}
         ctaLabel={treasurePreviewCtaLabel}
+        copy={treasurePreviewCopy}
+        trustNote={assignedTrustNote ?? "show"}
         onClose={onClose}
       />
     );
@@ -179,6 +187,21 @@ const TREASURE_TAKO_CTA_SOURCES: ReadonlySet<string> = new Set([
 // 見積もりが返るまでは暗い背景だけを出し、返らなければ従来のカードにする。
 // 一度決めた表示は、見積もりがあとから届いても切り替えない。
 const TREASURE_QUOTE_WAIT_MS = 2500;
+
+// 信頼の1行を出すかの群（A/B）。計算は数ミリ秒で終わる。終わるまでは null（宝箱は出さずに待つ）。
+function useFullAccessTrustNote(ownerToken: string | undefined): FullAccessTrustNote | null {
+  const [trustNote, setTrustNote] = useState<FullAccessTrustNote | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void fullAccessTrustNoteFor(ownerToken).then((value) => {
+      if (!cancelled) setTrustNote(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerToken]);
+  return trustNote;
+}
 
 function useFullAccessTreasurePresentation(
   cardProps: PaywallModalProps,
