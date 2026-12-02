@@ -1,6 +1,6 @@
 "use client";
 
-// 自己診断結果ページの末尾に置く宝箱。宝箱の演出（ResultUpgradeTreasure）の最初の場面を、
+// 自己診断結果ページ・友達診断ページ（2026-12-02〜）の末尾に置く宝箱。宝箱の演出（ResultUpgradeTreasure）の最初の場面を、
 // そのままページの中に小窓として置く。押すと全画面の演出が「宝箱が開くところ」から始まる。
 // 同じタブでクーポンを受け取り済みの人には開いた宝箱を見せ、押すと値札と特典から再開する。
 //
@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fullAccessCouponReceived, subscribeFullAccessCouponReceived } from "@/components/result/FullAccessTreasure";
 import { ROOM_WIDE_SIZES, ROOM_WIDE_SRC } from "@/components/result-upgrade/ResultUpgradeTreasure";
+import { FULL_ACCESS_TREASURE_LEAD } from "@/lib/full-access-treasure-lead";
 import styles from "./FullAccessChestCard.module.css";
 
 const ROOM_SRC = "/result-upgrade/treasure-room.webp";
@@ -26,7 +27,14 @@ const ROOM_SIZES = "(max-width: 492px) 100vw, 460px";
 const CHEST_SIZES = "(max-width: 492px) 54vw, 250px";
 const ALICE_SIZES = "(max-width: 492px) 27vw, 125px";
 
-export function FullAccessChestCard({ onOpen }: { onOpen: () => void }) {
+export function FullAccessChestCard({
+  onOpen,
+  lead = FULL_ACCESS_TREASURE_LEAD.self,
+}: {
+  onOpen: () => void;
+  /** 見出しの2行。友達診断ページでは「友達診断してくれた」（lib/full-access-treasure-lead.ts）。 */
+  lead?: readonly [string, string];
+}) {
   const received = useSyncExternalStore(subscribeFullAccessCouponReceived, fullAccessCouponReceived, () => false);
   // 小窓の半分が画面に入ったら「着いた」とする。着くまでは台座だけを見せておく。一度着いたら戻さない。
   const cardRef = useRef<HTMLButtonElement>(null);
@@ -81,7 +89,7 @@ export function FullAccessChestCard({ onOpen }: { onOpen: () => void }) {
           {received ? (
             <>クーポンは<br />受け取り済みです</>
           ) : (
-            <>診断してくれた<br />あなたへのプレゼント</>
+            <>{lead[0]}<br />{lead[1]}</>
           )}
         </span>
       </span>

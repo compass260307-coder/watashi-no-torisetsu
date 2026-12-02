@@ -16,6 +16,7 @@ import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/li
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { normalizePaywallSource } from "@/lib/paywall-source";
 import { LOCK_SECTION_NAMES } from "@/lib/lock-section-names";
+import { fullAccessTreasureLead } from "@/lib/full-access-treasure-lead";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import type { FullAccessTrustNote } from "@/lib/full-access-trust-note";
 import { track } from "@/lib/track";
@@ -238,7 +239,8 @@ function fullAccessOffer(
 ): TreasureOffer {
   return {
     dialogLabel: "Aliceからのプレゼント",
-    lead: copy?.lead ?? ["診断してくれた", "あなたへのプレゼント"],
+    // 友達診断ページ（surface: "tako"）では「友達診断してくれた」（2026-12-02。ページ末尾の小窓と同じ）。
+    lead: copy?.lead ?? fullAccessTreasureLead(surface),
     // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980・¥299の群と、クーポンの額のテストの¥1,000の群。
     couponSrc: couponJpy === 1000
       ? "/result-upgrade/coupon-full-access-1000.webp"
