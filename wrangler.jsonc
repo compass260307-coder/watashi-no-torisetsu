@@ -48,8 +48,9 @@
       "placement": { "region": "aws:ap-northeast-1" },
       // 処理の記録 (Workers Logs)。リクエスト・定期実行・列の処理と console の出力が、ダッシュボードの
       // Observability に7日残る。料金は 2026-12-01 から容量課金 (Workers Paid は月 50GB 込み、超えた分は
-      // 1GB 0.25 ドル)。量が増えたら head_sampling_rate (0〜1) を下げる (docs/CLOUDFLARE_WORKERS.md)。
-      "observability": { "enabled": true, "head_sampling_rate": 1 },
+      // 1GB 0.25 ドル)。全部 (1) を記録すると月 70GB 前後のペースだったので、半分 (0.5) にして込みの枠に収める
+      // (docs/CLOUDFLARE_WORKERS.md)。
+      "observability": { "enabled": true, "head_sampling_rate": 0.5 },
       // 定期実行。vercel.json にあった3本と同じ時刻 (UTC)。呼び先は cloudflare/worker.mjs の CRON_PATHS。
       // Vercel 側の crons は消してあるので、ここを空にすると定期実行がどこでも動かなくなる。
       "triggers": { "crons": ["0 * * * *", "20 * * * *", "50 19 * * *"] }
