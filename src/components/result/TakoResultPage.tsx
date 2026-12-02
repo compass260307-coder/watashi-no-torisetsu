@@ -41,6 +41,7 @@ import {
   type TakoInviteCardLook,
 } from "@/lib/tako-invite-card-look";
 import { TakoViewTracker } from "@/components/result/TakoViewTracker";
+import { TakoLiveAnswers } from "@/components/result/TakoLiveAnswers";
 import { JohariWindow } from "@/components/result/JohariWindow";
 import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaywallModal } from "@/components/result/PaywallModal";
@@ -674,6 +675,13 @@ export async function TakoResultPage({
       <TakoViewTracker
         ownerToken={token}
         inviteCode={data.inviteCode}
+        enabled={!previewMode}
+      />
+      {/* 開いたままでも、新しい友達の回答が届いたら描き直して知らせる (2026-12-02)。 */}
+      <TakoLiveAnswers
+        ownerToken={token}
+        initialCount={data.friendEvalCount}
+        locale={locale}
         enabled={!previewMode}
       />
       {/* 決済直後は Stripe webhook の plan='full' 反映が数秒遅れることがある。
