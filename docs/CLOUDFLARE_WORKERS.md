@@ -81,6 +81,19 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
   Email Sending は Beta (2026-11-30 時点)
 - 戻す: `EMAIL_PROVIDER` を消すか別の値にする (配置し直しは不要)
 
+## 処理の記録 (Workers Logs)
+
+本番 (`env.production`) は Workers Logs をオンにしている。リクエスト・定期実行・処理待ちの列の1回ごとの記録と、
+`console.log` / `console.error` の出力が、ダッシュボードの Workers & Pages > `watashi-no-torisetsu` > Observability に7日残る。
+
+- 定期実行が失敗したとき (Cron Events に `scriptThrewException` など) や、メールの送り直し (`[email] cloudflare send failed`) は、ここで原因の文を読む。
+- 料金は 2026-12-01 から Cloudflare Observability の容量課金。Workers Paid は月 50GB の取り込みと 10GB-月の保存が込みで、
+  超えた分は取り込み 1GB 0.25 ドル・保存 1GB-月 0.10 ドル (Traces など、ほかの記録と枠を共有)。
+- `head_sampling_rate` は記録するリクエストの割合 (0〜1)。取り込みが月 50GB に近づいたら下げる。
+  下げると、まれな失敗 (1日1回の定期実行など) が記録から漏れることがある。
+- メールアドレスなど、個人を特定できる値を `console` に出さない (記録として7日残り、ダッシュボードを見られる人には読める)。
+  リクエストの記録には URL が入るので、結果ページなどのトークン入りの URL も残る。ダッシュボードに入れる人を増やすときは、このことを踏まえる。
+
 ## 注意点
 
 - 依存パッケージに「Node.js 用」と「Workers 用」の2種類のビルドがあるとき、このビルドには Node.js 用が組み込まれる。Node.js の https で通信する部品は、Workers では応答を返さないまま止まる (Stripe SDK で実際に起きた)。外部と通信するパッケージを足すときは、fetch で通信することを確かめる。

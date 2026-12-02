@@ -2071,7 +2071,8 @@ async function grantUnmeiByEmailOrId(
     console.error("[unmei] natal_readings placeholder upsert failed:", e);
   }
 
-  console.log("[webhook/stripe] unmei granted", { user_id: userId ?? "(guest)", email: email ?? null });
+  // メールアドレスは記録に残さない (Workers Logs に7日残るため)。有無だけ。
+  console.log("[webhook/stripe] unmei granted", { user_id: userId ?? "(guest)", has_email: !!email });
 }
 
 async function grantUnmeiToUserId(userId: string): Promise<void> {
