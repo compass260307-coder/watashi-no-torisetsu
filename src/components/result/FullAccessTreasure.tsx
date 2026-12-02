@@ -15,6 +15,7 @@ import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/li
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { normalizePaywallSource } from "@/lib/paywall-source";
+import { LOCK_SECTION_NAMES } from "@/lib/lock-section-names";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import type { FullAccessTrustNote } from "@/lib/full-access-trust-note";
 import { track } from "@/lib/track";
@@ -141,17 +142,10 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
 // 言葉は、それぞれの鍵のカードの「ここから先には、〜が書かれています。」に合わせる。
 // ほかのカード（〜をすべて解放）と形をそろえて「〜を解放」にする（2026-11-30 本人の指定）。
 // スマホの幅で1行に収まる長さ（13文字まで）にする。
-const SECTION_HERO_TITLES: Readonly<Record<string, string>> = {
-  love_payoff_card: "あなたの恋愛の続きを解放",
-  love_endure_card: "恋人の言えない本音を解放",
-  career_fit_card: "あなたに合う働き方を解放",
-  career_relations_card: "職場の人間関係のコツを解放",
-  scene_caution_card: "シーン別の注意点を解放",
-  moshimo_card: "とっさに出る本性の章を解放",
-  friend_dislike_card: "誤解されやすい点を解放",
-  relations_card: "周りの人の本音を解放",
-  caution_lock_card: "残りの注意点と対処法を解放",
-};
+// 中身の名前は lib/lock-section-names.ts（鍵から来た人の決済画面の出し分けと同じ言葉）。
+const SECTION_HERO_TITLES: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(LOCK_SECTION_NAMES).map(([source, name]) => [source, `${name}を解放`]),
+);
 // 見出しを押した鍵の中身にしたときの2行目。ほかの鍵つきの本文も一緒に開くことを伝える。
 // 鍵つきの本文は全部で9つ（先頭のカードのふだんの説明「ロック中の9セクション」と同じ数）。
 // 2026-12-01 から、読める量を数字で見せる形（本人が見比べて選択。それまでは「ほかの8セクションも、ぜんぶ読めます」）。

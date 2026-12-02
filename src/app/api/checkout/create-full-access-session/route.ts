@@ -84,6 +84,7 @@ import {
   DIRECT_PAYWALL_SOURCE,
   normalizePaywallSource,
 } from "@/lib/paywall-source";
+import { checkoutKeyCopyAssignment } from "@/lib/checkout-key-copy-test";
 import { normalizeCheckoutAttemptId } from "@/lib/checkout-measurement";
 import { signCheckoutCancellation } from "@/lib/checkout-cancel-signature";
 import {
@@ -1102,6 +1103,27 @@ export async function POST(request: NextRequest) {
   //   - 韓国版完全版は Price ID の実額検証とクーポン解決の両方が成功した場合だけ
   //     二重価格を表示する。
   // どの経路でもクーポン失敗によって元値を誤請求しない。
+  const isStandardJapaneseCoursePurchase =
+    !isResultUpgradeCheckout &&
+    priceMarket === "ja" &&
+    usesCurrentOffer &&
+    upgradeFrom === "none" &&
+    effectivePrice === coursePrice;
+  // 完全版はクーポンを使わず、下の inline price_data で実売価格を直接表示・課金する。
+  const usesPlainJapaneseFullAccessCheckout =
+    isStandardJapaneseCoursePurchase && product === "full_access";
+  // 鍵から来た人の決済画面の文言の出し分け（2026-12-02〜、lib/checkout-key-copy-test.ts）。
+  // 日本語版の完全版の通常購入で、結果ページへ戻る決済画面のうち、入口が鍵つきの本文のものだけが対象。
+  // key の群は商品名と支払いボタンの上の一言を押した鍵の中身に合わせる。価格・請求額は変えない。
+  const keyCopyAssignment = checkoutKeyCopyAssignment({
+    eligible:
+      usesPlainJapaneseFullAccessCheckout &&
+      checkoutLocale === "ja" &&
+      returnTo === "me" &&
+      !lineUpgradeCheckout,
+    paywallSource,
+    userId,
+  });
   const productImage =
     japaneseUpgradeCheckout && !lineUpgradeCheckout
       ? checkoutResultUpgradeImage()
@@ -1133,7 +1155,9 @@ export async function POST(request: NextRequest) {
               // 現行の商品名は安心材料まで含むので、差額での購入には短い名前を使う。
               ? "完全版へのアップグレード"
               : `${checkoutCopy.productName}へのアップグレード`
-        : checkoutCopy.productName,
+        : keyCopyAssignment?.copy
+          ? keyCopyAssignment.copy.productName
+          : checkoutCopy.productName,
     ...(productDescription ? { description: productDescription } : {}),
     ...(productImage ? { images: [productImage] } : {}),
     ...(process.env.STRIPE_TAX_CODE_DIGITAL_SERVICES
@@ -1147,6 +1171,8 @@ export async function POST(request: NextRequest) {
     ? JA_WEB_RESULT_UPGRADE_CHECKOUT.submitMessage
     : isResultUpgradeCheckout && checkoutLocale === "ko"
     ? "5개 답변으로 나만의 캐릭터와 전용 보고서를 만들어요. 1회 결제 · 추가 요금 없음 · 30일 환불 보장."
+    : keyCopyAssignment?.copy
+    ? keyCopyAssignment.copy.submitMessage
     : checkoutCopy.submitMessage;
   const submitMessage = checkoutLocale === "ko"
     ? koreanCheckoutSubmitMessage(productSubmitMessage, BASE_URL)
@@ -1156,15 +1182,6 @@ export async function POST(request: NextRequest) {
   let discounts: CheckoutSessionCreateParams["discounts"];
   let chargedAmount: number;
 
-  const isStandardJapaneseCoursePurchase =
-    !isResultUpgradeCheckout &&
-    priceMarket === "ja" &&
-    usesCurrentOffer &&
-    upgradeFrom === "none" &&
-    effectivePrice === coursePrice;
-  // 完全版はクーポンを使わず、下の inline price_data で実売価格を直接表示・課金する。
-  const usesPlainJapaneseFullAccessCheckout =
-    isStandardJapaneseCoursePurchase && product === "full_access";
   // 韓国市場の完全版の通常購入も同じく、実売価格だけを直接表示・課金する。
   const usesPlainKoreanFullAccessCheckout =
     !isResultUpgradeCheckout &&
@@ -1183,6 +1200,8 @@ export async function POST(request: NextRequest) {
             : jaPriceAssignment.arm === "test" || jaPriceAssignment.arm === "test1000"
             ? JA_FULL_ACCESS_TEST_CHECKOUT_DISPLAY_VERSION
             : JA_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION,
+          // 鍵から来た人の出し分けの対象だけ、版と群を付ける（key の群は表示バージョンも上書きする）。
+          ...(keyCopyAssignment?.metadata ?? {}),
         }
       : usesPlainKoreanFullAccessCheckout
         ? { checkout_display_version: KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION }
