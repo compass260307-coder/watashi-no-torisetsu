@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
   });
   // どれかが失敗しても、ほかは保存する。
   const [report, ai, consoleCosts, cloudflare] = await Promise.all([
-    syncVercelCosts({ days: 10 }),
+    syncVercelCosts({ days: 10 }).catch(failed),
     syncAiCosts({ days: 3 }).catch(failed),
     syncAiConsoleCosts({ days: 10 }).catch(failed),
     syncCloudflareCosts({ days: 10 }).catch(failed),
@@ -58,11 +58,15 @@ export async function GET(request: NextRequest) {
   if (!cloudflareSkipped && cloudflare.errors.length > 0) {
     console.error("[cron/server-costs] cloudflare errors", cloudflare.errors);
   }
-  const allOk = report.ok && ai.ok && consoleOk && cloudflareOk;
+  // Vercel は 2026-12-02 から本番に使っていない。請求を読む鍵を消したあとは、取り込まないだけで失敗にはしない。
+  const vercelSkipped =
+    report.errors.length === 1 && report.errors[0] === "missing_credentials";
+  const vercelOk = vercelSkipped || report.ok;
+  const allOk = vercelOk && ai.ok && consoleOk && cloudflareOk;
   if (!consoleSkipped && consoleCosts.errors.length > 0) {
     console.error("[cron/server-costs] console errors", consoleCosts.errors);
   }
-  if (report.errors.length > 0) {
+  if (!vercelSkipped && report.errors.length > 0) {
     console.error("[cron/server-costs] errors", report.errors);
   }
   if (ai.errors.length > 0) {

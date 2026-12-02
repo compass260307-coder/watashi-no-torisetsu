@@ -125,17 +125,17 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
 
 ## メールの送信
 
-メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Vercel では Resend
-(`email-transport.ts`)、Cloudflare 向けビルドでは `email-transport.cloudflare.ts` に差し替わる。
+メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Cloudflare 向けビルド (本番) では
+`email-transport.cloudflare.ts` に差し替わり、Cloudflare Email Sending (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。
+Vercel 向けのビルドと手元の開発 (`email-transport.ts`) は Resend のまま。
 
-- Cloudflare 版は、Worker の secret `EMAIL_PROVIDER` が `cloudflare` のときだけ Cloudflare Email Sending
-  (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。送れなかったときは同じ内容を Resend で送り直す。
-  `EMAIL_PROVIDER` が無い・ほかの値のときは、これまでどおり Resend で送る
-- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス) のまま。Cloudflare で送るには、
+- 2026-11-30 から Cloudflare で送り、2026-12-02 に Resend をやめた。送れなかったときの Resend への送り直しはしない
+  (失敗は Workers Logs に `[email] cloudflare send failed` として残る)
+- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス、名前は Resend の頃のまま)。Cloudflare で送るには、
   このドメインを Cloudflare の Email Sending に登録しておく (DNS に `cf-bounce.mail` の MX・SPF と DKIM が足される)
 - 料金: Workers Paid に月 3,000 通込み、超えた分は 1,000 通 0.35 ドル。宛先の制限は無い (送信元ドメインの登録が要る)。
   Email Sending は Beta (2026-11-30 時点)
-- 戻す: `EMAIL_PROVIDER` を消すか別の値にする (配置し直しは不要)
+- 送れた数・届かなかった数は、Cloudflare の GraphQL Analytics API の `emailSendingAdaptiveGroups` (アカウント単位) で読める
 
 ## 処理の記録 (Workers Logs)
 
