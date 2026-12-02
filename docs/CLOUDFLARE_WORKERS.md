@@ -19,7 +19,7 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
 - 新しい秘密の値は、本人が Cloudflare の secret に入れる (`npx wrangler secret put <名前> --env production` の対話入力)。
 - 値を会話・ログ・リポジトリ・クリップボードに通さない。
 - `NEXT_PUBLIC_` で始まる値は、GitHub の Variables の `CF_PUBLIC_ENV` にも足す (ビルドに埋め込まれる)。
-- Vercel を解約するまでは、戻す先として Vercel の環境変数にも同じ値を入れる。
+- Vercel への自動反映は止めてある (2026-12-02) ので、Vercel の環境変数には入れなくてよい。
 
 ### 3. 処理の記録
 
@@ -34,8 +34,7 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
 
 ### 5. 戻し方
 
-- Vercel を解約するまで: DNS の `www` と `watashi-torisetsu.com` を DNS only に戻し、定期実行を `vercel.json` に戻す ([`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md) の「戻すとき」)。
-- 新しい配置で不具合が出たとき (Vercel の解約後も同じ): 本人の了解を取って、直前の版に戻す。
+- 新しい配置で不具合が出たとき: 本人の了解を取って、直前の版に戻す。
 
   ```bash
   npx wrangler deployments list --env production   # 戻す先の版の ID を確かめる
@@ -43,6 +42,8 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
   ```
 
   戻したあと、main で原因の変更を revert する。main に残したままだと、次の自動反映で同じ内容がまた出る。
+- Cloudflare 自体が使えないとき (Vercel を解約するまで): DNS の `www` と `watashi-torisetsu.com` を DNS only に戻し、定期実行を `vercel.json` に戻す
+  ([`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md) の「戻すとき」)。Vercel への自動反映は 2026-12-02 に止めたので、出るのはそのときの版。
 
 ### 6. Workers で気をつけること
 
