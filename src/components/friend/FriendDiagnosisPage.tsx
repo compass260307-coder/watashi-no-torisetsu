@@ -35,6 +35,11 @@ import {
   type FriendWelcomeGroup,
 } from "@/lib/friend-welcome-test";
 import {
+  FRIEND_AFTER_SLIDES_TEST_VERSION,
+  type FriendAfterSlidesGroup,
+} from "@/lib/friend-after-slides-test";
+import { FriendAfterAnswerLoader } from "@/components/friend/FriendAfterAnswerLoader";
+import {
   FRIEND_QUESTIONS_V2_PAGE_1,
   FRIEND_QUESTIONS_V2_PAGE_2,
   FRIEND_QUESTIONS_V2_PAGE_3,
@@ -71,7 +76,9 @@ import { phraseWrapJa } from "@/lib/ja-phrase";
 // submitting フェーズ (回答作成中の待機ページ) は廃止。送信中はメッセージ画面のまま
 // ボタンを「送信中...」表示にし、成功後はそのまま結果ページへ遷移する。
 // welcome (2026-11-21、日本語版のみ): 質問の前に数秒だけ出す「ようこそ」画面。
-type Phase = "welcome" | "scale" | "message" | "error";
+// after (2026-12-02、日本語版の slides の群のみ): 保存が終わってから答え終えた画面へ移るまでの
+//   短い待ち画面 (lib/friend-after-slides-test.ts)。
+type Phase = "welcome" | "scale" | "message" | "after" | "error";
 
 // 冒頭の画面の版。friend_landing_viewed に載せ、反映前後・版ごとに
 // 「リンクを開いた → 回答を始めた」の割合を比べられるようにする。
@@ -146,11 +153,14 @@ export default function FriendDiagnosisPage({
   params,
   locale = "ja",
   welcomeGroup = "show",
+  afterSlidesGroup = "classic",
 }: {
   params: Promise<{ inviteCode: string }>;
   locale?: AppResultLocale;
   // 「ようこそ」画面を出すかの出し分け (日本語版のみ。lib/friend-welcome-test.ts)。
   welcomeGroup?: FriendWelcomeGroup;
+  // 答え終えたあとの待ち画面を出すかの出し分け (日本語版のみ。lib/friend-after-slides-test.ts)。
+  afterSlidesGroup?: FriendAfterSlidesGroup;
 }) {
   const { inviteCode } = use(params);
   const copy = FRIEND_COPY[locale];
@@ -166,6 +176,7 @@ export default function FriendDiagnosisPage({
         inviteCode={inviteCode}
         locale={locale}
         welcomeGroup={welcomeGroup}
+        afterSlidesGroup={afterSlidesGroup}
       />
     </Suspense>
   );
@@ -175,15 +186,18 @@ export default function FriendDiagnosisPage({
 export function FriendDiagnosisPreview({
   locale = "ja",
   welcomeGroup = "show",
+  afterSlidesGroup = "classic",
 }: {
   locale?: AppResultLocale;
   welcomeGroup?: FriendWelcomeGroup;
+  afterSlidesGroup?: FriendAfterSlidesGroup;
 }) {
   return (
     <FriendContent
       inviteCode="DEVPREVIEW"
       locale={locale}
       welcomeGroup={welcomeGroup}
+      afterSlidesGroup={afterSlidesGroup}
       previewMode
       previewOwner={PREVIEW_OWNER_INFO[locale]}
     />
@@ -194,12 +208,14 @@ function FriendContent({
   inviteCode,
   locale,
   welcomeGroup,
+  afterSlidesGroup,
   previewMode = false,
   previewOwner,
 }: {
   inviteCode: string;
   locale: AppResultLocale;
   welcomeGroup: FriendWelcomeGroup;
+  afterSlidesGroup: FriendAfterSlidesGroup;
   previewMode?: boolean;
   previewOwner?: OwnerInfo;
 }) {
@@ -223,6 +239,21 @@ function FriendContent({
     if (locale !== "ja") return {};
     return { welcome_test: FRIEND_WELCOME_TEST_VERSION, welcome_group: welcomeGroup };
   }, [locale, welcomeGroup]);
+  // 答え終えたあとの待ち画面を出すか (日本語版の slides の群だけ)。
+  const hasAfterSlides = locale === "ja" && afterSlidesGroup === "slides";
+  // 待ち画面のあとに移る先 (答え終えた画面)。保存が終わったときに決まる。
+  const [afterSlidesPath, setAfterSlidesPath] = useState<string | null>(null);
+  const finishAfterSlides = useCallback(() => {
+    if (!afterSlidesPath) return;
+    // 3枚を最後まで見た (待ち画面で帰った人と分けるため)。件数が少ないので /api/event 経由。
+    if (!previewMode) {
+      trackViaApi("friend_after_slides_finished", {
+        after_test: FRIEND_AFTER_SLIDES_TEST_VERSION,
+        after_group: "slides",
+      });
+    }
+    router.push(afterSlidesPath);
+  }, [afterSlidesPath, previewMode, router]);
   // 「ようこそ」画面が消えていく途中か。消え終わるまでは質問画面の上に重ねたままにする。
   const [welcomeLeaving, setWelcomeLeaving] = useState(false);
   const finishWelcome = useCallback(() => {
@@ -376,9 +407,13 @@ function FriendContent({
 
     // ローカルUI確認では回答を保存せず、既存の完了結果プレビューへ接続する。
     if (previewMode) {
-      router.push(
-        `/dev/evaluate-sent-preview${locale === "ja" ? "" : `?locale=${locale}`}`,
-      );
+      const previewPath = `/dev/evaluate-sent-preview${locale === "ja" ? "" : `?locale=${locale}`}`;
+      if (hasAfterSlides) {
+        setAfterSlidesPath(previewPath);
+        setPhase("after");
+        return;
+      }
+      router.push(previewPath);
       return;
     }
 
@@ -433,16 +468,28 @@ function FriendContent({
           perceivedFullCode: data.perception?.fullCode,
           confidence: data.perception?.confidence,
           ...welcomeTestMeta,
+          ...(locale === "ja"
+            ? {
+                after_test: FRIEND_AFTER_SLIDES_TEST_VERSION,
+                after_group: afterSlidesGroup,
+              }
+            : {}),
         },
       });
       // Day 12-Polish-F: 送信完了後は獲得エンジン (理解度 + あなたの目に映る owner
       // + 自己診断 CTA) を返す遷移ページへ。詳細ギャップ/課金は owner 限定の
       // /evaluate/result 側に集約し、友達にはここでは出さない。
-      // 待機ページは廃止。送信中表示のまま結果ページへ直接遷移する
+      // 送信中表示のまま結果ページへ直接遷移する
       // (遷移するので isSubmitting は false に戻さない = 二重送信も防ぐ)。
-      router.push(
-        `${locale === "ja" ? "" : `/${locale}`}/evaluate/sent/${data.friendPerceptionId}`,
-      );
+      const sentPath = `${locale === "ja" ? "" : `/${locale}`}/evaluate/sent/${data.friendPerceptionId}`;
+      if (hasAfterSlides) {
+        // slides の群: 回答は保存済み。待ち画面を出してから移る (先に読み込んでおく)。
+        router.prefetch(sentPath);
+        setAfterSlidesPath(sentPath);
+        setPhase("after");
+        return;
+      }
+      router.push(sentPath);
     } catch (err) {
       setSubmitError(
         locale === "ko"
@@ -501,6 +548,18 @@ function FriendContent({
     );
   }
 
+
+  if (phase === "after") {
+    // 答え終えたあとの待ち画面 (slides の群だけ)。回答は保存済み。終わったら答え終えた画面へ移る。
+    return (
+      <div className="flex min-h-screen flex-col bg-[#FCFCFC]">
+        <FriendAfterAnswerLoader
+          ownerName={owner.displayName?.trim() || null}
+          onDone={finishAfterSlides}
+        />
+      </div>
+    );
+  }
 
   if (phase === "message") {
     // 名前は先頭で取得済み。ここは質問の最後の自由記入 (任意メッセージ) + 送信。

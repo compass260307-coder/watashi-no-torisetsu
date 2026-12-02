@@ -64,6 +64,9 @@ const CLIENT_EVENT_NAMES = new Set([
   // 友達診断の「ようこそ」画面を最後まで見た (出し分けの判定用、2026-12-02)。
   // 同じく track() ではなく trackViaApi() で送る。lib/friend-welcome-test.ts。
   "friend_welcome_finished",
+  // 友達診断の答え終えたあとの待ち画面を最後まで見た (出し分けの判定用、2026-12-02)。
+  // 同じく track() ではなく trackViaApi() で送る。lib/friend-after-slides-test.ts。
+  "friend_after_slides_finished",
 ]);
 
 type OptionalIdentifierResult =
