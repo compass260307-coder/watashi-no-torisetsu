@@ -1,0 +1,60 @@
+name: cloudflare-build
+
+# プルリクエストごとに、本番と同じ Cloudflare 向けのビルド (npm run cf:build) を通す。配置はしない。
+# Vercel のビルド (必須チェック「Vercel」) の代わりに、マージ前に本番のビルドが通ることを確かめる。
+# ビルドの中で、商品・価格の固定 (verify:commerce) と購入の計測 (verify:conversions) の検査も走る。
+# 公開値は本番の配置 (cloudflare-deploy.yml) と同じ Variables を使う。秘密の値は使わない。
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cloudflare-build:
+    name: cloudflare-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Write public build values
+        env:
+          CF_PUBLIC_ENV: ${{ vars.CF_PUBLIC_ENV }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # NEXT_PUBLIC_ で始まる行だけを通す (それ以外が紛れ込んでも埋め込まない)。
+          printf '%s\n' "$CF_PUBLIC_ENV" | grep -E '^NEXT_PUBLIC_[A-Z0-9_]+=' > "$RUNNER_TEMP/cf-build.env"
+          # ビルド中にサーバー側のモジュールを読み込めるようにするための仮の値 (実物ではない)。
+          echo 'SUPABASE_SERVICE_ROLE_KEY=build-time-placeholder-not-a-real-key' >> "$RUNNER_TEMP/cf-build.env"
+          echo "public build values: $(grep -c '^NEXT_PUBLIC_' "$RUNNER_TEMP/cf-build.env")"
+
+      - name: Build for Cloudflare
+        env:
+          CF_SITE_URL: ${{ vars.CF_SITE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_SITE_URL"
+          npm run cf:build -- "--env-file=$RUNNER_TEMP/cf-build.env" "--site-url=$CF_SITE_URL"
+
+      - name: Remove build values
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cf-build.env"
