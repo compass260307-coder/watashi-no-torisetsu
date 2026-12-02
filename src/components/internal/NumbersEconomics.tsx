@@ -9,6 +9,7 @@ import {
   costUntil,
   economics,
   formatNumbersDay,
+  serverCostFixedEstimate,
   type NumbersCosts,
   type NumbersPayload,
 } from "@/lib/internal-numbers";
@@ -46,12 +47,26 @@ export function EconomicsCard({
 
   const untilHours = meta.is_today ? meta.elapsed_seconds / 3600 : 24;
   const spent = spentUntil(costs.day, untilHours);
-  const now = spent ? economics(day.until_cut, spent.cost, settings) : null;
+  // サーバー費は、Cloudflare だけの日 (2026-12-02〜) なら月額の日割りをその時刻までの割合で、
+  // それより前の日は診断 1 件あたりの単価で見積もる。
+  const now = spent
+    ? economics(
+        day.until_cut,
+        spent.cost,
+        settings,
+        serverCostFixedEstimate(meta.day, untilHours / 24),
+      )
+    : null;
   const spentBefore = meta.compare_pending
     ? null
     : spentUntil(costs.compare, untilHours);
   const before = spentBefore
-    ? economics(compare.until_cut, spentBefore.cost, settings)
+    ? economics(
+        compare.until_cut,
+        spentBefore.cost,
+        settings,
+        serverCostFixedEstimate(meta.compare_day, untilHours / 24),
+      )
     : null;
   const compareNote = `${formatNumbersDay(meta.compare_day)}${meta.is_today ? "の同時刻" : ""}`;
 

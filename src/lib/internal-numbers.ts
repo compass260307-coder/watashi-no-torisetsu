@@ -477,7 +477,8 @@ function aiCostEstimate(
 
 /**
  * 利益ダッシュボードの「参考利益」と同じ計算。serverActual・aiActual (サーバー費・AI費の
- * 実額、円) を渡すと、概算の代わりにそれを引く。
+ * 実額、円) を渡すと、概算の代わりにそれを引く。serverActual には、実額が無い日の
+ * 月額の日割りの見積もり (serverCostFixedEstimate) を渡してもよい。
  */
 export function economics(
   amounts: Pick<
@@ -616,6 +617,86 @@ export interface NumbersAdAccountsDaily {
 export const SERVER_COST_USD_JPY = 160;
 
 /**
+ * サーバー費を取り込んでいる提供元。取り込み (src/lib/internal-numbers-server-costs.ts) と、
+ * 実額がまだ無い日の見積もり (serverCostFixedEstimate) の両方で使う。
+ *
+ * * startHourJst: 1 日 (課金期間) が始まる日本時間の時刻。日本時間の 1 日は、前の日に始まった
+ *   課金期間の後ろ startHourJst 時間と、その日に始まる課金期間の前 (24 − startHourJst) 時間で
+ *   できているので、時間の比で分け直す。Vercel は 17 時 (夏時間の間は 16 時だが分け方は変えない)、
+ *   Cloudflare は UTC の 0 時 = 9 時。
+ * * from / to: 料金がある日本時間の日の範囲 (両端を含む、null は限りなし)。この範囲の日は、
+ *   前後 2 つの課金期間がそろうまで、その日を実額にしない (少ない金額で利益を出さないため)。
+ *   使うのをやめたら、最後の日を to に入れる。
+ * * prefix: 画面のプロジェクト名の前に付ける名前 (同じ名前のプロジェクトと混ざらないように)。
+ * * monthlyBaseUsd: 取り込む料金に入らない月額。その月の日数で割って毎日足す。
+ * * estimate: 実額がまだ無い日の見積もり方。"per_diagnosis" は診断 1 件あたりの単価 (設定の
+ *   server_cost_per_diagnosis) × 診断数、"fixed" は月額の日割り (従量は込みの枠に収まる前提)。
+ */
+export const SERVER_COST_PROVIDERS: readonly {
+  provider: string;
+  startHourJst: number;
+  from: string | null;
+  to: string | null;
+  prefix: string;
+  monthlyBaseUsd: number;
+  estimate: "per_diagnosis" | "fixed";
+}[] = [
+  {
+    // 2026-11-30 に本番を Cloudflare へ移し、12-02 に Vercel への自動反映を止めた。
+    // Vercel のチームは会社のサイトなどで使い続けるので、12-02 からの請求はワタシのトリセツに入れない。
+    provider: "vercel",
+    startHourJst: 17,
+    from: null,
+    to: "2026-12-01",
+    prefix: "",
+    monthlyBaseUsd: 0,
+    estimate: "per_diagnosis",
+  },
+  {
+    // 2026-11-28 に Workers Paid を始めた。利用料の入口は従量の分だけを返し、月額 5 ドルは入らない。
+    // 11/28 (UTC) の課金期間からなので、前後がそろう 11/29 (日本時間) から。
+    // 従量はほぼ込みの枠に収まる (2026-12-02 時点) ので、実額が届くまでは月額の日割りで見積もる。
+    provider: "cloudflare",
+    startHourJst: 9,
+    from: "2026-11-29",
+    to: null,
+    prefix: "Cloudflare: ",
+    monthlyBaseUsd: 5,
+    estimate: "fixed",
+  },
+];
+
+/** その日が入っている月の日数。 */
+export function serverCostDaysInMonth(day: string): number {
+  const date = new Date(`${day.slice(0, 7)}-01T00:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + 1, 0);
+  return date.getUTCDate();
+}
+
+/**
+ * 実額がまだ無い日のサーバー費を、月額の日割りで見積もった円。fractionOfDay は、その日のうち
+ * 数え終わった割合 (今日なら今の時刻まで)。診断数で見積もる提供元 (Vercel) が動いていた日は null
+ * (呼び出し側は、これまでどおり診断 1 件あたりの単価で見積もる)。
+ *
+ * Cloudflare の利用料は約 2 日遅れで届くので、本番を移した 2026-12-02 からは、届くまでの
+ * 日をこれで見積もる。単価 (Vercel の頃の値) で見積もると、何十倍にも多く出る。
+ */
+export function serverCostFixedEstimate(
+  day: string,
+  fractionOfDay = 1,
+): number | null {
+  let total = 0;
+  for (const entry of SERVER_COST_PROVIDERS) {
+    if (entry.from !== null && day < entry.from) continue;
+    if (entry.to !== null && day > entry.to) continue;
+    if (entry.estimate === "per_diagnosis") return null;
+    total +=
+      (entry.monthlyBaseUsd * SERVER_COST_USD_JPY) / serverCostDaysInMonth(day);
+  }
+  return total * Math.min(Math.max(fractionOfDay, 0), 1);
+}
+
+/**
  * サーバー費の実額 (Vercel の請求額) を、日 × プロジェクトで並べたもの (月の推移)。
  * 金額は円 (固定の為替で換算)。day は日本時間の日で、17 時区切りの課金期間を時間の比で分け直してある。
  */
@@ -730,6 +811,10 @@ export function buildDailyRow(
   const actual = cost ? Number(cost.actual) : 0;
   const plan = cost ? Number(cost.plan) : 0;
   const total = cost && (cost.has_actual || plan > 0) ? actual + plan : null;
+  // 実額がまだ無い日は、月額の日割りで見積もれる日 (Cloudflare だけの日) ならそれを使い、
+  // 見積もれない日 (Vercel が動いていた日) は診断 1 件あたりの単価で見積もる。
+  const serverValue =
+    serverActual ?? (amounts ? serverCostFixedEstimate(day) : null);
   return {
     day,
     amounts,
@@ -743,7 +828,7 @@ export function buildDailyRow(
     cost: total,
     costPlan: plan,
     server:
-      serverActual ??
+      serverValue ??
       (amounts && settings
         ? amounts.diagnoses * settings.server_cost_per_diagnosis
         : null),
@@ -755,7 +840,7 @@ export function buildDailyRow(
     aiFromUsage: aiActual !== null && aiFromUsage,
     economics:
       amounts && total !== null && settings
-        ? economics(amounts, total, settings, serverActual, aiActual)
+        ? economics(amounts, total, settings, serverValue, aiActual)
         : null,
   };
 }

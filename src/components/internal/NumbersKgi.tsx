@@ -9,6 +9,7 @@ import {
   costUntil,
   economics,
   formatNumbersDay,
+  serverCostFixedEstimate,
   type NumbersCosts,
   type NumbersPayload,
 } from "@/lib/internal-numbers";
@@ -225,7 +226,13 @@ function dayTotals(
   const untilHours = meta.is_today ? meta.elapsed_seconds / 3600 : 24;
   const spent = costUntil(dayCosts, untilHours);
   if (!dayCosts.has_actual && spent.plan <= 0) return null;
-  const result = economics(amounts, spent.cost, settings);
+  // サーバー費は、Cloudflare だけの日 (2026-12-02〜) なら月額の日割りをその時刻までの割合で、
+  // それより前の日は診断 1 件あたりの単価で見積もる。
+  const server = serverCostFixedEstimate(
+    which === "day" ? meta.day : meta.compare_day,
+    untilHours / 24,
+  );
+  const result = economics(amounts, spent.cost, settings, server);
   return {
     totals: {
       diagnoses: amounts.diagnoses,
@@ -235,7 +242,7 @@ function dayTotals(
       ai: result.ai,
       cost: result.cost,
     },
-    // この画面のサーバー費・AI費は、いつも単価からの概算。「採算」の欄と同じく、
+    // この画面のサーバー費・AI費は、いつも概算 (サーバー費は月額の日割りか単価、AI費は単価)。「採算」の欄と同じく、
     // 推定の印は広告費の配信計画にだけ付け、概算であることは見出しの横に書く。
     estimates: { cost: spent.plan > 0, server: false, ai: false },
   };
@@ -271,7 +278,7 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
             }
           : null
       }
-      note="サーバー費・AI費は単価からの概算。実額は「月の推移」"
+      note="サーバー費（Cloudflareの月額の日割りか、単価）とAI費（単価）は概算。実額は「月の推移」"
       emptyText="この日の広告費がまだ入っていないので、利益と獲得コストが出せません。下の「採算」から広告費を入れてください。"
     />
   );
