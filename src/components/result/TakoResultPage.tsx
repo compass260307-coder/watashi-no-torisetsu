@@ -632,6 +632,7 @@ export async function TakoResultPage({
             group={promoGroup}
             locale={locale}
             // 日本語は、価格を出さずに宝箱を開くカードにする (2026-11-26)。
+            // 2026-12-02 から、自己診断結果ページの末尾と同じ「宝箱の小窓」にする (FullAccessPromoCard の chest)。
             opensTreasure={takoTreasure}
             previewMode={previewMode && takoTreasure}
             // 自己診断結果ページ末尾のカードと同じ並び: 手に入るもの → ボタン (2026-11-26 本人指示)。

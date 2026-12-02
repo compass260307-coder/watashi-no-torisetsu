@@ -60,6 +60,7 @@ import { formatFullAccessAmount, jaFullAccessOfferForQuote } from "@/lib/full-ac
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
 import { getLastPaywallSource, scrollToPaywall } from "@/lib/scroll-to-paywall";
 import { FullAccessChestCard } from "@/components/result/FullAccessChestCard";
+import { fullAccessTreasureLead } from "@/lib/full-access-treasure-lead";
 import {
   FULL_ACCESS_PROMO_CHEST_ARM,
   type FullAccessPromoChestArm,
@@ -454,9 +455,10 @@ export function FullAccessPromoCard({
     (previewMode
       ? true
       : !!ownerToken && !priceState.failed && (!quote || jaFullAccessOfferForQuote(quote) !== null));
-  // ページ末尾: 自己診断結果ページの末尾で、宝箱を開くカードの人は宝箱の小窓（2026-11-29 から全員。lib/full-access-promo-chest-test.ts）。
+  // ページ末尾: 宝箱を開くカードの人は宝箱の小窓（自己診断結果ページは 2026-11-29 から全員、
+  // 友達診断ページは 2026-12-02 から全員。lib/full-access-promo-chest-test.ts）。
   // 見本表示だけ ?promoChest=card で従来のカードを見比べられる。
-  const chestTestEligible = usesTreasureCta && surface !== "tako" && !onClose;
+  const chestTestEligible = usesTreasureCta && !onClose;
   const chestArm: FullAccessPromoChestArm | null = !chestTestEligible
     ? null
     : previewMode
@@ -627,15 +629,21 @@ export function FullAccessPromoCard({
     );
   }
 
-  // 自己診断結果ページの末尾の chest 群: 説明のカードの代わりに宝箱そのものを置き、押すとそのまま開く (2026-11-27)。
-  // 7つの特典の説明は宝箱の中に任せる。card 群と友達診断ページの末尾は従来のカードのまま。
-  // PC幅（md 以上）では本文と同じ最大1080pxの横長にする（FullAccessChestCard.module.css）。
+  // ページ末尾の chest: 説明のカードの代わりに宝箱そのものを置き、押すとそのまま開く
+  // (自己診断結果ページは 2026-11-27、友達診断ページは 2026-12-02 から)。
+  // 7つの特典の説明は宝箱の中に任せる。PC幅（md 以上）では本文と同じ最大1080pxの横長にする（FullAccessChestCard.module.css）。
+  // 友達診断ページでは、これまでのカードと同じ入口の名前 tako_promo_card で開く
+  // (友達診断ページの宝箱を開く入口の一覧 TREASURE_TAKO_CTA_SOURCES に入っている名前。決済の記録の入口も変わらない)。
   if (chestArm === "chest") {
+    const chestSource = surface === "tako" ? "tako_promo_card" : "promo_chest";
+    // 見出しは友達診断ページだけ「友達診断してくれた」（lib/full-access-treasure-lead.ts。宝箱の演出の最初の場面と同じ）。
+    const chestLead = fullAccessTreasureLead(surface);
     return (
-      <section aria-label={uiText("診断してくれたあなたへのプレゼント")} className="px-4 pt-6 pb-10 md:px-8">
+      <section aria-label={uiText(chestLead.join(""))} className="px-4 pt-6 pb-10 md:px-8">
         <div id={anchorId} ref={cardRef} className="mx-auto w-full max-w-[460px] scroll-mt-[80px] md:max-w-[1080px]">
           <FullAccessChestCard
-            onOpen={() => scrollToPaywall("promo_chest", anchorId, { opening: true, entry: "promo_chest" })}
+            lead={chestLead}
+            onOpen={() => scrollToPaywall(chestSource, anchorId, { opening: true, entry: "promo_chest" })}
           />
         </div>
       </section>
