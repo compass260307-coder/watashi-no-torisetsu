@@ -1,7 +1,57 @@
 # Cloudflare Workers で動かす
 
-本番は Vercel で動いている。このページは、同じコードを Cloudflare Workers でも動かせるようにした部分の説明。
+本番は 2026-11-30 から Cloudflare Workers で動いている (切り替えの経緯と戻し方は [`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md))。
+Vercel は、解約するまで戻す先として残している。このページは、Cloudflare Workers で動かすための仕組みと運用の決まり。
 Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルドしたときだけ有効になり、Vercel のビルドと動きは変わらない。
+
+## 運用ルール
+
+2026-12-02 に決めた、本番 (`env.production`、Worker 名 `watashi-no-torisetsu`) の運用の決まり。
+
+### 1. 反映
+
+- main に入った変更は、GitHub Actions (`.github/workflows/cloudflare-deploy.yml`) が本番の Worker に自動で配置する。main へのマージは、本番への反映として扱う。
+- `wrangler.jsonc` の `env.production` (routes・triggers・placement・束縛・observability など) を変える PR は、本人の了解を取ってからマージする。
+- 手元から `--env production` で配置しない。障害の対応で本人の了解を取ったときだけ例外にする。
+
+### 2. 秘密の値 (鍵)
+
+- 新しい秘密の値は、本人が Cloudflare の secret に入れる (`npx wrangler secret put <名前> --env production` の対話入力)。
+- 値を会話・ログ・リポジトリ・クリップボードに通さない。
+- `NEXT_PUBLIC_` で始まる値は、GitHub の Variables の `CF_PUBLIC_ENV` にも足す (ビルドに埋め込まれる)。
+- Vercel を解約するまでは、戻す先として Vercel の環境変数にも同じ値を入れる。
+
+### 3. 処理の記録
+
+- 障害の原因は、まず Workers Logs ([処理の記録](#処理の記録-workers-logs)) で読む。DB の記録からの推測だけで直さない。
+- `console` に、メールアドレスなど個人を特定できる値を出さない。
+
+### 4. 費用
+
+- 週1回、`/internal/numbers/daily` のサーバー費と、Cloudflare のダッシュボードの請求 (Billing) と Observability の使用量を見る。
+- Workers Paid に込みの枠: リクエスト月1,000万 (超えた分は100万あたり0.30ドル)、CPU 時間月3,000万ミリ秒、ログの取り込み月50GB、メール送信月3,000通 (超えた分は1,000通0.35ドル)。
+  枠を大きく超えるペースになったら、本人に知らせる。
+
+### 5. 戻し方
+
+- Vercel を解約するまで: DNS の `www` と `watashi-torisetsu.com` を DNS only に戻し、定期実行を `vercel.json` に戻す ([`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md) の「戻すとき」)。
+- 新しい配置で不具合が出たとき (Vercel の解約後も同じ): 本人の了解を取って、直前の版に戻す。
+
+  ```bash
+  npx wrangler deployments list --env production   # 戻す先の版の ID を確かめる
+  npx wrangler rollback <版の ID> --env production -m "<戻す理由>"
+  ```
+
+  戻したあと、main で原因の変更を revert する。main に残したままだと、次の自動反映で同じ内容がまた出る。
+
+### 6. Workers で気をつけること
+
+- 応答を返したあとの処理 (`after()` / `waitUntil`) は、30秒で打ち切られる。それより長くかかる処理は、処理待ちの列 (Queues) で動かす
+  (結果アップグレードの生成で実際に起きた。`src/lib/result-upgrade-dispatch.cloudflare.ts`)。
+- Node.js の https で通信する部品は、Workers では応答しないまま止まる。fetch で通信する部品を使う ([注意点](#注意点))。
+- Worker から自分のドメイン (`www.watashi-torisetsu.com`) への `fetch` は、Worker を通らず DNS の先 (今は Vercel) へ行く。Vercel を解約すると失敗する。
+  静的ファイルは `ASSETS` 束縛から読み (`src/lib/site-static-fetch.cloudflare.ts`)、自分の API は関数を直接呼ぶ。
+- 定期実行は、`wrangler.jsonc` の `triggers.crons` と `cloudflare/worker.mjs` の `CRON_PATHS` を対にして直す ([定期実行](#定期実行))。
 
 ## 仕組み
 
@@ -92,7 +142,8 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
 - `head_sampling_rate` は記録するリクエストの割合 (0〜1)。取り込みが月 50GB に近づいたら下げる。
   下げると、まれな失敗 (1日1回の定期実行など) が記録から漏れることがある。
 - メールアドレスなど、個人を特定できる値を `console` に出さない (記録として7日残り、ダッシュボードを見られる人には読める)。
-  リクエストの記録には URL が入るので、結果ページなどのトークン入りの URL も残る。ダッシュボードに入れる人を増やすときは、このことを踏まえる。
+  リクエストの記録には URL が入る。結果ページなどのトークンの部分は、ダッシュボードでは `REDACTED` と伏せて表示される
+  (2026-12-02 に `/tako/…` で確認。すべての経路で伏せられるかは未確認)。ダッシュボードに入れる人を増やすときは、このことを踏まえる。
 
 ## 注意点
 
