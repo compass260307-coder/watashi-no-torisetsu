@@ -19,7 +19,7 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
 - 新しい秘密の値は、本人が Cloudflare の secret に入れる (`npx wrangler secret put <名前> --env production` の対話入力)。
 - 値を会話・ログ・リポジトリ・クリップボードに通さない。
 - `NEXT_PUBLIC_` で始まる値は、GitHub の Variables の `CF_PUBLIC_ENV` にも足す (ビルドに埋め込まれる)。
-- Vercel を解約するまでは、戻す先として Vercel の環境変数にも同じ値を入れる。
+- Vercel への自動反映は止めてある (2026-12-02) ので、Vercel の環境変数には入れなくてよい。
 
 ### 3. 処理の記録
 
@@ -34,8 +34,7 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
 
 ### 5. 戻し方
 
-- Vercel を解約するまで: DNS の `www` と `watashi-torisetsu.com` を DNS only に戻し、定期実行を `vercel.json` に戻す ([`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md) の「戻すとき」)。
-- 新しい配置で不具合が出たとき (Vercel の解約後も同じ): 本人の了解を取って、直前の版に戻す。
+- 新しい配置で不具合が出たとき: 本人の了解を取って、直前の版に戻す。
 
   ```bash
   npx wrangler deployments list --env production   # 戻す先の版の ID を確かめる
@@ -43,6 +42,8 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
   ```
 
   戻したあと、main で原因の変更を revert する。main に残したままだと、次の自動反映で同じ内容がまた出る。
+- Cloudflare 自体が使えないとき (Vercel を解約するまで): DNS の `www` と `watashi-torisetsu.com` を DNS only に戻し、定期実行を `vercel.json` に戻す
+  ([`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md) の「戻すとき」)。Vercel への自動反映は 2026-12-02 に止めたので、出るのはそのときの版。
 
 ### 6. Workers で気をつけること
 
@@ -124,17 +125,17 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
 
 ## メールの送信
 
-メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Vercel では Resend
-(`email-transport.ts`)、Cloudflare 向けビルドでは `email-transport.cloudflare.ts` に差し替わる。
+メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Cloudflare 向けビルド (本番) では
+`email-transport.cloudflare.ts` に差し替わり、Cloudflare Email Sending (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。
+Vercel 向けのビルドと手元の開発 (`email-transport.ts`) は Resend のまま。
 
-- Cloudflare 版は、Worker の secret `EMAIL_PROVIDER` が `cloudflare` のときだけ Cloudflare Email Sending
-  (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。送れなかったときは同じ内容を Resend で送り直す。
-  `EMAIL_PROVIDER` が無い・ほかの値のときは、これまでどおり Resend で送る
-- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス) のまま。Cloudflare で送るには、
+- 2026-11-30 から Cloudflare で送り、2026-12-02 に Resend をやめた。送れなかったときの Resend への送り直しはしない
+  (失敗は Workers Logs に `[email] cloudflare send failed` として残る)
+- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス、名前は Resend の頃のまま)。Cloudflare で送るには、
   このドメインを Cloudflare の Email Sending に登録しておく (DNS に `cf-bounce.mail` の MX・SPF と DKIM が足される)
 - 料金: Workers Paid に月 3,000 通込み、超えた分は 1,000 通 0.35 ドル。宛先の制限は無い (送信元ドメインの登録が要る)。
   Email Sending は Beta (2026-11-30 時点)
-- 戻す: `EMAIL_PROVIDER` を消すか別の値にする (配置し直しは不要)
+- 送れた数・届かなかった数は、Cloudflare の GraphQL Analytics API の `emailSendingAdaptiveGroups` (アカウント単位) で読める
 
 ## 処理の記録 (Workers Logs)
 

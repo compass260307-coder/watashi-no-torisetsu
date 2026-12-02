@@ -25,7 +25,7 @@ const UNATTRIBUTED_LABEL = "プランの定額など";
  *   Cloudflare は UTC の 0 時 = 9 時。
  * * from / to: 料金がある日本時間の日の範囲 (両端を含む、null は限りなし)。この範囲の日は、
  *   前後 2 つの課金期間がそろうまで、その日を実額にしない (少ない金額で利益を出さないため)。
- *   Vercel を解約したら、最後の日を to に入れる。
+ *   使うのをやめたら、最後の日を to に入れる。
  * * prefix: 画面のプロジェクト名の前に付ける名前 (同じ名前のプロジェクトと混ざらないように)。
  * * monthlyBaseUsd: 取り込む料金に入らない月額。その月の日数で割って毎日足す。
  */
@@ -38,10 +38,12 @@ const SERVER_COST_PROVIDERS: {
   monthlyBaseUsd: number;
 }[] = [
   {
+    // 2026-11-30 に本番を Cloudflare へ移し、12-02 に Vercel への自動反映を止めた。
+    // Vercel のチームは会社のサイトなどで使い続けるので、12-02 からの請求はワタシのトリセツに入れない。
     provider: "vercel",
     startHourJst: 17,
     from: null,
-    to: null,
+    to: "2026-12-01",
     prefix: "",
     monthlyBaseUsd: 0,
   },

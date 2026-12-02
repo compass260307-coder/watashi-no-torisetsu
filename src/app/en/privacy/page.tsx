@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function EnglishPrivacyPage() {
   return (
-    <EnLegalDocument title="Privacy Policy" lastUpdated="November 30, 2026">
+    <EnLegalDocument title="Privacy Policy" lastUpdated="December 2, 2026">
       <p>
         Ryunosuke Futami / the Alice Personalities Operations Team (“Operator”) handles personal information used in the English version of Alice Personalities (“Service”) as described below.
       </p>
@@ -73,10 +73,8 @@ export default function EnglishPrivacyPage() {
       <table>
         <thead><tr><th>Provider</th><th>Purpose</th></tr></thead>
         <tbody>
-          <tr><td>Vercel Inc.</td><td>standby website hosting and content delivery</td></tr>
           <tr><td>Supabase Pte. Ltd.</td><td>database and authentication data</td></tr>
           <tr><td>Stripe, Inc.</td><td>payments, fraud prevention, and refunds</td></tr>
-          <tr><td>Resend, Inc.</td><td>backup sign-in and transactional email</td></tr>
           <tr><td>Anthropic PBC</td><td>generation of Destiny Blueprint and Alice responses from relevant inputs</td></tr>
           <tr><td>Google LLC</td><td>tag management and usage analytics</td></tr>
           <tr><td>Cloudflare, Inc.</td><td>website hosting, content delivery, domain, security, and sign-in and transactional email</td></tr>
