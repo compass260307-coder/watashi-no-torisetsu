@@ -1,6 +1,11 @@
 // 友達診断の招待カード（日本語・友達の回答0人）の見た目の出し分け（A/B）。
 //
-// いま動いているもの: classic 対 challenge（2026-12-02〜）。
+// いまは出し分けをしていない（全員 classic）。
+//
+// 直前の出し分け: classic 対 challenge（2026-12-02 08:23〜同日夜、終了・全員 classic）。
+//   challenge は招待を押す人・友達の回答が届く人が増えず、少なめに出ていたため、本人の判断で終了した。
+//   計測の card_look_test はこの版の名前のまま付き続け、card_look は classic だけになる。
+//   集計し直すときは、終了時刻（この変更の本番反映）までに絞る。
 //   背景: 結果ページ末尾の招待カードは、見た人のうち押す人が少なく、押しても友達の回答が届く割合が低い。
 //   カードと友達に届く文が「教えて」というお願いの形になっていて、送る側も受け取る側も頼みにくい（推測）。
 //   見出しと届く文を「何%分かってる？」と試してもらう形にすると、押す人・届く人が増えるかを確かめる。
@@ -24,8 +29,9 @@
 //   判定は、招待カードを見た人を owner_token で群に分け、招待を押した人・友達の回答が届いた人・購入を
 //   人単位で比べる。流入（広告・検索や直接・友達の招待）ごとに分けて見る。
 // やめるとき: takoInviteCardLookFor が常にどちらかを返すようにする。
+//   challenge の描画は残しているが、いまは出さない。
 //
-// 以前の出し分け: classic 対 sample（届く結果の見本つき、版 ja_tako_invite_card_look_v1_20261130、
+// その前の出し分け: classic 対 sample（届く結果の見本つき、版 ja_tako_invite_card_look_v1_20261130、
 //   2026-11-30〜12-01）。sample は招待を押す人が減り、友達の回答が届いた人は変わらなかったので終えた。
 //   sample の描画は残しているが、いまは出さない。
 
@@ -37,17 +43,11 @@ export function isTakoInviteCardLook(value: unknown): value is TakoInviteCardLoo
   return value === "classic" || value === "sample" || value === "challenge";
 }
 
+// 2026-12-02 に終了 (本人の判断): 全員 classic に戻す。群の計算はやめる。
+//   呼び出し側 (本人ごとに群を求める作り) はそのまま使えるよう、引数は残す。
 export async function takoInviteCardLookFor(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   ownerToken: string | null | undefined,
 ): Promise<TakoInviteCardLook> {
-  if (!ownerToken) return "classic";
-  try {
-    const subtle = globalThis.crypto?.subtle;
-    if (!subtle) return "classic";
-    const data = new TextEncoder().encode(`${TAKO_INVITE_CARD_LOOK_TEST_VERSION}:${ownerToken}`);
-    const digest = new Uint8Array(await subtle.digest("SHA-256", data));
-    return digest[0] % 2 === 1 ? "challenge" : "classic";
-  } catch {
-    return "classic";
-  }
+  return "classic";
 }
