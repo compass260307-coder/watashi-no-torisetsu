@@ -18,10 +18,22 @@
 //   - 既存 components/FloatingCTABar (LP 用、別物)
 
 import { isMotionReduced } from "@/lib/a11y-style";
-import { Suspense, use, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { track } from "@/lib/track";
+import { track, trackViaApi } from "@/lib/track";
+import {
+  FRIEND_WELCOME_TEST_VERSION,
+  type FriendWelcomeGroup,
+} from "@/lib/friend-welcome-test";
 import {
   FRIEND_QUESTIONS_V2_PAGE_1,
   FRIEND_QUESTIONS_V2_PAGE_2,
@@ -133,9 +145,12 @@ function prefersReducedMotion(): boolean {
 export default function FriendDiagnosisPage({
   params,
   locale = "ja",
+  welcomeGroup = "show",
 }: {
   params: Promise<{ inviteCode: string }>;
   locale?: AppResultLocale;
+  // 「ようこそ」画面を出すかの出し分け (日本語版のみ。lib/friend-welcome-test.ts)。
+  welcomeGroup?: FriendWelcomeGroup;
 }) {
   const { inviteCode } = use(params);
   const copy = FRIEND_COPY[locale];
@@ -147,7 +162,11 @@ export default function FriendDiagnosisPage({
         </div>
       }
     >
-      <FriendContent inviteCode={inviteCode} locale={locale} />
+      <FriendContent
+        inviteCode={inviteCode}
+        locale={locale}
+        welcomeGroup={welcomeGroup}
+      />
     </Suspense>
   );
 }
@@ -155,13 +174,16 @@ export default function FriendDiagnosisPage({
 /** ローカル専用ルートから、本番DB・計測を使わず同じ招待ページを表示する。 */
 export function FriendDiagnosisPreview({
   locale = "ja",
+  welcomeGroup = "show",
 }: {
   locale?: AppResultLocale;
+  welcomeGroup?: FriendWelcomeGroup;
 }) {
   return (
     <FriendContent
       inviteCode="DEVPREVIEW"
       locale={locale}
+      welcomeGroup={welcomeGroup}
       previewMode
       previewOwner={PREVIEW_OWNER_INFO[locale]}
     />
@@ -171,11 +193,13 @@ export function FriendDiagnosisPreview({
 function FriendContent({
   inviteCode,
   locale,
+  welcomeGroup,
   previewMode = false,
   previewOwner,
 }: {
   inviteCode: string;
   locale: AppResultLocale;
+  welcomeGroup: FriendWelcomeGroup;
   previewMode?: boolean;
   previewOwner?: OwnerInfo;
 }) {
@@ -187,19 +211,32 @@ function FriendContent({
   // 導線改善: intro (owner トリセツ全文) を廃止し、踏んだ瞬間から質問 (scale) 直行。
   // owner のトリセツ相当は送信完了後の /evaluate/sent で「ご褒美」+自己診断CTAとして表示。
   // 日本語版だけ、質問の前に「ようこそ」画面 (数秒で自動的に質問へ進む) をはさむ。
-  const hasWelcome = locale === "ja";
+  // 2026-12-02〜 出すかどうかを招待コードごとに半々で出し分ける (lib/friend-welcome-test.ts)。
+  const hasWelcome = locale === "ja" && welcomeGroup === "show";
   const [phase, setPhase] = useState<Phase>(hasWelcome ? "welcome" : "scale");
   // friend-info の応答が返ったか (成功・失敗どちらでも true)。「ようこそ」画面で、
   // 名前を含む文を出してよいかの判断に使う。
   const [ownerReady, setOwnerReady] = useState(previewMode);
   const introVersion = hasWelcome ? FRIEND_INTRO_VERSION : "none";
+  // 出し分けの群。計測の metadata に載せる (日本語版だけ)。
+  const welcomeTestMeta = useMemo((): Record<string, string> => {
+    if (locale !== "ja") return {};
+    return { welcome_test: FRIEND_WELCOME_TEST_VERSION, welcome_group: welcomeGroup };
+  }, [locale, welcomeGroup]);
   // 「ようこそ」画面が消えていく途中か。消え終わるまでは質問画面の上に重ねたままにする。
   const [welcomeLeaving, setWelcomeLeaving] = useState(false);
   const finishWelcome = useCallback(() => {
     setWelcomeLeaving(true);
     setPhase("scale");
     setTimeout(() => setWelcomeLeaving(false), WELCOME_LEAVE_MS);
-  }, []);
+    // ようこそ画面を最後まで見た (途中で閉じた人と分けるため)。件数が少ないので /api/event 経由。
+    if (!previewMode) {
+      trackViaApi("friend_welcome_finished", {
+        welcome_test: FRIEND_WELCOME_TEST_VERSION,
+        welcome_group: "show",
+      });
+    }
+  }, [previewMode]);
   const [pageIdx, setPageIdx] = useState<number>(0);
   const [scaleAnswers, setScaleAnswers] = useState<Record<number, AnswerValue>>(
     {},
@@ -242,7 +279,7 @@ function FriendContent({
           trackedLanding.current = true;
           track("friend_landing_viewed", {
             inviteCode,
-            metadata: { intro: introVersion },
+            metadata: { intro: introVersion, ...welcomeTestMeta },
           });
         }
         // API確認より先に最初の回答が行われた場合も、検証完了後に開始イベントを補完する。
@@ -253,7 +290,10 @@ function FriendContent({
           trackedAnswerStart.current = true;
           track("friend_answer_started", {
             inviteCode,
-            metadata: { questionId: firstAnswerQuestionId.current },
+            metadata: {
+              questionId: firstAnswerQuestionId.current,
+              ...welcomeTestMeta,
+            },
           });
         }
         setOwner({
@@ -269,7 +309,7 @@ function FriendContent({
       })
       .catch(() => {})
       .finally(() => setOwnerReady(true));
-  }, [inviteCode, previewMode, introVersion]);
+  }, [inviteCode, previewMode, introVersion, welcomeTestMeta]);
 
   // 「次へ」等でステップ (ページ / フェーズ) が変わったら、必ず最上部へ。
   //   setState と同フレームで window.scrollTo すると、まだ差し替わっていない旧ページ上で
@@ -299,7 +339,7 @@ function FriendContent({
       trackedAnswerStart.current = true;
       track("friend_answer_started", {
         inviteCode,
-        metadata: { questionId },
+        metadata: { questionId, ...welcomeTestMeta },
       });
     }
     setScaleAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -373,14 +413,17 @@ function FriendContent({
         trackedLanding.current = true;
         track("friend_landing_viewed", {
           inviteCode,
-          metadata: { intro: introVersion },
+          metadata: { intro: introVersion, ...welcomeTestMeta },
         });
       }
       if (!trackedAnswerStart.current) {
         trackedAnswerStart.current = true;
         track("friend_answer_started", {
           inviteCode,
-          metadata: { questionId: firstAnswerQuestionId.current },
+          metadata: {
+            questionId: firstAnswerQuestionId.current,
+            ...welcomeTestMeta,
+          },
         });
       }
       track("friend_answer_completed", {
@@ -389,6 +432,7 @@ function FriendContent({
           perceivedTypeId: data.perception?.typeId,
           perceivedFullCode: data.perception?.fullCode,
           confidence: data.perception?.confidence,
+          ...welcomeTestMeta,
         },
       });
       // Day 12-Polish-F: 送信完了後は獲得エンジン (理解度 + あなたの目に映る owner

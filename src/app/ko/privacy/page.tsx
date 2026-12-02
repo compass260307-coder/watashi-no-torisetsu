@@ -145,20 +145,12 @@ export default function KoreanPrivacyPage() {
         </thead>
         <tbody>
           <tr>
-            <td>Vercel Inc.</td>
-            <td>웹사이트 호스팅·전송(예비 환경)</td>
-          </tr>
-          <tr>
             <td>Supabase Pte. Ltd.</td>
             <td>데이터베이스와 인증 데이터 관리</td>
           </tr>
           <tr>
             <td>Stripe, Inc.</td>
             <td>결제, 부정 결제 방지와 환불 처리</td>
-          </tr>
-          <tr>
-            <td>Resend, Inc.</td>
-            <td>로그인 링크와 서비스 이메일 발송(예비)</td>
           </tr>
           <tr>
             <td>Anthropic PBC</td>
@@ -198,11 +190,6 @@ export default function KoreanPrivacyPage() {
         </thead>
         <tbody>
           <tr>
-            <td>Vercel Inc. · 미국 · <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
-            <td>접속·기기 정보, 서비스 요청 정보 · 예비 호스팅 및 전송</td>
-            <td>서비스 제공 또는 위탁계약 종료 시까지</td>
-          </tr>
-          <tr>
             <td>Supabase Pte. Ltd. · 싱가포르 · <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
             <td>이메일, 닉네임, 진단·친구 평가·출생·상담·구매 기록 · 데이터베이스와 인증 운영</td>
             <td>제4조의 보유 기간 또는 위탁계약 종료 시까지</td>
@@ -211,11 +198,6 @@ export default function KoreanPrivacyPage() {
             <td>Stripe, Inc. · 미국 · <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
             <td>이메일, 결제 수단 정보, 금액, 통화, 거래 식별자와 상태 · 결제, 부정 이용 방지 및 환불</td>
             <td>결제 처리 목적 달성 및 관련 법령상 보존기간까지</td>
-          </tr>
-          <tr>
-            <td>Resend, Inc. · 미국 · <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
-            <td>이메일, 표시 이름, 결과·구매 링크와 발송 내용 · 로그인 및 서비스 이메일 발송(예비)</td>
-            <td>발송 목적 달성 또는 위탁계약 종료 시까지</td>
           </tr>
           <tr>
             <td>Anthropic PBC · 미국 · <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">개인정보 문의</a></td>
@@ -340,7 +322,7 @@ export default function KoreanPrivacyPage() {
 
       <hr />
       <p>시행일: 2026년 7월 18일</p>
-      <p>최종 개정일: 2026년 11월 30일</p>
+      <p>최종 개정일: 2026년 12월 2일</p>
     </KoreanLegalDocument>
   );
 }

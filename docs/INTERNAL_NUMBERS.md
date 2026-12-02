@@ -242,7 +242,9 @@ Vercel Cron (`/api/cron/server-costs`、1 日 1 回、UTC 19:50 = 日本時間 4
 - 日本時間の日への分け直し: 日本時間の 1 日 = 前の日に始まった課金期間 × 9/24 + その日に始まる課金期間 × 15/24。
   Cloudflare の料金がある日 (2026-11-29 以降) は、Vercel と Cloudflare の両方で前後がそろった日だけが実額になる。
   提供元ごとの区切りと期間は `src/lib/internal-numbers-server-costs.ts` の `SERVER_COST_PROVIDERS`。
-  Vercel を解約したら、Vercel の `to` に最後の日を入れる (入れないと、それ以降の日がずっと概算になる)
+  使うのをやめた提供元は `to` に最後の日を入れる (入れないと、それ以降の日がずっと概算になる)。
+  Vercel は 2026-12-02 に本番への自動反映を止めたので `to` を 2026-12-01 にした (チームは会社のサイトなどで使い続けるので、
+  12-02 からの請求はワタシのトリセツに入れない)。請求を読む鍵 (`VERCEL_BILLING_TOKEN`) を消すと、定期の取り込みは Vercel 分を飛ばす。
 - 確かめ方: `GET /api/internal/numbers/server-costs?source=cloudflare` (保存しない試し)、`POST` で 1 回保存
 
 ## AI費の保存 (Claude Console の実額と、利用の記録 × 単価)

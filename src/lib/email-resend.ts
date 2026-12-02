@@ -2,7 +2,7 @@ import "server-only";
 
 import { Resend } from "resend";
 
-// Resend で 1 通送る。email-transport.ts (Vercel) と、Cloudflare 版の予備の送り先で使う。
+// Resend で 1 通送る。email-transport.ts (Vercel 向けのビルドと手元の開発) で使う。本番 (Cloudflare) は使わない。
 // 鍵 (RESEND_API_KEY) が無い・送れなかったときは false を返し、例外は投げない。
 
 export interface TransactionalEmail {

@@ -1,7 +1,58 @@
 # Cloudflare Workers で動かす
 
-本番は Vercel で動いている。このページは、同じコードを Cloudflare Workers でも動かせるようにした部分の説明。
+本番は 2026-11-30 から Cloudflare Workers で動いている (切り替えの経緯と戻し方は [`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md))。
+Vercel は、解約するまで戻す先として残している。このページは、Cloudflare Workers で動かすための仕組みと運用の決まり。
 Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルドしたときだけ有効になり、Vercel のビルドと動きは変わらない。
+
+## 運用ルール
+
+2026-12-02 に決めた、本番 (`env.production`、Worker 名 `watashi-no-torisetsu`) の運用の決まり。
+
+### 1. 反映
+
+- main に入った変更は、GitHub Actions (`.github/workflows/cloudflare-deploy.yml`) が本番の Worker に自動で配置する。main へのマージは、本番への反映として扱う。
+- `wrangler.jsonc` の `env.production` (routes・triggers・placement・束縛・observability など) を変える PR は、本人の了解を取ってからマージする。
+- 手元から `--env production` で配置しない。障害の対応で本人の了解を取ったときだけ例外にする。
+
+### 2. 秘密の値 (鍵)
+
+- 新しい秘密の値は、本人が Cloudflare の secret に入れる (`npx wrangler secret put <名前> --env production` の対話入力)。
+- 値を会話・ログ・リポジトリ・クリップボードに通さない。
+- `NEXT_PUBLIC_` で始まる値は、GitHub の Variables の `CF_PUBLIC_ENV` にも足す (ビルドに埋め込まれる)。
+- Vercel への自動反映は止めてある (2026-12-02) ので、Vercel の環境変数には入れなくてよい。
+
+### 3. 処理の記録
+
+- 障害の原因は、まず Workers Logs ([処理の記録](#処理の記録-workers-logs)) で読む。DB の記録からの推測だけで直さない。
+- `console` に、メールアドレスなど個人を特定できる値を出さない。
+
+### 4. 費用
+
+- 週1回、`/internal/numbers/daily` のサーバー費と、Cloudflare のダッシュボードの請求 (Billing) と Observability の使用量を見る。
+- Workers Paid に込みの枠: リクエスト月1,000万 (超えた分は100万あたり0.30ドル)、CPU 時間月3,000万ミリ秒、ログの取り込み月50GB、メール送信月3,000通 (超えた分は1,000通0.35ドル)。
+  枠を大きく超えるペースになったら、本人に知らせる。
+
+### 5. 戻し方
+
+- 新しい配置で不具合が出たとき: 本人の了解を取って、直前の版に戻す。
+
+  ```bash
+  npx wrangler deployments list --env production   # 戻す先の版の ID を確かめる
+  npx wrangler rollback <版の ID> --env production -m "<戻す理由>"
+  ```
+
+  戻したあと、main で原因の変更を revert する。main に残したままだと、次の自動反映で同じ内容がまた出る。
+- Cloudflare 自体が使えないとき (Vercel を解約するまで): DNS の `www` と `watashi-torisetsu.com` を DNS only に戻し、定期実行を `vercel.json` に戻す
+  ([`CLOUDFLARE_CUTOVER.md`](CLOUDFLARE_CUTOVER.md) の「戻すとき」)。Vercel への自動反映は 2026-12-02 に止めたので、出るのはそのときの版。
+
+### 6. Workers で気をつけること
+
+- 応答を返したあとの処理 (`after()` / `waitUntil`) は、30秒で打ち切られる。それより長くかかる処理は、処理待ちの列 (Queues) で動かす
+  (結果アップグレードの生成で実際に起きた。`src/lib/result-upgrade-dispatch.cloudflare.ts`)。
+- Node.js の https で通信する部品は、Workers では応答しないまま止まる。fetch で通信する部品を使う ([注意点](#注意点))。
+- Worker から自分のドメイン (`www.watashi-torisetsu.com`) への `fetch` は、Worker を通らず DNS の先 (今は Vercel) へ行く。Vercel を解約すると失敗する。
+  静的ファイルは `ASSETS` 束縛から読み (`src/lib/site-static-fetch.cloudflare.ts`)、自分の API は関数を直接呼ぶ。
+- 定期実行は、`wrangler.jsonc` の `triggers.crons` と `cloudflare/worker.mjs` の `CRON_PATHS` を対にして直す ([定期実行](#定期実行))。
 
 ## 仕組み
 
@@ -44,6 +95,11 @@ npx opennextjs-cloudflare deploy
 - ビルドに埋め込む公開値 (`NEXT_PUBLIC_` で始まるもの) は、Variables の `CF_PUBLIC_ENV` に `KEY=VALUE` 形式で並べる。値を足す・変えるときはここも更新する。秘密の値は入れない。
 - 実行時の秘密の値は Cloudflare 側の secret にあり、このワークフローでは扱わない (`--keep-vars` で、配置のたびに消えないようにしている)。
 - Vercel と違い、プルリクエストごとの確認用の環境は作らない。
+- `docs/` などの文書だけの変更では動かない (`paths-ignore`)。
+
+プルリクエストでは、`.github/workflows/cloudflare-build.yml` (チェック名 `cloudflare-build`) が同じビルドを配置なしで通す。
+ビルドの中で、商品・価格の固定 (`verify:commerce`) と購入の計測 (`verify:conversions`) の検査も走る。
+Vercel のビルド (チェック名 `Vercel`) に代わる、マージ前の確認。
 
 ## 定期実行
 
@@ -69,17 +125,17 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
 
 ## メールの送信
 
-メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Vercel では Resend
-(`email-transport.ts`)、Cloudflare 向けビルドでは `email-transport.cloudflare.ts` に差し替わる。
+メールは `src/lib/email.ts` から `@/lib/email-transport` を通して送る。Cloudflare 向けビルド (本番) では
+`email-transport.cloudflare.ts` に差し替わり、Cloudflare Email Sending (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。
+Vercel 向けのビルドと手元の開発 (`email-transport.ts`) は Resend のまま。
 
-- Cloudflare 版は、Worker の secret `EMAIL_PROVIDER` が `cloudflare` のときだけ Cloudflare Email Sending
-  (`wrangler.jsonc` の `send_email` 束縛 `EMAIL`) で送る。送れなかったときは同じ内容を Resend で送り直す。
-  `EMAIL_PROVIDER` が無い・ほかの値のときは、これまでどおり Resend で送る
-- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス) のまま。Cloudflare で送るには、
+- 2026-11-30 から Cloudflare で送り、2026-12-02 に Resend をやめた。送れなかったときの Resend への送り直しはしない
+  (失敗は Workers Logs に `[email] cloudflare send failed` として残る)
+- 送信元は `RESEND_FROM_EMAIL` (`mail.watashi-torisetsu.com` のアドレス、名前は Resend の頃のまま)。Cloudflare で送るには、
   このドメインを Cloudflare の Email Sending に登録しておく (DNS に `cf-bounce.mail` の MX・SPF と DKIM が足される)
 - 料金: Workers Paid に月 3,000 通込み、超えた分は 1,000 通 0.35 ドル。宛先の制限は無い (送信元ドメインの登録が要る)。
   Email Sending は Beta (2026-11-30 時点)
-- 戻す: `EMAIL_PROVIDER` を消すか別の値にする (配置し直しは不要)
+- 送れた数・届かなかった数は、Cloudflare の GraphQL Analytics API の `emailSendingAdaptiveGroups` (アカウント単位) で読める
 
 ## 処理の記録 (Workers Logs)
 
@@ -92,7 +148,8 @@ npx wrangler r2 object put "watashi-private-files/self-report-stories/<ファイ
 - `head_sampling_rate` は記録するリクエストの割合 (0〜1)。取り込みが月 50GB に近づいたら下げる。
   下げると、まれな失敗 (1日1回の定期実行など) が記録から漏れることがある。
 - メールアドレスなど、個人を特定できる値を `console` に出さない (記録として7日残り、ダッシュボードを見られる人には読める)。
-  リクエストの記録には URL が入るので、結果ページなどのトークン入りの URL も残る。ダッシュボードに入れる人を増やすときは、このことを踏まえる。
+  リクエストの記録には URL が入る。結果ページなどのトークンの部分は、ダッシュボードでは `REDACTED` と伏せて表示される
+  (2026-12-02 に `/tako/…` で確認。すべての経路で伏せられるかは未確認)。ダッシュボードに入れる人を増やすときは、このことを踏まえる。
 
 ## 注意点
 
