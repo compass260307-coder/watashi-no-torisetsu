@@ -170,6 +170,8 @@ import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 
 const SITE_URL =
   resolveSiteUrl();
+// 結果ページの本文の背景 (薄グレー)。日本語のタイプ紹介ページでは末尾のシェアの帯もこの色にする (2026-12-02)。
+const RESULT_PAGE_BACKGROUND = "#F9F9FC";
 type StoredScores = Partial<Record<BigFiveDimension, number>> & {
   fullCode?: string;
   cModifier?: CModifier;
@@ -934,7 +936,7 @@ async function MeResultPageContent({
     boxShadow: `0 4px 0 ${resultActionTone.shadow}`,
   };
   const resultThemeStyle = {
-    background: "#F9F9FC",
+    background: RESULT_PAGE_BACKGROUND,
     "--result-action-color": resultActionTone.accent,
     "--result-action-shadow": resultActionTone.shadow,
   } as CSSProperties;
@@ -2066,7 +2068,11 @@ async function MeResultPageContent({
     {!partTwoUnlocked && !acquisition && (
       <>
         {/* 課金カード面は白帯 (上端ギザ)。解放後の末尾CTA帯と同じ見せ方で、
-            グレー本文から白で切り替える (2026-08-26 指示)。 */}
+            グレー本文から白で切り替える (2026-08-26 指示)。
+            日本語のタイプ紹介ページ (/preview/〇〇。他のタイプの見本を見る公開ページ) では出さない (2026-12-02 指示)。
+            誰の結果か分からない見本の上に「あなたの結果」を売る値段つきのカードが出ていて、宝箱にもならず、
+            最近はここからの購入も無かったため。他言語の見本ページは従来どおり。 */}
+        {!(publicPreview && locale === "ja") && (
         <div
           className={
             publicPreview
@@ -2092,6 +2098,7 @@ async function MeResultPageContent({
             previewChestArm={sp.promoChest === "card" ? "card" : "chest"}
           />
         </div>
+        )}
         {/* ロックCTAはその場で松竹梅の商品カードを表示する。 */}
         <PaywallModal
           ownerToken={token}
@@ -2201,13 +2208,18 @@ async function MeResultPageContent({
       (locale === "ja" || isKorean) && (
       <ResetResultSection locale={isKorean ? "ko" : "ja"} />
     )}
-    {/* 診断シェアバンド。獲得モードはCTA一点集中のため出さない。 */}
+    {/* 診断シェアバンド。獲得モードはCTA一点集中のため出さない。
+        日本語のタイプ紹介ページは末尾の課金カード (白帯) を出さないので、上端のギザギザの切れ目から
+        下地の白が線のように見える。上端をまっすぐにし、色も本文の背景 (RESULT_PAGE_BACKGROUND) と
+        同じにして、本文からそのままつなげる (2026-12-02)。 */}
     {!acquisition && (
       <DiagnosisShareBand
         locale={locale}
         source="me_share_band"
         group={resultGroup}
         compact={publicPreview}
+        flatTop={publicPreview && locale === "ja"}
+        {...(publicPreview && locale === "ja" ? { background: RESULT_PAGE_BACKGROUND } : {})}
       />
     )}
     {/* サイト共通フッター (トップ / /types / /about と同じ)。ボトムナビの高さぶんは
