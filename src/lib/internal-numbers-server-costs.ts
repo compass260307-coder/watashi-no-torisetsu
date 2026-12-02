@@ -1,7 +1,9 @@
 import "server-only";
 
 import {
+  SERVER_COST_PROVIDERS,
   SERVER_COST_USD_JPY,
+  serverCostDaysInMonth as daysInMonth,
   type NumbersAiCostsDaily,
   type NumbersServerCostsDaily,
 } from "./internal-numbers";
@@ -16,62 +18,22 @@ const OTHERS = "そのほか";
 /** プロジェクトに割り振られない料金 (プランの定額など) の、画面での名前。 */
 const UNATTRIBUTED_LABEL = "プランの定額など";
 
-/**
- * サーバー費を取り込んでいる提供元。
- *
- * * startHourJst: 1 日 (課金期間) が始まる日本時間の時刻。日本時間の 1 日は、前の日に始まった
- *   課金期間の後ろ startHourJst 時間と、その日に始まる課金期間の前 (24 − startHourJst) 時間で
- *   できているので、時間の比で分け直す。Vercel は 17 時 (夏時間の間は 16 時だが分け方は変えない)、
- *   Cloudflare は UTC の 0 時 = 9 時。
- * * from / to: 料金がある日本時間の日の範囲 (両端を含む、null は限りなし)。この範囲の日は、
- *   前後 2 つの課金期間がそろうまで、その日を実額にしない (少ない金額で利益を出さないため)。
- *   使うのをやめたら、最後の日を to に入れる。
- * * prefix: 画面のプロジェクト名の前に付ける名前 (同じ名前のプロジェクトと混ざらないように)。
- * * monthlyBaseUsd: 取り込む料金に入らない月額。その月の日数で割って毎日足す。
- */
-const SERVER_COST_PROVIDERS: {
-  provider: string;
-  startHourJst: number;
-  from: string | null;
-  to: string | null;
-  prefix: string;
-  monthlyBaseUsd: number;
-}[] = [
-  {
-    // 2026-11-30 に本番を Cloudflare へ移し、12-02 に Vercel への自動反映を止めた。
-    // Vercel のチームは会社のサイトなどで使い続けるので、12-02 からの請求はワタシのトリセツに入れない。
-    provider: "vercel",
-    startHourJst: 17,
-    from: null,
-    to: "2026-12-01",
-    prefix: "",
-    monthlyBaseUsd: 0,
-  },
-  {
-    // 2026-11-28 に Workers Paid を始めた。利用料の入口は従量の分だけを返し、月額 5 ドルは入らない。
-    // 11/28 (UTC) の課金期間からなので、前後がそろう 11/29 (日本時間) から。
-    provider: "cloudflare",
-    startHourJst: 9,
-    from: "2026-11-29",
-    to: null,
-    prefix: "Cloudflare: ",
-    monthlyBaseUsd: 5,
-  },
-];
+// 提供元の一覧 (SERVER_COST_PROVIDERS) は、見積もりと共通にするため src/lib/internal-numbers.ts にある。
 const CLOUDFLARE_BASE_LABEL = "月額（日割り）";
+
+/**
+ * Vercel は、消したプロジェクトの請求を「元の名前-数字13桁-英数4文字」の名前で返す
+ * (2026-12-02 に watashi-no-torisetsu を消したあとに確認)。同じプロジェクトが2列に分かれないよう、元の名前に戻す。
+ */
+function canonicalProject(project: string): string {
+  return project.replace(/-\d{13}-[A-Za-z0-9]{4}$/, "");
+}
 
 /** "2026-11-01" を n 日ずらす。 */
 function shiftDay(day: string, delta: number): string {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + delta);
   return date.toISOString().slice(0, 10);
-}
-
-/** その日が入っている月の日数。 */
-function daysInMonth(day: string): number {
-  const date = new Date(`${day.slice(0, 7)}-01T00:00:00Z`);
-  date.setUTCMonth(date.getUTCMonth() + 1, 0);
-  return date.getUTCDate();
 }
 
 /**
@@ -116,9 +78,10 @@ export async function readServerCostsDaily(
   for (const row of data) {
     const byDay = billed.get(row.provider) ?? new Map();
     const projects = byDay.get(row.day) ?? new Map<string, number>();
+    const project = canonicalProject(row.project);
     projects.set(
-      row.project,
-      (projects.get(row.project) ?? 0) +
+      project,
+      (projects.get(project) ?? 0) +
         Number(row.billed_usd) * SERVER_COST_USD_JPY,
     );
     byDay.set(row.day, projects);
