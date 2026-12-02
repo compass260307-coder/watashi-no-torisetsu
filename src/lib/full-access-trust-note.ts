@@ -1,5 +1,5 @@
 // 完全版の宝箱の値札の画面で、購入ボタンの下に出す信頼の1行
-// （「{無料診断の累計完了者数}人以上のお客様から信頼されています」）の出し分け（A/B。2026-12-01〜）。
+// （「{無料診断の累計完了者数}人以上のお客様から信頼されています」）の出し分け（A/B。2026-12-01〜12-02、終了・全員 show）。
 //
 // 背景: この1行は 2026-11-23（PR #388）にほかの6つの変更と一緒に入り、出していない群が一度も無いため、
 //   過去のデータからは購入への効果を切り分けられない。本人の指示「効果を調査、効果がなければ削除」（2026-12-01）。
@@ -21,15 +21,12 @@ export const FULL_ACCESS_TRUST_NOTE_TEST_VERSION = "ja_full_access_trust_note_v1
 
 export type FullAccessTrustNote = "show" | "hide";
 
-export async function fullAccessTrustNoteFor(ownerToken: string | null | undefined): Promise<FullAccessTrustNote> {
-  if (!ownerToken) return "show";
-  try {
-    const subtle = globalThis.crypto?.subtle;
-    if (!subtle) return "show";
-    const data = new TextEncoder().encode(`${FULL_ACCESS_TRUST_NOTE_TEST_VERSION}:${ownerToken}`);
-    const digest = new Uint8Array(await subtle.digest("SHA-256", data));
-    return digest[0] % 2 === 1 ? "hide" : "show";
-  } catch {
-    return "show";
-  }
+// 2026-12-02 に終了（本人の判断）: 出さない群で購入は増えず、出して悪いことはないので、全員に出す。
+//   群の計算はやめ、計測の trust_note は show だけになる。
+//   呼び出し側（本人ごとに群を求める作り）はそのまま使えるよう、引数は残す。
+export async function fullAccessTrustNoteFor(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  ownerToken: string | null | undefined,
+): Promise<FullAccessTrustNote> {
+  return "show";
 }

@@ -438,7 +438,7 @@ export function FullAccessTreasure({
       startAt={startAt}
       backLabel="戻る"
       // 課金カードの信頼行と同じ文言・同じ数字（無料診断の累計完了者数）。
-      // 信頼の1行は出し分け中（lib/full-access-trust-note.ts）。数字は無料診断の累計完了者数。
+      // 信頼の1行の出し分けは 2026-12-02 に終え、全員に出す（lib/full-access-trust-note.ts）。数字は無料診断の累計完了者数。
       trustNote={
         trustNote === "hide" || copy?.trust === false
           ? undefined

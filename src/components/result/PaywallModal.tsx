@@ -108,7 +108,7 @@ export function PaywallOverlay({
   treasurePreviewCopy?: FullAccessTreasureCopy;
 }) {
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
-  // 信頼の1行の出し分け（lib/full-access-trust-note.ts）。見本表示では常に出す（消すのは ?trust=0）。
+  // 信頼の1行の出し分け（lib/full-access-trust-note.ts、2026-12-02 に終了し全員 show）。見本表示では常に出す（消すのは ?trust=0）。
   const assignedTrustNote = useFullAccessTrustNote(cardProps.previewMode ? undefined : cardProps.ownerToken);
   if (presentation.mode === "pending" || (presentation.mode === "treasure" && assignedTrustNote === null)) {
     return createPortal(
