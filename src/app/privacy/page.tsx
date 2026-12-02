@@ -142,11 +142,6 @@ export default function PrivacyPage() {
           </thead>
           <tbody>
             <tr>
-              <td>Vercel Inc.</td>
-              <td>米国</td>
-              <td>ホスティング、配信（予備の環境）</td>
-            </tr>
-            <tr>
               <td>Anthropic, PBC</td>
               <td>米国</td>
               <td>AI占い師「Alice」等におけるAI応答および鑑定文の生成</td>
@@ -165,11 +160,6 @@ export default function PrivacyPage() {
               <td>Stripe, Inc.</td>
               <td>米国</td>
               <td>決済処理</td>
-            </tr>
-            <tr>
-              <td>Resend, Inc.</td>
-              <td>米国</td>
-              <td>メール（ログイン用コード・購入確認等）の配信（予備）</td>
             </tr>
             <tr>
               <td>Google LLC</td>
@@ -338,7 +328,7 @@ export default function PrivacyPage() {
         <hr />
 
         <p>制定日: 2026 年 6 月 1 日</p>
-        <p>最終改定日: 2026 年 11 月 30 日</p>
+        <p>最終改定日: 2026 年 12 月 2 日</p>
       </LegalDocument>
     </>
   );

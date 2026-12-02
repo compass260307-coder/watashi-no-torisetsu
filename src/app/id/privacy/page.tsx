@@ -128,12 +128,10 @@ export default function IndonesianPrivacyPage() {
           <tr><th>Penyedia</th><th>Lokasi</th><th>Tujuan</th></tr>
         </thead>
         <tbody>
-          <tr><td>Vercel Inc.</td><td>Amerika Serikat</td><td>Hosting dan distribusi cadangan</td></tr>
           <tr><td>Anthropic, PBC</td><td>Amerika Serikat</td><td>Pembuatan respons AI dan teks pembacaan</td></tr>
           <tr><td>Supabase Pte. Ltd.</td><td>Singapura</td><td>Basis data dan autentikasi</td></tr>
           <tr><td>LINE Yahoo Corporation</td><td>Jepang</td><td>Fungsi berbagi dan koneksi LINE bila digunakan</td></tr>
           <tr><td>Stripe, Inc.</td><td>Amerika Serikat</td><td>Pemrosesan pembayaran</td></tr>
-          <tr><td>Resend, Inc.</td><td>Amerika Serikat</td><td>Pengiriman email masuk dan pembelian (cadangan)</td></tr>
           <tr><td>Google LLC</td><td>Amerika Serikat</td><td>Analitik penggunaan</td></tr>
           <tr><td>Cloudflare, Inc.</td><td>Amerika Serikat</td><td>Hosting, CDN, domain, keamanan, serta pengiriman email masuk dan pembelian</td></tr>
           <tr><td>Meta Platforms, Inc.</td><td>Amerika Serikat</td><td>Pengukuran konversi bila tag terkait aktif</td></tr>
@@ -240,7 +238,7 @@ export default function IndonesianPrivacyPage() {
 
       <hr />
       <p>Ditetapkan: 1 Juni 2026</p>
-      <p>Terakhir direvisi: 30 November 2026</p>
+      <p>Terakhir direvisi: 2 Desember 2026</p>
     </LegalDocument>
   );
 }
