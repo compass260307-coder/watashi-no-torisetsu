@@ -94,6 +94,11 @@ npx opennextjs-cloudflare deploy
 - ビルドに埋め込む公開値 (`NEXT_PUBLIC_` で始まるもの) は、Variables の `CF_PUBLIC_ENV` に `KEY=VALUE` 形式で並べる。値を足す・変えるときはここも更新する。秘密の値は入れない。
 - 実行時の秘密の値は Cloudflare 側の secret にあり、このワークフローでは扱わない (`--keep-vars` で、配置のたびに消えないようにしている)。
 - Vercel と違い、プルリクエストごとの確認用の環境は作らない。
+- `docs/` などの文書だけの変更では動かない (`paths-ignore`)。
+
+プルリクエストでは、`.github/workflows/cloudflare-build.yml` (チェック名 `cloudflare-build`) が同じビルドを配置なしで通す。
+ビルドの中で、商品・価格の固定 (`verify:commerce`) と購入の計測 (`verify:conversions`) の検査も走る。
+Vercel のビルド (チェック名 `Vercel`) に代わる、マージ前の確認。
 
 ## 定期実行
 
