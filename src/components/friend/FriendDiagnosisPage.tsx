@@ -227,18 +227,17 @@ function FriendContent({
   // 導線改善: intro (owner トリセツ全文) を廃止し、踏んだ瞬間から質問 (scale) 直行。
   // owner のトリセツ相当は送信完了後の /evaluate/sent で「ご褒美」+自己診断CTAとして表示。
   // 日本語版だけ、質問の前に「ようこそ」画面 (数秒で自動的に質問へ進む) をはさむ。
-  // 2026-12-02〜 出すかどうかを招待コードごとに半々で出し分ける (lib/friend-welcome-test.ts)。
+  // 2026-12-02 に招待コードごとの出し分けを終え、本番は全員ようこそ画面なし (lib/friend-welcome-test.ts)。
+  //   ようこそ画面は確認用の表示 (welcomeGroup="show") でだけ出る。
   const hasWelcome = locale === "ja" && welcomeGroup === "show";
   const [phase, setPhase] = useState<Phase>(hasWelcome ? "welcome" : "scale");
   // friend-info の応答が返ったか (成功・失敗どちらでも true)。「ようこそ」画面で、
   // 名前を含む文を出してよいかの判断に使う。
   const [ownerReady, setOwnerReady] = useState(previewMode);
   const introVersion = hasWelcome ? FRIEND_INTRO_VERSION : "none";
-  // 出し分けの群。計測の metadata に載せる (日本語版だけ)。
-  const welcomeTestMeta = useMemo((): Record<string, string> => {
-    if (locale !== "ja") return {};
-    return { welcome_test: FRIEND_WELCOME_TEST_VERSION, welcome_group: welcomeGroup };
-  }, [locale, welcomeGroup]);
+  // 出し分けの群を計測の metadata に載せていた (2026-12-02 の出し分けの間だけ)。終了後は何も載せない。
+  //   出し分けを再開するときに呼び出し側を変えずに済むよう、形は残す。
+  const welcomeTestMeta = useMemo((): Record<string, string> => ({}), []);
   // 答え終えたあとの待ち画面を出すか (日本語版の slides の群だけ)。
   const hasAfterSlides = locale === "ja" && afterSlidesGroup === "slides";
   // 待ち画面のあとに移る先 (答え終えた画面)。保存が終わったときに決まる。
