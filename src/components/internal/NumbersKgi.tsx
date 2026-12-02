@@ -63,7 +63,7 @@ export function KgiCard({
   return (
     <Section
       title="KGI"
-      hint="目標は2027年2月末の値。金額は診断1件あたりで、費用は「以内」が目標。"
+      hint="目標は2027年3月末の値。金額は診断1件あたりで、費用は「以内」が目標。"
       note={note}
     >
       <div className="grid gap-x-10 gap-y-7 pt-5 xl:grid-cols-[auto_1fr] xl:items-start">

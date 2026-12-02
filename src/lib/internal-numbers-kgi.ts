@@ -1,5 +1,5 @@
 // KGI (診断 1 件あたりの利益と、その内訳)。目標は Soraness のゴール
-// 「1人あたり利益を¥1.3にする」(2027-02-28 期日) とその子ゴールの値。
+// 「1人あたり利益を¥5にする」(2027-03-31 期日) とその子ゴールの値。
 // 目標が変わったら、ここの数字だけを直す。
 import type { NumbersDailyRow } from "./internal-numbers";
 
@@ -24,21 +24,21 @@ export const KGI_DEFINITIONS: readonly KgiDefinition[] = [
   {
     key: "profit",
     label: "利益",
-    target: 1.3,
+    target: 5,
     better: "higher",
     hint: "（純売上 − 決済手数料 − 広告費 − サーバー費 − AI費）÷ 診断数",
   },
   {
     key: "net",
     label: "売上",
-    target: 6.7,
+    target: 10,
     better: "higher",
     hint: "純売上 ÷ 診断数",
   },
   {
     key: "acquisition",
     label: "獲得コスト",
-    target: 4.9,
+    target: 4.4,
     better: "lower",
     hint: "広告費 ÷ 診断数（広告以外から来た人も分母に入れる）",
   },
@@ -59,9 +59,9 @@ export const KGI_DEFINITIONS: readonly KgiDefinition[] = [
   {
     key: "fee",
     label: "決済手数料",
-    target: 0.29,
+    target: 0.43,
     better: "lower",
-    hint: "決済手数料 ÷ 診断数",
+    hint: "決済手数料 ÷ 診断数（目標は売上の4.3%）",
   },
 ];
 
