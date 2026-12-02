@@ -1,4 +1,8 @@
-// 結果ページ (/me) の招待カード (ResultInviteCard) を出す時期の出し分け (A/B、2026-12-01〜)。
+// 結果ページ (/me) の招待カード (ResultInviteCard) を出す時期の出し分け (A/B、2026-12-01〜12-02、終了・全員 friends)。
+//
+// 2026-12-01 11:57〜2026-12-02 夜に end / friends を半々で出し分けた。friends は友達の回答をもらう人が
+//   増え、完全版の購入ははっきりした差が出ていなかったため、本人の判断で終了し、全員 friends にした。
+//   過去の出し分けを集計し直すときは、下の計算で群を再現し、終了時刻 (この変更の本番反映) までに絞る。
 //
 // 背景: このカードは「一番下の課金カードが見えてから5秒後」に出る。結果ページを一番下まで
 //   読む人は約半分で、カードを見た人のうち招待を押す人は少ない。友達診断ページの回答0人の画面では、
@@ -18,7 +22,7 @@
 //   にする (end の群は従来どおり me_read_end 系)。
 //   判定 (本人の決定): テスト開始後に診断した日本語の人を owner_token から上の計算で群に分け、
 //   友達診断率 (診断から48時間以内に友達の回答が1件以上) と課金率を比べる。
-// やめるとき: resultInviteCardTimingFor が常にどちらかを返すようにする。
+// 終了後: resultInviteCardTimingFor は常に friends を返す。計測も friends の形 (me_friends_end 系) だけになる。
 
 export const RESULT_INVITE_CARD_TIMING_TEST_VERSION =
   "ja_result_invite_card_timing_v1_20261201";
@@ -40,19 +44,11 @@ export const RESULT_INVITE_CARD_FRIENDS_AGAIN_SOURCE = "me_friends_end_again";
 export const RESULT_INVITE_CARD_FRIENDS_AFTER_TAKO_SOURCE =
   "me_friends_end_after_tako";
 
+// 2026-12-02 に終了 (本人の判断): 全員を ⑤ の章の終わりで出す形にする。群の計算はやめる。
+//   呼び出し側 (本人ごとに群を求める作り) はそのまま使えるよう、引数は残す。
 export async function resultInviteCardTimingFor(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   ownerToken: string | null | undefined,
 ): Promise<ResultInviteCardTiming> {
-  if (!ownerToken) return "end";
-  try {
-    const subtle = globalThis.crypto?.subtle;
-    if (!subtle) return "end";
-    const data = new TextEncoder().encode(
-      `${RESULT_INVITE_CARD_TIMING_TEST_VERSION}:${ownerToken}`,
-    );
-    const digest = new Uint8Array(await subtle.digest("SHA-256", data));
-    return digest[0] % 2 === 1 ? "friends" : "end";
-  } catch {
-    return "end";
-  }
+  return "friends";
 }
