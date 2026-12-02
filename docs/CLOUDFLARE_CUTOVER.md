@@ -66,6 +66,7 @@
 
 ## 切り替えのあと
 
-- Vercel は1〜2週間そのまま残す (戻す先として)。その間も main からの自動反映は Vercel にも続ける。
+- Vercel は解約するまで残す (戻す先として)。2026-12-02 に、main からの Vercel への自動反映を止めた (`vercel.json` の `git.deploymentEnabled: false`)。
+  以後 Vercel の本番は止めた時点の版のままなので、DNS を DNS only に戻すと古い版が出る。ふだんの戻し方は `npx wrangler rollback` ([`CLOUDFLARE_WORKERS.md`](CLOUDFLARE_WORKERS.md) の「5. 戻し方」)。
 - 欠けた JS の確認: `src/proxy.ts` は同じアドレスへ HEAD で確かめるが、Route 経由の Worker から同じゾーンへの `fetch` は DNS レコードの先 (Vercel) へ行く。Cloudflare では存在する静的ファイルが Worker を通らずに返るので、`cloudflare/worker.mjs` が `/_next/static/chunks/*.js` の GET を受けた時点で「欠けている」とみなし、Vercel に問い合わせずに同じ中身を返すようにした (2026-11-30)。
 - 新しい環境変数を足すときは、Cloudflare の secret にも足す (`npx wrangler secret put <名前> --env production`)。`NEXT_PUBLIC_` で始まる値は、ビルド用の公開値にも足す。
