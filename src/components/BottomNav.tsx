@@ -35,6 +35,12 @@ import {
   TAKO_BUBBLE_REPLAY_EVENT,
   TAKO_ATTENTION_PENDING_KEY,
 } from "@/lib/tako-attention";
+import {
+  TAKO_BUBBLE_COPY_TEXT,
+  isTakoBubbleCopy,
+  takoBubbleCopyForRound,
+  type TakoBubbleCopy,
+} from "@/lib/tako-bubble-copy";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import { useCourseNavigationAccess } from "@/lib/use-course-navigation-access";
@@ -206,8 +212,9 @@ function AttentionBadge({ pulse = false }: { pulse?: boolean }) {
   );
 }
 
-// 友達診断タブの真上に出す吹き出し (日本語のみ)。解析待ちスライドの5枚目
+// 友達診断タブの真上に出す吹き出し (日本語のみ)。1回目は解析待ちスライドの5枚目
 // 「友達診断はここからできるよ！」と同じ色・同じ言葉で、結果ページに着いた人を受け止める。
+// 2回目 (「あなたの注意点」の手前) は「友達から見たあなたは？」(2026-12-02〜、lib/tako-bubble-copy.ts)。
 // タブ (Link) の中に置くので、吹き出しを押しても友達診断へ進む。出てから数回だけ弾んで止まる。
 // 余白: 末尾の全角「！」は字の右に空きがあるので右を詰め、下はしっぽが付く分だけ
 // 狭く見えるので少し広げて、見た目の余白を上下左右で揃えている。
@@ -220,13 +227,17 @@ const ATTENTION_BUBBLE_EXIT_MS = 560;
 function AttentionBubble({
   text,
   onAbsorbed,
+  hold = false,
 }: {
   text: string;
   // 吹き出しが「!」に吸い込まれた瞬間に呼ぶ。
   onAbsorbed: () => void;
+  // 開発時の撮影用: 吹き出しを出したままにする。
+  hold?: boolean;
 }) {
   const [phase, setPhase] = useState<"shown" | "leaving" | "gone">("shown");
   useEffect(() => {
+    if (hold) return;
     const leaveAt = ATTENTION_BUBBLE_ENTER_DELAY_MS + ATTENTION_BUBBLE_VISIBLE_MS;
     const leave = setTimeout(() => setPhase("leaving"), leaveAt);
     const absorb = setTimeout(onAbsorbed, leaveAt + ATTENTION_BUBBLE_EXIT_MS - 120);
@@ -236,7 +247,7 @@ function AttentionBubble({
       clearTimeout(absorb);
       clearTimeout(remove);
     };
-  }, [onAbsorbed]);
+  }, [onAbsorbed, hold]);
   if (phase === "gone") return null;
   return (
     <span
@@ -350,6 +361,15 @@ export function BottomNav() {
   const isTakoAttentionPreview =
     process.env.NODE_ENV === "development" &&
     pathname === "/dev/tako-attention-preview";
+  // 友達診断タブの吹き出しの文言は、1回目と2回目以降で変える (lib/tako-bubble-copy.ts)。
+  // 開発中だけ ?bubbleCopy=here|seen で文言を固定し、?bubbleHold=1 で出したままにできる。
+  const requestedBubbleCopy = searchParams.get("bubbleCopy");
+  const bubbleCopyOverride: TakoBubbleCopy | null =
+    process.env.NODE_ENV === "development" && isTakoBubbleCopy(requestedBubbleCopy)
+      ? requestedBubbleCopy
+      : null;
+  const holdTakoBubble =
+    process.env.NODE_ENV === "development" && searchParams.get("bubbleHold") === "1";
   const isAstrologerPreview =
     process.env.NODE_ENV === "development" &&
     pathname === "/dev/hoshiyomi-preview";
@@ -1177,8 +1197,13 @@ export function BottomNav() {
               {hasAttention && it.key === "friend" && locale === "ja" ? (
                 <AttentionBubble
                   key={takoBubbleRound}
-                  text="友達診断はここから！"
+                  text={
+                    TAKO_BUBBLE_COPY_TEXT[
+                      bubbleCopyOverride ?? takoBubbleCopyForRound(takoBubbleRound)
+                    ]
+                  }
                   onAbsorbed={markTakoBubbleAbsorbed}
+                  hold={holdTakoBubble}
                 />
               ) : null}
               <span className="relative text-[11px] font-bold leading-none">
