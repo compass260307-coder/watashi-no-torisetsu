@@ -408,7 +408,7 @@ const contractChecks = [
       checkoutRoute.includes(
         'paywallSource === "result_upgrade_after_answers"',
       ) &&
-      /const resultUpgradePrice = checkoutLocale === "ko"\s*\? KO_RESULT_UPGRADE_PRICE_KRW\s*: resultUpgradeSetCheckout\s*\? RESULT_UPGRADE_SET_PRICE_JPY\s*: RESULT_UPGRADE_PRICE_JPY/.test(checkoutRoute) &&
+      /const resultUpgradePrice = checkoutLocale === "ko"\s*\? KO_RESULT_UPGRADE_PRICE_KRW\s*: RESULT_UPGRADE_PRICE_JPY/.test(checkoutRoute) &&
       /const effectivePrice = regionalQuote\?\.amountMinor \?\? \(isResultUpgradeCheckout\s*\? resultUpgradePrice/.test(checkoutRoute),
   },
   {
@@ -426,18 +426,6 @@ const contractChecks = [
       devResultUpgradeCheckout.includes("if (!couponId) return NextResponse.json") &&
       devResultUpgradeCheckout.includes("amount_off: LINE_RESULT_UPGRADE_COUPON_JPY") &&
       devResultUpgradeCheckout.includes('startsWith("sk_test_")'),
-  },
-  {
-    label: "Japanese result upgrade set (full access + upgrade) is JPY 1,598 and off in production unless enabled",
-    valid:
-      accessProducts.includes("export const RESULT_UPGRADE_SET_PRICE_JPY = 1598;") &&
-      accessProducts.includes("export const RESULT_UPGRADE_SET_LIST_PRICE_JPY = 2097;") &&
-      accessProducts.includes('"ja_result_upgrade_set_1598_v1_20261203" as const') &&
-      accessProducts.includes('process.env.RESULT_UPGRADE_SET_SALES === "on"') &&
-      checkoutRoute.includes("!entitlements.full &&\n    !entitlements.selfReport &&\n    resultUpgradeSetSalesEnabled();") &&
-      catalogIncludes("| 未購入者限定 | `premium_bundle` | 完全版＋結果アップグレード（セット） | ¥1,598 | 買い切り |") &&
-      catalogIncludes("`ja_result_upgrade_set_1598_v1_20261203`") &&
-      catalogIncludes("`ja_result_upgrade_set_checkout_plain_1598_v1_20261203`"),
   },
   {
     label: "Commerce catalog records the JPY 899 result upgrade",

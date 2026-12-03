@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { consumeRateLimit, readJsonObject } from "@/lib/api-security";
 import { hasFullAccess } from "@/lib/entitlements";
-import { resultUpgradeSetSalesEnabled } from "@/lib/access-products";
 import { checkOrigin } from "@/lib/origin-check";
 import {
   LEGACY_RESULT_UPGRADE_ANSWER_COUNT,
@@ -25,11 +24,7 @@ export async function POST(request: Request) {
   }
   const session = await getResultUpgradeSession(request);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const lineChannel = new URL(request.url).searchParams.get("channel") === "line";
-  // 完全版を買っていない人も、日本語Webのセット（完全版＋結果アップグレード）を売るときは7問を保存できる（下で日本語だけに絞る）。
-  const fullAccess = await hasFullAccess(session.id);
-  const setBuyer = !fullAccess && !lineChannel && resultUpgradeSetSalesEnabled();
-  if (!fullAccess && !setBuyer) {
+  if (!(await hasFullAccess(session.id))) {
     return NextResponse.json({ error: "full access required" }, { status: 403 });
   }
   const rateLimit = await consumeRateLimit(request, {
@@ -61,9 +56,6 @@ export async function POST(request: Request) {
   const locale = body.value.locale ?? "ja";
   if (locale !== "ja" && locale !== "ko") {
     return NextResponse.json({ error: "invalid locale" }, { status: 400 });
-  }
-  if (setBuyer && locale !== "ja") {
-    return NextResponse.json({ error: "full access required" }, { status: 403 });
   }
   const lineFlow = new URL(request.url).searchParams.get("channel") === "line";
   if (lineFlow && locale !== "ja") {

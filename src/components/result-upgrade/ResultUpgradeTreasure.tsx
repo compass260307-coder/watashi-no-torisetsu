@@ -182,8 +182,6 @@ export const RESULT_UPGRADE_ROULETTE_OPEN_OFFER: TreasureOffer = {
   lead: ["7つの質問に答えてくれた", "あなたへの特典ルーレット"],
   couponSrc: "/result-upgrade/coupon-roulette-jackpot.webp",
   couponLabel: (couponJpy) => `特典ルーレット大当たり ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン`,
-  // 完全版を買っていない人は「完全版＋結果アップグレード」のセットを買う。
-  offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、完全版と次の${count}つの特典が手に入ります。`,
 };
 // 絵ごとの sizes（ブラウザが取りにいく絵の幅を決める）。先読みと表示で同じ絵を取るよう、ここの値を両方で使う。
 // 舞台は画面の高さに合わせて決まる（幅は高さの約56%）ので、舞台の中の絵は vh で指定する。

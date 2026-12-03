@@ -4,7 +4,6 @@ import { getResultUpgradeSession } from "@/lib/line-result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { isResultUpgradeReady } from "@/lib/result-upgrade";
 import { resultUpgradeSpendBlock } from "@/lib/ai-spend-guard";
-import { resultUpgradeSetSalesEnabled } from "@/lib/access-products";
 
 export const runtime = "nodejs";
 
@@ -16,12 +15,8 @@ export async function GET(request: Request) {
     hasPremiumBundleAccess(session.id),
     loadResultUpgradeForUser(session.id),
   ]);
-  const lineChannel = new URL(request.url).searchParams.get("channel") === "line";
-  // 完全版を買っていない人も、日本語Webのセットを売るときは、答えの有無と購入前かどうかだけ返す。
-  if (!fullAccess && (lineChannel || !resultUpgradeSetSalesEnabled())) {
-    return NextResponse.json({ state: "locked" }, { status: 403 });
-  }
-  if (lineChannel && row && row.locale !== "ja") {
+  if (!fullAccess) return NextResponse.json({ state: "locked" }, { status: 403 });
+  if (new URL(request.url).searchParams.get("channel") === "line" && row && row.locale !== "ja") {
     return NextResponse.json({ error: "upgrade locale mismatch" }, { status: 403 });
   }
   if (!row) return NextResponse.json({ ok: true, state: "no_answers", premium });

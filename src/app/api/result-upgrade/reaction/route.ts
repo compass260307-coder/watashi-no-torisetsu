@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { consumeRateLimit, readJsonObject } from "@/lib/api-security";
 import { hasFullAccess } from "@/lib/entitlements";
-import { resultUpgradeSetSalesEnabled } from "@/lib/access-products";
 import { getResultUpgradeSession } from "@/lib/line-result-upgrade";
 import { checkOrigin } from "@/lib/origin-check";
 import { generateResultUpgradeReaction } from "@/lib/result-upgrade/reaction";
@@ -22,9 +21,7 @@ export async function POST(request: Request) {
   }
   const session = await getResultUpgradeSession(request);
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  // 反応は日本語Webの7問だけ。完全版を買っていない人も、セットを売るときは返す（AIの回数の上限は下で同じく守る）。
-  const lineChannel = new URL(request.url).searchParams.get("channel") === "line";
-  if (!(await hasFullAccess(session.id)) && (lineChannel || !resultUpgradeSetSalesEnabled())) {
+  if (!(await hasFullAccess(session.id))) {
     return NextResponse.json({ error: "full access required" }, { status: 403 });
   }
   const body = await readJsonObject(request, 12_000);
