@@ -240,19 +240,23 @@ function FriendContent({
   const welcomeTestMeta = useMemo((): Record<string, string> => ({}), []);
   // 答え終えたあとの待ち画面を出すか (日本語版の slides の群だけ)。
   const hasAfterSlides = locale === "ja" && afterSlidesGroup === "slides";
-  // 待ち画面のあとに移る先 (答え終えた画面)。保存が終わったときに決まる。
+  // 待ち画面の「理解度の結果を見る」で移る先 (答え終えた画面)。保存が終わったときに決まる。
   const [afterSlidesPath, setAfterSlidesPath] = useState<string | null>(null);
+  // 待ち画面の「自分も診断する」の行き先。答え終えた画面のボタンと同じく、招待コードを
+  // ?source= に載せて、招待の連なり (source_user_id) をつなぐ。
+  const afterSlidesDiagnoseHref = `/diagnosis?source=${encodeURIComponent(inviteCode)}`;
   const finishAfterSlides = useCallback(() => {
-    if (!afterSlidesPath) return;
-    // 3枚を最後まで見た (待ち画面で帰った人と分けるため)。件数が少ないので /api/event 経由。
+    // 3枚を見終えてボタンが出た (待ち画面で帰った人と分けるため)。件数が少ないので /api/event 経由。
     if (!previewMode) {
       trackViaApi("friend_after_slides_finished", {
         after_test: FRIEND_AFTER_SLIDES_TEST_VERSION,
         after_group: "slides",
       });
     }
-    router.push(afterSlidesPath);
-  }, [afterSlidesPath, previewMode, router]);
+  }, [previewMode]);
+  const seeResultAfterSlides = useCallback(() => {
+    if (afterSlidesPath) router.push(afterSlidesPath);
+  }, [afterSlidesPath, router]);
   // 「ようこそ」画面が消えていく途中か。消え終わるまでは質問画面の上に重ねたままにする。
   const [welcomeLeaving, setWelcomeLeaving] = useState(false);
   const finishWelcome = useCallback(() => {
@@ -549,12 +553,17 @@ function FriendContent({
 
 
   if (phase === "after") {
-    // 答え終えたあとの待ち画面 (slides の群だけ)。回答は保存済み。終わったら答え終えた画面へ移る。
+    // 答え終えたあとの待ち画面 (slides の群だけ)。回答は保存済み。最後に
+    // 「自分も診断する」「理解度の結果を見る」のボタンを出して、選んでもらう。
     return (
       <div className="flex min-h-screen flex-col bg-[#FCFCFC]">
         <FriendAfterAnswerLoader
           ownerName={owner.displayName?.trim() || null}
-          onDone={finishAfterSlides}
+          diagnoseHref={afterSlidesDiagnoseHref}
+          inviteCode={inviteCode}
+          trackSource={previewMode ? undefined : "after_slides"}
+          onFinished={finishAfterSlides}
+          onSeeResult={seeResultAfterSlides}
         />
       </div>
     );

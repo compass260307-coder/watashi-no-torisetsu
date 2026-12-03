@@ -125,6 +125,8 @@ export function DiagnosisAnalyzingLoader({
   fontFamily = FONT_STACK,
   theme = "default",
   header,
+  footer,
+  slidesSettled = false,
   visual,
 }: {
   messages?: string[];
@@ -150,6 +152,10 @@ export function DiagnosisAnalyzingLoader({
   visual?: React.ReactNode;
   // スライドの上に出す見出し (準備画面の「完全版を準備しています」など)。
   header?: React.ReactNode;
+  // 指定時は、進行バーとチェックリストの代わりにこれを出す (友達の待ち画面の最後のボタンなど)。
+  footer?: React.ReactNode;
+  // true なら紹介スライドの左右の奥のカードを消し、正面の1枚だけにする (最後の1枚で止まるとき)。
+  slidesSettled?: boolean;
 } = {}) {
   const { accent, track, fill, currentTint, background } = THEMES[theme];
   const [messageIndex, setMessageIndex] = useState(0);
@@ -225,7 +231,7 @@ export function DiagnosisAnalyzingLoader({
       {header}
       {/* 動画と poster の両方がアルファ付き。元の表示サイズと余白を維持する。 */}
       {slides ? (
-        <AnalyzingSlideDeck slides={slides} index={slideIndex} label={slidesLabel} />
+        <AnalyzingSlideDeck slides={slides} index={slideIndex} label={slidesLabel} settled={slidesSettled} />
       ) : visual ? (
         visual
       ) : (
@@ -261,6 +267,8 @@ export function DiagnosisAnalyzingLoader({
       {slides ? null : message}
 
       {/* 進行バーとチェックリスト。startDelayMs があるときは、その時間がたってからふわっと出て進み始める。 */}
+      {/* footer があるときは、その代わりに footer を出す。 */}
+      {footer ?? (
       <div
         className={`flex w-full flex-col items-center ${startDelayMs > 0 ? "animate-fade-in" : ""}`}
         style={startDelayMs > 0 ? { animationDelay: `${startDelayMs}ms` } : undefined}
@@ -337,6 +345,7 @@ export function DiagnosisAnalyzingLoader({
         })}
       </ul>
       </div>
+      )}
     </div>
   );
 }
@@ -2113,10 +2122,13 @@ function AnalyzingSlideDeck({
   slides,
   index,
   label,
+  settled = false,
 }: {
   slides: AnalyzingSlide[];
   index: number;
   label?: string;
+  // true なら正面の1枚だけを残し、左右の奥のカードを消す (最後の1枚で止まるとき)。
+  settled?: boolean;
 }) {
   // カードを輪のように並べ、切り替えのたびに1つずつ回す。
   //   正面 / 右奥 (次の1枚) / 左奥 (前の1枚) / それ以外は真後ろに隠す
@@ -2156,7 +2168,7 @@ function AnalyzingSlideDeck({
         const front = position === 0;
         const right = position === 1;
         const left = position === count - 1 && !right;
-        const hidden = !front && !right && !left;
+        const hidden = settled ? !front : !front && !right && !left;
         return (
           <div
             key={slide.text}
