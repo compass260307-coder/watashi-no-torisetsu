@@ -132,12 +132,13 @@ async function checkout({ full = true, premium = false, line = true, saved = ans
 const webPurchase = await checkout({ sales_channel: 'web', line: false });
 assert.equal(webPurchase.status, 200);
 assert.equal(webPurchase.body.amount, 899);
-assert.equal(webPurchase.calls[0].line_items[0].price_data.unit_amount, 1398);
-assert.equal(webPurchase.calls[0].discounts[0].coupon, 'wt-result-upgrade-off499-jpy');
+// 2026-12-03 から Web の決済画面はクーポンの行を出さず、¥899 を直接表示・課金する。
+assert.equal(webPurchase.calls[0].line_items[0].price_data.unit_amount, 899);
+assert.equal(webPurchase.calls[0].discounts, undefined);
 assert.equal(webPurchase.calls[0].line_items[0].price_data.product_data.name, '結果アップグレード｜買い切り');
 assert.equal(webPurchase.calls[0].line_items[0].price_data.product_data.description, undefined);
 assert.equal(webPurchase.calls[0].custom_text.submit.message, 'お支払い終了後、すぐに5つの特典の準備が始まります。');
-assert.equal(webPurchase.calls[0].metadata.checkout_display_version, 'ja_result_upgrade_checkout_coupon_899_v1_20261119');
+assert.equal(webPurchase.calls[0].metadata.checkout_display_version, 'ja_result_upgrade_checkout_plain_899_v2_20261203');
 for (const couponMode of ['wrong_amount', 'wrong_currency', 'unavailable']) {
   const fallback = await checkout({ sales_channel: 'web', line: false, couponMode });
   assert.equal(fallback.body.amount, 899);
@@ -145,12 +146,12 @@ for (const couponMode of ['wrong_amount', 'wrong_currency', 'unavailable']) {
   assert.equal(fallback.calls[0].discounts, undefined);
 }
 const webWithImage = await checkout({ sales_channel: 'web', line: false, siteUrl: 'https://site.example.test' });
-assert.deepEqual([...webWithImage.calls[0].line_items[0].price_data.product_data.images], ['https://site.example.test/checkout/result-upgrade-alice-rabbit.webp']);
+assert.deepEqual([...webWithImage.calls[0].line_items[0].price_data.product_data.images], ['https://site.example.test/checkout/result-upgrade-gifts.webp']);
 const lineWithImage = await checkout({ siteUrl: 'https://site.example.test' });
 assert.deepEqual([...lineWithImage.calls[0].line_items[0].price_data.product_data.images], ['https://site.example.test/mascot/unmei-hero.png']);
-const webCreatedCoupon = await checkout({ sales_channel: 'web', line: false, couponMode: 'missing' });
-assert.equal(webCreatedCoupon.calls[0].line_items[0].price_data.unit_amount, 1398);
-assert.equal(webCreatedCoupon.calls[0].discounts[0].coupon, 'wt-result-upgrade-off499-jpy');
+const webMissingCoupon = await checkout({ sales_channel: 'web', line: false, couponMode: 'missing' });
+assert.equal(webMissingCoupon.calls[0].line_items[0].price_data.unit_amount, 899);
+assert.equal(webMissingCoupon.calls[0].discounts, undefined);
 assert.equal(webPurchase.calls[0].metadata.sales_channel, undefined);
 assert.match(webPurchase.calls[0].success_url, /\/me\/owner-token\?paid=1/);
 assert.match(webPurchase.calls[0].cancel_url, /\/me\/owner-token\?checkout=cancelled/);

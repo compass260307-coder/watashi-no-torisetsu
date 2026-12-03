@@ -373,8 +373,8 @@ function checkoutProductImage(
   return `${BASE_URL}${path}`;
 }
 
-// 日本語Webの結果アップグレード（¥899）の決済画面に出す、宝箱から専用キャラクターのうさぎが顔を出し、
-// Aliceが紹介している絵。完全版¥499の宝箱の演出とシリーズにしている。
+// 日本語Webの結果アップグレード（¥899）の決済画面に出す、Aliceが「専用キャラ」と「鑑定書」を紹介する
+// 届くものの見本の絵 (JA_WEB_RESULT_UPGRADE_CHECKOUT.imagePath、2026-12-03 に宝箱の絵から替えた)。
 function checkoutResultUpgradeImage(): string | null {
   // ローカル開発だけ、DEV_CHECKOUT_RESULT_UPGRADE_IMAGE_URL で Stripe から読める画像URLを指定できる
   // （localhost の画像は Stripe が読めないため）。本番ビルド・Vercelでは無視する。
@@ -384,7 +384,7 @@ function checkoutResultUpgradeImage(): string | null {
       : null;
   if (devImage?.startsWith("https://")) return devImage;
   if (!BASE_URL.startsWith("https://")) return null;
-  return `${BASE_URL}/checkout/result-upgrade-alice-rabbit.webp`;
+  return `${BASE_URL}${JA_WEB_RESULT_UPGRADE_CHECKOUT.imagePath}`;
 }
 
 // getStripe() の非 null 戻り値 = Stripe クライアント型。
@@ -1227,20 +1227,14 @@ export async function POST(request: NextRequest) {
       ? await getCouponIdCached(stripe, priceMarket)
       : null;
 
-  // Webの決済画面は宝箱のクーポン名で見せる（Stripeのクーポン名は変えられないため、LINEとは別ID）。
-  const lineUpgradeCouponId = japaneseUpgradeCheckout
-    ? await resolveJapaneseCourseCoupon(stripe, product, lineUpgradeCheckout
-      ? {
+  // LINE経由の決済画面だけ、¥1,398 − LINE結果アップグレードクーポン で見せる。
+  // Webは 2026-12-03 からクーポンの行を出さず、¥899を直接表示・課金する (下の premium_bundle の分岐)。
+  const lineUpgradeCouponId = japaneseUpgradeCheckout && lineUpgradeCheckout
+    ? await resolveJapaneseCourseCoupon(stripe, product, {
         listAmount: LINE_RESULT_UPGRADE_LIST_PRICE_JPY,
         saleAmount: RESULT_UPGRADE_PRICE_JPY,
         couponId: `wt-line-result-upgrade-off${LINE_RESULT_UPGRADE_COUPON_JPY}-jpy`,
         couponName: "LINE結果アップグレードクーポン",
-      }
-      : {
-        listAmount: JA_WEB_RESULT_UPGRADE_CHECKOUT.listAmount,
-        saleAmount: JA_WEB_RESULT_UPGRADE_CHECKOUT.saleAmount,
-        couponId: JA_WEB_RESULT_UPGRADE_CHECKOUT.couponId,
-        couponName: JA_WEB_RESULT_UPGRADE_CHECKOUT.couponName,
       })
     : null;
 

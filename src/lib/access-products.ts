@@ -371,26 +371,26 @@ export const LINE_RESULT_UPGRADE_COUPON_JPY = 499;
 
 /**
  * 日本語Webの結果アップグレード（¥899）のStripe決済画面の表示。
- * 2026-11-19の本人判断で、完全版¥499の宝箱経由の決済画面（商品名の下に説明文を出さず、ボタン直上の1文で特典を伝える）に寄せる。
- * 通常価格¥1,398と、チャットの宝箱で渡すクーポン（−¥499）は決済画面でもそのまま見せる。請求額は¥899のまま。
+ * 2026-11-19の本人判断で、完全版¥499の宝箱経由の決済画面（商品名の下に説明文を出さず、ボタン直上の1文で特典を伝える）に寄せた。
+ * 2026-12-03の本人判断で、決済画面ではクーポンの行（¥1,398 − ¥499）を出さず、¥899だけを直接表示・課金する
+ * （完全版¥499の決済画面と同じ形。チャットの宝箱でのクーポンの受け取りはそのまま）。請求額は¥899のまま。
  * 本番の決済（create-full-access-session）とローカル確認用の決済（api/dev/result-upgrade-checkout）で同じ値を使う。
- * LINE経由・韓国語の決済画面は対象外。
+ * LINE経由（¥1,398 − LINE結果アップグレードクーポン）・韓国語の決済画面は対象外。
  */
 export const JA_WEB_RESULT_UPGRADE_CHECKOUT = {
   productName: "結果アップグレード｜買い切り",
   // 説明文は価格の下に出て「文章→価格→文章」になり読みにくいので、¥499と同じく表示しない。
   productDescription: null,
-  listAmount: LINE_RESULT_UPGRADE_LIST_PRICE_JPY,
-  saleAmount: RESULT_UPGRADE_PRICE_JPY,
-  // クーポン名はチャットの宝箱のクーポン券（「完全版購入者さま限定 ¥499 OFFクーポン」）に合わせる。
-  // Stripeのクーポン名は作成後に変えられないため、LINE用（wt-line-result-upgrade-off499-jpy）とは別のIDにする。
-  couponId: `wt-result-upgrade-off${LINE_RESULT_UPGRADE_COUPON_JPY}-jpy`,
-  couponName: "完全版購入者さま限定クーポン",
+  amount: RESULT_UPGRADE_PRICE_JPY,
+  // 商品の絵: Aliceが「専用キャラ」と「鑑定書」を紹介する、届くものの見本 (2026-12-03、ChatGPTで生成)。
+  // 2026-11-19〜12-03 は宝箱からうさぎが顔を出す絵 (/checkout/result-upgrade-alice-rabbit.webp) だった。
+  imagePath: "/checkout/result-upgrade-gifts.webp",
   // 「5つの特典」は ResultUpgradeTreasure の BENEFITS（宝箱の特典カード）の数。変えるときはそろえる。
   // キャラクターと結果は生成に時間がかかるため、¥499の「すぐに利用可能」ではなく「準備が始まる」と書く。
   submitMessage: "お支払い終了後、すぐに5つの特典の準備が始まります。",
   // 表示変更の前後を比較できるよう、Stripe Session と checkout_session_created に記録する。
-  displayVersion: "ja_result_upgrade_checkout_coupon_899_v1_20261119",
+  // 2026-11-19〜12-03 は ja_result_upgrade_checkout_coupon_899_v1_20261119 (クーポンの行あり・宝箱の絵)。
+  displayVersion: "ja_result_upgrade_checkout_plain_899_v2_20261203",
 } as const;
 export const LINE_RESULT_UPGRADE_OFFER_VERSION =
   "ja_line_result_upgrade_v2_1398_coupon499_20261021" as const;

@@ -50,12 +50,15 @@ const resultUpgradeChat = read(
 );
 
 const contractChecks = [
-  { label: "Web and LINE result upgrades are JPY 1398 minus a JPY 499 coupon, billing JPY 899",
+  { label: "LINE result upgrades are JPY 1398 minus a JPY 499 coupon; Web shows and bills JPY 899 directly (2026-12-03); both bill JPY 899",
     valid: accessProducts.includes("export const LINE_RESULT_UPGRADE_LIST_PRICE_JPY = 1398;") &&
       accessProducts.includes("export const LINE_RESULT_UPGRADE_COUPON_JPY = 499;") &&
+      checkoutRoute.includes("const lineUpgradeCouponId = japaneseUpgradeCheckout && lineUpgradeCheckout") &&
       checkoutRoute.includes("if (japaneseUpgradeCheckout && lineUpgradeCouponId)") &&
       checkoutRoute.includes("unit_amount: LINE_RESULT_UPGRADE_LIST_PRICE_JPY") &&
-      catalogIncludes("`ja_line_result_upgrade_v2_1398_coupon499_20261021`") },
+      accessProducts.includes("amount: RESULT_UPGRADE_PRICE_JPY,") &&
+      catalogIncludes("`ja_line_result_upgrade_v2_1398_coupon499_20261021`") &&
+      catalogIncludes("`ja_result_upgrade_checkout_plain_899_v2_20261203`") },
   { label: "Japanese Web upgrades require owner login and saved answers; LINE identity and JPY 899 preserved",
     valid: checkoutRoute.includes('const lineUpgradeCheckout = japaneseUpgradeCheckout && body.sales_channel === "line"') &&
       checkoutRoute.includes("if (isResultUpgradeCheckout) {") &&
@@ -419,7 +422,7 @@ const contractChecks = [
     label: "Development result upgrade checkout uses the shared JPY 899 price",
     valid:
       devResultUpgradeCheckout.includes('from "@/lib/access-products"') &&
-      devResultUpgradeCheckout.includes("unit_amount: LINE_RESULT_UPGRADE_LIST_PRICE_JPY") &&
+      devResultUpgradeCheckout.includes("unit_amount: linePreview ? LINE_RESULT_UPGRADE_LIST_PRICE_JPY : JA_WEB_RESULT_UPGRADE_CHECKOUT.amount") &&
       devResultUpgradeCheckout.includes("if (!couponId) return NextResponse.json") &&
       devResultUpgradeCheckout.includes("amount_off: LINE_RESULT_UPGRADE_COUPON_JPY") &&
       devResultUpgradeCheckout.includes('startsWith("sk_test_")'),
