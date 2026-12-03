@@ -319,6 +319,51 @@ input[type="reset"]:active {
   }
 }
 
+/* 友達の待ち画面の最後: 「自分も診断する」が出る瞬間 (2026-12-03)。
+   下から弾んで出て (まわりのきらめきは .slide-sparkle)、そのあと光の帯がときどき横切る。
+   reduced-motion / 「動きを抑える」では、最初から止まった状態で出す。 */
+@keyframes after-cta-pop {
+  0% { opacity: 0; transform: translateY(14px) scale(0.6); }
+  55% { opacity: 1; transform: translateY(-3px) scale(1.06); }
+  75% { transform: translateY(0) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.after-cta-pop {
+  animation: after-cta-pop 0.65s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes after-cta-shine {
+  0% { transform: translateX(-130%); }
+  25%, 100% { transform: translateX(130%); }
+}
+
+.after-cta-shine a {
+  position: relative;
+  overflow: hidden;
+}
+
+.after-cta-shine a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: after-cta-shine 3.6s ease-in-out 0.7s infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .after-cta-pop,
+  .after-cta-shine a::after {
+    animation: none;
+  }
+}
+
+html[data-a11y-motion] .after-cta-shine a::after {
+  animation: none !important;
+}
+
 /* 友達側の「ようこそ」カード: 紙吹雪が帯の上から下へ、回りながら降り続ける。
    動かしていないとき (奥のカード / reduced-motion) は帯の上に隠れたまま。 */
 @keyframes slide-confetti {
