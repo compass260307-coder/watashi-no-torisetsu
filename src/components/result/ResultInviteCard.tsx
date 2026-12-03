@@ -13,8 +13,9 @@
 //   友達診断ページを見たかどうかは、下部ナビの未確認バッジが消えているかで見分ける。
 // - 出さない相手: このカードを2回見た人。購入済み・友達の回答がある人は親が描画しない。
 //   (11/23〜11/24 は半分の人にだけ出す A/B だった。友達診断率が上がったので全員に出す)
-// - 出す時期の出し分け (2026-12-01〜、lib/result-invite-card-timing.ts): 半分の人は、一番下の課金カード
-//   ではなく「⑤ 友達から見たあなた」の章の終わりが見えてから5秒後に出す (計測は me_friends_end 系)。
+// - 出す時期 (lib/result-invite-card-timing.ts): 2026-12-01〜12-02 に「⑤ 友達から見たあなた」の章の終わりで
+//   出す形 (計測は me_friends_end 系) と半々で試し、12-02 夜から全員をそちらにしたが、12-03 に全員を
+//   従来の一番下の課金カードの5秒後へ戻した。
 // - 計測: 中身 (InviteCardDialog の LockedInviteShare) が、既存の tako_invite_ui_shown / friend_invite_clicked を
 //   surface / source = "me_read_end" (2回目は "me_read_end_again"、友達診断ページを見たあとの
 //   人に出した分は "me_read_end_after_tako") で送る (新しいイベント名は足さない)。
