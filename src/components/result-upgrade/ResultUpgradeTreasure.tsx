@@ -784,8 +784,13 @@ export function ResultUpgradeTreasure({
                 }}
               >
                 <Image src={ROULETTE_WHEEL_SRC} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
+                {/* 当たった区画を照らす光。盤と一緒に回るので、止まる角度を少しずらしても区画にぴったり重なる。 */}
+                <div
+                  className={`${styles.wheelWinRing} ${opened ? styles.wheelWinRingOn : ""}`}
+                  style={{ transform: `rotate(${rouletteLandOn * 45}deg)` }}
+                  aria-hidden="true"
+                />
               </div>
-              <div className={`${styles.wheelWinRing} ${opened ? styles.wheelWinRingOn : ""}`} aria-hidden="true" />
               <div ref={pointerRef} className={`${styles.wheelPointer} ${opened ? styles.wheelPointerWon : ""}`} aria-hidden="true">
                 <Image src={ROULETTE_POINTER_SRC} alt="" fill priority sizes="60px" className={styles.chestImage} />
               </div>

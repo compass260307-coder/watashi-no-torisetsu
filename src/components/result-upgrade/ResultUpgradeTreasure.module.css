@@ -2477,13 +2477,16 @@
   will-change: transform;
 }
 
-/* 当たった区画 (真上) を照らす金の扇。盤と一緒には回らない。 */
+/* 当たった区画を照らす金の扇。盤の中に置いて一緒に回す。扇は区画の中だけ (中心の星と外周の星の帯は照らさない)。
+   盤の絵の区画は、半径の約16%〜80% の輪の中にある。 */
 .wheelWinRing {
   position: absolute;
-  inset: 4%;
+  inset: 0;
   border-radius: 50%;
   pointer-events: none;
-  background: conic-gradient(from -22.5deg, rgba(255, 236, 170, 0.55) 0deg 45deg, transparent 45deg 360deg);
+  background: conic-gradient(from -22.5deg, rgba(255, 236, 170, 0.6) 0deg 45deg, transparent 45deg 360deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 16%, #000 17%, #000 79%, transparent 80%);
+  mask-image: radial-gradient(circle closest-side, transparent 16%, #000 17%, #000 79%, transparent 80%);
   mix-blend-mode: screen;
   opacity: 0;
   transition: opacity 0.25s ease;
