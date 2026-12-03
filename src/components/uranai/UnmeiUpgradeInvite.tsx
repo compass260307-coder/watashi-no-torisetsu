@@ -1,5 +1,8 @@
 import Image from "next/image";
-import { ResultUpgradeChatLauncher } from "@/components/result-upgrade/ResultUpgradeChatLauncher";
+import {
+  ResultUpgradeChatLauncher,
+  type ResultUpgradeEntryPlacement,
+} from "@/components/result-upgrade/ResultUpgradeChatLauncher";
 
 export type UnmeiUpgradeOffer = {
   ownerToken: string;
@@ -27,10 +30,22 @@ const COPY = {
   },
 } as const;
 
-export default function UnmeiUpgradeInvite({ offer, locale = "ja" }: { offer?: UnmeiUpgradeOffer; locale?: "ja" | "ko" }) {
+// 運命の設計図の最後に置く Alice の誘い。タロットの占い結果のあとにも同じものを置く (2026-12-03)。
+// className で上の余白を差し替え、placement で押した回数を入口ごとに数える。
+export default function UnmeiUpgradeInvite({
+  offer,
+  locale = "ja",
+  className = "mt-20 md:mt-28",
+  placement = "unmei",
+}: {
+  offer?: UnmeiUpgradeOffer;
+  locale?: "ja" | "ko";
+  className?: string;
+  placement?: ResultUpgradeEntryPlacement;
+}) {
   const copy = COPY[locale];
   return (
-    <section aria-label={copy.aria} className="mx-auto mt-20 max-w-[820px] overflow-hidden rounded-3xl border border-[#EACC8D]/20 bg-[#10242D] text-[#FFF7E6] md:mt-28">
+    <section aria-label={copy.aria} className={`mx-auto max-w-[820px] overflow-hidden rounded-3xl border border-[#EACC8D]/20 bg-[#10242D] text-[#FFF7E6] ${className}`}>
       <div className="grid items-center md:grid-cols-[1fr_1.1fr]">
         <div className="relative h-[300px] md:h-full md:min-h-[420px]">
           <Image src="/mascot/unmei-alice-complete-room-v1.webp" alt={copy.imageAlt} fill sizes="(min-width: 768px) 390px, 100vw" className="object-cover object-[center_53%]" />
@@ -41,7 +56,7 @@ export default function UnmeiUpgradeInvite({ offer, locale = "ja" }: { offer?: U
           <h2 className="text-[22px] font-bold leading-relaxed">{offer ? <>{copy.offerTitle[0]}<br />{copy.offerTitle[1]}</> : <>{copy.closingTitle[0]}<br />{copy.closingTitle[1]}</>}</h2>
           {offer && <>
             <p className="mb-6 mt-4 text-sm leading-7 text-[#E1E5E3]">{copy.body}</p>
-            <ResultUpgradeChatLauncher locale={locale} ownerToken={offer.ownerToken} premiumPaid={false} preview={offer.preview} existingAnswers={offer.existingAnswers} initialState={offer.initialState} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#F1D18B] px-7 py-3 text-sm font-bold text-[#4C351D] shadow-[0_4px_0_#98703A] transition hover:bg-[#FFE3A6] active:translate-y-0.5">{copy.cta} <span aria-hidden="true">→</span></ResultUpgradeChatLauncher>
+            <ResultUpgradeChatLauncher locale={locale} ownerToken={offer.ownerToken} premiumPaid={false} preview={offer.preview} existingAnswers={offer.existingAnswers} initialState={offer.initialState} placement={placement} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#F1D18B] px-7 py-3 text-sm font-bold text-[#4C351D] shadow-[0_4px_0_#98703A] transition hover:bg-[#FFE3A6] active:translate-y-0.5">{copy.cta} <span aria-hidden="true">→</span></ResultUpgradeChatLauncher>
           </>}
         </div>
       </div>

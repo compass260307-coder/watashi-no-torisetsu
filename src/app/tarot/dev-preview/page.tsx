@@ -8,14 +8,21 @@ import { isTarotMode } from "@/components/tarot/tarot-data";
 export default async function TarotPaidPreviewPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ mode?: string | string[]; theme?: string | string[] }>;
+  searchParams?: Promise<{ mode?: string | string[]; theme?: string | string[]; upgraded?: string | string[] }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
   const query = (await searchParams) ?? {};
   const mode = typeof query.mode === "string" ? query.mode : "";
 
   return isTarotMode(mode) ? (
-    <TarotDrawExperience mode={mode} theme={mode === "three" && isTarotTheme(query.theme) ? query.theme : undefined} previewMode />
+    <TarotDrawExperience
+      mode={mode}
+      theme={mode === "three" && isTarotTheme(query.theme) ? query.theme : undefined}
+      previewMode
+      // 完全版を買っていて、結果アップグレードはまだの人の見た目 (占い結果のあとに Alice の誘いが出る)。
+      // ?upgraded=1 で、アップグレード済みの人の見た目 (誘いなし)。
+      upgradeOffer={query.upgraded === "1" ? undefined : { ownerToken: "preview", preview: true }}
+    />
   ) : (
     <TarotLanding previewMode />
   );

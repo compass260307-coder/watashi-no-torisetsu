@@ -5,6 +5,10 @@ import { RESULT_UPGRADE_COPY, type ResultUpgradeLocale } from "@/i18n/result-upg
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { trackViaApi } from "@/lib/track";
+
+// 結果アップグレードの入口の置き場所 (押した回数を入口ごとに数えるため、2026-12-03)。
+export type ResultUpgradeEntryPlacement = "me_header" | "me_section" | "unmei" | "tarot";
 
 let pendingChat: Promise<typeof import("./ResultUpgradeChat")> | undefined;
 function preloadChat() {
@@ -40,6 +44,8 @@ type ResultUpgradeChatLauncherProps = {
   preview?: boolean;
   className?: string;
   style?: CSSProperties;
+  // 入口の置き場所。渡したときだけ、押した回数を result_upgrade_entry_clicked で記録する。
+  placement?: ResultUpgradeEntryPlacement;
   children: ReactNode;
 };
 
@@ -52,6 +58,7 @@ export function ResultUpgradeChatLauncher({
   preview = false,
   className,
   style,
+  placement,
   children,
 }: ResultUpgradeChatLauncherProps) {
   const copy = RESULT_UPGRADE_COPY[locale];
@@ -119,7 +126,12 @@ export function ResultUpgradeChatLauncher({
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (placement && !preview) {
+            trackViaApi("result_upgrade_entry_clicked", { placement, premium_paid: premiumPaid });
+          }
+          setOpen(true);
+        }}
         className={className}
         style={style}
       >
