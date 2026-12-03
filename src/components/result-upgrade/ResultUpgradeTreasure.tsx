@@ -164,6 +164,25 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、次の${count}つの特典が手に入ります。`,
   benefits: BENEFITS,
 };
+
+/** 特典ルーレット (reveal="roulette") で、完全版を購入した人に見せるとき。クーポン券は宝箱と同じ。 */
+export const RESULT_UPGRADE_ROULETTE_OFFER: TreasureOffer = {
+  ...RESULT_UPGRADE_TREASURE_OFFER,
+  dialogLabel: "完全版購入者さまへの特典ルーレット",
+  lead: ["完全版を買ってくれた", "あなたへの特典ルーレット"],
+};
+
+/**
+ * 特典ルーレットを、完全版を買っていない人に見せるとき (2026-12-03、ローカルだけの試作)。
+ * 「完全版購入者さま限定」と書いたクーポン券は使えないので、リボンが「特典ルーレット 大当たり」の券にする。
+ */
+export const RESULT_UPGRADE_ROULETTE_OPEN_OFFER: TreasureOffer = {
+  ...RESULT_UPGRADE_TREASURE_OFFER,
+  dialogLabel: "特典ルーレット",
+  lead: ["7つの質問に答えてくれた", "あなたへの特典ルーレット"],
+  couponSrc: "/result-upgrade/coupon-roulette-jackpot.webp",
+  couponLabel: (couponJpy) => `特典ルーレット大当たり ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン`,
+};
 // 絵ごとの sizes（ブラウザが取りにいく絵の幅を決める）。先読みと表示で同じ絵を取るよう、ここの値を両方で使う。
 // 舞台は画面の高さに合わせて決まる（幅は高さの約56%）ので、舞台の中の絵は vh で指定する。
 // 画素が3倍の画面（最近のスマホ）では、表示の2倍ぶんの幅の絵を取る。フェルトの絵は細部が柔らかく、
@@ -739,7 +758,7 @@ export function ResultUpgradeTreasure({
       <div className={`${styles.heading} ${opened ? styles.headingOut : ""}`}>
         <p className={styles.title}>{roulette ? "SPECIAL ROULETTE" : "PRESENT"}</p>
         <p className={styles.lead}>
-          {roulette ? <>完全版を買ってくれた<br />あなたへの特典ルーレット</> : <>{offer.lead[0]}<br />{offer.lead[1]}</>}
+          {offer.lead[0]}<br />{offer.lead[1]}
         </p>
       </div>
 

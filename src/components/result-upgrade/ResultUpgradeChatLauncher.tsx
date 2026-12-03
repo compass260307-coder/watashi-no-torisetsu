@@ -49,6 +49,8 @@ type ResultUpgradeChatLauncherProps = {
   placement?: ResultUpgradeEntryPlacement;
   // 7問を答え終えたあとの見せ方 (既定は本番の宝箱)。
   revealStyle?: ResultUpgradeRevealStyle;
+  // 完全版を買っていない人に開くとき "open" (フッターの入口、ローカルだけの試作)。
+  audience?: "full_access" | "open";
   children: ReactNode;
 };
 
@@ -63,6 +65,7 @@ export function ResultUpgradeChatLauncher({
   style,
   placement,
   revealStyle,
+  audience,
   children,
 }: ResultUpgradeChatLauncherProps) {
   const copy = RESULT_UPGRADE_COPY[locale];
@@ -175,6 +178,7 @@ export function ResultUpgradeChatLauncher({
                   premiumPaid={premiumPaid}
                   preview={preview}
                   revealStyle={revealStyle}
+                  audience={audience}
                   modal
                 />
               </div>
