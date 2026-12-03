@@ -33,6 +33,7 @@ import {
 import {
   TAKO_ATTENTION_GRANTED_EVENT,
   TAKO_BUBBLE_REPLAY_EVENT,
+  TAKO_ATTENTION_NEW_ANSWER_KEY,
   TAKO_ATTENTION_PENDING_KEY,
 } from "@/lib/tako-attention";
 import {
@@ -399,6 +400,9 @@ export function BottomNav() {
   );
   const [ownerToken, setOwnerToken] = useState<string | null>(null);
   const [showTakoAttention, setShowTakoAttention] = useState(false);
+  // 結果ページを開いている間に友達の新しい回答が届き、赤い印を付け直したあと (2026-12-03)。
+  // 吹き出しを「友達の回答が届きました！」にし、友達診断への入口の印を nav_new_answer にする。
+  const [takoNewAnswer, setTakoNewAnswer] = useState(false);
   // 吹き出しが消えた瞬間に、友達診断タブの「!」を1回弾ませる。
   // 何回目に吸い込まれたか。回ごとに「!」を弾ませ直すため、真偽値ではなく回数で持つ。
   const [takoBubbleAbsorbed, setTakoBubbleAbsorbed] = useState(0);
@@ -438,6 +442,7 @@ export function BottomNav() {
     const evaluate = () => {
       let token: string | null = null;
       let attentionPending = false;
+      let newAnswer = false;
       let mePending = false;
       try {
         token = localStorage.getItem("torisetsu_owner_token");
@@ -454,6 +459,9 @@ export function BottomNav() {
           attentionPending = Boolean(
             token && pendingToken === token && !navHidden,
           );
+          newAnswer =
+            attentionPending &&
+            localStorage.getItem(TAKO_ATTENTION_NEW_ANSWER_KEY) === token;
         }
 
         // 運命(占星術)タブの赤バッジは 2026-11-19 に廃止 (赤バッジは友達診断だけ)。
@@ -484,12 +492,16 @@ export function BottomNav() {
       );
       setTakoUrl(
         token
-          ? withTakoEntry(`${localePrefix}/tako/${token}`, "nav")
+          ? withTakoEntry(
+              `${localePrefix}/tako/${token}`,
+              newAnswer ? "nav_new_answer" : "nav",
+            )
           : `${localePrefix}/tako`,
       );
       setHasToken(Boolean(token));
       setOwnerToken(token);
       setShowTakoAttention(attentionPending);
+      setTakoNewAnswer(newAnswer);
       setShowMeAttention(mePending);
     };
     evaluate();
@@ -1199,7 +1211,10 @@ export function BottomNav() {
                   key={takoBubbleRound}
                   text={
                     TAKO_BUBBLE_COPY_TEXT[
-                      bubbleCopyOverride ?? takoBubbleCopyForRound(takoBubbleRound)
+                      bubbleCopyOverride ??
+                        (takoNewAnswer
+                          ? "arrived"
+                          : takoBubbleCopyForRound(takoBubbleRound))
                     ]
                   }
                   onAbsorbed={markTakoBubbleAbsorbed}

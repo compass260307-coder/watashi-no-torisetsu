@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import {
+  TAKO_ATTENTION_NEW_ANSWER_KEY,
   TAKO_ATTENTION_PENDING_KEY,
 } from "@/lib/tako-attention";
 import { resultInviteCardTakoSeenAtKey } from "@/lib/result-invite-card";
@@ -29,6 +30,10 @@ export function TakoViewTracker({
         localStorage.getItem(TAKO_ATTENTION_PENDING_KEY) === ownerToken;
       if (attentionPending) {
         localStorage.removeItem(TAKO_ATTENTION_PENDING_KEY);
+      }
+      // 新しい回答を見に来たので、「新しい回答が届いた」の印も消す (2026-12-03)。
+      if (localStorage.getItem(TAKO_ATTENTION_NEW_ANSWER_KEY) === ownerToken) {
+        localStorage.removeItem(TAKO_ATTENTION_NEW_ANSWER_KEY);
       }
 
       const viewedKey = `${TAKO_VIEWED_SESSION_PREFIX}${ownerToken}`;
