@@ -8,40 +8,40 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# ワタシのトリセツ
+# Watashi no Torisetsu
 
-性格診断の Web サービス（公開リポジトリ `compass260307-coder/watashi-no-torisetsu`）。Next.js・TypeScript・Tailwind CSS・Supabase。本番は Cloudflare Workers で、`main` に入った変更が自動で本番に出る。
+Personality-test web service (public repo `compass260307-coder/watashi-no-torisetsu`). Next.js, TypeScript, Tailwind CSS, Supabase. Production runs on Cloudflare Workers; anything merged into `main` deploys to production automatically.
 
-## 正本
+## Sources of truth
 
-- 事業の判断（戦略・優先順位・価格）: 本人の明示の指示と、Soraness の決定。`docs/BUSINESS_CONSTITUTION.md`・`docs/product_spec.md`・`docs/service-overview.md` は古い資料で、根拠にしない。
-- 商品・価格: `docs/COMMERCE_CATALOG.md`（経緯もここ）。実装は `src/lib/access-products.ts`・`src/lib/line-plus-products.ts` と Checkout の実装。
-- リリースと作業環境: `docs/WORKSPACE_RELEASE_POLICY.md`。チームの始め方: `docs/TEAM_DEVELOPMENT.md`。
+- Business decisions (strategy, priorities, pricing): the owner's explicit instructions and the decisions recorded in Soraness. `docs/BUSINESS_CONSTITUTION.md`, `docs/product_spec.md` and `docs/service-overview.md` are outdated; never cite them as grounds.
+- Products and prices: `docs/COMMERCE_CATALOG.md` (including the history). Implementation: `src/lib/access-products.ts`, `src/lib/line-plus-products.ts`, and the Checkout code.
+- Release and workspace policy: `docs/WORKSPACE_RELEASE_POLICY.md`. Team onboarding: `docs/TEAM_DEVELOPMENT.md`.
 
-## 商品・価格
+## Products and prices
 
-- 商品・価格・課金形態・trial・クーポン・権利範囲は、本人の明示の事業判断なしに変えない。価格テストやセールも同じ。コピー・導線・デザインは、商品と価格を変えない範囲で改善してよい。
-- 変えるときは、カタログ・共通定義・計測バージョンを一緒に更新する。カタログとの一致は CI が強制する。
-- 日本語版の完全版（買い切り）の今の請求額は ¥699（通常価格 ¥1,499 − クーポン ¥800）。日本の継続課金は Alice Plus（LINE）だけ。
+- Never change products, prices, billing types, trials, coupons or entitlements without the owner's explicit business decision. The same applies to price tests and sales. Copy, funnels and design may be improved as long as products and prices stay the same.
+- When a change is authorized, update the catalog, the shared definitions and the tracking version together. CI enforces that the code matches the catalog.
+- The Japanese full edition (one-time purchase) currently charges JPY 699 (list price JPY 1,499 minus a JPY 800 coupon). The only Japanese subscription product is Alice Plus (LINE).
 
-## Git と安全
+## Git and safety
 
-- 作業は自分の clone か worktree の作業ブランチで行い、1つのフォルダで同時に書き込むのは1タスクだけ。
-- `git add -A` は使わない。パスを指定してステージし、自分のものでない既存の変更は消さない。
-- push・`main` への merge・本番への配置・DB の `db push`／`migration repair`・外部サービスへの送信は、本人の明示の了解があるときだけ。
-- Supabase の migration は `YYYYMMDDHHMMSS_name.sql` の一意の名前にし、適用済みの履歴を確かめてから足す。
-- 秘密の値（`.env.local`、APIキー、トークン）はコミットせず、チャット・ログ・画面の写しにも出さない。`NEXT_PUBLIC_*` に秘密を入れない。
-- アプリ（`apps/alice`）の新規開発、RevenueCat の接続、ストア申請は、本人の明示の承認なしに進めない。
+- Work on a task branch in your own clone or worktree. Only one writing task per folder at a time.
+- Never use `git add -A`. Stage explicit paths, and never discard existing changes you did not make.
+- Push, merge into `main`, deploy, run `db push` / `migration repair`, or send anything to external services only with the owner's explicit OK.
+- Supabase migrations use unique `YYYYMMDDHHMMSS_name.sql` names. Check the applied history before adding one.
+- Never commit secrets (`.env.local`, API keys, tokens) or show them in chat, logs or screenshots. Never put secrets in `NEXT_PUBLIC_*`.
+- Do not start new mobile-app work (`apps/alice`), connect RevenueCat, or submit to app stores without the owner's explicit approval.
 
-## 表記
+## Wording (user-facing text)
 
-- 日本語のサービス名は「ワタシのトリセツ」だけ。「OCEAN診断」「ビッグファイブ診断」を名乗らない（理論への言及は可）。韓国語は「앨리스 진단」、英語・インドネシア語は「Alice Personalities」。
-- 「Alice」は AI キャラクター名と「Alice Plus」にだけ使い、「アリス」とは書かない。
-- 日本語文中の三点リーダーは「...」（切り詰め表示の1文字の「…」は例外）。「分かる」は漢字、「友達」表記（LINE の「友だち追加」は例外）。
-- ページタイトルの「｜ワタシのトリセツ」はルートレイアウトの `title.template` に任せる。
+- The Japanese service name is only 「ワタシのトリセツ」. Never call the product 「OCEAN診断」 or 「ビッグファイブ診断」 (mentioning the Big Five theory is fine). Korean: 「앨리스 진단」. English and Indonesian: "Alice Personalities".
+- Use "Alice" only as the AI character's name and in "Alice Plus". Never write 「アリス」.
+- In Japanese text, write an ellipsis as 「...」 (three half-width periods); the single-character 「…」 is allowed only for truncated names or chat previews. Write 「分かる」 in kanji, and 「友達」 (except LINE's official term 「友だち追加」).
+- Leave the page-title suffix 「｜ワタシのトリセツ」 to `title.template` in the root layout; do not hard-code it in pages.
 
-## 作り方
+## Product style
 
-- モバイルファースト。ポップな取扱説明書風、温かいオフホワイトとタイプ別の色。
-- 性格を欠点として書かず「愛されるクセ」に変える。友達の回答や自由記述を、本人を傷つける形で見せない。
-- 計測イベントは、国・流入元・商品・ペイウォールの版を混ぜずに比べられるようにする。
+- Mobile first. A playful instruction-manual look: warm off-white with per-type colors.
+- Describe personality traits as lovable quirks (「愛されるクセ」), never as flaws. Never show friends' answers or free-text input in a way that could hurt the user.
+- Tracking events must allow comparisons that keep country, traffic source, product and paywall version separate.
