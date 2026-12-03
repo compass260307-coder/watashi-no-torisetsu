@@ -24,10 +24,10 @@ const CLOSE_MS = 320;
 const SPIN_MS = 5200;
 const SPIN_TURNS = 7;
 const SPIN_SETTLE_MS = 450;
-export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-mixed.webp";
+export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
-// 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-mixed.webp) の並びとそろえる。
-export const ROULETTE_SEGMENTS = [499, 0, 300, 0, 300, 0, 300, 0] as const;
+// 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
+export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
 // 値下げ演出の時刻（受け取るを押してからのミリ秒）。
 const STICKER_AT = 520;
 const STRIKE_AT = 820;
@@ -321,7 +321,7 @@ type Props = {
    * "opening": ページに置いた宝箱を押して開いたとき。閉じた宝箱で待たず、震えて開くところから始める。
    */
   startAt?: "chest" | "opening" | "offer";
-  /** 宝箱を開ける前に閉じるボタンの文言。 */
+  /** 宝箱を開ける（ルーレットを回す）前に閉じるボタンの文言。未指定は「あとで開ける」（ルーレットは「あとで回す」）。 */
   dismissLabel?: string;
   /** 値札と特典を見せたとき（課金カードの表示計測用）。 */
   onOfferShown?: () => void;
@@ -359,7 +359,7 @@ export function ResultUpgradeTreasure({
   onDismiss,
   offer = RESULT_UPGRADE_TREASURE_OFFER,
   startAt = "chest",
-  dismissLabel = "あとで開ける",
+  dismissLabel,
   onOfferShown,
   backLabel,
   trustNote,
@@ -731,7 +731,7 @@ export function ResultUpgradeTreasure({
         )
       ) : !opened && (
         <button type="button" className={styles.close} onClick={() => onDismissRef.current()}>
-          {dismissLabel}
+          {dismissLabel ?? (roulette ? "あとで回す" : "あとで開ける")}
         </button>
       )}
       <div className={styles.sceneBlur} aria-hidden="true">
