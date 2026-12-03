@@ -242,6 +242,8 @@ Alice Plusは、日本における継続課金の中心とする。
 
 2026-11-19の明示的な事業判断により、日本語Webの結果アップグレードのStripe Checkoutの表示を、完全版¥499の宝箱経由の決済画面に合わせる（請求額・商品内容・通常価格¥1,398と¥499クーポンの表示は変更しない）。商品名は「結果アップグレード｜買い切り」、説明文は表示せず、支払いボタンの直上に「お支払い終了後、すぐに5つの特典の準備が始まります。」を表示する。クーポン名はチャットの宝箱のクーポン券に合わせて「完全版購入者さま限定クーポン」（ID `wt-result-upgrade-off499-jpy`）とし、LINE経由は従来の「LINE結果アップグレードクーポン」を維持する。商品画像は、完全版¥499の宝箱の絵とシリーズにした、宝箱から専用キャラクターのうさぎが顔を出しAliceが紹介する絵（`/checkout/result-upgrade-alice-rabbit.webp`）とする。クーポンを解決できない場合は¥899の直接課金に戻す。表示バージョンは `ja_result_upgrade_checkout_coupon_899_v1_20261119` とし、Stripe Sessionと`checkout_session_created`イベントのmetadata `checkout_display_version` に記録する。LINE経由・韓国語の決済画面は変更しない。
 
+2026-12-03の明示的な事業判断により、日本語Webの結果アップグレードのStripe Checkoutでは、通常価格¥1,398とクーポン（−¥499）の行を表示せず、¥899だけを直接表示・課金する（完全版¥499の決済画面と同じ形）。請求額・商品内容・購入条件は変更しない。チャットの宝箱で通常価格¥1,398から¥499 OFFのクーポンを受け取る演出と、購入カードの値札は従来どおりとする。商品画像は、宝箱の絵から、Aliceが「専用キャラ」と「鑑定書」を紹介する届くものの見本の絵（`/checkout/result-upgrade-gifts.webp`、ChatGPTで生成）に替える。商品名（「結果アップグレード｜買い切り」）・説明文なし・支払いボタン直上の文言は変更しない。Web用のクーポン（`wt-result-upgrade-off499-jpy`）は使わなくなる。表示バージョンは `ja_result_upgrade_checkout_plain_899_v2_20261203` とし、Stripe Sessionと`checkout_session_created`イベントのmetadata `checkout_display_version` に記録する。LINE経由（¥1,398 − LINE結果アップグレードクーポン）・韓国語の決済画面は変更しない。
+
 
 ### 2026-11-18 日本語Web結果アップグレードの質問を7問へ変更
 

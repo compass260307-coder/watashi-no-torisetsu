@@ -35,12 +35,11 @@ export async function POST(request: NextRequest) {
   // Stripe は localhost の画像を読めないため、Webの表示確認では DEV_CHECKOUT_RESULT_UPGRADE_IMAGE_URL（https）があるときだけ画像を付ける。
   const previewImage = process.env.DEV_CHECKOUT_RESULT_UPGRADE_IMAGE_URL?.trim();
   try {
-    // 本番と同じく、LINEは「LINE結果アップグレードクーポン」、Webは宝箱のクーポン名で ¥1,398 − ¥499 を見せる。
+    // 本番と同じく、LINEは「LINE結果アップグレードクーポン」で ¥1,398 − ¥499 を見せる。
+    // Webは 2026-12-03 からクーポンの行を出さず、¥899 だけを見せる。
     let couponId: string | undefined;
-    {
-      const id = linePreview
-        ? `wt-line-result-upgrade-off${LINE_RESULT_UPGRADE_COUPON_JPY}-jpy`
-        : JA_WEB_RESULT_UPGRADE_CHECKOUT.couponId;
+    if (linePreview) {
+      const id = `wt-line-result-upgrade-off${LINE_RESULT_UPGRADE_COUPON_JPY}-jpy`;
       const expected = (coupon: Awaited<ReturnType<typeof stripe.coupons.retrieve>>) =>
         !coupon.deleted && coupon.valid && coupon.currency === "jpy" &&
         coupon.amount_off === LINE_RESULT_UPGRADE_COUPON_JPY;
@@ -51,7 +50,7 @@ export async function POST(request: NextRequest) {
         try {
           const coupon = await stripe.coupons.create({
             id, amount_off: LINE_RESULT_UPGRADE_COUPON_JPY, currency: "jpy", duration: "once",
-            name: linePreview ? "LINE結果アップグレードクーポン" : JA_WEB_RESULT_UPGRADE_CHECKOUT.couponName,
+            name: "LINE結果アップグレードクーポン",
           }, { idempotencyKey: `${id}-preview` });
           if (expected(coupon)) couponId = coupon.id;
         } catch {
@@ -69,7 +68,7 @@ export async function POST(request: NextRequest) {
           quantity: 1,
           price_data: {
             currency: "jpy",
-            unit_amount: LINE_RESULT_UPGRADE_LIST_PRICE_JPY,
+            unit_amount: linePreview ? LINE_RESULT_UPGRADE_LIST_PRICE_JPY : JA_WEB_RESULT_UPGRADE_CHECKOUT.amount,
             tax_behavior: "inclusive",
             product_data: {
               name: linePreview ? "結果アップグレード（LINE限定）" : JA_WEB_RESULT_UPGRADE_CHECKOUT.productName,
