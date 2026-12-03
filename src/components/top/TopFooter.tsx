@@ -201,8 +201,8 @@ export default function TopFooter({
   }));
 
   // 完全版を買っていない診断済みの人に、フッターから「結果をアップグレード」(Aliceの7つの質問 → 特典ルーレット) を開く。
-  // 2026-12-03 ローカルだけの試作: 買っていない人はサーバー側で回答の保存・購入ができないので、見本の状態
-  // (回答は保存せず、Aliceの反応だけ本物) で開く。本番に出すかは、購入できる人の条件を決めてから。
+  // 答え終えたら「完全版＋結果アップグレード」のセット（¥1,598、2026-12-03の本人の明示承認）を買える。
+  // サーバー側でセットを売るのは RESULT_UPGRADE_SET_SALES=on のときだけなので、入口もまだ開発環境だけに出す。
   const showUpgradeEntry =
     process.env.NODE_ENV === "development" &&
     locale === "ja" &&
@@ -356,7 +356,6 @@ export default function TopFooter({
                 <ResultUpgradeChatLauncher
                   ownerToken={ownerToken}
                   premiumPaid={false}
-                  preview
                   revealStyle="roulette"
                   audience="open"
                   className={`${linkClass} text-left`}

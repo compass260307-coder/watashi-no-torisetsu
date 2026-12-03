@@ -1,7 +1,14 @@
 "use client";
 
 import { LINE_UPGRADE_OFFER_MESSAGE, LINE_UPGRADE_PRICE_MESSAGE } from "@/lib/line-upgrade-dialogue";
-import { LINE_RESULT_UPGRADE_LIST_PRICE_JPY, LINE_RESULT_UPGRADE_COUPON_JPY, RESULT_UPGRADE_PRICE_JPY, KO_RESULT_UPGRADE_PRICE_KRW } from "@/lib/access-products";
+import {
+  KO_RESULT_UPGRADE_PRICE_KRW,
+  LINE_RESULT_UPGRADE_COUPON_JPY,
+  LINE_RESULT_UPGRADE_LIST_PRICE_JPY,
+  RESULT_UPGRADE_PRICE_JPY,
+  RESULT_UPGRADE_SET_LIST_PRICE_JPY,
+  RESULT_UPGRADE_SET_PRICE_JPY,
+} from "@/lib/access-products";
 import { localePath } from "@/i18n/config";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -55,8 +62,9 @@ type Props = {
   salesChannel?: "web" | "line";
   revealStyle?: ResultUpgradeRevealStyle;
   /**
-   * 誰に見せているか。"open" は完全版を買っていない人 (フッターの入口から、2026-12-03 ローカルだけの試作)。
-   * 文言とクーポン券を「完全版購入者さま限定」ではない形にする。ルーレットは全員が大当たり。
+   * 誰に見せているか。"open" は完全版を買っていない人 (フッターの入口から、2026-12-03)。
+   * 文言とクーポン券を「完全版購入者さま限定」ではない形にし、ルーレットは全員が大当たり。
+   * 買うのは「完全版＋結果アップグレード」のセット (¥1,598)。
    */
   audience?: "full_access" | "open";
 };
@@ -122,6 +130,10 @@ export function ResultUpgradeChat({
   audience = "full_access",
 }: Props) {
   const openAudience = audience === "open";
+  // 完全版を買っていない人は「完全版＋結果アップグレード」のセット（¥2,097 − ¥499 = ¥1,598）を買う。決済の額はサーバーが決める。
+  const setOffer = openAudience && !premiumPaid;
+  const offerListPriceJpy = setOffer ? RESULT_UPGRADE_SET_LIST_PRICE_JPY : LINE_RESULT_UPGRADE_LIST_PRICE_JPY;
+  const offerPriceJpy = setOffer ? RESULT_UPGRADE_SET_PRICE_JPY : RESULT_UPGRADE_PRICE_JPY;
   const lineFlow = locale === "ja" && salesChannel === "line";
   const maxAnswerLength = lineFlow ? LINE_RESULT_UPGRADE_ANSWER_MAX_LENGTH : 500;
   const channelQuery = lineFlow ? "?channel=line" : "";
@@ -530,7 +542,14 @@ export function ResultUpgradeChat({
         </button>
       ));
     }
-    if (giftOpened) alice("after-gift", WEB_RESULT_UPGRADE_AFTER_GIFT_MESSAGE_V2);
+    if (giftOpened) {
+      alice(
+        "after-gift",
+        setOffer
+          ? `このクーポンを使うと、完全版とセットで¥${RESULT_UPGRADE_SET_PRICE_JPY.toLocaleString("ja-JP")}になるよ！`
+          : WEB_RESULT_UPGRADE_AFTER_GIFT_MESSAGE_V2,
+      );
+    }
   }
   if (screen === "purchase" && locale === "ja" && !lineFlow && !webV2) {
     alice("offer", LINE_UPGRADE_OFFER_MESSAGE);
@@ -547,8 +566,8 @@ export function ResultUpgradeChat({
     card("offer-card", (
       <ResultUpgradeOfferCard
         couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-        listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
-        priceJpy={RESULT_UPGRADE_PRICE_JPY}
+        listPriceJpy={offerListPriceJpy}
+        priceJpy={offerPriceJpy}
         savedLabel={copy.saved}
         note={copy.oneTime}
         purchaseCta={renderPurchaseButton()}
@@ -877,8 +896,8 @@ export function ResultUpgradeChat({
       {screen === "purchase" && webV2 && treasureOpen && (
         <ResultUpgradeTreasure
           couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-          listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
-          priceJpy={RESULT_UPGRADE_PRICE_JPY}
+          listPriceJpy={offerListPriceJpy}
+          priceJpy={offerPriceJpy}
           purchaseCta={renderPurchaseButton()}
           {...(rouletteReveal
             ? {

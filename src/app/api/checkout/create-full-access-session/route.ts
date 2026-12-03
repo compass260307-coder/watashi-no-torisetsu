@@ -63,6 +63,10 @@ import {
   KO_RESULT_UPGRADE_OFFER_VERSION,
   KO_RESULT_UPGRADE_PRICE_KRW,
   JA_WEB_RESULT_UPGRADE_CHECKOUT,
+  JA_WEB_RESULT_UPGRADE_SET_CHECKOUT,
+  RESULT_UPGRADE_SET_OFFER_VERSION,
+  RESULT_UPGRADE_SET_PRICE_JPY,
+  resultUpgradeSetSalesEnabled,
   LINE_RESULT_UPGRADE_LIST_PRICE_JPY,
   LINE_RESULT_UPGRADE_COUPON_JPY,
   LINE_RESULT_UPGRADE_OFFER_VERSION,
@@ -879,8 +883,18 @@ export async function POST(request: NextRequest) {
     (checkoutLocale === "ja" || checkoutLocale === "ko") &&
     product === "premium_bundle" &&
     paywallSource === "result_upgrade_after_answers";
+  // 完全版を買っていない日本語Webの人には、「完全版＋結果アップグレード」のセット（¥1,598）として売る
+  // （2026-12-03の本人の明示承認。本番は RESULT_UPGRADE_SET_SALES=on のときだけ）。中身は premium_bundle のまま。
+  const resultUpgradeSetCheckout =
+    isResultUpgradeCheckout &&
+    checkoutLocale === "ja" &&
+    !lineUpgradeCheckout &&
+    !entitlements.full &&
+    !entitlements.selfReport &&
+    resultUpgradeSetSalesEnabled();
   if (
     isResultUpgradeCheckout &&
+    !resultUpgradeSetCheckout &&
     !entitlements.full &&
     (checkoutLocale !== "ja" || !entitlements.selfReport)
   ) {
@@ -912,9 +926,13 @@ export async function POST(request: NextRequest) {
   }
   const resultUpgradePrice = checkoutLocale === "ko"
     ? KO_RESULT_UPGRADE_PRICE_KRW
+    : resultUpgradeSetCheckout
+    ? RESULT_UPGRADE_SET_PRICE_JPY
     : RESULT_UPGRADE_PRICE_JPY;
   const resultUpgradeOfferVersion = lineUpgradeCheckout
     ? LINE_RESULT_UPGRADE_OFFER_VERSION
+    : resultUpgradeSetCheckout
+    ? RESULT_UPGRADE_SET_OFFER_VERSION
     : checkoutLocale === "ko"
     ? KO_RESULT_UPGRADE_OFFER_VERSION
     : RESULT_UPGRADE_OFFER_VERSION;
@@ -1130,6 +1148,8 @@ export async function POST(request: NextRequest) {
       : checkoutProductImage(checkoutLocale, product);
   const productDescription = lineUpgradeCheckout
     ? `5つの自由回答から専用キャラクター・タイプ名・自己診断結果・5章の鑑定書を作成。税込${RESULT_UPGRADE_PRICE_JPY}円の買い切り。`
+    : resultUpgradeSetCheckout
+    ? JA_WEB_RESULT_UPGRADE_SET_CHECKOUT.productDescription
     : isResultUpgradeCheckout && checkoutLocale === "ja"
     ? JA_WEB_RESULT_UPGRADE_CHECKOUT.productDescription
     : isResultUpgradeCheckout && checkoutLocale === "ko"
@@ -1142,7 +1162,7 @@ export async function POST(request: NextRequest) {
     tax_code?: string;
   } = {
     name:
-      lineUpgradeCheckout ? "結果アップグレード（LINE）" : isResultUpgradeCheckout && checkoutLocale === "ja" ? JA_WEB_RESULT_UPGRADE_CHECKOUT.productName : isResultUpgradeCheckout && checkoutLocale === "ko"
+      lineUpgradeCheckout ? "結果アップグレード（LINE）" : resultUpgradeSetCheckout ? JA_WEB_RESULT_UPGRADE_SET_CHECKOUT.productName : isResultUpgradeCheckout && checkoutLocale === "ja" ? JA_WEB_RESULT_UPGRADE_CHECKOUT.productName : isResultUpgradeCheckout && checkoutLocale === "ko"
         ? "결과 업그레이드"
         : upgradeFrom !== "none"
         ? checkoutLocale === "ko"
@@ -1167,6 +1187,8 @@ export async function POST(request: NextRequest) {
 
   const productSubmitMessage = lineUpgradeCheckout
     ? `通常価格${LINE_RESULT_UPGRADE_LIST_PRICE_JPY.toLocaleString("ja-JP")}円から${LINE_RESULT_UPGRADE_COUPON_JPY}円クーポン適用で税込${RESULT_UPGRADE_PRICE_JPY}円の買い切りです。Alice Plusの定期課金とは別購入で、LINEメニューから結果を受け取れます。30日間の返金保証。`
+    : resultUpgradeSetCheckout
+    ? JA_WEB_RESULT_UPGRADE_SET_CHECKOUT.submitMessage
     : isResultUpgradeCheckout && checkoutLocale === "ja"
     ? JA_WEB_RESULT_UPGRADE_CHECKOUT.submitMessage
     : isResultUpgradeCheckout && checkoutLocale === "ko"
@@ -1205,6 +1227,8 @@ export async function POST(request: NextRequest) {
         }
       : usesPlainKoreanFullAccessCheckout
         ? { checkout_display_version: KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION }
+        : resultUpgradeSetCheckout
+          ? { checkout_display_version: JA_WEB_RESULT_UPGRADE_SET_CHECKOUT.displayVersion }
         : japaneseUpgradeCheckout && !lineUpgradeCheckout
           ? { checkout_display_version: JA_WEB_RESULT_UPGRADE_CHECKOUT.displayVersion }
           : {};

@@ -397,6 +397,32 @@ export const LINE_RESULT_UPGRADE_OFFER_VERSION =
 export const RESULT_UPGRADE_OFFER_VERSION =
   "result_upgrade_v1_jpy_899" as const;
 
+/**
+ * 日本語Webの「完全版＋結果アップグレード」のセット（2026-12-03の本人の明示承認）。
+ * 完全版を買っていない診断済みの人が、Aliceの7つの質問に答えたあとで買う。中身は premium_bundle（完全版の全部＋結果アップグレード）。
+ * 請求額は ¥1,598（今の完全版 ¥699 ＋ 結果アップグレード ¥899）。値札は「完全版 ¥699 ＋ 結果アップグレード ¥1,398 ＝ ¥2,097」から
+ * 特典ルーレットの ¥499 OFF で ¥1,598 と見せる。完全版の価格の設定（FULL_ACCESS_JA_PRICE など）が変わっても ¥1,598 のまま。
+ * 本番では RESULT_UPGRADE_SET_SALES=on のときだけ売る（開発環境では常に売る）。
+ */
+export const RESULT_UPGRADE_SET_PRICE_JPY = 1598;
+export const RESULT_UPGRADE_SET_LIST_PRICE_JPY = 2097;
+export const RESULT_UPGRADE_SET_COUPON_JPY = RESULT_UPGRADE_SET_LIST_PRICE_JPY - RESULT_UPGRADE_SET_PRICE_JPY;
+export const RESULT_UPGRADE_SET_OFFER_VERSION =
+  "ja_result_upgrade_set_1598_v1_20261203" as const;
+export const JA_WEB_RESULT_UPGRADE_SET_CHECKOUT = {
+  productName: "完全版＋結果アップグレード｜買い切り",
+  productDescription: null,
+  amount: RESULT_UPGRADE_SET_PRICE_JPY,
+  imagePath: JA_WEB_RESULT_UPGRADE_CHECKOUT.imagePath,
+  submitMessage: "お支払い終了後、すぐに完全版が開き、5つの特典の準備が始まります。",
+  displayVersion: "ja_result_upgrade_set_checkout_plain_1598_v1_20261203",
+} as const;
+
+/** 完全版を買っていない人にセットを売るか。サーバー側だけで読む。 */
+export function resultUpgradeSetSalesEnabled(): boolean {
+  return process.env.NODE_ENV === "development" || process.env.RESULT_UPGRADE_SET_SALES === "on";
+}
+
 // 韓国版の新規販売は完全版のみ。旧 self_report / premium_bundle の価格は、
 // 過去購入者の差額・返金・監査互換のために保持する。KRW は Stripe 上も
 // zero-decimal currency なので、ここではウォンの整数をそのまま保持する。
