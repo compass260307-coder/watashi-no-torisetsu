@@ -27,7 +27,16 @@ import { RESULT_UPGRADE_COPY, type ResultUpgradeLocale } from "@/i18n/result-upg
 import { RESULT_UPGRADE_SESSION_COPY } from "@/i18n/result-upgrade-session";
 import { ResultUpgradeSessionCheck } from "./ResultUpgradeSessionCheck";
 import { CouponTicket, ResultUpgradeOfferCard, ResultUpgradeTreasure } from "./ResultUpgradeTreasure";
+import { ResultUpgradeRoulette } from "./ResultUpgradeRoulette";
 import { clearResultUpgradeDraft, loadResultUpgradeDraft, saveResultUpgradeDraft } from "@/lib/result-upgrade-draft";
+
+/**
+ * 7問を答え終えたあと、クーポンを渡す見せ方 (日本語Web)。
+ * - treasure: 全画面の宝箱を開けてクーポンを受け取る (本番)。
+ * - roulette: 会話の中の「特典ルーレット」を回してクーポンが当たる。盤の上に「完全版を購入した方は全員当たり」と
+ *   書き、抽選に見せない (2026-12-03、ローカルで試作)。当たったあとの値札と特典は宝箱と同じ。
+ */
+export type ResultUpgradeRevealStyle = "treasure" | "roulette";
 
 type Props = {
   locale?: ResultUpgradeLocale;
@@ -38,6 +47,7 @@ type Props = {
   preview?: boolean;
   modal?: boolean;
   salesChannel?: "web" | "line";
+  revealStyle?: ResultUpgradeRevealStyle;
 };
 
 type Screen = "questions" | "saving" | "purchase" | "generating" | "failed" | "blocked";
@@ -97,6 +107,7 @@ export function ResultUpgradeChat({
   preview = false,
   modal = false,
   salesChannel = "web",
+  revealStyle = "treasure",
 }: Props) {
   const lineFlow = locale === "ja" && salesChannel === "line";
   const maxAnswerLength = lineFlow ? LINE_RESULT_UPGRADE_ANSWER_MAX_LENGTH : 500;
@@ -216,7 +227,8 @@ export function ResultUpgradeChat({
   }, [sessionVerified]);
 
   // 7問を答え終えて購入画面に来たら、宝箱の演出を一度だけ自動で開く。閉じたあとはチャットから開ける。
-  const awaitingTreasure = screen === "purchase" && webV2 && !giftOpened;
+  const rouletteReveal = revealStyle === "roulette" && webV2;
+  const awaitingTreasure = screen === "purchase" && webV2 && !rouletteReveal && !giftOpened;
   useEffect(() => {
     if (!awaitingTreasure) return;
     const timer = window.setTimeout(() => {
@@ -476,6 +488,17 @@ export function ResultUpgradeChat({
   if (screen === "purchase" && webV2) {
     if (giftOpened) {
       card("coupon", <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />);
+    } else if (rouletteReveal) {
+      alice("roulette-intro", "完全版を購入してくれたあなたへ、特典ルーレットを用意したよ！回してみてね。");
+      card("roulette", (
+        <ResultUpgradeRoulette
+          couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
+          onWon={() => {
+            setGiftOpened(true);
+            if (!preview) saveGiftOpened(ownerToken);
+          }}
+        />
+      ));
     } else if (!treasureDismissed) {
       alice("gift-loading", WEB_RESULT_UPGRADE_GIFT_LOADING_MESSAGE_V2);
       card("gift-loading-card", <GiftLoadingCard />);

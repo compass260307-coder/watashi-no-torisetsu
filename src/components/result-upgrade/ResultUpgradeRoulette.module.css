@@ -1,0 +1,215 @@
+/* 結果アップグレードの「特典ルーレット」。星空の紺のカードに、フェルトの盤と金の針。 */
+
+.card {
+  position: relative;
+  margin: 4px 2px 4px 44px;
+  max-width: 320px;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 18px 16px 18px;
+  text-align: center;
+  color: #fff7e6;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 214, 140, 0.22), transparent 58%),
+    linear-gradient(165deg, #2c2a64 0%, #1b1a42 100%);
+  box-shadow: 0 16px 34px -14px rgba(27, 26, 66, 0.6);
+  animation: card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed rgba(234, 204, 141, 0.45);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.kicker {
+  position: relative;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #eacc8d;
+}
+
+.title {
+  position: relative;
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+/* 抽選に見せないための注釈。読める大きさで、盤より先に目に入る位置に置く。 */
+.note {
+  position: relative;
+  margin: 8px auto 0;
+  max-width: 250px;
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: rgba(255, 247, 230, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #fff1d2;
+}
+
+.note strong {
+  color: #ffd98a;
+  font-weight: 900;
+}
+
+.stage {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  margin: 34px auto 4px;
+}
+
+.glow {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 210, 120, 0.35), transparent 68%);
+  opacity: 0.55;
+  transition: opacity 0.5s ease;
+}
+
+.stageWon .glow {
+  opacity: 1;
+  animation: glow-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.wheel {
+  position: absolute;
+  inset: 0;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.12, 0.72, 0.12, 1);
+  filter: drop-shadow(0 10px 16px rgba(4, 8, 20, 0.45));
+}
+
+.wheelImage {
+  object-fit: contain;
+}
+
+/* 盤の上端に固定する針 */
+.pointer {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  z-index: 2;
+  width: 30px;
+  height: 64px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 4px 6px rgba(4, 8, 20, 0.45));
+}
+
+.pointerImage {
+  object-fit: contain;
+}
+
+.stageWon .pointer {
+  animation: pointer-bounce 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes pointer-bounce {
+  0% { transform: translateX(-50%) translateY(0); }
+  40% { transform: translateX(-50%) translateY(-6px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+/* 止まったときに散る金の星 */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: #ffd98a;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: confetti-burst 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  --angle: calc(var(--i) * 30deg);
+}
+
+@keyframes confetti-burst {
+  from { opacity: 1; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(0) scale(0.6); }
+  to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-150px) scale(1.1); }
+}
+
+.footer {
+  position: relative;
+  margin-top: 14px;
+  min-height: 52px;
+}
+
+.spinButton {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe3a6 0%, #f1c46b 100%);
+  box-shadow: 0 4px 0 #98703a;
+  color: #4c351d;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s ease;
+}
+
+.spinButton:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #98703a;
+}
+
+.spinButton:disabled {
+  opacity: 0.75;
+}
+
+.won {
+  display: grid;
+  gap: 2px;
+  animation: won-in 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.wonLabel {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #ffd98a;
+}
+
+.wonValue {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff1d2;
+}
+
+@keyframes won-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .stageWon .glow,
+  .stageWon .pointer,
+  .won {
+    animation: none !important;
+  }
+}
