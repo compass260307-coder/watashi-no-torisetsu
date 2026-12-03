@@ -67,6 +67,10 @@ const CLIENT_EVENT_NAMES = new Set([
   // 友達診断の答え終えたあとの待ち画面を最後まで見た (出し分けの判定用、2026-12-02)。
   // 同じく track() ではなく trackViaApi() で送る。lib/friend-after-slides-test.ts。
   "friend_after_slides_finished",
+  // 結果アップグレードの入口が出た回数・押された回数 (metadata.placement で入口を分ける、2026-12-03)。
+  // 同じく track() ではなく trackViaApi() で送る。components/result-upgrade/ResultUpgradeChatLauncher.tsx。
+  "result_upgrade_entry_shown",
+  "result_upgrade_entry_clicked",
 ]);
 
 type OptionalIdentifierResult =

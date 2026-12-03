@@ -810,6 +810,7 @@ async function MeResultPageContent({
               initialState={resultUpgrade?.state}
               premiumPaid={premiumBundlePaid}
               preview={Boolean(previewType)}
+              placement="me_section"
               className={`inline-flex min-w-[260px] items-center justify-center gap-3 rounded-full px-9 py-4 text-[16px] font-bold text-white transition-all hover:-translate-y-0.5 md:min-w-[320px] md:text-[18px] ${"bg-[#9A6A24] shadow-[0_7px_18px_rgba(154,106,36,0.28)] hover:bg-[#80571E] hover:shadow-[0_10px_22px_rgba(154,106,36,0.32)]"}`}
             >
               {resultUpgradeCtaLabel}
@@ -1155,6 +1156,8 @@ async function MeResultPageContent({
           ownerToken={token}
           waitingForAccess={previewPurchaseLoading ? false : waitingForPaidAccess}
           preview={previewPurchaseLoading !== null}
+          // 見本の結果ページでは、着地まで見せて止める (/dev/purchase-loading-preview はくり返す)。
+          previewRepeat={false}
           durationMs={previewPurchaseLoading === "reveal" ? 600 : undefined}
           self={{
             face: preferFaceImage(v3Image),
@@ -1292,6 +1295,7 @@ async function MeResultPageContent({
             initialState={resultUpgrade?.state}
             premiumPaid={premiumBundlePaid}
             preview={Boolean(previewType)}
+            placement="me_header"
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-center text-[12px] font-bold leading-[1.2] text-white transition-transform hover:translate-y-0.5 active:scale-[0.99] sm:min-h-11 sm:px-5 sm:text-[13px]"
             style={resultActionButtonStyle}
           >

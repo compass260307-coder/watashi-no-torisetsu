@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import UnmeiUpgradeInvite, { type UnmeiUpgradeOffer } from "@/components/uranai/UnmeiUpgradeInvite";
+import { trackViaApi } from "@/lib/track";
 import { ARCANA, arcanaName, tarotThemes, type TarotRoomLocale, type TarotTheme } from "./tarot-themes";
 import { KO_READING_EXAMPLES, KO_READING_OPENERS } from "./tarot-reading-ko";
 import styles from "./TarotDrawExperience.module.css";
@@ -317,11 +319,14 @@ export default function TarotDrawExperience({
   locale = "ja",
   previewMode = false,
   theme,
+  upgradeOffer,
 }: {
   mode: TarotMode;
   locale?: TarotLocale;
   previewMode?: boolean;
   theme?: TarotTheme;
+  // 完全版を買っていて結果アップグレードはまだの人だけに渡す (日本語)。占い結果のあとに Alice の誘いを出す。
+  upgradeOffer?: UnmeiUpgradeOffer;
 }) {
   const config = tarotModes(locale)[mode];
   const copy = DRAW_COPY[locale];
@@ -348,6 +353,14 @@ export default function TarotDrawExperience({
       if (phaseTimer.current !== null) window.clearTimeout(phaseTimer.current);
     };
   }, []);
+
+  // 占い結果のあとの Alice の誘いは、日本語の占い部屋で、対象の人にだけ出す。
+  const showUpgradeInvite = phase === "revealed" && roomLocale === "ja" && Boolean(upgradeOffer);
+  // 誘いが出た回数 (占い結果を出すたびに1回)。押した回数は ResultUpgradeChatLauncher が数える。
+  useEffect(() => {
+    if (!showUpgradeInvite || upgradeOffer?.preview) return;
+    trackViaApi("result_upgrade_entry_shown", { placement: "tarot", tarot_mode: mode, tarot_theme: theme ?? "none" });
+  }, [showUpgradeInvite, upgradeOffer?.preview, mode, theme]);
 
   function startShuffle() {
     if (!canStart || phase !== "ready") return;
@@ -464,6 +477,9 @@ export default function TarotDrawExperience({
                 </div>
               )}
             </div>
+            {showUpgradeInvite ? (
+              <UnmeiUpgradeInvite offer={upgradeOffer} locale="ja" placement="tarot" className="mt-12 md:mt-16" />
+            ) : null}
           </div>
         </div>
       </main>
