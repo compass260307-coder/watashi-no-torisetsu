@@ -973,7 +973,7 @@ export function ResultUpgradeTreasure({
             )}
           </div>
           {!autoReceive && (
-            <div className={styles.revealBottom}>
+            <div className={`${styles.revealBottom} ${roulette && rouletteNote ? styles.aboveRouletteNote : ""}`}>
               <button ref={receiveRef} type="button" className={styles.receive} onClick={receive}>
                 受け取る
               </button>
@@ -1043,7 +1043,7 @@ export function ResultUpgradeTreasure({
           </div>
         </>
       ) : startAt === "opening" ? null : (
-        <p className={styles.hint} aria-hidden="true">
+        <p className={`${styles.hint} ${roulette && rouletteNote ? styles.aboveRouletteNote : ""}`} aria-hidden="true">
           {roulette ? (phase === "charging" ? "回っています..." : "ルーレットをタップして回してね") : "宝箱をタップして開けてね"}
         </p>
       )}

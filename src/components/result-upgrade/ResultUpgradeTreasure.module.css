@@ -2538,19 +2538,19 @@
   animation-delay: 1.45s;
 }
 
-/* 「完全版を購入した方は、全員…」の注釈。抽選に見せないため、回す前から読める大きさで出す。 */
+/* 「完全版を購入した方は、全員…」の注釈。画面の一番下に小さく置く。抽選に見せないため、回す前から読める大きさで出す。 */
 .rouletteNote {
   position: absolute;
   left: 50%;
-  bottom: calc(8% + env(safe-area-inset-bottom) + 52px);
-  z-index: 4;
-  width: min(86vw, 340px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  z-index: 9;
+  width: min(90vw, 360px);
   margin: 0;
   transform: translateX(-50%);
   text-align: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.5;
   color: #fff1d2;
   text-shadow: 0 1px 8px rgba(8, 15, 32, 0.95);
 }
@@ -2558,6 +2558,15 @@
 .rouletteNote strong {
   color: #ffd98a;
   font-weight: 900;
+}
+
+/* 注釈を一番下に置くぶん、案内とボタンを少し上げる。 */
+.hint.aboveRouletteNote {
+  bottom: calc(8% + env(safe-area-inset-bottom) + 24px);
+}
+
+.revealBottom.aboveRouletteNote {
+  bottom: calc(6% + env(safe-area-inset-bottom) + 28px);
 }
 
 .revealHeadlineJackpot {
