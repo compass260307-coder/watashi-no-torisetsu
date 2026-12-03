@@ -121,6 +121,7 @@ export function PurchaseLoadingScreen({
   waitingForAccess,
   durationMs = PURCHASE_LOADING_MS,
   preview = false,
+  previewRepeat = true,
 }: {
   ownerToken: string;
   self: PurchaseLoadingSelf;
@@ -129,6 +130,8 @@ export function PurchaseLoadingScreen({
   durationMs?: number;
   // dev のプレビュー: 反映の確かめも URL の書き換えもせず、終わったら最初から流し直す。
   preview?: boolean;
+  // dev のプレビューで、終わったら最初から流し直すか。false なら、うしろの見本の結果ページに着地して止まる。
+  previewRepeat?: boolean;
 }) {
   const router = useRouter();
   const [phase, setPhase] = useState<"loading" | "reveal" | "waiting" | "done">("loading");
@@ -197,7 +200,8 @@ export function PurchaseLoadingScreen({
   // 解放の発表が終わった (うしろの結果ページへ着地した)。
   const finishReveal = () => {
     if (preview) {
-      window.location.reload();
+      if (previewRepeat) window.location.reload();
+      else setPhase("done");
       return;
     }
     // 読み込み直さずに ?paid= と session_id を外し、再読み込みで準備画面が出直さないようにする。

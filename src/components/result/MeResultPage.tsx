@@ -1155,6 +1155,8 @@ async function MeResultPageContent({
           ownerToken={token}
           waitingForAccess={previewPurchaseLoading ? false : waitingForPaidAccess}
           preview={previewPurchaseLoading !== null}
+          // 見本の結果ページでは、着地まで見せて止める (/dev/purchase-loading-preview はくり返す)。
+          previewRepeat={false}
           durationMs={previewPurchaseLoading === "reveal" ? 600 : undefined}
           self={{
             face: preferFaceImage(v3Image),
