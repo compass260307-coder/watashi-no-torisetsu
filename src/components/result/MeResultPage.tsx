@@ -106,6 +106,7 @@ import { ResultViewTracker } from "@/components/result/ResultViewTracker";
 import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaidUnlockWatcher } from "@/components/result/PaidUnlockWatcher";
 import { PurchaseLoadingScreen } from "@/components/result/PurchaseLoadingScreen";
+import { TakoAnswerWatchOnResult } from "@/components/result/TakoAnswerWatchOnResult";
 import { TakoAttentionOnResult } from "@/components/result/TakoAttentionOnResult";
 import { TakoBubbleReplayTrigger } from "@/components/result/TakoBubbleReplayTrigger";
 import { ResultInviteCard } from "@/components/result/ResultInviteCard";
@@ -1181,6 +1182,14 @@ async function MeResultPageContent({
         <TakoAttentionOnResult
           ownerToken={token}
           paid={fullAccessPaid || premiumBundlePaid}
+        />
+      )}
+      {/* 開いている間に友達の新しい回答が届いたら、上の赤バッジと吹き出しを付け直す (2026-12-03)。 */}
+      {isOwnedResult && (
+        <TakoAnswerWatchOnResult
+          ownerToken={token}
+          initialCount={friendEvalCount}
+          enabled={!fullAccessPaid && !premiumBundlePaid}
         />
       )}
       {isOwnedResult && showUnmeiPromo && <PaidMeChatPreload />}

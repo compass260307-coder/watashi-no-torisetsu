@@ -12,6 +12,7 @@ export const TAKO_ENTRIES = [
   "me_friend_section", // 自己診断結果 ⑥注意点のあとの「友達に診断してもらう」
   "me_sticky_header", // 自己診断結果 上部の固定ヘッダーの丸ボタン
   "nav", // 下のメニューの「友達診断」 (赤い印の有無は attentionPending で分かる)
+  "nav_new_answer", // 同上。結果ページを開いている間に新しい回答が届き、赤い印を付け直したあと (2026-12-03)
   "top_header", // トップなどの上部メニュー
   "top_footer", // トップなどのフッター
   "line", // LINE のメッセージ内リンク

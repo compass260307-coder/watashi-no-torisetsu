@@ -30,3 +30,11 @@ export const TAKO_ATTENTION_GRANTED_EVENT = "wt_tako_attention_granted_v1";
 // 「友達診断はここから！」をもう一度出すための通知イベント (2026-11-17)。
 // 着いた直後の1回目は結果を読む前なので、読み終えるころにもう一度だけ後押しする。
 export const TAKO_BUBBLE_REPLAY_EVENT = "wt_tako_bubble_replay_v1";
+
+// 結果ページを開いている間に友達の新しい回答が届き、赤い印を付け直したことを表す印 (2026-12-03)。
+// 値は owner_token (上の PENDING と同じく、再診断で別の行になったら引き継がない)。
+// 付いている間、下部ナビの吹き出しは「友達の回答が届きました！」、友達診断への入口の印は
+// nav_new_answer になる。/tako を見たら消す (TakoViewTracker)。
+// 付けるのは result/TakoAnswerWatchOnResult.tsx。
+export const TAKO_ATTENTION_NEW_ANSWER_KEY =
+  "wt_tako_attention_new_answer_owner_v1";
