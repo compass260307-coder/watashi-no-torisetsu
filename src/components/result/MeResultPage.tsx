@@ -1109,8 +1109,8 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
-  // 鍵のカードと上部バーの見せ方（lib/lock-cta-style.ts）。日本語・本人・未課金は出し分け（lib/self-lock-cta-test.ts）で
-  // lock（従来）と unlock（折衷型）を半々にする。開発環境の見本は ?ctaStyle=lock / unlock / gift で指定できる。
+  // 鍵のカードと上部バーの見せ方（lib/lock-cta-style.ts）。日本語・本人・未課金の出し分け（lib/self-lock-cta-test.ts）は
+  // 2026-12-04 に終了し、全員 lock（従来）。開発環境の見本は ?ctaStyle=lock / unlock / gift で指定できる。
   const lockStyle =
     process.env.NODE_ENV !== "production" && typeof sp.ctaStyle === "string"
       ? lockCtaStyleFromParam(sp.ctaStyle)
