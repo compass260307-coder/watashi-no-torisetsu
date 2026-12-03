@@ -11,7 +11,6 @@ import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import { useAishoNavigationAccess } from "@/lib/use-aisho-navigation-access";
 import { useCourseNavigationAccess } from "@/lib/use-course-navigation-access";
-import { ResultUpgradeChatLauncher } from "@/components/result-upgrade/ResultUpgradeChatLauncher";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -200,16 +199,6 @@ export default function TopFooter({
       .map((l) => (l.tako ? { ...l, href: takoUrl } : l)),
   }));
 
-  // 完全版を買っていない診断済みの人に、フッターから「結果をアップグレード」(Aliceの7つの質問 → 特典ルーレット) を開く。
-  // 2026-12-03 ローカルだけの試作: 買っていない人はサーバー側で回答の保存・購入ができないので、見本の状態
-  // (回答は保存せず、Aliceの反応だけ本物) で開く。本番に出すかは、購入できる人の条件を決めてから。
-  const showUpgradeEntry =
-    process.env.NODE_ENV === "development" &&
-    locale === "ja" &&
-    hasToken &&
-    Boolean(ownerToken) &&
-    resolvedCourseAccess?.paid !== true;
-
   // MBTI(16Personalities) 風: リンクは色つき(ミュートした Sora ブルー)。
   const linkClass =
     "text-[18px] text-[#6E72C8] transition-colors hover:text-[#5B5BEF] w-fit";
@@ -352,18 +341,6 @@ export default function TopFooter({
                   </Link>
                 );
               })}
-              {showUpgradeEntry && ownerToken && col.links.some((link) => link.tako) && (
-                <ResultUpgradeChatLauncher
-                  ownerToken={ownerToken}
-                  premiumPaid={false}
-                  preview
-                  revealStyle="roulette"
-                  audience="open"
-                  className={`${linkClass} text-left`}
-                >
-                  結果をアップグレード
-                </ResultUpgradeChatLauncher>
-              )}
             </nav>
           ))}
         </div>

@@ -29,7 +29,6 @@ import { ResultUpgradeSessionCheck } from "./ResultUpgradeSessionCheck";
 import {
   CouponTicket,
   RESULT_UPGRADE_ROULETTE_OFFER,
-  RESULT_UPGRADE_ROULETTE_OPEN_OFFER,
   ResultUpgradeOfferCard,
   ResultUpgradeTreasure,
 } from "./ResultUpgradeTreasure";
@@ -54,11 +53,6 @@ type Props = {
   modal?: boolean;
   salesChannel?: "web" | "line";
   revealStyle?: ResultUpgradeRevealStyle;
-  /**
-   * 誰に見せているか。"open" は完全版を買っていない人 (フッターの入口から、2026-12-03 ローカルだけの試作)。
-   * 文言とクーポン券を「完全版購入者さま限定」ではない形にする。ルーレットは全員が大当たり。
-   */
-  audience?: "full_access" | "open";
 };
 
 type Screen = "questions" | "saving" | "purchase" | "generating" | "failed" | "blocked";
@@ -119,9 +113,7 @@ export function ResultUpgradeChat({
   modal = false,
   salesChannel = "web",
   revealStyle = "treasure",
-  audience = "full_access",
 }: Props) {
-  const openAudience = audience === "open";
   const lineFlow = locale === "ja" && salesChannel === "line";
   const maxAnswerLength = lineFlow ? LINE_RESULT_UPGRADE_ANSWER_MAX_LENGTH : 500;
   const channelQuery = lineFlow ? "?channel=line" : "";
@@ -500,21 +492,12 @@ export function ResultUpgradeChat({
 
   if (screen === "purchase" && webV2) {
     if (giftOpened) {
-      card("coupon", rouletteReveal && openAudience ? (
-        <CouponTicket
-          couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-          variant="chat"
-          src={RESULT_UPGRADE_ROULETTE_OPEN_OFFER.couponSrc}
-          label={RESULT_UPGRADE_ROULETTE_OPEN_OFFER.couponLabel(LINE_RESULT_UPGRADE_COUPON_JPY)}
-        />
-      ) : (
-        <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />
-      ));
+      card("coupon", <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />);
     } else if (!treasureDismissed) {
       alice(
         "gift-loading",
         rouletteReveal
-          ? `${openAudience ? "7つの質問に答えてくれた" : "完全版を購入してくれた"}あなたへ、特典ルーレットを準備しているよ...`
+          ? "完全版を購入してくれたあなたへ、特典ルーレットを準備しているよ..."
           : WEB_RESULT_UPGRADE_GIFT_LOADING_MESSAGE_V2,
       );
       card("gift-loading-card", <GiftLoadingCard />);
@@ -883,12 +866,10 @@ export function ResultUpgradeChat({
           {...(rouletteReveal
             ? {
                 reveal: "roulette" as const,
-                offer: openAudience ? RESULT_UPGRADE_ROULETTE_OPEN_OFFER : RESULT_UPGRADE_ROULETTE_OFFER,
-                // 誰が回しても全員、大当たり (盤の0番の区画) に止まる。抽選に見せないよう、盤の下に注釈で書く。
+                offer: RESULT_UPGRADE_ROULETTE_OFFER,
+                // 完全版を購入した人は全員、大当たり (盤の0番の区画) に止まる。抽選に見せないよう、盤の下に注釈で書く。
                 rouletteLandOn: 0,
-                rouletteNote: openAudience ? (
-                  <>※この特典ルーレットは、<strong>どなたでも全員が大当たり（¥{LINE_RESULT_UPGRADE_COUPON_JPY.toLocaleString("ja-JP")} OFF）</strong>になります</>
-                ) : (
+                rouletteNote: (
                   <>※完全版を購入した方は、<strong>全員が大当たり（¥{LINE_RESULT_UPGRADE_COUPON_JPY.toLocaleString("ja-JP")} OFF）</strong>になります</>
                 ),
               }
