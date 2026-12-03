@@ -1,5 +1,7 @@
 // 友達診断ページ (/tako/[token]) を開いたままでも、新しい友達の回答に気づけるようにするための
 // 「回答の件数だけ」を返す問い合わせ (components/result/TakoLiveAnswers.tsx から呼ぶ)。
+// 2026-12-03 から、自己診断の結果ページを開いている間の見張り
+// (components/result/TakoAnswerWatchOnResult.tsx、surface=me) からも呼ぶ。
 //
 // - owner_token は推測できない本人の鍵 (/api/checkout/full-access-status と同じ受け取り方)。
 // - 返すのは件数だけ。名前・回答の中身は返さない (中身はページの描き直しで受け取る)。
@@ -40,7 +42,9 @@ export async function GET(request: NextRequest) {
 
   const known = Number(request.nextUrl.searchParams.get("known"));
   if (Number.isInteger(known) && known >= 0 && count > known) {
-    console.info("[tako-friend-count] new friend answer while page open", { known, count });
+    // surface: どのページから確かめたか (me = 自己診断の結果ページ、2026-12-03〜。省略は友達診断ページ)。
+    const surface = request.nextUrl.searchParams.get("surface") === "me" ? "me" : "tako";
+    console.info("[tako-friend-count] new friend answer while page open", { known, count, surface });
   }
 
   return NextResponse.json({ count }, noStore);
