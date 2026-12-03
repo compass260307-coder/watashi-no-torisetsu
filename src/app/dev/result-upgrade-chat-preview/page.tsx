@@ -3,7 +3,7 @@ import { ResultUpgradeChat } from "@/components/result-upgrade/ResultUpgradeChat
 import { ResultUpgradeChatLauncher } from "@/components/result-upgrade/ResultUpgradeChatLauncher";
 
 // ローカル専用: 日本語Webの結果アップグレードの会話を確かめる。
-//   ?reveal=roulette     7問を答え終えたあとを「特典ルーレット」で見る (既定は本番の宝箱)
+//   ?reveal=treasure     7問を答え終えたあとを、以前の宝箱で見る (既定は本番の特典ルーレット)
 //   ?answered=1       7問を答え終えた状態 (見本の答え) から始める
 const SAMPLE_ANSWERS = [
   "ねこ。気まぐれだけど甘えたいときもあるから",
@@ -22,7 +22,7 @@ export default async function ResultUpgradeChatPreviewPage({
 }) {
   if (process.env.NODE_ENV === "production") notFound();
   const params = searchParams ? await searchParams : {};
-  const revealStyle = params.reveal === "roulette" ? "roulette" : "treasure";
+  const revealStyle = params.reveal === "treasure" ? "treasure" : "roulette";
   const existingAnswers = params.answered === "1" ? SAMPLE_ANSWERS : [];
   const link = (reveal: string, answered: boolean) =>
     `?reveal=${reveal}${answered ? "&answered=1" : ""}`;
@@ -36,8 +36,8 @@ export default async function ResultUpgradeChatPreviewPage({
           {[
             ["roulette", false, "特典ルーレット・1問目から"],
             ["roulette", true, "特典ルーレット・答え終えたところから"],
-            ["treasure", false, "今の本番（宝箱）・1問目から"],
-            ["treasure", true, "今の本番（宝箱）・答え終えたところから"],
+            ["treasure", false, "以前の宝箱・1問目から"],
+            ["treasure", true, "以前の宝箱・答え終えたところから"],
           ].map(([reveal, answered, label]) => (
             <a
               key={String(label)}

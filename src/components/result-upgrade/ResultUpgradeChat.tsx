@@ -28,6 +28,7 @@ import { RESULT_UPGRADE_SESSION_COPY } from "@/i18n/result-upgrade-session";
 import { ResultUpgradeSessionCheck } from "./ResultUpgradeSessionCheck";
 import {
   CouponTicket,
+  preloadRouletteScene,
   RESULT_UPGRADE_ROULETTE_OFFER,
   ResultUpgradeOfferCard,
   ResultUpgradeTreasure,
@@ -36,10 +37,10 @@ import { clearResultUpgradeDraft, loadResultUpgradeDraft, saveResultUpgradeDraft
 
 /**
  * 7問を答え終えたあと、クーポンを渡す見せ方 (日本語Web)。
- * - treasure: 全画面の宝箱を開けてクーポンを受け取る (本番)。
+ * - treasure: 全画面の宝箱を開けてクーポンを受け取る (2026-12-03 まで本番)。
  * - roulette: 宝箱と同じ全画面の場面で「特典ルーレット」を回し、大当たり (¥499 OFF) に止まる。完全版を購入した人は
  *   全員が大当たりなので、盤の下に注釈で書き、運よく当たったように見せない (2026-12-03、ローカルで試作)。
- *   当たったあとの値札と特典は宝箱と同じ。
+ *   当たったあとの値札と特典は宝箱と同じ。2026-12-03 の本人の判断で、本番の既定を宝箱からルーレットに切り替えた。
  */
 export type ResultUpgradeRevealStyle = "treasure" | "roulette";
 
@@ -112,7 +113,7 @@ export function ResultUpgradeChat({
   preview = false,
   modal = false,
   salesChannel = "web",
-  revealStyle = "treasure",
+  revealStyle = "roulette",
 }: Props) {
   const lineFlow = locale === "ja" && salesChannel === "line";
   const maxAnswerLength = lineFlow ? LINE_RESULT_UPGRADE_ANSWER_MAX_LENGTH : 500;
@@ -233,6 +234,10 @@ export function ResultUpgradeChat({
 
   // 7問を答え終えて購入画面に来たら、宝箱の演出を一度だけ自動で開く。閉じたあとはチャットから開ける。
   const rouletteReveal = revealStyle === "roulette" && webV2;
+  // 7問の答えを準備している間に、ルーレットの最初の場面の絵を読み込んでおく（開いたときに盤が遅れて出ないように）。
+  useEffect(() => {
+    if (rouletteReveal && (screen === "saving" || screen === "purchase")) preloadRouletteScene();
+  }, [rouletteReveal, screen]);
   const awaitingTreasure = screen === "purchase" && webV2 && !giftOpened;
   useEffect(() => {
     if (!awaitingTreasure) return;

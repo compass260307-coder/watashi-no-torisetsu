@@ -302,10 +302,10 @@ async function MeResultPageContent({
     process.env.NODE_ENV === "development" &&
     previewType !== null &&
     sp.previewUpgrade === "1";
-  // ローカル専用: 7問を答え終えたあとを「特典ルーレット」(宝箱の代わり) で見る。?upsellReveal=roulette
-  // 本番では常に宝箱 (このクエリは無視する)。
+  // ローカル専用: 7問を答え終えたあとを、以前の宝箱で見比べる。?upsellReveal=treasure
+  // 本番では常に特典ルーレット (2026-12-03〜、このクエリは無視する)。
   const previewUpsellReveal =
-    process.env.NODE_ENV === "development" && sp.upsellReveal === "roulette" ? "roulette" : undefined;
+    process.env.NODE_ENV === "development" && sp.upsellReveal === "treasure" ? "treasure" : undefined;
   // 公開タイプ別LP (/preview/[typeId]) 判定。ロック状態のモック描画だが、課金カードには
   // ダミーの owner_token="preview" を渡さない。未診断の訪問者は購入CTAから診断へ送り、
   // 実在ユーザーだけをCheckoutへ進める。シェアはモックの invite_code を使わず、

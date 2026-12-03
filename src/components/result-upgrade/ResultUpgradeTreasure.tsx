@@ -232,6 +232,18 @@ export function preloadTreasureScene() {
   warmImage(ALICE_SRC, ALICE_SIZES);
 }
 
+/** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
+export function preloadRouletteScene() {
+  if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
+    warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
+  } else {
+    warmImage(ROOM_SRC, ROOM_SIZES);
+  }
+  warmImage(ROULETTE_WHEEL_SRC, CHEST_SIZES);
+  warmImage(ROULETTE_POINTER_SRC, "60px");
+  warmImage(ALICE_SRC, ALICE_SIZES);
+}
+
 /** 宝箱を開けたあとの場面の絵（開いた宝箱・クーポン・値札・数字・特典）を、宝箱を見ている間に読み込んでおく。 */
 function preloadTreasureOffer(offer: TreasureOffer) {
   warmImage(CHEST_OPEN_SRC, CHEST_SIZES, "high");

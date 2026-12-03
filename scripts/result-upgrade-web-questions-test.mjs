@@ -39,10 +39,16 @@ assert.equal(
 assert.equal(reaction.WEB_RESULT_UPGRADE_AFTER_GIFT_MESSAGE_V2, 'このクーポンを使うと、¥899で作れるよ！');
 
 // クーポンの演出は抽選・期限に見せない（全員同額のため）。
+// 2026-12-03 の本人の判断で特典ルーレットにしたが、完全版を購入した人は全員が大当たりに止まり、
+// そのことを盤の下の注釈で回す前から明示する。「当選」「抽選」や期限・残りの表現は引き続き使わない。
 const gift = readFileSync('src/components/result-upgrade/ResultUpgradeTreasure.tsx', 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/^\s*\/\/.*$/gm, '');
-assert.doesNotMatch(gift, /当たり|当選|抽選|ルーレット|残り|期限|今だけ/, 'クーポン演出に抽選・期限の表現を入れない');
+assert.doesNotMatch(gift, /当選|抽選|残り|期限|今だけ/, 'クーポン演出に抽選・期限の表現を入れない');
+const giftChat = readFileSync('src/components/result-upgrade/ResultUpgradeChat.tsx', 'utf8');
+assert.match(giftChat, /rouletteLandOn: 0,/, '特典ルーレットは全員を大当たりの区画に止める');
+assert.match(giftChat, /※完全版を購入した方は、<strong>全員が大当たり/, '特典ルーレットは全員が大当たりだと注釈で明示する');
+assert.match(gift, /\{roulette && rouletteNote && \(phase === "intro" \|\| phase === "idle" \|\| phase === "charging" \|\| phase === "open"\)/, '注釈は回す前から当たりを見せるまで出す');
 
 const five = ['a', 'b', 'c', 'd', 'e'];
 const seven = [...five, 'f', 'g'];
