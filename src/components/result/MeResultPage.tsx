@@ -128,6 +128,7 @@ import { MeStickyHeader } from "@/components/result/MeStickyHeader";
 import { ResultUpgradeGenerationWatcher } from "@/components/result-upgrade/ResultUpgradeGenerationWatcher";
 import { ResultUpgradeLineCta } from "@/components/result-upgrade/ResultUpgradeLineCta";
 import { ResultUpgradeChatLauncher } from "@/components/result-upgrade/ResultUpgradeChatLauncher";
+import { resultUpgradeRevealArm } from "@/lib/result-upgrade-reveal-test";
 import { ShareModalOpenButton } from "@/components/result/ShareModalOpenButton";
 import { ShareDiagnosisLink } from "@/components/share/ShareDiagnosisLink";
 import type {
@@ -302,6 +303,12 @@ async function MeResultPageContent({
     process.env.NODE_ENV === "development" &&
     previewType !== null &&
     sp.previewUpgrade === "1";
+  // 7問を答え終えたあとの見せ方: 宝箱と特典ルーレットの半々 (lib/result-upgrade-reveal-test.ts、2026-12-03〜)。
+  // ローカル専用: ?upsellReveal=roulette / ?upsellReveal=treasure で群を決めて見られる (本番では無視する)。
+  const devUpsellReveal =
+    process.env.NODE_ENV === "development" && (sp.upsellReveal === "roulette" || sp.upsellReveal === "treasure")
+      ? sp.upsellReveal
+      : undefined;
   // 公開タイプ別LP (/preview/[typeId]) 判定。ロック状態のモック描画だが、課金カードには
   // ダミーの owner_token="preview" を渡さない。未診断の訪問者は購入CTAから診断へ送り、
   // 実在ユーザーだけをCheckoutへ進める。シェアはモックの invite_code を使わず、
@@ -354,6 +361,7 @@ async function MeResultPageContent({
   if (!user) {
     notFound();
   }
+  const upsellRevealStyle = devUpsellReveal ?? resultUpgradeRevealArm(user.id as string);
   const currentSession = previewType ? null : await getSession();
   const ownsResultSession = currentSession?.id === user.id;
   if (!previewType && isUndiagnosedPlaceholderUser(user)) {
@@ -812,6 +820,7 @@ async function MeResultPageContent({
               premiumPaid={premiumBundlePaid}
               preview={Boolean(previewType)}
               placement="me_section"
+              revealStyle={upsellRevealStyle}
               className={`inline-flex min-w-[260px] items-center justify-center gap-3 rounded-full px-9 py-4 text-[16px] font-bold text-white transition-all hover:-translate-y-0.5 md:min-w-[320px] md:text-[18px] ${"bg-[#9A6A24] shadow-[0_7px_18px_rgba(154,106,36,0.28)] hover:bg-[#80571E] hover:shadow-[0_10px_22px_rgba(154,106,36,0.32)]"}`}
             >
               {resultUpgradeCtaLabel}
@@ -1305,6 +1314,7 @@ async function MeResultPageContent({
             premiumPaid={premiumBundlePaid}
             preview={Boolean(previewType)}
             placement="me_header"
+              revealStyle={upsellRevealStyle}
             className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-center text-[12px] font-bold leading-[1.2] text-white transition-transform hover:translate-y-0.5 active:scale-[0.99] sm:min-h-11 sm:px-5 sm:text-[13px]"
             style={resultActionButtonStyle}
           >

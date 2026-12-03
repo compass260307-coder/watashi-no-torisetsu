@@ -3,12 +3,15 @@ import {
   ResultUpgradeChatLauncher,
   type ResultUpgradeEntryPlacement,
 } from "@/components/result-upgrade/ResultUpgradeChatLauncher";
+import type { ResultUpgradeRevealStyle } from "@/components/result-upgrade/ResultUpgradeChat";
 
 export type UnmeiUpgradeOffer = {
   ownerToken: string;
   preview?: boolean;
   existingAnswers?: string[];
   initialState?: string | null;
+  /** 7問のあとの見せ方（宝箱と特典ルーレットの出し分けの群。lib/result-upgrade-reveal-test.ts）。 */
+  revealStyle?: ResultUpgradeRevealStyle;
 };
 
 const COPY = {
@@ -56,7 +59,7 @@ export default function UnmeiUpgradeInvite({
           <h2 className="text-[22px] font-bold leading-relaxed">{offer ? <>{copy.offerTitle[0]}<br />{copy.offerTitle[1]}</> : <>{copy.closingTitle[0]}<br />{copy.closingTitle[1]}</>}</h2>
           {offer && <>
             <p className="mb-6 mt-4 text-sm leading-7 text-[#E1E5E3]">{copy.body}</p>
-            <ResultUpgradeChatLauncher locale={locale} ownerToken={offer.ownerToken} premiumPaid={false} preview={offer.preview} existingAnswers={offer.existingAnswers} initialState={offer.initialState} placement={placement} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#F1D18B] px-7 py-3 text-sm font-bold text-[#4C351D] shadow-[0_4px_0_#98703A] transition hover:bg-[#FFE3A6] active:translate-y-0.5">{copy.cta} <span aria-hidden="true">→</span></ResultUpgradeChatLauncher>
+            <ResultUpgradeChatLauncher locale={locale} ownerToken={offer.ownerToken} premiumPaid={false} preview={offer.preview} existingAnswers={offer.existingAnswers} initialState={offer.initialState} placement={placement} revealStyle={offer.revealStyle} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#F1D18B] px-7 py-3 text-sm font-bold text-[#4C351D] shadow-[0_4px_0_#98703A] transition hover:bg-[#FFE3A6] active:translate-y-0.5">{copy.cta} <span aria-hidden="true">→</span></ResultUpgradeChatLauncher>
           </>}
         </div>
       </div>

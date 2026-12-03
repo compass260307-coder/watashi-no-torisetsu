@@ -20,6 +20,14 @@ const CARD_EXPAND_MS = 520;
 // 「課金の話か」と受け取られるため、ためを長くとる（2026-11-27 本人指摘）。
 const CARD_OPEN_MS = 2100;
 const CLOSE_MS = 320;
+// ルーレット (reveal="roulette"): タップしてから止まるまで。最後はゆっくり止まり、止まってから少し間をおいて「大当たり！」を出す。
+const SPIN_MS = 5200;
+const SPIN_TURNS = 7;
+const SPIN_SETTLE_MS = 450;
+export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
+export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
+// 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
+export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
 // 値下げ演出の時刻（受け取るを押してからのミリ秒）。
 const STICKER_AT = 520;
 const STRIKE_AT = 820;
@@ -156,6 +164,14 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、次の${count}つの特典が手に入ります。`,
   benefits: BENEFITS,
 };
+
+/** 特典ルーレット (reveal="roulette") で、完全版を購入した人に見せるとき。クーポン券は宝箱と同じ。 */
+export const RESULT_UPGRADE_ROULETTE_OFFER: TreasureOffer = {
+  ...RESULT_UPGRADE_TREASURE_OFFER,
+  dialogLabel: "完全版購入者さまへの特典ルーレット",
+  lead: ["完全版を買ってくれた", "あなたへの特典ルーレット"],
+};
+
 // 絵ごとの sizes（ブラウザが取りにいく絵の幅を決める）。先読みと表示で同じ絵を取るよう、ここの値を両方で使う。
 // 舞台は画面の高さに合わせて決まる（幅は高さの約56%）ので、舞台の中の絵は vh で指定する。
 // 画素が3倍の画面（最近のスマホ）では、表示の2倍ぶんの幅の絵を取る。フェルトの絵は細部が柔らかく、
@@ -213,6 +229,18 @@ export function preloadTreasureScene() {
     warmImage(ROOM_SRC, ROOM_SIZES);
   }
   warmImage(CHEST_CLOSED_SRC, CHEST_SIZES);
+  warmImage(ALICE_SRC, ALICE_SIZES);
+}
+
+/** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
+export function preloadRouletteScene() {
+  if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
+    warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
+  } else {
+    warmImage(ROOM_SRC, ROOM_SIZES);
+  }
+  warmImage(ROULETTE_WHEEL_SRC, CHEST_SIZES);
+  warmImage(ROULETTE_POINTER_SRC, "60px");
   warmImage(ALICE_SRC, ALICE_SIZES);
 }
 
@@ -292,7 +320,7 @@ type Props = {
    * "opening": ページに置いた宝箱を押して開いたとき。閉じた宝箱で待たず、震えて開くところから始める。
    */
   startAt?: "chest" | "opening" | "offer";
-  /** 宝箱を開ける前に閉じるボタンの文言。 */
+  /** 宝箱を開ける（ルーレットを回す）前に閉じるボタンの文言。未指定は「あとで開ける」（ルーレットは「あとで回す」）。 */
   dismissLabel?: string;
   /** 値札と特典を見せたとき（課金カードの表示計測用）。 */
   onOfferShown?: () => void;
@@ -305,6 +333,14 @@ type Props = {
   trustNote?: string;
   /** 購入ボタンのすぐ下の行。未指定は「買い切り・30日間の返金保証つき」。 */
   guaranteeNote?: string;
+  /**
+   * クーポンを渡す見せ方。"chest" (既定) は宝箱を開ける。"roulette" は同じ場面で特典ルーレットを回し、
+   * rouletteLandOn の区画 (ROULETTE_SEGMENTS の番号) に止める。止まったあとは宝箱と同じ流れ (クーポン → 値札 → 特典)。
+   */
+  reveal?: "chest" | "roulette";
+  rouletteLandOn?: number;
+  /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
+  rouletteNote?: ReactNode;
 };
 
 /**
@@ -322,12 +358,19 @@ export function ResultUpgradeTreasure({
   onDismiss,
   offer = RESULT_UPGRADE_TREASURE_OFFER,
   startAt = "chest",
-  dismissLabel = "あとで開ける",
+  dismissLabel,
   onOfferShown,
   backLabel,
   trustNote,
   guaranteeNote = "買い切り・30日間の返金保証つき",
+  reveal = "chest",
+  rouletteLandOn = 0,
+  rouletteNote,
 }: Props) {
+  const roulette = reveal === "roulette";
+  const [spinAngle, setSpinAngle] = useState(0);
+  const wheelRef = useRef<HTMLDivElement>(null);
+  const pointerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion] = useState(prefersReducedMotion);
   const [phase, setPhase] = useState<Phase>(
     startAt === "offer" ? "offer"
@@ -455,6 +498,50 @@ export function ResultUpgradeTreasure({
     preloadTreasureOffer(offer);
   }, [offer]);
 
+  // ルーレットが回っている間、盤の今の角度を毎フレーム読み、区画の境目 (45度ごと) を越えるたびに針を弾く。
+  // 盤の減速に合わせて、カチカチの間隔も自然に開いていく。
+  useEffect(() => {
+    if (!roulette || phase !== "charging" || reducedMotion) return;
+    const wheel = wheelRef.current;
+    const pointer = pointerRef.current;
+    if (!wheel || !pointer) return;
+    let frame = 0;
+    let last = 0;
+    let turns = 0;
+    let previousRaw = 0;
+    let lastBoundary = 0;
+    const tick = () => {
+      const matrix = getComputedStyle(wheel).transform;
+      if (matrix && matrix !== "none") {
+        const values = matrix.slice(matrix.indexOf("(") + 1, -1).split(",").map(Number);
+        let raw = (Math.atan2(values[1], values[0]) * 180) / Math.PI;
+        if (raw < 0) raw += 360;
+        if (raw + 180 < previousRaw) turns += 1;
+        previousRaw = raw;
+        // 区画の境目は 22.5度 + 45度ごと。
+        const boundary = Math.floor((turns * 360 + raw + 22.5) / 45);
+        if (boundary !== lastBoundary) {
+          lastBoundary = boundary;
+          const now = performance.now();
+          if (now - last > 40) {
+            last = now;
+            pointer.animate(
+              [
+                { transform: "translateX(-50%) rotate(0deg)" },
+                { transform: "translateX(-50%) rotate(-22deg)", offset: 0.35 },
+                { transform: "translateX(-50%) rotate(0deg)" },
+              ],
+              { duration: 160, easing: "ease-out" },
+            );
+          }
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [roulette, phase, reducedMotion]);
+
   function later(callback: () => void, ms: number) {
     timers.current.push(window.setTimeout(callback, ms));
   }
@@ -534,6 +621,22 @@ export function ResultUpgradeTreasure({
     if (phase !== "idle" && phase !== "intro") return;
     onChestOpened?.();
     try { navigator.vibrate?.(18); } catch { /* optional */ }
+    if (roulette) {
+      // 止める区画が真上の針の下に来る角度。区画の真ん中から少しだけずらして、毎回同じ止まり方にしない。
+      const jitter = (Math.random() - 0.5) * 18;
+      const target = 360 * (reducedMotion ? 1 : SPIN_TURNS) - rouletteLandOn * 45 + jitter;
+      setSpinAngle(target);
+      if (reducedMotion) {
+        setPhase("open");
+        return;
+      }
+      setPhase("charging");
+      later(() => {
+        setPhase("open");
+        try { navigator.vibrate?.([30, 50, 30, 50, 60]); } catch { /* optional */ }
+      }, SPIN_MS + SPIN_SETTLE_MS);
+      return;
+    }
     if (reducedMotion) {
       setPhase("open");
       return;
@@ -627,7 +730,7 @@ export function ResultUpgradeTreasure({
         )
       ) : !opened && (
         <button type="button" className={styles.close} onClick={() => onDismissRef.current()}>
-          {dismissLabel}
+          {dismissLabel ?? (roulette ? "あとで回す" : "あとで開ける")}
         </button>
       )}
       <div className={styles.sceneBlur} aria-hidden="true">
@@ -654,51 +757,83 @@ export function ResultUpgradeTreasure({
         </>
       )}
       <div className={`${styles.heading} ${opened ? styles.headingOut : ""}`}>
-        <p className={styles.title}>PRESENT</p>
+        <p className={styles.title}>{roulette ? "SPECIAL ROULETTE" : "PRESENT"}</p>
         <p className={styles.lead}>
           {offer.lead[0]}<br />{offer.lead[1]}
         </p>
       </div>
 
-      <div className={`${styles.stage} ${offerPhase && !spilling ? (spillStyle ? styles.chestGone : styles.chestDim) : ""}`}>
+      <div className={`${styles.stage} ${roulette ? styles.stageWheel : ""} ${roulette && (opened || pricing) ? styles.stageWheelDone : ""} ${offerPhase && !spilling ? (spillStyle ? styles.chestGone : styles.chestDim) : ""}`}>
         <div className={`${styles.glow} ${opened ? styles.glowOn : ""}`} aria-hidden="true" />
-        <button
-          type="button"
-          className={styles.chestButton}
-          onClick={openChest}
-          disabled={phase !== "idle" && phase !== "intro"}
-          aria-label="宝箱を開ける"
-        >
-          <div className={`${styles.chest} ${chestMotion}`}>
-            <div className={`${styles.beam} ${opened ? styles.beamOn : ""}`} aria-hidden="true" />
-            <Image
-              src={CHEST_CLOSED_SRC}
-              alt=""
-              fill
-              priority
-              sizes={CHEST_SIZES}
-              className={`${styles.chestImage} ${opened ? styles.hidden : ""}`}
-            />
-            <Image
-              src={CHEST_OPEN_SRC}
-              alt=""
-              fill
-              priority
-              sizes={CHEST_SIZES}
-              className={`${styles.chestImage} ${opened ? "" : styles.hidden}`}
-            />
-            <div
-              className={`${styles.seam} ${phase === "charging" ? (startAt === "opening" ? styles.seamChargingLong : styles.seamCharging) : opened ? styles.seamHidden : ""}`}
-              aria-hidden="true"
-            />
-          </div>
-        </button>
+        {roulette ? (
+          <button
+            type="button"
+            className={`${styles.chestButton} ${styles.wheelButton}`}
+            onClick={openChest}
+            disabled={phase !== "idle" && phase !== "intro"}
+            aria-label="ルーレットを回す"
+          >
+            <div className={`${styles.wheelFrame} ${phase === "intro" ? styles.dropIn : phase === "idle" ? styles.wheelIdle : opened ? styles.wheelFrameWon : ""}`}>
+              <div
+                ref={wheelRef}
+                className={styles.wheel}
+                style={{
+                  transform: `rotate(${spinAngle}deg)`,
+                  transitionDuration: phase === "charging" ? `${SPIN_MS}ms` : "0ms",
+                }}
+              >
+                <Image src={ROULETTE_WHEEL_SRC} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
+                {/* 当たった区画を照らす光。盤と一緒に回るので、止まる角度を少しずらしても区画にぴったり重なる。 */}
+                <div
+                  className={`${styles.wheelWinRing} ${opened ? styles.wheelWinRingOn : ""}`}
+                  style={{ transform: `rotate(${rouletteLandOn * 45}deg)` }}
+                  aria-hidden="true"
+                />
+              </div>
+              <div ref={pointerRef} className={`${styles.wheelPointer} ${opened ? styles.wheelPointerWon : ""}`} aria-hidden="true">
+                <Image src={ROULETTE_POINTER_SRC} alt="" fill priority sizes="60px" className={styles.chestImage} />
+              </div>
+            </div>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.chestButton}
+            onClick={openChest}
+            disabled={phase !== "idle" && phase !== "intro"}
+            aria-label="宝箱を開ける"
+          >
+            <div className={`${styles.chest} ${chestMotion}`}>
+              <div className={`${styles.beam} ${opened ? styles.beamOn : ""}`} aria-hidden="true" />
+              <Image
+                src={CHEST_CLOSED_SRC}
+                alt=""
+                fill
+                priority
+                sizes={CHEST_SIZES}
+                className={`${styles.chestImage} ${opened ? styles.hidden : ""}`}
+              />
+              <Image
+                src={CHEST_OPEN_SRC}
+                alt=""
+                fill
+                priority
+                sizes={CHEST_SIZES}
+                className={`${styles.chestImage} ${opened ? "" : styles.hidden}`}
+              />
+              <div
+                className={`${styles.seam} ${phase === "charging" ? (startAt === "opening" ? styles.seamChargingLong : styles.seamCharging) : opened ? styles.seamHidden : ""}`}
+                aria-hidden="true"
+              />
+            </div>
+          </button>
+        )}
       </div>
       <div key={landed ? "alice-landed" : "alice"} className={`${styles.alice} ${startAt === "opening" && !opened ? styles.alicePresent : ""} ${opened ? styles.aliceHop : ""} ${spillStyle && offerPhase && !spilling ? styles.aliceAway : ""}`} aria-hidden="true">
         <Image src={ALICE_SRC} alt="" fill priority sizes={ALICE_SIZES} />
       </div>
       {phase === "open" && (
-        <div className={styles.couponRise}>
+        <div className={`${styles.couponRise} ${roulette ? styles.couponRiseLate : ""}`}>
           <div className={reducedMotion ? "" : styles.couponFloat}>
             <CouponTicket couponJpy={couponJpy} variant="reveal" src={offer.couponSrc} label={offer.couponLabel(couponJpy)} />
           </div>
@@ -832,10 +967,17 @@ export function ResultUpgradeTreasure({
       {phase === "open" ? (
         <>
           <div className={styles.revealTop} role="status" aria-live="polite">
-            <p className={styles.revealHeadline}>クーポンをゲット！</p>
+            {roulette ? (
+              <p className={`${styles.revealHeadline} ${styles.revealHeadlineJackpot}`}>
+                大当たり！
+                <span className={styles.revealHeadlineSub}>¥{couponJpy.toLocaleString("ja-JP")} OFF クーポン</span>
+              </p>
+            ) : (
+              <p className={styles.revealHeadline}>クーポンをゲット！</p>
+            )}
           </div>
           {!autoReceive && (
-            <div className={styles.revealBottom}>
+            <div className={`${styles.revealBottom} ${roulette && rouletteNote ? styles.aboveRouletteNote : ""}`}>
               <button ref={receiveRef} type="button" className={styles.receive} onClick={receive}>
                 受け取る
               </button>
@@ -905,9 +1047,12 @@ export function ResultUpgradeTreasure({
           </div>
         </>
       ) : startAt === "opening" ? null : (
-        <p className={styles.hint} aria-hidden="true">
-          宝箱をタップして開けてね
+        <p className={`${styles.hint} ${roulette && rouletteNote ? styles.aboveRouletteNote : ""}`} aria-hidden="true">
+          {roulette ? (phase === "charging" ? "回っています..." : "ルーレットをタップして回してね") : "宝箱をタップして開けてね"}
         </p>
+      )}
+      {roulette && rouletteNote && (phase === "intro" || phase === "idle" || phase === "charging" || phase === "open") && (
+        <p className={styles.rouletteNote}>{rouletteNote}</p>
       )}
       </div>
     </div>,

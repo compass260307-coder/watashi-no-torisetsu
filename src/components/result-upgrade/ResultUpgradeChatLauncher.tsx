@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { trackViaApi } from "@/lib/track";
+import type { ResultUpgradeRevealStyle } from "./ResultUpgradeChat";
 
 // 結果アップグレードの入口の置き場所 (押した回数を入口ごとに数えるため、2026-12-03)。
 export type ResultUpgradeEntryPlacement = "me_header" | "me_section" | "unmei" | "tarot";
@@ -46,6 +47,8 @@ type ResultUpgradeChatLauncherProps = {
   style?: CSSProperties;
   // 入口の置き場所。渡したときだけ、押した回数を result_upgrade_entry_clicked で記録する。
   placement?: ResultUpgradeEntryPlacement;
+  // 7問を答え終えたあとの見せ方 (既定は本番の宝箱)。
+  revealStyle?: ResultUpgradeRevealStyle;
   children: ReactNode;
 };
 
@@ -59,6 +62,7 @@ export function ResultUpgradeChatLauncher({
   className,
   style,
   placement,
+  revealStyle,
   children,
 }: ResultUpgradeChatLauncherProps) {
   const copy = RESULT_UPGRADE_COPY[locale];
@@ -170,6 +174,7 @@ export function ResultUpgradeChatLauncher({
                   initialState={initialState}
                   premiumPaid={premiumPaid}
                   preview={preview}
+                  revealStyle={revealStyle}
                   modal
                 />
               </div>

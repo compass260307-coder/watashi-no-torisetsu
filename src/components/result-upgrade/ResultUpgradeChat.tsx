@@ -26,8 +26,23 @@ import {
 import { RESULT_UPGRADE_COPY, type ResultUpgradeLocale } from "@/i18n/result-upgrade";
 import { RESULT_UPGRADE_SESSION_COPY } from "@/i18n/result-upgrade-session";
 import { ResultUpgradeSessionCheck } from "./ResultUpgradeSessionCheck";
-import { CouponTicket, ResultUpgradeOfferCard, ResultUpgradeTreasure } from "./ResultUpgradeTreasure";
+import {
+  CouponTicket,
+  preloadRouletteScene,
+  RESULT_UPGRADE_ROULETTE_OFFER,
+  ResultUpgradeOfferCard,
+  ResultUpgradeTreasure,
+} from "./ResultUpgradeTreasure";
 import { clearResultUpgradeDraft, loadResultUpgradeDraft, saveResultUpgradeDraft } from "@/lib/result-upgrade-draft";
+
+/**
+ * 7問を答え終えたあと、クーポンを渡す見せ方 (日本語Web)。
+ * - treasure: 全画面の宝箱を開けてクーポンを受け取る (既定)。
+ * - roulette: 宝箱と同じ全画面の場面で「特典ルーレット」を回し、大当たり (¥499 OFF) に止まる。完全版を購入した人は
+ *   全員が大当たりなので、盤の下に注釈で書き、運よく当たったように見せない (2026-12-03、ローカルで試作)。
+ *   当たったあとの値札と特典は宝箱と同じ。2026-12-03〜 本番は宝箱と半々の出し分け (lib/result-upgrade-reveal-test.ts)。
+ */
+export type ResultUpgradeRevealStyle = "treasure" | "roulette";
 
 type Props = {
   locale?: ResultUpgradeLocale;
@@ -38,6 +53,7 @@ type Props = {
   preview?: boolean;
   modal?: boolean;
   salesChannel?: "web" | "line";
+  revealStyle?: ResultUpgradeRevealStyle;
 };
 
 type Screen = "questions" | "saving" | "purchase" | "generating" | "failed" | "blocked";
@@ -97,6 +113,7 @@ export function ResultUpgradeChat({
   preview = false,
   modal = false,
   salesChannel = "web",
+  revealStyle = "treasure",
 }: Props) {
   const lineFlow = locale === "ja" && salesChannel === "line";
   const maxAnswerLength = lineFlow ? LINE_RESULT_UPGRADE_ANSWER_MAX_LENGTH : 500;
@@ -216,6 +233,11 @@ export function ResultUpgradeChat({
   }, [sessionVerified]);
 
   // 7問を答え終えて購入画面に来たら、宝箱の演出を一度だけ自動で開く。閉じたあとはチャットから開ける。
+  const rouletteReveal = revealStyle === "roulette" && webV2;
+  // 7問の答えを準備している間に、ルーレットの最初の場面の絵を読み込んでおく（開いたときに盤が遅れて出ないように）。
+  useEffect(() => {
+    if (rouletteReveal && (screen === "saving" || screen === "purchase")) preloadRouletteScene();
+  }, [rouletteReveal, screen]);
   const awaitingTreasure = screen === "purchase" && webV2 && !giftOpened;
   useEffect(() => {
     if (!awaitingTreasure) return;
@@ -477,7 +499,12 @@ export function ResultUpgradeChat({
     if (giftOpened) {
       card("coupon", <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />);
     } else if (!treasureDismissed) {
-      alice("gift-loading", WEB_RESULT_UPGRADE_GIFT_LOADING_MESSAGE_V2);
+      alice(
+        "gift-loading",
+        rouletteReveal
+          ? "完全版を購入してくれたあなたへ、特典ルーレットを準備しているよ..."
+          : WEB_RESULT_UPGRADE_GIFT_LOADING_MESSAGE_V2,
+      );
       card("gift-loading-card", <GiftLoadingCard />);
     } else {
       card("gift-reopen", (
@@ -487,7 +514,7 @@ export function ResultUpgradeChat({
           className="flex w-full items-center justify-center gap-2 rounded-[22px] border border-[#EFD79B] bg-[linear-gradient(180deg,#FFF8E4_0%,#FFFFFF_100%)] px-5 py-4 text-[15px] font-black text-[#7A4F0E] shadow-[0_8px_22px_rgba(154,106,36,0.14)] transition active:translate-y-0.5"
         >
           <span aria-hidden="true" className="text-[22px]">🎁</span>
-          プレゼントの宝箱を開ける
+          {rouletteReveal ? "特典ルーレットを回す" : "プレゼントの宝箱を開ける"}
         </button>
       ));
     }
@@ -841,6 +868,17 @@ export function ResultUpgradeChat({
           listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
           priceJpy={RESULT_UPGRADE_PRICE_JPY}
           purchaseCta={renderPurchaseButton()}
+          {...(rouletteReveal
+            ? {
+                reveal: "roulette" as const,
+                offer: RESULT_UPGRADE_ROULETTE_OFFER,
+                // 完全版を購入した人は全員、大当たり (盤の0番の区画) に止まる。抽選に見せないよう、盤の下に注釈で書く。
+                rouletteLandOn: 0,
+                rouletteNote: (
+                  <>※完全版を購入した方は、<strong>全員が大当たり（¥{LINE_RESULT_UPGRADE_COUPON_JPY.toLocaleString("ja-JP")} OFF）</strong>になります</>
+                ),
+              }
+            : {})}
           onCouponReceived={() => {
             setGiftOpened(true);
             if (!preview) saveGiftOpened(ownerToken);
