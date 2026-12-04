@@ -64,13 +64,22 @@ function saveCouponReceived() {
 // （2026-11-25。記号的な絵だと、何が手に入るのか想像しにくいため）。
 // 絵の中の文字（見出し・「相性 86%」・「理解度 89%」・チャットの文など）は見本で、その人自身の結果ではない。
 // 特典の中身を変えるときは、絵の中の文字も合わせて作り直す。
-export type FullAccessBenefitKey = "sections" | "book" | "chat" | "fortune" | "aisho" | "friends" | "rawAnswers" | "report";
+export type FullAccessBenefitKey = "sections" | "bigdata" | "book" | "chat" | "fortune" | "aisho" | "friends" | "rawAnswers" | "report";
 
 // 鍵つきの本文で読める量（先頭のカードの2行目）。
 const SECTIONS_VOLUME_BODY = "全9章・7,000字以上が、ぜんぶ読めます";
 
 // 押した入口の特典を先頭にし、残りはこの順に表示する（2026-12-04）。
+// 9つ目の「114万人の中のあなた」は目玉の特典として、どの入口から開いても2番目に出す（2026-12-04 本人の明示的な決定）。
 const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: FullAccessBenefitKey })[] = [
+  {
+    key: "bigdata",
+    short: "114万人の\n中のあなた",
+    title: "114万人の中のあなた",
+    body: "好相性の人は何人？ 友達の目にはどう映ってる？ 114万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します",
+    // 結果ページの章⑦（BigDataReport）の見本の絵。絵の中の数字（「上位3%」など）は見本で、その人自身の結果ではない。
+    image: "/result-upgrade/benefit-sample-bigdata-c.webp",
+  },
   {
     key: "friends",
     // 1人目の結果は無料なので、有料になる範囲を名前で示す（2026-12-01 本人の指定。それまでは「友達診断の結果」）。
@@ -186,7 +195,7 @@ export type FullAccessTreasureCopy = {
   trust?: boolean;
 };
 
-const BENEFIT_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"] as const;
+const BENEFIT_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨"] as const;
 
 /** 押した入口を先頭に移してから特典に番号を振る（2026-12-04）。 */
 function fullAccessBenefits(

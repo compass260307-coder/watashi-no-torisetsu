@@ -1,0 +1,291 @@
+import Image from "next/image";
+import type { ReactNode } from "react";
+import type { BigDataReportData } from "@/lib/bigdata-report";
+import { phraseWrapJa } from "@/lib/ja-phrase";
+
+const card = "rounded-2xl border border-[#2E2E5C]/10 p-4 shadow-[0_2px_10px_rgba(42,58,92,0.08)]";
+const whiteCard = `${card} bg-white`;
+const metric = "text-[36px] font-black leading-tight text-[#EC6F9B] md:text-[42px]";
+const caption = "text-[13px] leading-snug text-[#66657B]";
+const pink = "#EC6F9B";
+const lavender = "#BDB4EA";
+
+const ZWSP = "\u200B";
+
+/** 文節で折り返す。1文字だけの切れ端（「人」「な」など）は隣とつなげ、1文字だけが次の行に落ちないようにする。 */
+function wrapJa(text: string) {
+  const parts = phraseWrapJa(text, { clauseKeepMax: 6 }).split(ZWSP);
+  const merged: string[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    if (part.length <= 1 && i < parts.length - 1) {
+      parts[i + 1] = part + parts[i + 1];
+    } else if (part.length <= 1 && merged.length > 0) {
+      merged[merged.length - 1] += part;
+    } else {
+      merged.push(part);
+    }
+  }
+  return merged.join(ZWSP);
+}
+
+function Phrase({ children }: { children: string }) {
+  return <span className="phrase-jp">{wrapJa(children)}</span>;
+}
+
+function Body({ children }: { children: string }) {
+  return <p className="body-gothic text-[17px] leading-[1.4] text-[#1A1A1A]"><Phrase>{children}</Phrase></p>;
+}
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h4 className="mb-2.5 text-[18px] font-black text-[#2E2E5C] md:text-[20px]"><Phrase>{title}</Phrase></h4>
+      {children}
+    </section>
+  );
+}
+
+function DotGrid({ count, seed, label }: { count: number; seed: string; label: string }) {
+  // 内側の点だけを、タイプ名を種にして重複なく選ぶ（同じ結果なら毎回同じ並び）。
+  const interior = Array.from({ length: 38 * 23 }, (_, i) => (1 + Math.floor(i / 38)) * 40 + 1 + i % 38);
+  let state = [...seed].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
+  const highlighted = new Set<number>();
+  for (let i = 0; i < Math.min(count, interior.length); i++) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = i + Math.floor(state / 2 ** 32 * (interior.length - i));
+    [interior[i], interior[j]] = [interior[j], interior[i]];
+    highlighted.add(interior[i]);
+  }
+  return (
+    <svg viewBox="0 0 400 250" role="img" aria-label={label} className="my-3 block w-full">
+      {Array.from({ length: 1000 }, (_, i) => {
+        const active = highlighted.has(i);
+        return <circle key={i} cx={5 + (i % 40) * 10} cy={5 + Math.floor(i / 40) * 10}
+          r={active ? 4.4 : 3.1} fill={active ? pink : lavender} />;
+      })}
+    </svg>
+  );
+}
+
+type Bars = { share: number; isYou: boolean; inTop?: boolean }[];
+
+// 棒の幅だけを伸縮し、端の棒でも目印と文字をカードの内側に収める。
+function BarsChart({ bars, description, image }: { bars: Bars; description: string; image?: string }) {
+  const max = Math.max(...bars.map(({ share }) => share));
+  const index = bars.findIndex(({ isYou }) => isYou);
+  const x = `${(index + 0.5) / bars.length * 100}%`;
+  const height = (share: number) => Math.max(1, share / max * 72);
+  const markerBottom = height(bars[index].share) + 5;
+  const markerHalf = image ? 17 : 22;
+  return (
+    <div role="img" aria-label={description} className="relative mt-3" style={{ height: image ? 119 : 108 }}>
+      <svg aria-hidden="true" viewBox={`0 0 ${bars.length * 10} 72`} preserveAspectRatio="none"
+        className="absolute inset-x-0 bottom-0 h-[72px] w-full border-b border-[#2E2E5C]/15">
+        {bars.map(({ share, isYou, inTop }, i) => (
+          <rect key={i} x={i * 10 + 1} y={72 - height(share)} width={8} height={height(share)}
+            rx={1.3} fill={isYou ? pink : inTop ? "#8F84D6" : lavender} />
+        ))}
+      </svg>
+      <span className="absolute -translate-x-1/2" style={{
+        left: `clamp(${markerHalf}px, ${x}, calc(100% - ${markerHalf}px))`, bottom: markerBottom + 5,
+      }}>
+        {image ? (
+          <Image src={image} alt="" width={34} height={34}
+            className="size-[34px] rounded-full border border-[#EC6F9B] bg-[#FFF8EC] object-contain" />
+        ) : (
+          <span className="block whitespace-nowrap rounded-full bg-[#2E2E5C] px-1.5 py-0.5 text-[12px] font-bold leading-none text-white">あなた</span>
+        )}
+      </span>
+      <span aria-hidden="true" className="absolute -translate-x-1/2 border-x-[4px] border-t-[5px] border-x-transparent border-t-[#EC6F9B]"
+        style={{ left: x, bottom: markerBottom - 1 }} />
+    </div>
+  );
+}
+
+function PoleLabels({ left, right }: { left: string; right: string }) {
+  return (
+    <div className={`mt-1.5 grid grid-cols-2 gap-3 ${caption}`}>
+      <span><Phrase>{left}</Phrase></span>
+      <span className="text-right"><Phrase>{right}</Phrase></span>
+    </div>
+  );
+}
+
+function StrengthCard({ strength, rank }: { strength: BigDataReportData["strengths"][number]; rank: number }) {
+  return (
+    <div className={whiteCard}>
+      <div className="flex items-start gap-2">
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">{rank}</span>
+        <h5 className="text-[18px] font-black leading-snug"><Phrase>{strength.label}</Phrase></h5>
+      </div>
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+        <strong className={metric}>{strength.top}</strong>
+        {strength.oneIn && <span className={caption}>{strength.oneIn}</span>}
+      </div>
+      <BarsChart bars={strength.histogram} description={`${strength.label}の分布。あなたは${strength.top}`} />
+      <PoleLabels left={strength.leftLabel} right={strength.rightLabel} />
+      <div className="mt-4"><Body>{strength.body}</Body></div>
+      <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
+        <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{strength.scene}</Phrase></dd></div>
+      </dl>
+    </div>
+  );
+}
+
+export function BigDataReport({ report, chapterNumber = 9 }: { report: BigDataReportData; chapterNumber?: number }) {
+  const { typeName, individuality, rarity, cohort, love, friendView } = report;
+  return (
+    <section className="min-w-0 break-words text-[#2E2E5C]">
+      <div className="mb-4 flex items-center gap-3">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black">{chapterNumber}</span>
+        <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]"><Phrase>{`${report.populationLabel}の中のあなた`}</Phrase></h2>
+      </div>
+      <p className="text-sm text-[#2E2E5C]/70"><Phrase>{`ワタシのトリセツで診断した${report.populationLabel}のデータと、あなたの回答を比べました。`}</Phrase></p>
+      <p className={`mb-4 mt-1 ${caption}`}><Phrase>{report.basisNote}</Phrase></p>
+      <Image src="/result-upgrade/report-bigdata-scene.webp" alt="" width={1440} height={960}
+        sizes="(min-width: 768px) 760px, (min-width: 420px) 388px, calc(100vw - 32px)"
+        className="mx-auto mb-6 h-auto w-full max-w-[560px] md:max-w-[760px]" />
+
+      <div className="space-y-8">
+        <Block title="114万人の中で、いちばんめずらしいところ">
+          <div className={whiteCard}>
+            <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`『${report.hero.label}』として`}</Phrase></p>
+            <p className={metric}>{report.hero.top}</p>
+            <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
+            <p className={caption}><Phrase>{report.hero.caption}</Phrase></p>
+          </div>
+        </Block>
+
+        <Block title="あなたのめずらしい強み TOP3">
+          <div className="space-y-3">
+            {report.strengths.map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 1} />)}
+          </div>
+          <p className={`mt-2 ${caption}`}><Phrase>上位◯%は、その側に寄っている人の割合です。能力の優劣ではありません。</Phrase></p>
+        </Block>
+
+        {individuality && (
+          <Block title="あなたの個性の強さ">
+            <div className={whiteCard}>
+              <Body>{`10の項目それぞれで、あなたの答えが真ん中からどれだけ離れているかを、${report.populationLabel}と比べました。`}</Body>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
+                <span className="text-[22px] font-black leading-tight md:text-[26px]"><Phrase>{individuality.label}</Phrase></span>
+                {individuality.top && <strong className="text-[24px] font-black text-[#EC6F9B]">{individuality.top}</strong>}
+              </p>
+              <div className="mt-2"><Body>{individuality.body}</Body></div>
+            </div>
+          </Block>
+        )}
+
+        {love && (
+          <Block title="あなたと好相性の人は何人？">
+            <div className={whiteCard}>
+              <Body>{"ワタシのトリセツの相性診断で、あなたと相性がS\u2060・\u2060Aランクになる人は"}</Body>
+              <p className={`mt-2 ${metric}`}>{love.people}</p>
+              <p className={caption}>{love.ratio}</p>
+              <h5 className="mb-3 mt-5 border-t border-[#2E2E5C]/10 pt-4 font-black">出会いやすい好相性タイプ</h5>
+              <ul className="divide-y divide-[#2E2E5C]/10">
+                {love.partners.map((p) => (
+                  <li key={p.type} className="flex items-center gap-3 py-2">
+                    <Image src={p.image} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                    <div className="min-w-0 flex-1">
+                      <p className="whitespace-nowrap text-[15px] font-bold leading-tight">{p.name}</p>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="rounded-full bg-[#2E2E5C] px-2 py-0.5 text-[12px] font-bold text-white">相性{p.rank}</span>
+                        {p.type === report.type && <span className="text-[12px] font-bold text-[#9A6A24]">あなたと同じタイプ</span>}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-right text-[12px] leading-tight text-[#66657B]">診断した人の<br /><strong className="text-[15px] text-[#2E2E5C]">{p.sharePercent}</strong></p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Block>
+        )}
+
+        {friendView && (
+          <Block title="友達の目に映るあなた">
+            <div className={whiteCard}>
+              <Body>{`同じ${typeName}の人が、友達から受けた回答（${friendView.nLabel}）から`}</Body>
+              <p className="mt-3 text-[24px] font-black leading-tight text-[#EC6F9B] md:text-[30px]"><Phrase>{friendView.headline}</Phrase></p>
+              <div className="mt-2"><Body>{friendView.note}</Body></div>
+              <h5 className="mt-5 font-black">友達から見られやすいタイプ</h5>
+              <p className={caption}><Phrase>友達の回答で多かったタイプと、その割合</Phrase></p>
+              <ul className="divide-y divide-[#2E2E5C]/10">
+                {friendView.perceived.map((p) => (
+                  <li key={p.type} className="flex items-center gap-2 py-2">
+                    <Image src={p.image} width={40} height={40} alt="" className="shrink-0" />
+                    <div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="whitespace-nowrap text-[14px] font-bold">{p.name}</span>
+                      {p.isSame && <span className="rounded-full bg-[#FFF8EC] px-2 text-[12px] font-bold">あなたと同じ</span>}
+                    </div>
+                    <strong>{p.percent}</strong>
+                  </li>
+                ))}
+              </ul>
+              {friendView.gaps.length > 0 && <h5 className="mt-4 border-t border-[#2E2E5C]/10 pt-4 font-black">同じタイプによくある見られ方</h5>}
+              {friendView.gaps.length > 0 && <ul className="mt-2 space-y-2">
+                {friendView.gaps.map(({ facet, line }) => <li key={facet} className="flex gap-2"><span aria-hidden="true" className="text-[#E2A92B]">✦</span><Body>{line}</Body></li>)}
+              </ul>}
+            </div>
+          </Block>
+        )}
+
+        <Block title="32タイプの中のあなたのタイプ">
+          <div className={whiteCard}>
+            <p className="mb-1 flex flex-wrap items-baseline gap-x-2">
+              <strong className={metric}>{rarity.percent}</strong>
+              {rarity.oneIn && <span className="font-bold">{rarity.oneIn}</span>}
+            </p>
+            <Body>{`${typeName}は、${rarity.rank}です。`}</Body>
+            <BarsChart bars={rarity.chart} image={report.typeImage} description={`${typeName}は${rarity.percent}。${rarity.rank}`} />
+            <PoleLabels left="多い" right="めずらしい" />
+            <p className={`mt-2 ${caption}`}><Phrase>32タイプが同じ人数なら、1タイプは約3.1%です。</Phrase></p>
+          </div>
+        </Block>
+
+        <Block title="10の項目で見るあなた">
+          <div className={whiteCard}>
+            <ul className="divide-y divide-[#2E2E5C]/10">
+              {report.map.map(({ highLabel, lowLabel, position, text }) => (
+                <li key={highLabel} className="py-3 first:pt-0 last:pb-0">
+                  <PoleLabels left={lowLabel} right={highLabel} />
+                  <div className="relative my-2.5 h-1.5 rounded-full bg-[#BDB4EA]/50">
+                    <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#EC6F9B]"
+                      style={{ left: `clamp(6px, ${position * 100}%, calc(100% - 6px))` }} />
+                  </div>
+                  <p className="text-center text-[14px] font-bold"><Phrase>{text}</Phrase></p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Block>
+
+        {cohort && (
+          <Block title={cohort.title}>
+            <div className={whiteCard}>
+              <Body>{`${cohort.title.replace(/の中で$/, "")}（${cohort.nLabel}）と比べると`}</Body>
+              <ul className="mt-3 divide-y divide-[#2E2E5C]/10 border-y border-[#2E2E5C]/10">
+                {cohort.strengths.map(({ facet, label, top }) => (
+                  <li key={facet} className="flex items-baseline justify-between gap-2 py-2.5 font-bold">
+                    <Phrase>{label}</Phrase><strong className="shrink-0 text-[#EC6F9B]">{top}</strong>
+                  </li>
+                ))}
+              </ul>
+              {cohort.typeShare && <div className="mt-3"><Body>{`${cohort.title.replace(/の中で$/, "")}の中でも、${typeName}は${cohort.typeShare.percent}${cohort.typeShare.oneIn ? `（${cohort.typeShare.oneIn}）` : ""}です。`}</Body></div>}
+            </div>
+          </Block>
+        )}
+
+        <Block title="ここまでのポイント">
+          <ul className={`${card} space-y-2.5 bg-[#FFF8EC] font-bold`}>
+            {report.summary.map((line) => (
+              <li key={line} className="flex gap-2"><span aria-hidden="true" className="text-[#E2A92B]">✓</span><Phrase>{line}</Phrase></li>
+            ))}
+          </ul>
+        </Block>
+      </div>
+      <p className={`body-gothic mt-4 ${caption}`}><Phrase>{report.sampleNote}</Phrase></p>
+    </section>
+  );
+}

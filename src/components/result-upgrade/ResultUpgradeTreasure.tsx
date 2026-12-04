@@ -1253,6 +1253,16 @@ const SHELF_FROM = [
   { fx: "-160%", fy: "6vh", fr: "18deg" },
 ] as const;
 
+// 完全版の特典が9つのとき（2026-12-04〜）: 先頭の横長1枚の下に4枚ずつ2段並ぶので、段ごとに4か所から飛ばす。
+const SHELF_FROM_NINE = [
+  SHELF_FROM[0],
+  { fx: "160%", fy: "20vh", fr: "-22deg" },
+  { fx: "52%", fy: "20vh", fr: "-12deg" },
+  { fx: "-52%", fy: "20vh", fr: "12deg" },
+  { fx: "-160%", fy: "20vh", fr: "22deg" },
+  ...SHELF_FROM.slice(4),
+] as const;
+
 // 金の値段のまわりでまたたく星の位置（値段の見出しの枠に対する割合）と大きさ・ずらす時間。
 const PRICE_TWINKLES = [
   { "--x": "8%", "--y": "34%", "--size": "13px", "--delay": "0s" },
@@ -1293,7 +1303,8 @@ const BenefitShelf = memo(function BenefitShelf({
     <div className={`${styles.shelf} ${hidden ? styles.shelfAway : ""} ${preload ? styles.shelfPreload : ""} ${ambient ? styles.shelfAmbient : ""}`} aria-hidden={hidden || preload ? true : undefined}>
       <div className={styles.shelfGrid}>
         {benefits.map((benefit, i) => {
-          const from = SHELF_FROM[i % SHELF_FROM.length];
+          const origins = benefits.length === 9 ? SHELF_FROM_NINE : SHELF_FROM;
+          const from = origins[i % origins.length];
           const shown = i < revealed;
           return (
             <button

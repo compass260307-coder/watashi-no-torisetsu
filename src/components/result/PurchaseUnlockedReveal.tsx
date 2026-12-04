@@ -24,15 +24,17 @@ const ALICE_SRC = "/result-upgrade/alice-cheer.webp";
 // 絵は購入前の宝箱とそろえる（2026-12-04）。
 // x, y は宝箱の真ん中からの位置 (宝箱の幅を1とする。上がマイナス)。下から順に並べる。
 // order は飛び出す順番 (真ん中から外へ)。
+// 9つ（2026-12-04〜）は3つずつ3段。目玉の「114万人の中のあなた」は2番目に飛び出す。
 const BENEFITS: { src: string; x: number; y: number; order: number; tilt: number }[] = [
   { src: "/result-upgrade/benefit-sample-sections.webp", x: 0, y: -1.54, order: 0, tilt: 0 },
-  { src: "/result-upgrade/benefit-sample-book.webp", x: -0.35, y: -0.93, order: 1, tilt: -4 },
-  { src: "/result-upgrade/benefit-sample-chat.webp", x: 0.35, y: -0.93, order: 2, tilt: 4 },
-  { src: "/result-upgrade/benefit-sample-fortune.webp", x: -0.67, y: -1.52, order: 3, tilt: -5 },
-  { src: "/result-upgrade/benefit-sample-aisho.webp", x: 0.67, y: -1.52, order: 4, tilt: 5 },
-  { src: "/result-upgrade/benefit-sample-friends.webp", x: -0.67, y: -2.13, order: 5, tilt: -4 },
-  { src: "/result-upgrade/benefit-sample-report.webp", x: 0.67, y: -2.13, order: 6, tilt: 4 },
-  { src: "/result-upgrade/benefit-sample-raw-answers.webp", x: 0, y: -2.13, order: 7, tilt: 0 },
+  { src: "/result-upgrade/benefit-sample-bigdata-c.webp", x: 0, y: -0.93, order: 1, tilt: 0 },
+  { src: "/result-upgrade/benefit-sample-book.webp", x: -0.67, y: -0.93, order: 2, tilt: -4 },
+  { src: "/result-upgrade/benefit-sample-chat.webp", x: 0.67, y: -0.93, order: 3, tilt: 4 },
+  { src: "/result-upgrade/benefit-sample-fortune.webp", x: -0.67, y: -1.52, order: 4, tilt: -5 },
+  { src: "/result-upgrade/benefit-sample-aisho.webp", x: 0.67, y: -1.52, order: 5, tilt: 5 },
+  { src: "/result-upgrade/benefit-sample-friends.webp", x: -0.67, y: -2.13, order: 6, tilt: -4 },
+  { src: "/result-upgrade/benefit-sample-report.webp", x: 0.67, y: -2.13, order: 7, tilt: 4 },
+  { src: "/result-upgrade/benefit-sample-raw-answers.webp", x: 0, y: -2.13, order: 8, tilt: 0 },
 ];
 export const PURCHASE_REVEAL_IMAGES = [
   CHEST_CLOSED_SRC,

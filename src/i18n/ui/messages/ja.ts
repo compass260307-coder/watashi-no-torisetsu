@@ -50,8 +50,14 @@ const SELF_UNLOCKS: UnlockItem[] = [
     peek: PEEK_EBOOK,
   },
 ];
+// 9つ目の特典（2026-12-04 本人の明示的な決定）。結果ページの章⑦（BigDataReport）。
+const U_BIGDATA: UnlockItem = {
+  title: "114万人の中のあなた",
+  desc: "好相性の人は何人？ 友達の目にはどう映ってる？ 114万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します。",
+};
 const FULL_ACCESS_SELF_UNLOCKS: UnlockItem[] = [
   SELF_UNLOCKS[0],
+  U_BIGDATA,
   SELF_UNLOCKS[1],
   U_ALICE,
   U_ALICE_FORTUNE,
@@ -68,6 +74,7 @@ const FULL_ACCESS_TAKO_UNLOCKS: UnlockItem[] = [
   U_ALICE_FORTUNE,
   U_AISHO,
   SELF_UNLOCKS[0],
+  U_BIGDATA,
   SELF_UNLOCKS[1],
 ];
 const STUDENT_LITE_UNLOCKS: UnlockItem[] = [
@@ -96,6 +103,7 @@ const JA_LIGHT_ACCESS_ITEMS = [
 const JA_FULL_ACCESS_ITEMS = [
   ...JA_LIGHT_ACCESS_ITEMS,
   U_RAW_ANSWERS.title,
+  U_BIGDATA.title,
   JA_FORTUNE_ITEM,
   "占い師『Alice』とのチャット30回",
 ] as const;
