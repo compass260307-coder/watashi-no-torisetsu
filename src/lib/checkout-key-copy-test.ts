@@ -1,8 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { lockSectionName } from "./lock-section-names";
 
-// 鍵から来た人の決済画面（Stripe Checkout）の文言の出し分け（A/B。2026-12-02〜、本人の明示判断）。
+// 鍵から来た人の決済画面（Stripe Checkout）の文言の出し分け（A/B。2026-12-02〜12-04、本人の明示判断。終了・全員 key）。
 //
 // - plain（従来）: 商品名と支払いボタンの上の一言は、ふだんの日本語版完全版と同じ。
 // - key: 押した鍵の中身の名前（lib/lock-section-names.ts）を入れる。
@@ -17,6 +16,9 @@ import { lockSectionName } from "./lock-section-names";
 //   KEY_DISPLAY_VERSION にする。購入は purchase_completed と stripe_session_id で突き合わせる。
 //   判定は、対象の決済画面まで来た人の購入率（人単位）を群で比べる。
 // 止め方: 環境変数 CHECKOUT_KEY_COPY_TEST=off で全員 plain（記録も付けない）。
+// 終了（2026-12-04、本人の判断）: 決済画面まで来た人の購入率が key の群で高めだったので、対象の全員を key にする。
+//   出し分けをしていた間は sha256(`${VERSION}:${ユーザーID}`) の先頭バイトが奇数なら key、偶数なら plain だった。
+//   集計し直すときは、この式で群を再現し、終了の本番反映までに絞る。終了後の記録は全員 checkout_key_copy=key になる。
 export const CHECKOUT_KEY_COPY_TEST_VERSION = "ja_checkout_key_copy_v1_20261202";
 export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v3_20261204";
 
@@ -29,9 +31,11 @@ export type CheckoutKeyCopyAssignment = {
   metadata: Record<string, string>;
 };
 
-export function checkoutKeyCopyArm(userId: string): CheckoutKeyCopyArm {
-  const digest = createHash("sha256").update(`${CHECKOUT_KEY_COPY_TEST_VERSION}:${userId}`).digest();
-  return digest[0] % 2 === 1 ? "key" : "plain";
+export function checkoutKeyCopyArm(
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  userId: string,
+): CheckoutKeyCopyArm {
+  return "key";
 }
 
 export function keyCheckoutCopy(sectionName: string): { productName: string; submitMessage: string } {
