@@ -11,6 +11,8 @@ import {
   type OwnerReportData,
 } from "@/lib/owner-report-data";
 import { mockTakoData } from "@/lib/tako-mock";
+import { FriendRawAnswersEntry } from "./FriendRawAnswers";
+import { friendPreviewQuery, friendPreviewScale, friendPreviewType, readFriendAnswerPreviews } from "@/lib/friend-individual-result";
 import { buildDeepDive, estimateCompatFromGaps } from "@/lib/tako-deepdive";
 import { ResultHero } from "@/components/result/ResultHero";
 import { heroColorsForGroup } from "@/lib/hero-colors";
@@ -347,15 +349,9 @@ export async function TakoResultPage({
   const isKo = locale === "ko";
   const isId = locale === "id";
 
-  const rawPreview = typeof sp.previewType === "string" ? sp.previewType : "";
   const previewAllowed =
     process.env.NODE_ENV !== "production" || sp.fromPreview === "1";
-  const previewType: ThirtyTwoTypeId | null =
-    previewAllowed &&
-    /^[a-z-]+__[NR]$/.test(rawPreview) &&
-    sixteenTypes[baseIdOf(rawPreview as ThirtyTwoTypeId)]
-      ? (rawPreview as ThirtyTwoTypeId)
-      : null;
+  const previewType = friendPreviewType(sp);
 
   // ?previewLocked=1: 回答0人の空状態モック。dev / fromPreview=1 のみ。
   const previewLocked = previewAllowed && sp.previewLocked === "1";
@@ -565,6 +561,19 @@ export async function TakoResultPage({
   // なので先頭) のシートは未購入でも全セクション公開し、価値のデモにする。
   // 2人目以降のシートだけ完全版ゲート (シート別の sheetLocked をパネル内で使う)。
   const takoLocked = !takoUnlocked;
+  // 生の回答の入口は足しの部分なので、読み込みに失敗してもページ全体は止めない (入口を出さないだけ)。
+  const rawAnswerPreviews = locale === "ja" && !previewMode && data.friends.length > 0
+    ? await readFriendAnswerPreviews(
+        data.user.id,
+        takoLocked ? data.friends[0].perceptionId : undefined,
+      ).catch((error: unknown) => {
+        console.error("[tako] raw answer previews failed", {
+          message: error instanceof Error ? error.message : String(error),
+        });
+        return null;
+      })
+    : null;
+  const answersQuery = previewType ? friendPreviewQuery(sp) : "";
 
   // 日本語は、課金の入口を宝箱にする (2026-11-26)。上部バーは「特典を受け取る」になり、
   // 上部バー・鍵つきの友達タブ・ページ末尾のカードから宝箱が開く。ページ末尾のカードは価格を出さない。
@@ -707,11 +716,10 @@ export async function TakoResultPage({
           isId ? "Tingkatkan hasil" : isKo ? "결과 업그레이드" : takoTreasure ? "特典を受け取る" : "結果をアップグレード"
         }
         unlockCtaIcon={takoTreasure ? "gift" : "upgrade"}
-        // 未購入で回答が1人のとき (このボタンが出るのはこの状態だけ)、日本語は「2人目を招待」にして目立たせる。
+        // 未購入で回答が1人のとき (このボタンが出るのはこの状態だけ)、日本語は「招待する」(2026-12-04 本人の指定。友達に絞らない言葉。それまでは「2人目を招待」) にして目立たせる。
         invitePillLabel={
-          locale === "ja" && takoLocked && data.friends.length === 1 ? "2人目を招待" : undefined
+          locale === "ja" && takoLocked && data.friends.length === 1 ? "招待する" : undefined
         }
-        invitePillGift={takoGiftOnly}
         // 回答0人では固定バーを出さず、本文の招待タブと空状態CTAに集約する。
         // 1人以上では従来どおり「さらに友達に診断してもらう」招待バーを表示する。
         shareUrl={
@@ -851,6 +859,9 @@ export async function TakoResultPage({
                     // このパネルは画面に出ないので、中身は描画しない (2026-11-26: 出ていなかった鍵つきシートを削除)。
                     return <div key={sh.key} />;
                   }
+                  const rawAnswers = locale === "ja" && previewType
+                    ? friendPreviewScale(previewType, sh.key, takoLocked ? 1 : 3)
+                    : rawAnswerPreviews?.get(sh.key);
                   return (
                   <div key={sh.key}>
                     {/* ヒーロー帯 (/me と同じ ResultHero・色帯)。称号=その友達が見たキャラ。 */}
@@ -952,6 +963,20 @@ export async function TakoResultPage({
                         type32={sh.type32}
                         viewer={sh.viewer}
                         locale={locale}
+                        // 日本語は挿絵を出さず、その位置 (理解度の本文の直後) に友達の生の回答の入口を置く。
+                        hideImage={locale === "ja"}
+                        beforeMidSlot={
+                          rawAnswers ? (
+                            <FriendRawAnswersEntry
+                              owner={data.user.display_name?.trim() || "あなた"}
+                              viewer={sh.viewer}
+                              answers={rawAnswers}
+                              answersHref={takoUnlocked
+                                ? `/tako/${encodeURIComponent(token)}/friend/${encodeURIComponent(sh.key)}/answers${answersQuery}`
+                                : undefined}
+                            />
+                          ) : undefined
+                        }
                         midSlot={
                           /* ②五つの性格傾向のギャップ (2026-07-20 指示で旧③をここへ統合):
                              見出し → 一番のギャップカード → グラフ → 解説文 の順。

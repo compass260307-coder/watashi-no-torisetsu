@@ -30,7 +30,7 @@ import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/
 import { fullAccessTrustNoteFor, type FullAccessTrustNote } from "@/lib/full-access-trust-note";
 import { preloadTreasureScene } from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { takeFullAccessCheckoutReturn } from "@/lib/full-access-checkout-return";
-import { normalizePaywallSource } from "@/lib/paywall-source";
+import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
 import { PAYWALL_OPEN_EVENT } from "@/lib/scroll-to-paywall";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
@@ -180,6 +180,7 @@ const TREASURE_SELF_ONLY_CTA_SOURCES: ReadonlySet<string> = new Set(["sticky_bar
 const TREASURE_TAKO_CTA_SOURCES: ReadonlySet<string> = new Set([
   "sticky_bar",
   "friend_list",
+  FRIEND_RAW_ANSWERS_SOURCE,
   "tako_promo_card",
   // 未購入・回答1人の上部バーのプレゼントの丸ボタン。
   "tako_gift_icon",

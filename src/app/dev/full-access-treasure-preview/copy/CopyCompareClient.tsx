@@ -55,7 +55,7 @@ const GROUPS: readonly Group[] = [
     title: "3. 名前と並び（他己分析レポート・占い師Aliceに悩み相談・並び1は採用済み）",
     candidates: [
       { label: "以前", note: "分析レポート／Aliceとチャット／以前の並び", query: q({ offer: "1", ...BEFORE }) },
-      { label: "採用（今の作業）", note: "友達診断→他己分析レポート→電子書籍→占い師Aliceに悩み相談→占い→相性", query: q({ offer: "1" }) },
+      { label: "採用（今の作業）", note: "友達診断→友達の生の回答→他己分析レポート→電子書籍→占い師Aliceに悩み相談→占い→相性", query: q({ offer: "1" }) },
     ],
   },
 ];

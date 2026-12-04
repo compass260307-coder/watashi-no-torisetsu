@@ -4,13 +4,8 @@ import { lockSectionName } from "./lock-section-names";
 
 // 鍵から来た人の決済画面（Stripe Checkout）の文言の出し分け（A/B。2026-12-02〜、本人の明示判断）。
 //
-// 背景（2026-12-02 の集計）: 「恋愛の続き」などの鍵から決済画面へ来た人は、上部バーから来た人より買い切る割合が低い。
-//   年代で分けても差は残る。鍵の人は続きを読みたくて押しているのに、決済画面の商品名
-//   「7つの特典すべて｜買い切り・30日返金保証」と支払いボタンの上の一言には、読みたかった中身が出てこない。
-//
 // - plain（従来）: 商品名と支払いボタンの上の一言は、ふだんの日本語版完全版と同じ。
 // - key: 押した鍵の中身の名前（lib/lock-section-names.ts）を入れる。
-//     商品名「〜＋7つの特典｜買い切り」、支払いボタンの上「お支払い後すぐ、〜が読めます。自動更新・追加請求はありません。」
 //   価格・請求額・商品の中身・クーポン・支払い方法は変えない。
 //
 // 対象: 日本語版・完全版の通常購入（差額購入・結果アップグレードではない）で、結果ページへ戻る決済画面のうち、
@@ -23,7 +18,7 @@ import { lockSectionName } from "./lock-section-names";
 //   判定は、対象の決済画面まで来た人の購入率（人単位）を群で比べる。
 // 止め方: 環境変数 CHECKOUT_KEY_COPY_TEST=off で全員 plain（記録も付けない）。
 export const CHECKOUT_KEY_COPY_TEST_VERSION = "ja_checkout_key_copy_v1_20261202";
-export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v1_20261202";
+export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v2_20261204";
 
 export type CheckoutKeyCopyArm = "plain" | "key";
 
@@ -41,7 +36,7 @@ export function checkoutKeyCopyArm(userId: string): CheckoutKeyCopyArm {
 
 export function keyCheckoutCopy(sectionName: string): { productName: string; submitMessage: string } {
   return {
-    productName: `${sectionName}＋7つの特典｜買い切り`,
+    productName: `${sectionName}＋8つの特典｜買い切り`,
     submitMessage: `お支払い後すぐ、${sectionName}が読めます。**自動更新・追加請求はありません。**`,
   };
 }

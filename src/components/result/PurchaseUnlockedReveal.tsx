@@ -5,7 +5,7 @@
 //
 //   1. 星空の中に、閉じた宝箱 (購入前の案内で見せていた宝箱) が出る。ふたのすき間から金色の光がもれ、
 //      かたかた揺れがだんだん強くなる。「ご購入ありがとう！」
-//   2. ぱっと光って金色の舞台に変わり、宝箱が開く。買った7つの特典 (購入前に宝箱で見せていた絵) が
+//   2. ぱっと光って金色の舞台に変わり、宝箱が開く。買った特典 (購入前に宝箱で見せていた絵) が
 //      1つずつ宝箱から飛び出して上に並ぶ。「完全版が解放されたよ！」と紙吹雪、Alice が喜ぶ
 //   3. 少し見せてから、うしろの自己診断結果ページへ移る: 宝箱・特典・言葉が先に引き、少し遅れて
 //      金色の舞台がゆっくり晴れて、結果ページが見えてくる。結果ページのキャラクターと名前は動かさない
@@ -21,8 +21,8 @@ const CHEST_CLOSED_SRC = "/result-upgrade/treasure-closed.webp";
 const CHEST_OPEN_SRC = "/result-upgrade/treasure-open.webp";
 const ALICE_SRC = "/result-upgrade/alice-cheer.webp";
 
-// 7つの特典 (絵は FullAccessTreasure の FULL_ACCESS_BENEFITS と同じもの)。
-// x, y は宝箱の真ん中からの位置 (宝箱の幅を1とする。上がマイナス)。下から2つ・3つ・2つの3段に並べる。
+// 絵は購入前の宝箱とそろえる（2026-12-04）。
+// x, y は宝箱の真ん中からの位置 (宝箱の幅を1とする。上がマイナス)。下から順に並べる。
 // order は飛び出す順番 (真ん中から外へ)。
 const BENEFITS: { src: string; x: number; y: number; order: number; tilt: number }[] = [
   { src: "/result-upgrade/benefit-sample-sections.webp", x: 0, y: -1.54, order: 0, tilt: 0 },
@@ -30,8 +30,9 @@ const BENEFITS: { src: string; x: number; y: number; order: number; tilt: number
   { src: "/result-upgrade/benefit-sample-chat.webp", x: 0.35, y: -0.93, order: 2, tilt: 4 },
   { src: "/result-upgrade/benefit-sample-fortune.webp", x: -0.67, y: -1.52, order: 3, tilt: -5 },
   { src: "/result-upgrade/benefit-sample-aisho.webp", x: 0.67, y: -1.52, order: 4, tilt: 5 },
-  { src: "/result-upgrade/benefit-sample-friends.webp", x: -0.35, y: -2.13, order: 5, tilt: -4 },
-  { src: "/result-upgrade/benefit-sample-report.webp", x: 0.35, y: -2.13, order: 6, tilt: 4 },
+  { src: "/result-upgrade/benefit-sample-friends.webp", x: -0.67, y: -2.13, order: 5, tilt: -4 },
+  { src: "/result-upgrade/benefit-sample-report.webp", x: 0.67, y: -2.13, order: 6, tilt: 4 },
+  { src: "/result-upgrade/benefit-sample-raw-answers.webp", x: 0, y: -2.13, order: 7, tilt: 0 },
 ];
 export const PURCHASE_REVEAL_IMAGES = [
   CHEST_CLOSED_SRC,
@@ -282,7 +283,7 @@ export function PurchaseUnlockedReveal({
               : null}
           </p>
           <p className={styles.sub}>
-            <b>7つの特典</b>が、ぜんぶ使えるよ
+            <b>{BENEFITS.length}つの特典</b>が、ぜんぶ使えるよ
           </p>
         </div>
       </div>
