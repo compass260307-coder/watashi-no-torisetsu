@@ -27,7 +27,7 @@ export function PromoChestPreviewClient() {
         <h1 className="text-[20px] font-black text-[#2E2E5C]">ページ末尾の宝箱</h1>
         <p className="text-[13px] text-[#66657B]">計測と決済は行いません。</p>
         <div className="flex gap-2" role="group" aria-label="特典の見せ方">
-          {([["spill", "新: 7つが飛び出す"], ["stack", "従来"]] as const).map(([value, label]) => (
+          {([["spill", "新: 8つが飛び出す"], ["stack", "従来"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"

@@ -2,7 +2,7 @@
 // 言葉は、それぞれの鍵のカードの「ここから先には、〜が書かれています。」に合わせる。
 // 使う場所:
 //   - 宝箱の値札の先頭のカードの見出し（〜を解放）: components/result/FullAccessTreasure.tsx
-//   - 鍵から来た人の決済画面の出し分け（〜＋7つの特典）: lib/checkout-key-copy-test.ts
+//   - 鍵から来た人の決済画面の出し分け: lib/checkout-key-copy-test.ts
 export const LOCK_SECTION_NAMES: Readonly<Record<string, string>> = {
   love_payoff_card: "あなたの恋愛の続き",
   love_endure_card: "恋人の言えない本音",

@@ -88,38 +88,56 @@ export function TakoLockedBlock({
 
       {/* 解錠カード (/me の第二部ロックと同じトーン) */}
       <div className="absolute inset-0 flex items-center justify-center px-4">
-        <div className="relative w-full max-w-[360px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-6 pb-6 pt-8 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm">
-          <span className="absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
-          </span>
-          <p className="mb-2 text-[16px] font-black text-[#2E2E5C]">
-            {isEn ? "Unlock now" : isKo ? "지금 잠금 해제" : isId ? "Buka sekarang" : "今すぐロックを解除"}
-          </p>
-          <p className="mb-4 text-[13px] font-bold leading-[1.75] text-[#8A8AA3]">
-            {description}
-          </p>
-          {/* CTA: 最下部の課金カード (#tako-promo) へスクロール (/me の解除カードと同挙動) */}
-          <PaywallScrollButton
-            source={source}
-            targetId="tako-promo"
-            className="flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
-          >
-            {isEn ? "View complete results" : isKo ? "지금 확인하기" : isId ? "Lihat hasil lengkap" : "今すぐアクセス"}
-          </PaywallScrollButton>
-        </div>
+        <TakoUnlockCard
+          title={isEn ? "Unlock now" : isKo ? "지금 잠금 해제" : isId ? "Buka sekarang" : "今すぐロックを解除"}
+          description={description}
+          buttonLabel={isEn ? "View complete results" : isKo ? "지금 확인하기" : isId ? "Lihat hasil lengkap" : "今すぐアクセス"}
+          source={source}
+        />
       </div>
+    </div>
+  );
+}
+
+export function TakoUnlockCard({ title, description, buttonLabel, source, friendName }: {
+  title: string;
+  description: string;
+  buttonLabel: string;
+  source: string;
+  friendName?: string;
+}) {
+  return (
+    <div className="relative w-full max-w-[360px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-6 pb-6 pt-8 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm">
+      <span className="absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </span>
+      <p className="mb-2 text-[16px] font-black text-[#2E2E5C]">
+        {title}
+      </p>
+      <p className="mb-4 text-[13px] font-bold leading-[1.75] text-[#8A8AA3]">
+        {description}
+      </p>
+      {/* CTA: 最下部の課金カード (#tako-promo) へスクロール (/me の解除カードと同挙動) */}
+      <PaywallScrollButton
+        source={source}
+        friendName={friendName}
+        targetId="tako-promo"
+        className="flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
+      >
+        {buttonLabel}
+      </PaywallScrollButton>
     </div>
   );
 }

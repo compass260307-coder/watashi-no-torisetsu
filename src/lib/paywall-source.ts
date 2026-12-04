@@ -7,7 +7,10 @@
 export const DIRECT_PAYWALL_SOURCE = "paywall_direct";
 export const FRIEND_INDIVIDUAL_PAYWALL_SOURCE = "friend_individual_paywall";
 
+export const FRIEND_RAW_ANSWERS_SOURCE = "friend_raw_answers";
+
 export const TAKO_PAYWALL_SOURCES = new Set([
+  FRIEND_RAW_ANSWERS_SOURCE,
   "tako_lock",
   "tako_mote_card",
   "tako_hints_card",

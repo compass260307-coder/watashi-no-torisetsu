@@ -84,6 +84,7 @@ export function PurchaseCompleteView({
   const isKo = locale === "ko";
   const isEn = locale === "en";
   const isId = locale === "id";
+  const isJapaneseFullAccess = locale === "ja" && product === "full_access";
   const reportName = isId
     ? "Edisi Lengkap"
     : isEn
@@ -343,7 +344,7 @@ export function PurchaseCompleteView({
         </div>
       ) : null}
 
-      {product === "self_report" && friendFeaturesIncluded ? (
+      {isJapaneseFullAccess || (product === "self_report" && friendFeaturesIncluded) ? (
         <div className="mb-6 w-full max-w-[420px] rounded-2xl border border-[#D7E9ED] bg-white px-5 py-4 text-left">
           <p className="text-[13px] font-black text-[#2E2E5C]">
             {isKo
@@ -357,7 +358,9 @@ export function PurchaseCompleteView({
               ? "두 번째 친구부터 모든 진단 결과를 확인하고, 친구들의 답변을 모은 분석 PDF를 횟수 제한 없이 업데이트할 수 있어요."
               : isEn
                 ? "Unlock every friend result and an updated friend-analysis PDF whenever new responses arrive."
-                : "2人目以降の友達診断結果と、何度でも作り直せる他己分析PDFが解放されます。"}
+                : isJapaneseFullAccess
+                  ? "2人目以降の友達診断結果と、何度でも作り直せる他己分析PDFが解放されます。1人目を含む友達全員について、30問の生の回答を1問ずつ確認できます。"
+                  : "2人目以降の友達診断結果と、何度でも作り直せる他己分析PDFが解放されます。"}
           </p>
         </div>
       ) : null}

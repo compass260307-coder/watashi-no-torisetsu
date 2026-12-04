@@ -47,6 +47,8 @@ export function MinnaTypeProse({
   type32,
   viewer,
   midSlot,
+  beforeMidSlot,
+  hideImage = false,
   afterBodySlot,
   locale = "ja",
 }: {
@@ -55,6 +57,10 @@ export function MinnaTypeProse({
   viewer?: string;
   /** 本文中間 (挿絵の直後) に差し込むブロック (例: ①五つの性格傾向のギャップ グラフ)。 */
   midSlot?: ReactNode;
+  /** 本文の前半の直後 (挿絵の位置・midSlot の前) に差し込むブロック (例: 友達の生の回答の入口)。 */
+  beforeMidSlot?: ReactNode;
+  /** 挿絵を出さない (日本語の友達診断ページ。2026-12-04 本人の指示)。 */
+  hideImage?: boolean;
   /** 本文の締めの後・「クセ」見出しの前に差し込むブロック (例: ②恋愛傾向)。 */
   afterBodySlot?: ReactNode;
   locale?: AppResultLocale;
@@ -128,7 +134,7 @@ export function MinnaTypeProse({
             <p className={PARA_CLASS}>{para}</p>
             {p === imageAfter && (
               <>
-                {introImage && (
+                {introImage && !hideImage && (
                   <SmoothImage
                     src={introImage}
                     alt=""
@@ -138,6 +144,7 @@ export function MinnaTypeProse({
                     className="mx-auto my-8 h-auto w-full max-w-[560px] md:max-w-[760px]"
                   />
                 )}
+                {beforeMidSlot && <div className="my-10">{beforeMidSlot}</div>}
                 {/* /me と同様、本文の途中 (挿絵の後) にグラフ等を差し込む */}
                 {midSlot && <div className="my-10">{midSlot}</div>}
               </>

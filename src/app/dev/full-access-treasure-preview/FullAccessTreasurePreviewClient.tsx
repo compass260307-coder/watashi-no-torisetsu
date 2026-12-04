@@ -11,13 +11,14 @@ const ENTRIES = [
   ["love_payoff_card", "本文の鍵: 恋愛の続き"],
   ["career_fit_card", "本文の鍵: 合う働き方"],
   ["moshimo_card", "本文の鍵: もしも"],
+  ["friend_raw_answers", "友達の生の回答"],
   ["sticky_bar", "上部バー・ページ末尾のカード"],
   ["nav_locked_hoshiyomi", "下部ナビの鍵: Alice"],
   ["nav_aisho_locked", "下部ナビの鍵: 相性"],
   ["nav_locked_tarot", "下部ナビの鍵: タロット"],
 ] as const;
 
-// 7つが並び終わったあとも続ける小さな動き（新しい見せ方だけ）。選んだものを html の data-treasure-ambient に書く。
+// 特典が並び終わったあとも続ける小さな動き（新しい見せ方だけ）。選んだものを html の data-treasure-ambient に書く。
 const AMBIENTS = [
   ["tour", "① カードが順に光る→ボタン"],
   ["cta", "② ボタンの光だけ"],
@@ -45,7 +46,7 @@ export function FullAccessTreasurePreviewClient({
   // 価格テスト（2026-11-22〜）のどちらの群の値札を見るか。
   const [arm, setArm] = useState<"control" | "test" | "test980" | "test299" | "test1000">(startAtOffer ? "test" : "control");
   const [entry, setEntry] = useState<string>(ENTRIES[0][0]);
-  // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から7つが飛び出す）、stack は従来。
+  // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から特典が飛び出す）、stack は従来。
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
   // 並び終わったあとの動き。off が本番（2026-11-28〜）。on は出し分けで試した動きで、見比べるためだけに残している。
   const [motion, setMotion] = useState<"on" | "off">("off");
@@ -131,7 +132,7 @@ export function FullAccessTreasurePreviewClient({
           ))}
         </div>
         <div className="flex gap-2" role="group" aria-label="特典の見せ方">
-          {([["spill", "本番: 7つが飛び出す"], ["stack", "以前の見せ方"]] as const).map(([value, label]) => (
+          {([["spill", "本番: 8つが飛び出す"], ["stack", "以前の見せ方"]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"

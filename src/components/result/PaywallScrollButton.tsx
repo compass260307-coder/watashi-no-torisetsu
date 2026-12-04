@@ -15,6 +15,7 @@ interface PaywallScrollButtonProps {
   source: string;
   /** 飛び先の要素 id。省略時は最下部の課金カード (#fullaccess-promo)。 */
   targetId?: string;
+  friendName?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -22,13 +23,14 @@ interface PaywallScrollButtonProps {
 export function PaywallScrollButton({
   source,
   targetId,
+  friendName,
   className,
   children,
 }: PaywallScrollButtonProps) {
   return (
     <button
       type="button"
-      onClick={() => scrollToPaywall(source, targetId)}
+      onClick={() => scrollToPaywall(source, targetId, { friendName })}
       className={className}
     >
       {children}

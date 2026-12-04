@@ -103,7 +103,7 @@ export type TreasureOffer = {
    */
   benefitStyle?: "deck" | "stack" | "spill";
   /**
-   * spill で7つが並び終わったあとの動き（購入ボタンが一度光る・カードが順に光る・浮く・値段の星）を出すか。
+   * spill で特典が並び終わったあとの動き（購入ボタンが一度光る・カードが順に光る・浮く・値段の星）を出すか。
    * false にすると、並んだらそのまま止まる。既定は true。
    */
   settledMotion?: boolean;
@@ -438,7 +438,7 @@ export function ResultUpgradeTreasure({
     return () => pending.forEach((timer) => window.clearTimeout(timer));
   }, [spillStyle, offerShown, startAt, reducedMotion, benefitCount]);
 
-  // 7つが並び終わり、最後の光も消えて落ち着いた状態。ここから、止まった画面にならないよう小さな動きを続ける
+  // 特典が並び終わり、最後の光も消えて落ち着いた状態。ここから、止まった画面にならないよう小さな動きを続ける
   // （カードが順に光る・浮く・値段の星。確認ページでは html の data-treasure-ambient で出すものを選べる）。
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -697,7 +697,7 @@ export function ResultUpgradeTreasure({
   const offerPhase = phase === "offer" || phase === "closing";
   // 特典が宝箱から出ている間は、宝箱とAliceを見せたままにする。
   const spilling = spillStyle && offerPhase && spilled < benefitCount;
-  // 7つが並び終わったら、購入ボタンを一度だけ光らせて、目をボタンへ送る（値札から始めるとき・動きを減らす設定では出さない）。
+  // 特典が並び終わったら、購入ボタンを一度だけ光らせて、目をボタンへ送る（値札から始めるとき・動きを減らす設定では出さない）。
   const ambient = spillStyle && offerPhase && settled && detail === null && phase !== "closing";
   const ctaShine = spillStyle && settledMotion && offerPhase && spilled >= benefitCount && startAt !== "offer" && !reducedMotion;
   const chestMotion =
@@ -952,7 +952,7 @@ export function ResultUpgradeTreasure({
       {opened && !reducedMotion && <OpenSparkles />}
 
       {/* 一覧は、値札と購入ボタンの画面になる前から見えない状態で置いておく（preload）。
-          切り替わる瞬間に7枚ぶんの配置の計算が重なって、値段が上へ移る動きが引っかかるのを避ける。 */}
+          切り替わる瞬間に特典の配置の計算が重なって、値段が上へ移る動きが引っかかるのを避ける。 */}
       {spillStyle && (
         <BenefitShelf
           benefits={offer.benefits}
@@ -1241,15 +1241,16 @@ function BenefitStack({
   );
 }
 
-// 一覧の各マスへ、宝箱（一覧の下・中央）から飛んでくるときの出発点。上の横長の1枚、中段の3つ、下段の3つの順。
+// 一覧の各マスへ、宝箱（一覧の下・中央）から飛んでくるときの出発点。上段から順に並ぶ（2026-12-04）。
 const SHELF_FROM = [
   { fx: "0%", fy: "35vh", fr: "-8deg" },
   { fx: "106%", fy: "20vh", fr: "-22deg" },
   { fx: "0%", fy: "20vh", fr: "14deg" },
   { fx: "-106%", fy: "20vh", fr: "22deg" },
-  { fx: "106%", fy: "6vh", fr: "-18deg" },
-  { fx: "0%", fy: "6vh", fr: "-12deg" },
-  { fx: "-106%", fy: "6vh", fr: "18deg" },
+  { fx: "160%", fy: "6vh", fr: "-18deg" },
+  { fx: "52%", fy: "6vh", fr: "-12deg" },
+  { fx: "-52%", fy: "6vh", fr: "12deg" },
+  { fx: "-160%", fy: "6vh", fr: "18deg" },
 ] as const;
 
 // 金の値段のまわりでまたたく星の位置（値段の見出しの枠に対する割合）と大きさ・ずらす時間。
@@ -1267,7 +1268,7 @@ const PRICE_TWINKLES = [
 
 /**
  * 宝箱から飛び出した特典が、値札の下に並ぶ一覧（benefitStyle: "spill"）。
- * 先頭（その人が開けようとしたもの）を横長の1枚で大きく、残りを3つずつ2段に並べる。押すと、その特典を大きく見られる。
+ * 先頭（その人が開けようとしたもの）を横長の1枚で大きく、残りを2段に並べる。押すと、その特典を大きく見られる。
  */
 const BenefitShelf = memo(function BenefitShelf({
   benefits,
