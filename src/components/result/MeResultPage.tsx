@@ -169,6 +169,10 @@ import {
   type ResultUpgradeRow,
 } from "@/lib/result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
+import { BigDataReport } from "@/components/result/BigDataReport";
+import { buildBigDataReport } from "@/lib/bigdata-report";
+import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
+import { normalizeProfileAgeGroup, normalizeProfileGender } from "@/lib/diagnosis-profile";
 
 const SITE_URL =
   resolveSiteUrl();
@@ -1109,6 +1113,47 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
+  // ⑦「114万人の中のあなた」(日本語版完全版の9つ目の特典。2026-12-04 本人の明示的な決定。docs/COMMERCE_CATALOG.md)。
+  // 完全版の購入者は全員 (これまでの購入者も) 、決済後に戻るこの結果ページで読める。出し分けはしない。
+  // 本人の結果ページでは本人の回答を使う。年代・性別 (user_demographics) は本人のログインで開いたときだけ使い、
+  // URL を知っているだけの閲覧者には年代・性別の段を出さない (答えていない人にも出さない)。
+  // 見本 (開発環境だけ) は /me/x?previewType=<32タイプID>&previewProduct=full_access で、タイプの見本の回答を使う
+  // (年代・性別は &age=20s_early&gender=female で指定できる)。
+  const bigDataReport =
+    locale === "ja" &&
+    fullAccessPaid &&
+    (previewType !== null || isOwnedResult)
+      ? await (async () => {
+          if (previewType) {
+            const samples: Partial<Record<ThirtyTwoTypeId, Parameters<typeof buildBigDataReport>[0]>> =
+              bigDataSampleProfiles;
+            const sample = samples[previewType];
+            return sample
+              ? buildBigDataReport(sample, {
+                  ageGroup: normalizeProfileAgeGroup(sp.age) ?? undefined,
+                  gender: normalizeProfileGender(sp.gender) ?? undefined,
+                })
+              : null;
+          }
+          // 読み込みや計算に失敗しても結果ページは止めず、⑦を出さないだけにする。
+          try {
+            const { data: demographics } = ownsResultSession
+              ? await supabaseAdmin
+                  .from("user_demographics")
+                  .select("age_group, gender")
+                  .eq("user_id", user.id as string)
+                  .maybeSingle()
+              : { data: null };
+            return buildBigDataReport(user.scores as Parameters<typeof buildBigDataReport>[0], {
+              ageGroup: demographics?.age_group ?? undefined,
+              gender: demographics?.gender ?? undefined,
+            });
+          } catch (error) {
+            console.error("[me] bigdata report failed:", error instanceof Error ? error.message : error);
+            return null;
+          }
+        })()
+      : null;
   // 鍵のカードと上部バーの見せ方（lib/lock-cta-style.ts）。日本語・本人・未課金の出し分け（lib/self-lock-cta-test.ts）は
   // 2026-12-04 に終了し、全員 lock（従来）。開発環境の見本は ?ctaStyle=lock / unlock / gift で指定できる。
   const lockStyle =
@@ -2008,6 +2053,13 @@ async function MeResultPageContent({
               </section>
             );
           })()}
+
+        {/* ===== ⑦ 114万人の中のあなた (完全版の購入者だけ。上の bigDataReport を参照) ===== */}
+        {bigDataReport && (
+          <section className="mb-14 mt-16">
+            <BigDataReport report={bigDataReport} chapterNumber={7} />
+          </section>
+        )}
 
         {/* ===== 友達診断への導線。⑥注意点の直後・課金カードの手前に置く。
             無料ユーザーにも出す (2026-11-17。旧: 完全版の購入者だけ)。友達診断は1人目の結果が

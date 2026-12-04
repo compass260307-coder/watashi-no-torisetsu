@@ -18,7 +18,7 @@ import { lockSectionName } from "./lock-section-names";
 //   判定は、対象の決済画面まで来た人の購入率（人単位）を群で比べる。
 // 止め方: 環境変数 CHECKOUT_KEY_COPY_TEST=off で全員 plain（記録も付けない）。
 export const CHECKOUT_KEY_COPY_TEST_VERSION = "ja_checkout_key_copy_v1_20261202";
-export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v2_20261204";
+export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v3_20261204";
 
 export type CheckoutKeyCopyArm = "plain" | "key";
 
@@ -36,7 +36,7 @@ export function checkoutKeyCopyArm(userId: string): CheckoutKeyCopyArm {
 
 export function keyCheckoutCopy(sectionName: string): { productName: string; submitMessage: string } {
   return {
-    productName: `${sectionName}＋8つの特典｜買い切り`,
+    productName: `${sectionName}＋9つの特典｜買い切り`,
     submitMessage: `お支払い後すぐ、${sectionName}が読めます。**自動更新・追加請求はありません。**`,
   };
 }

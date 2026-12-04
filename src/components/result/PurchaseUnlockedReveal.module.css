@@ -169,7 +169,7 @@
 @keyframes column-out {
   to { transform: scale(1.05); }
 }
-/* 舞台: 下に宝箱、その上に特典が3段 (2つ・3つ・2つ) に並ぶ。 */
+/* 舞台: 下に宝箱、その上に特典が3段 (3つずつ) に並ぶ。 */
 .scene {
   position: relative;
   width: 100%;

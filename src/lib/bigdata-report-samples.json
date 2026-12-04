@@ -1,0 +1,642 @@
+{
+ "sparkle-dolphin__N": {
+  "O": 6.6667,
+  "C": 7.0,
+  "E": 5.5,
+  "A": 6.6667,
+  "N": 6.0,
+  "facetScores": {
+   "O_adventurousness": 5.67,
+   "O_imagination": 7.67,
+   "C_achievement": 7.33,
+   "C_orderliness": 6.67,
+   "E_assertiveness": 5.0,
+   "E_warmth": 6.0,
+   "A_cooperation": 6.67,
+   "A_sympathy": 6.67,
+   "N_volatility": 6.33,
+   "N_anxiety": 5.67
+  },
+  "questionSet": "v2"
+ },
+ "sparkle-dolphin__R": {
+  "O": 6.5,
+  "C": 7.1667,
+  "E": 6.5,
+  "A": 7.6667,
+  "N": 3.5,
+  "facetScores": {
+   "O_adventurousness": 7.0,
+   "O_imagination": 6.0,
+   "C_achievement": 7.33,
+   "C_orderliness": 7.0,
+   "E_assertiveness": 7.33,
+   "E_warmth": 5.67,
+   "A_cooperation": 8.67,
+   "A_sympathy": 6.67,
+   "N_volatility": 2.0,
+   "N_anxiety": 5.0
+  },
+  "questionSet": "v2"
+ },
+ "ambition-lion__N": {
+  "O": 6.5,
+  "C": 7.1667,
+  "E": 7.0,
+  "A": 4.5,
+  "N": 6.0,
+  "facetScores": {
+   "O_adventurousness": 6.33,
+   "O_imagination": 6.67,
+   "C_achievement": 6.33,
+   "C_orderliness": 8.0,
+   "E_assertiveness": 6.33,
+   "E_warmth": 7.67,
+   "A_cooperation": 4.0,
+   "A_sympathy": 5.0,
+   "N_volatility": 5.0,
+   "N_anxiety": 7.0
+  },
+  "questionSet": "v2"
+ },
+ "ambition-lion__R": {
+  "O": 6.6667,
+  "C": 8.3333,
+  "E": 7.0,
+  "A": 3.0,
+  "N": 3.1667,
+  "facetScores": {
+   "O_adventurousness": 6.67,
+   "O_imagination": 6.67,
+   "C_achievement": 9.33,
+   "C_orderliness": 7.33,
+   "E_assertiveness": 5.33,
+   "E_warmth": 8.67,
+   "A_cooperation": 3.33,
+   "A_sympathy": 2.67,
+   "N_volatility": 3.33,
+   "N_anxiety": 3.0
+  },
+  "questionSet": "v2"
+ },
+ "quiet-owl__N": {
+  "O": 6.6667,
+  "C": 6.1667,
+  "E": 2.6667,
+  "A": 6.8333,
+  "N": 7.6667,
+  "facetScores": {
+   "O_adventurousness": 8.33,
+   "O_imagination": 5.0,
+   "C_achievement": 6.67,
+   "C_orderliness": 5.67,
+   "E_assertiveness": 2.0,
+   "E_warmth": 3.33,
+   "A_cooperation": 7.33,
+   "A_sympathy": 6.33,
+   "N_volatility": 7.33,
+   "N_anxiety": 8.0
+  },
+  "questionSet": "v2"
+ },
+ "quiet-owl__R": {
+  "O": 6.3333,
+  "C": 6.6667,
+  "E": 4.1667,
+  "A": 6.6667,
+  "N": 2.8333,
+  "facetScores": {
+   "O_adventurousness": 7.33,
+   "O_imagination": 5.33,
+   "C_achievement": 6.67,
+   "C_orderliness": 6.67,
+   "E_assertiveness": 5.0,
+   "E_warmth": 3.33,
+   "A_cooperation": 5.0,
+   "A_sympathy": 8.33,
+   "N_volatility": 4.0,
+   "N_anxiety": 1.67
+  },
+  "questionSet": "v2"
+ },
+ "seeker-wolf__N": {
+  "O": 7.0,
+  "C": 6.1667,
+  "E": 4.0,
+  "A": 3.6667,
+  "N": 5.8333,
+  "facetScores": {
+   "O_adventurousness": 7.0,
+   "O_imagination": 7.0,
+   "C_achievement": 6.67,
+   "C_orderliness": 5.67,
+   "E_assertiveness": 5.33,
+   "E_warmth": 2.67,
+   "A_cooperation": 3.33,
+   "A_sympathy": 4.0,
+   "N_volatility": 5.33,
+   "N_anxiety": 6.33
+  },
+  "questionSet": "v2"
+ },
+ "seeker-wolf__R": {
+  "O": 5.1667,
+  "C": 7.0,
+  "E": 4.0,
+  "A": 3.0,
+  "N": 3.3333,
+  "facetScores": {
+   "O_adventurousness": 4.33,
+   "O_imagination": 6.0,
+   "C_achievement": 7.67,
+   "C_orderliness": 6.33,
+   "E_assertiveness": 5.67,
+   "E_warmth": 2.33,
+   "A_cooperation": 1.33,
+   "A_sympathy": 4.67,
+   "N_volatility": 4.0,
+   "N_anxiety": 2.67
+  },
+  "questionSet": "v2"
+ },
+ "idea-monkey__N": {
+  "O": 6.3333,
+  "C": 2.5,
+  "E": 7.5,
+  "A": 7.0,
+  "N": 6.1667,
+  "facetScores": {
+   "O_adventurousness": 7.67,
+   "O_imagination": 5.0,
+   "C_achievement": 1.0,
+   "C_orderliness": 4.0,
+   "E_assertiveness": 6.67,
+   "E_warmth": 8.33,
+   "A_cooperation": 7.67,
+   "A_sympathy": 6.33,
+   "N_volatility": 5.33,
+   "N_anxiety": 7.0
+  },
+  "questionSet": "v2"
+ },
+ "idea-monkey__R": {
+  "O": 7.1667,
+  "C": 3.5,
+  "E": 7.1667,
+  "A": 6.3333,
+  "N": 2.6667,
+  "facetScores": {
+   "O_adventurousness": 7.67,
+   "O_imagination": 6.67,
+   "C_achievement": 3.33,
+   "C_orderliness": 3.67,
+   "E_assertiveness": 5.33,
+   "E_warmth": 9.0,
+   "A_cooperation": 7.33,
+   "A_sympathy": 5.33,
+   "N_volatility": 4.0,
+   "N_anxiety": 1.33
+  },
+  "questionSet": "v2"
+ },
+ "whim-fox__N": {
+  "O": 7.1667,
+  "C": 3.1667,
+  "E": 7.3333,
+  "A": 4.0,
+  "N": 7.1667,
+  "facetScores": {
+   "O_adventurousness": 8.0,
+   "O_imagination": 6.33,
+   "C_achievement": 3.67,
+   "C_orderliness": 2.67,
+   "E_assertiveness": 6.67,
+   "E_warmth": 8.0,
+   "A_cooperation": 4.0,
+   "A_sympathy": 4.0,
+   "N_volatility": 6.67,
+   "N_anxiety": 7.67
+  },
+  "questionSet": "v2"
+ },
+ "whim-fox__R": {
+  "O": 7.5,
+  "C": 2.1667,
+  "E": 8.0,
+  "A": 2.8333,
+  "N": 3.5,
+  "facetScores": {
+   "O_adventurousness": 7.33,
+   "O_imagination": 7.67,
+   "C_achievement": 3.33,
+   "C_orderliness": 1.0,
+   "E_assertiveness": 8.0,
+   "E_warmth": 8.0,
+   "A_cooperation": 2.67,
+   "A_sympathy": 3.0,
+   "N_volatility": 2.33,
+   "N_anxiety": 4.67
+  },
+  "questionSet": "v2"
+ },
+ "dreamer-rabbit__N": {
+  "O": 7.0,
+  "C": 3.1667,
+  "E": 1.8333,
+  "A": 5.8333,
+  "N": 7.5,
+  "facetScores": {
+   "O_adventurousness": 6.33,
+   "O_imagination": 7.67,
+   "C_achievement": 2.33,
+   "C_orderliness": 4.0,
+   "E_assertiveness": 1.0,
+   "E_warmth": 2.67,
+   "A_cooperation": 6.33,
+   "A_sympathy": 5.33,
+   "N_volatility": 6.67,
+   "N_anxiety": 8.33
+  },
+  "questionSet": "v2"
+ },
+ "dreamer-rabbit__R": {
+  "O": 6.5,
+  "C": 2.1667,
+  "E": 3.0,
+  "A": 6.1667,
+  "N": 3.3333,
+  "facetScores": {
+   "O_adventurousness": 7.0,
+   "O_imagination": 6.0,
+   "C_achievement": 1.0,
+   "C_orderliness": 3.33,
+   "E_assertiveness": 4.33,
+   "E_warmth": 1.67,
+   "A_cooperation": 6.67,
+   "A_sympathy": 5.67,
+   "N_volatility": 3.0,
+   "N_anxiety": 3.67
+  },
+  "questionSet": "v2"
+ },
+ "fantasy-cat__N": {
+  "O": 5.8333,
+  "C": 2.3333,
+  "E": 2.5,
+  "A": 3.6667,
+  "N": 6.1667,
+  "facetScores": {
+   "O_adventurousness": 7.33,
+   "O_imagination": 4.33,
+   "C_achievement": 3.0,
+   "C_orderliness": 1.67,
+   "E_assertiveness": 2.0,
+   "E_warmth": 3.0,
+   "A_cooperation": 4.0,
+   "A_sympathy": 3.33,
+   "N_volatility": 6.0,
+   "N_anxiety": 6.33
+  },
+  "questionSet": "v2"
+ },
+ "fantasy-cat__R": {
+  "O": 6.6667,
+  "C": 3.0,
+  "E": 3.1667,
+  "A": 4.0,
+  "N": 3.1667,
+  "facetScores": {
+   "O_adventurousness": 8.33,
+   "O_imagination": 5.0,
+   "C_achievement": 3.0,
+   "C_orderliness": 3.0,
+   "E_assertiveness": 4.0,
+   "E_warmth": 2.33,
+   "A_cooperation": 3.67,
+   "A_sympathy": 4.33,
+   "N_volatility": 4.0,
+   "N_anxiety": 2.33
+  },
+  "questionSet": "v2"
+ },
+ "caretaker-dog__N": {
+  "O": 2.6667,
+  "C": 5.6667,
+  "E": 8.0,
+  "A": 8.8333,
+  "N": 8.1667,
+  "facetScores": {
+   "O_adventurousness": 2.67,
+   "O_imagination": 2.67,
+   "C_achievement": 6.67,
+   "C_orderliness": 4.67,
+   "E_assertiveness": 8.67,
+   "E_warmth": 7.33,
+   "A_cooperation": 8.67,
+   "A_sympathy": 9.0,
+   "N_volatility": 8.67,
+   "N_anxiety": 7.67
+  },
+  "questionSet": "v2"
+ },
+ "caretaker-dog__R": {
+  "O": 3.0,
+  "C": 6.6667,
+  "E": 6.0,
+  "A": 6.3333,
+  "N": 4.5,
+  "facetScores": {
+   "O_adventurousness": 3.67,
+   "O_imagination": 2.33,
+   "C_achievement": 8.0,
+   "C_orderliness": 5.33,
+   "E_assertiveness": 6.67,
+   "E_warmth": 5.33,
+   "A_cooperation": 6.33,
+   "A_sympathy": 6.33,
+   "N_volatility": 3.33,
+   "N_anxiety": 5.67
+  },
+  "questionSet": "v2"
+ },
+ "brisk-tiger__N": {
+  "O": 2.8333,
+  "C": 6.5,
+  "E": 7.5,
+  "A": 3.5,
+  "N": 7.1667,
+  "facetScores": {
+   "O_adventurousness": 2.33,
+   "O_imagination": 3.33,
+   "C_achievement": 5.67,
+   "C_orderliness": 7.33,
+   "E_assertiveness": 7.0,
+   "E_warmth": 8.0,
+   "A_cooperation": 5.0,
+   "A_sympathy": 2.0,
+   "N_volatility": 8.33,
+   "N_anxiety": 6.0
+  },
+  "questionSet": "v2"
+ },
+ "brisk-tiger__R": {
+  "O": 2.8333,
+  "C": 7.3333,
+  "E": 7.1667,
+  "A": 2.8333,
+  "N": 4.1667,
+  "facetScores": {
+   "O_adventurousness": 2.67,
+   "O_imagination": 3.0,
+   "C_achievement": 8.67,
+   "C_orderliness": 6.0,
+   "E_assertiveness": 6.67,
+   "E_warmth": 7.67,
+   "A_cooperation": 3.67,
+   "A_sympathy": 2.0,
+   "N_volatility": 3.0,
+   "N_anxiety": 5.33
+  },
+  "questionSet": "v2"
+ },
+ "earnest-elephant__N": {
+  "O": 3.8333,
+  "C": 6.8333,
+  "E": 3.6667,
+  "A": 8.6667,
+  "N": 7.1667,
+  "facetScores": {
+   "O_adventurousness": 3.33,
+   "O_imagination": 4.33,
+   "C_achievement": 6.0,
+   "C_orderliness": 7.67,
+   "E_assertiveness": 2.33,
+   "E_warmth": 5.0,
+   "A_cooperation": 8.67,
+   "A_sympathy": 8.67,
+   "N_volatility": 6.67,
+   "N_anxiety": 7.67
+  },
+  "questionSet": "v2"
+ },
+ "earnest-elephant__R": {
+  "O": 2.3333,
+  "C": 7.0,
+  "E": 3.6667,
+  "A": 7.6667,
+  "N": 2.8333,
+  "facetScores": {
+   "O_adventurousness": 1.67,
+   "O_imagination": 3.0,
+   "C_achievement": 5.67,
+   "C_orderliness": 8.33,
+   "E_assertiveness": 4.0,
+   "E_warmth": 3.33,
+   "A_cooperation": 7.33,
+   "A_sympathy": 8.0,
+   "N_volatility": 3.0,
+   "N_anxiety": 2.67
+  },
+  "questionSet": "v2"
+ },
+ "steady-turtle__N": {
+  "O": 3.5,
+  "C": 5.8333,
+  "E": 3.6667,
+  "A": 3.6667,
+  "N": 7.1667,
+  "facetScores": {
+   "O_adventurousness": 3.33,
+   "O_imagination": 3.67,
+   "C_achievement": 5.0,
+   "C_orderliness": 6.67,
+   "E_assertiveness": 3.33,
+   "E_warmth": 4.0,
+   "A_cooperation": 3.67,
+   "A_sympathy": 3.67,
+   "N_volatility": 7.33,
+   "N_anxiety": 7.0
+  },
+  "questionSet": "v2"
+ },
+ "steady-turtle__R": {
+  "O": 2.6667,
+  "C": 7.8333,
+  "E": 1.3333,
+  "A": 3.6667,
+  "N": 3.0,
+  "facetScores": {
+   "O_adventurousness": 2.33,
+   "O_imagination": 3.0,
+   "C_achievement": 8.0,
+   "C_orderliness": 7.67,
+   "E_assertiveness": 1.33,
+   "E_warmth": 1.33,
+   "A_cooperation": 4.67,
+   "A_sympathy": 2.67,
+   "N_volatility": 2.67,
+   "N_anxiety": 3.33
+  },
+  "questionSet": "v2"
+ },
+ "smiley-panda__N": {
+  "O": 3.6667,
+  "C": 2.1667,
+  "E": 6.1667,
+  "A": 6.8333,
+  "N": 6.5,
+  "facetScores": {
+   "O_adventurousness": 4.67,
+   "O_imagination": 2.67,
+   "C_achievement": 2.67,
+   "C_orderliness": 1.67,
+   "E_assertiveness": 5.33,
+   "E_warmth": 7.0,
+   "A_cooperation": 7.67,
+   "A_sympathy": 6.0,
+   "N_volatility": 6.67,
+   "N_anxiety": 6.33
+  },
+  "questionSet": "v2"
+ },
+ "smiley-panda__R": {
+  "O": 4.3333,
+  "C": 2.8333,
+  "E": 6.5,
+  "A": 7.1667,
+  "N": 3.3333,
+  "facetScores": {
+   "O_adventurousness": 5.0,
+   "O_imagination": 3.67,
+   "C_achievement": 2.67,
+   "C_orderliness": 3.0,
+   "E_assertiveness": 5.67,
+   "E_warmth": 7.33,
+   "A_cooperation": 8.0,
+   "A_sympathy": 6.33,
+   "N_volatility": 2.33,
+   "N_anxiety": 4.33
+  },
+  "questionSet": "v2"
+ },
+ "playful-raccoon__N": {
+  "O": 3.1667,
+  "C": 2.3333,
+  "E": 8.8333,
+  "A": 3.1667,
+  "N": 6.0,
+  "facetScores": {
+   "O_adventurousness": 3.33,
+   "O_imagination": 3.0,
+   "C_achievement": 2.67,
+   "C_orderliness": 2.0,
+   "E_assertiveness": 8.67,
+   "E_warmth": 9.0,
+   "A_cooperation": 2.67,
+   "A_sympathy": 3.67,
+   "N_volatility": 5.67,
+   "N_anxiety": 6.33
+  },
+  "questionSet": "v2"
+ },
+ "playful-raccoon__R": {
+  "O": 1.6667,
+  "C": 3.5,
+  "E": 7.1667,
+  "A": 3.8333,
+  "N": 3.0,
+  "facetScores": {
+   "O_adventurousness": 2.33,
+   "O_imagination": 1.0,
+   "C_achievement": 3.0,
+   "C_orderliness": 4.0,
+   "E_assertiveness": 7.33,
+   "E_warmth": 7.0,
+   "A_cooperation": 4.33,
+   "A_sympathy": 3.33,
+   "N_volatility": 3.0,
+   "N_anxiety": 3.0
+  },
+  "questionSet": "v2"
+ },
+ "gentle-koala__N": {
+  "O": 3.5,
+  "C": 3.8333,
+  "E": 2.8333,
+  "A": 7.5,
+  "N": 7.0,
+  "facetScores": {
+   "O_adventurousness": 4.0,
+   "O_imagination": 3.0,
+   "C_achievement": 3.0,
+   "C_orderliness": 4.67,
+   "E_assertiveness": 3.33,
+   "E_warmth": 2.33,
+   "A_cooperation": 7.0,
+   "A_sympathy": 8.0,
+   "N_volatility": 6.67,
+   "N_anxiety": 7.33
+  },
+  "questionSet": "v2"
+ },
+ "gentle-koala__R": {
+  "O": 2.3333,
+  "C": 3.5,
+  "E": 3.8333,
+  "A": 6.3333,
+  "N": 3.0,
+  "facetScores": {
+   "O_adventurousness": 2.67,
+   "O_imagination": 2.0,
+   "C_achievement": 4.0,
+   "C_orderliness": 3.0,
+   "E_assertiveness": 3.67,
+   "E_warmth": 4.0,
+   "A_cooperation": 6.33,
+   "A_sympathy": 6.33,
+   "N_volatility": 1.33,
+   "N_anxiety": 4.67
+  },
+  "questionSet": "v2"
+ },
+ "solo-hedgehog__N": {
+  "O": 3.3333,
+  "C": 1.5,
+  "E": 2.1667,
+  "A": 3.3333,
+  "N": 7.0,
+  "facetScores": {
+   "O_adventurousness": 3.0,
+   "O_imagination": 3.67,
+   "C_achievement": 1.0,
+   "C_orderliness": 2.0,
+   "E_assertiveness": 1.0,
+   "E_warmth": 3.33,
+   "A_cooperation": 2.0,
+   "A_sympathy": 4.67,
+   "N_volatility": 7.0,
+   "N_anxiety": 7.0
+  },
+  "questionSet": "v2"
+ },
+ "solo-hedgehog__R": {
+  "O": 3.0,
+  "C": 2.5,
+  "E": 3.5,
+  "A": 4.6667,
+  "N": 3.5,
+  "facetScores": {
+   "O_adventurousness": 2.67,
+   "O_imagination": 3.33,
+   "C_achievement": 2.67,
+   "C_orderliness": 2.33,
+   "E_assertiveness": 3.67,
+   "E_warmth": 3.33,
+   "A_cooperation": 4.0,
+   "A_sympathy": 5.33,
+   "N_volatility": 3.67,
+   "N_anxiety": 3.33
+  },
+  "questionSet": "v2"
+ }
+}
