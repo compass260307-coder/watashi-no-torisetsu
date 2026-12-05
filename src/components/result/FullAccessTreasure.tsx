@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  preloadRouletteScene,
   ResultUpgradeTreasure,
+  ROULETTE_WHEEL_800_SRC,
   type TreasureBenefit,
   type TreasureOffer,
 } from "@/components/result-upgrade/ResultUpgradeTreasure";
@@ -11,6 +13,7 @@ import {
   jaFullAccessOfferForQuote,
   type JaFullAccessPriceArm,
 } from "@/lib/full-access-pricing";
+import type { FullAccessReveal } from "@/lib/full-access-reveal-test";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
@@ -240,10 +243,11 @@ function fullAccessOffer(
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
   couponJpy: number,
+  reveal: FullAccessReveal,
   copy: FullAccessTreasureCopy | undefined,
 ): TreasureOffer {
   return {
-    dialogLabel: "Aliceからのプレゼント",
+    dialogLabel: reveal === "roulette" ? "Aliceからの特典ルーレット" : "Aliceからのプレゼント",
     // 友達診断ページ（surface: "tako"）では「友達診断してくれた」（2026-12-02。ページ末尾の小窓と同じ）。
     lead: copy?.lead ?? fullAccessTreasureLead(surface),
     // クーポン券の絵は額が描き込んであるので、額ごとに持つ。¥1,000 は価格テストの¥980・¥299の群と、クーポンの額のテストの¥1,000の群。
@@ -301,6 +305,8 @@ type Props = {
   copy?: FullAccessTreasureCopy;
   /** 信頼の1行を出すか（A/B の群。lib/full-access-trust-note.ts）。未指定は show。 */
   trustNote?: FullAccessTrustNote;
+  /** クーポンを渡す演出（A/B の群。lib/full-access-reveal-test.ts）。未指定は宝箱。 */
+  reveal?: FullAccessReveal;
   /**
    * 閉じたとき。宝箱を開けずに「閉じる」を押したときも、値札と特典を見たあと「あとで決める」を
    * 押したときも、課金カードは出さずに元のページへ戻す（2026-11-22 本人指示）。
@@ -325,22 +331,30 @@ export function FullAccessTreasure({
   ctaLabel = FULL_ACCESS_TREASURE_CTA_LABEL,
   copy,
   trustNote = "show",
+  reveal = "treasure",
   onClose,
 }: Props) {
   // 宝箱は見積もりが日本円の完全版の額と分かってから開く（PaywallModal）ので、通常は見積もりから決まる。
   // 開いている間に額が変わらないよう、最初に決めた値札を使い続ける。
   const [priceOffer] = useState(() =>
     (previewMode ? null : jaFullAccessOfferForQuote(priceState?.quote)) ?? jaFullAccessOfferForArm(previewArm));
+  // 盤に ¥800 OFF と描いてあるため、ほかの額のクーポンは宝箱で渡す。
+  const effectiveReveal = reveal === "roulette" && priceOffer.couponAmount === 800 ? "roulette" : "treasure";
   // 同じタブで受け取り済みなら、宝箱を開け直させずに値札と特典から見せる。
+  // ページ末尾の宝箱から来たときも、ルーレットは盤を見せてタップを待つ。
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
-    (fullAccessCouponReceived() ? "offer" : startOpening ? "opening" : "chest"));
-  const [offer] = useState(() => fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount, copy));
+    (fullAccessCouponReceived() ? "offer" : startOpening && effectiveReveal === "treasure" ? "opening" : "chest"));
+  const [offer] = useState(() =>
+    fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount, effectiveReveal, copy));
   const shownAt = useRef<number | null>(null);
   const offerShownAt = useRef<number | null>(null);
   const stage = useRef<TreasureStage>(startAt === "offer" ? "offer" : "chest");
   useEffect(() => {
     shownAt.current = performance.now();
   }, []);
+  useEffect(() => {
+    if (effectiveReveal === "roulette") preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
+  }, [effectiveReveal]);
 
   // 受け口（DB）はイベント名の許可リストを持ち、知らない名前が1つでも混ざると同じ束の記録ごと捨てる。
   // そのため新しい名前は足さず、既存の paywall_plan_viewed に placement: "treasure" と step を付けて送る
@@ -369,6 +383,7 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_receive: receive,
+        treasure_reveal: effectiveReveal,
         trust_note: trustNote,
         step,
         start: startAt,
@@ -418,6 +433,7 @@ export function FullAccessTreasure({
         treasure_layout: layout,
         treasure_motion: motion,
         treasure_receive: receive,
+        treasure_reveal: effectiveReveal,
         trust_note: trustNote,
         displayed_price_minor: priceOffer.saleAmount,
         displayed_coupon_minor: priceOffer.couponAmount,
@@ -428,7 +444,7 @@ export function FullAccessTreasure({
     } catch {
       /* noop */
     }
-  }, [layout, motion, ownerToken, previewMode, priceOffer, receive, startAt, surface, trustNote, variant]);
+  }, [effectiveReveal, layout, motion, ownerToken, previewMode, priceOffer, receive, startAt, surface, trustNote, variant]);
 
   return (
     <ResultUpgradeTreasure
@@ -437,6 +453,20 @@ export function FullAccessTreasure({
       priceJpy={priceOffer.saleAmount}
       offer={offer}
       startAt={startAt}
+      {...(effectiveReveal === "roulette"
+        ? {
+            reveal: "roulette" as const,
+            rouletteLandOn: 0,
+            rouletteWheelSrc: ROULETTE_WHEEL_800_SRC,
+            // 結果アップグレード（5.2秒・7回転）より長く回して、ためを作る（2026-12-05 本人の指定「もう少し長く」）。
+            // 回転数も増やして、回り始めの速さは同じくらいに保つ。
+            rouletteSpinMs: 7000,
+            rouletteSpinTurns: 9,
+            rouletteNote: (
+              <>※この特典ルーレットは、<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
+            ),
+          }
+        : {})}
       backLabel="戻る"
       // 課金カードの信頼行と同じ文言・同じ数字（無料診断の累計完了者数）。
       // 信頼の1行の出し分けは 2026-12-02 に終え、全員に出す（lib/full-access-trust-note.ts）。数字は無料診断の累計完了者数。

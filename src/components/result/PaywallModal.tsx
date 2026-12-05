@@ -22,6 +22,7 @@ import type { AppResultLocale } from "@/i18n/result";
 import { THREE_COURSE_PAYWALL_VERSION, type AccessProduct } from "@/lib/access-products";
 import { paywallCardMode, type PaywallCardMode } from "@/lib/feature-flags";
 import { jaFullAccessOfferForQuote, type JaFullAccessPriceArm } from "@/lib/full-access-pricing";
+import { fullAccessRevealFor, type FullAccessReveal } from "@/lib/full-access-reveal-test";
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
 import { FullAccessTreasure, type FullAccessTreasureCopy } from "./FullAccessTreasure";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
@@ -82,6 +83,7 @@ export function PaywallOverlay({
   treasurePreviewLayout,
   treasurePreviewMotion,
   treasurePreviewReceive,
+  treasurePreviewReveal,
   treasurePreviewCtaLabel,
   treasurePreviewCopy,
   treasureStartOpening = false,
@@ -102,6 +104,8 @@ export function PaywallOverlay({
   treasurePreviewMotion?: FullAccessTreasureMotion;
   /** ローカルのプレビュー専用: クーポンが出たあとの進み方を指定する（未指定なら本番と同じ tap）。 */
   treasurePreviewReceive?: FullAccessTreasureReceive;
+  /** ローカルのプレビュー専用: クーポンを渡す演出を指定する（未指定は宝箱）。 */
+  treasurePreviewReveal?: FullAccessReveal;
   /** ローカルのプレビュー専用: 宝箱の購入ボタンの文言を見比べる（未指定なら本番と同じ）。 */
   treasurePreviewCtaLabel?: string;
   /** ローカルのプレビュー専用: 宝箱の値札の画面の文言を見比べる（未指定なら本番と同じ）。 */
@@ -110,7 +114,11 @@ export function PaywallOverlay({
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
   // 信頼の1行の出し分け（lib/full-access-trust-note.ts、2026-12-02 に終了し全員 show）。見本表示では常に出す（消すのは ?trust=0）。
   const assignedTrustNote = useFullAccessTrustNote(cardProps.previewMode ? undefined : cardProps.ownerToken);
-  if (presentation.mode === "pending" || (presentation.mode === "treasure" && assignedTrustNote === null)) {
+  const assignedReveal = useFullAccessReveal(
+    cardProps.ownerToken,
+    cardProps.previewMode ? treasurePreviewReveal ?? "treasure" : undefined,
+  );
+  if (presentation.mode === "pending" || (presentation.mode === "treasure" && (assignedTrustNote === null || assignedReveal === null))) {
     return createPortal(
       <div
         aria-hidden="true"
@@ -139,6 +147,7 @@ export function PaywallOverlay({
         ctaLabel={treasurePreviewCtaLabel}
         copy={treasurePreviewCopy}
         trustNote={assignedTrustNote ?? "show"}
+        reveal={assignedReveal ?? "treasure"}
         onClose={onClose}
       />
     );
@@ -202,6 +211,22 @@ function useFullAccessTrustNote(ownerToken: string | undefined): FullAccessTrust
     };
   }, [ownerToken]);
   return trustNote;
+}
+
+// クーポンを渡す演出の群（A/B）。計算が終わるまでは null、見本表示では群を計算しない。
+function useFullAccessReveal(ownerToken: string | undefined, previewReveal: FullAccessReveal | undefined): FullAccessReveal | null {
+  const [reveal, setReveal] = useState<FullAccessReveal | null>(null);
+  useEffect(() => {
+    if (previewReveal !== undefined) return;
+    let cancelled = false;
+    void fullAccessRevealFor(ownerToken).then((value) => {
+      if (!cancelled) setReveal(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerToken, previewReveal]);
+  return previewReveal ?? reveal;
 }
 
 function useFullAccessTreasurePresentation(
@@ -432,6 +457,8 @@ export function PaywallModal(
     treasurePreviewMotion?: FullAccessTreasureMotion;
     /** 見本表示専用: クーポンが出たあとの進み方を指定する（未指定なら本番と同じく owner_token で決まる）。 */
     treasurePreviewReceive?: FullAccessTreasureReceive;
+    /** 見本表示専用: クーポンを渡す演出を指定する（未指定は宝箱）。 */
+    treasurePreviewReveal?: FullAccessReveal;
   },
 ) {
   // open は必ずクライアントの CustomEvent (ユーザークリック) 経由でのみ true になる。

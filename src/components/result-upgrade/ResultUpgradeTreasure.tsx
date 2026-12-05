@@ -25,6 +25,9 @@ const SPIN_MS = 5200;
 const SPIN_TURNS = 7;
 const SPIN_SETTLE_MS = 450;
 export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
+// 完全版の特典ルーレットの盤（2026-12-05）。大当たり（0番、¥800 OFF）の位置は ROULETTE_SEGMENTS と同じ。
+// ほかの区画は真上から時計回りに ¥100 OFF・OFFなし・¥300 OFF・¥50 OFF・¥500 OFF・OFFなし・¥200 OFF（絵だけで、止まるのは常に大当たり）。
+export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
 export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
@@ -233,13 +236,13 @@ export function preloadTreasureScene() {
 }
 
 /** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
-export function preloadRouletteScene() {
+export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC) {
   if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
     warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
   } else {
     warmImage(ROOM_SRC, ROOM_SIZES);
   }
-  warmImage(ROULETTE_WHEEL_SRC, CHEST_SIZES);
+  warmImage(wheelSrc, CHEST_SIZES);
   warmImage(ROULETTE_POINTER_SRC, "60px");
   warmImage(ALICE_SRC, ALICE_SIZES);
 }
@@ -339,6 +342,10 @@ type Props = {
    */
   reveal?: "chest" | "roulette";
   rouletteLandOn?: number;
+  rouletteWheelSrc?: string;
+  /** ルーレットが回る時間（ミリ秒）と回転数。未指定は結果アップグレードと同じ（SPIN_MS・SPIN_TURNS）。 */
+  rouletteSpinMs?: number;
+  rouletteSpinTurns?: number;
   /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
   rouletteNote?: ReactNode;
 };
@@ -365,6 +372,9 @@ export function ResultUpgradeTreasure({
   guaranteeNote = "買い切り・30日間の返金保証つき",
   reveal = "chest",
   rouletteLandOn = 0,
+  rouletteWheelSrc = ROULETTE_WHEEL_SRC,
+  rouletteSpinMs = SPIN_MS,
+  rouletteSpinTurns = SPIN_TURNS,
   rouletteNote,
 }: Props) {
   const roulette = reveal === "roulette";
@@ -624,7 +634,7 @@ export function ResultUpgradeTreasure({
     if (roulette) {
       // 止める区画が真上の針の下に来る角度。区画の真ん中から少しだけずらして、毎回同じ止まり方にしない。
       const jitter = (Math.random() - 0.5) * 18;
-      const target = 360 * (reducedMotion ? 1 : SPIN_TURNS) - rouletteLandOn * 45 + jitter;
+      const target = 360 * (reducedMotion ? 1 : rouletteSpinTurns) - rouletteLandOn * 45 + jitter;
       setSpinAngle(target);
       if (reducedMotion) {
         setPhase("open");
@@ -634,7 +644,7 @@ export function ResultUpgradeTreasure({
       later(() => {
         setPhase("open");
         try { navigator.vibrate?.([30, 50, 30, 50, 60]); } catch { /* optional */ }
-      }, SPIN_MS + SPIN_SETTLE_MS);
+      }, rouletteSpinMs + SPIN_SETTLE_MS);
       return;
     }
     if (reducedMotion) {
@@ -779,10 +789,10 @@ export function ResultUpgradeTreasure({
                 className={styles.wheel}
                 style={{
                   transform: `rotate(${spinAngle}deg)`,
-                  transitionDuration: phase === "charging" ? `${SPIN_MS}ms` : "0ms",
+                  transitionDuration: phase === "charging" ? `${rouletteSpinMs}ms` : "0ms",
                 }}
               >
-                <Image src={ROULETTE_WHEEL_SRC} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
+                <Image src={rouletteWheelSrc} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
                 {/* 当たった区画を照らす光。盤と一緒に回るので、止まる角度を少しずらしても区画にぴったり重なる。 */}
                 <div
                   className={`${styles.wheelWinRing} ${opened ? styles.wheelWinRingOn : ""}`}
