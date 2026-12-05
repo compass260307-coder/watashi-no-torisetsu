@@ -34,10 +34,9 @@ export default function EnTypesGallery() {
                 {ids.filter((id) => thirtyTwoGroup(id) === group.key).map((id) => {
                   const type = EN_RESULT_TYPES[id];
                   return (
-                    <Link href={`/en/preview/${id}`} key={id} className="group rounded-[24px] bg-white/85 p-4 text-center shadow-[0_10px_30px_rgba(46,46,92,0.08)] transition-transform hover:-translate-y-1" aria-label={`Read the full ${type.name} profile`}>
-                      <SmoothImage src={thirtyTwoImagePath(id)} alt={type.name} width={480} height={480} className="mx-auto h-auto w-full" />
-                      <h3 className="mt-2 text-2xl font-black">{type.name}</h3>
-                      <p className="mt-1 font-bold text-[#5B5BEF]">{type.essence}</p>
+                    <Link href={`/en/preview/${id}`} key={id} className="group rounded-[24px] bg-white/85 p-4 text-center shadow-[0_10px_30px_rgba(46,46,92,0.08)] transition-transform hover:-translate-y-1" aria-label={`Read the full ${type.essence} profile`}>
+                      <SmoothImage src={thirtyTwoImagePath(id)} alt={type.essence} width={480} height={480} className="mx-auto h-auto w-full" />
+                      <h3 className="mt-2 text-2xl font-black">{type.essence}</h3>
                       <p className="mt-3 text-sm leading-relaxed text-[#727287]">{type.oneLiner}</p>
                       <span className="mt-4 inline-block text-sm font-extrabold text-[#5B5BEF] group-hover:underline">Read full profile →</span>
                     </Link>

@@ -13,7 +13,7 @@ export default function EnResultShareButtons({
   const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">(
     "idle",
   );
-  const text = `My personality type is ${typeName}. What is yours?`;
+  const text = `I’m the ${typeName} type. What is yours?`;
   const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`;
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
 

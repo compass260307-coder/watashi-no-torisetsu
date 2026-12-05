@@ -26,14 +26,14 @@ export const KO_ABOUT_PRIVACY_ITEMS = [
 ] as const;
 
 export const KO_ABOUT_GALLERY = [
-  { name: "사이좋은 펭귄", src: "/characters/v3/penguin_N.webp" },
-  { name: "쿨한 매", src: "/characters/v3/hawk_R.webp" },
-  { name: "미소 판다", src: "/characters/v3/fox_N.webp" },
-  { name: "듬직한 곰", src: "/characters/v3/bear_R.webp" },
-  { name: "반짝 돌고래", src: "/characters/v3/jellyfish_N.webp" },
-  { name: "마이페이스 상어", src: "/characters/v3/shark_R.webp" },
-  { name: "배려심 많은 천사", src: "/characters/v3/angel_N.webp" },
-  { name: "흔들림 없는 드래곤", src: "/characters/v3/dragon_R.webp" },
+  { name: "공상가", src: "/characters/v3/penguin_N.webp" },
+  { name: "전략가", src: "/characters/v3/hawk_R.webp" },
+  { name: "연출가", src: "/characters/v3/fox_N.webp" },
+  { name: "매니저", src: "/characters/v3/bear_R.webp" },
+  { name: "동행자", src: "/characters/v3/jellyfish_N.webp" },
+  { name: "혁명가", src: "/characters/v3/shark_R.webp" },
+  { name: "심미가", src: "/characters/v3/angel_N.webp" },
+  { name: "수호자", src: "/characters/v3/dragon_R.webp" },
 ] as const;
 
 export const KO_ABOUT_FAQ: readonly FaqItem[] = [

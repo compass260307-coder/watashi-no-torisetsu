@@ -95,9 +95,8 @@ export default async function IdMeResultPage({ token, previewType }: Props) {
       <main className="flex-1">
         <section className="overflow-hidden bg-white px-5 pb-14 pt-12 text-center sm:pb-20 sm:pt-16">
           <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-[#5B5BEF]">{ID_RESULT_COPY.heroLabel}</p>
-          <h1 className="mt-3 text-[38px] font-black leading-tight sm:text-[56px]">{type.name}</h1>
-          <p className="mt-2 text-xl font-bold text-[#727287]">{type.essence} · {type.animal}</p>
-          <SmoothImage src={thirtyTwoImagePath(typeId)} alt={type.name} width={720} height={720} loading="eager" fetchPriority="high" className="mx-auto mt-4 h-auto w-full max-w-[440px]" />
+          <h1 className="mt-3 text-[38px] font-black leading-tight sm:text-[56px]">{type.essence}</h1>
+          <SmoothImage src={thirtyTwoImagePath(typeId)} alt={type.essence} width={720} height={720} loading="eager" fetchPriority="high" className="mx-auto mt-4 h-auto w-full max-w-[440px]" />
           <p className="mx-auto mt-1 max-w-2xl text-[19px] font-semibold leading-relaxed text-[#51516E]">
             {isPreview ? type.oneLiner : `${displayName}, ${type.oneLiner.charAt(0).toLowerCase()}${type.oneLiner.slice(1)}`}
           </p>

@@ -504,7 +504,7 @@ async function UnmeiPageBody(sp: {
         characterSlug="jellyfish"
         identity={{
           // 寄添者 = sparkle-dolphin__N (画像 jellyfish_N)。character-32.ts の実データと一致。
-          typeName: "きらめきクラゲ",
+          typeName: "寄添者",
           catchphrase: "心に寄り添いながら、世界を知っていく。",
           groupLabel: "海",
           groupColor: "#8EC5E8",

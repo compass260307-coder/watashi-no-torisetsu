@@ -26,7 +26,7 @@ interface CharacterHeroProps {
   imageSrc: string;
   alt: string;
   essence: string; // 小・上 (例: 気まぐれロマンチスト)
-  name: string; // 大・下 (例: きらめきウサギ)
+  name: string; // 呼び出し側のタイプ名
   description?: string; // 短い説明 (型の essence 文 1〜3 行)
   eyebrow?: string; // 任意の上ラベル (例: 「{perceiver}が見た{owner}は」)
   jobSlot?: CharacterHeroJobSlot; // 指定時は名前を動物＋職業表示に切替 (/me)

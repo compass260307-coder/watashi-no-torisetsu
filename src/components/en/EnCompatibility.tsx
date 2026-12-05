@@ -16,7 +16,7 @@ export default function EnCompatibility() {
       <h1 className="mt-2 text-[38px] font-black sm:text-[52px]">Compatibility</h1>
       <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-[#67677C]">Choose two personality types to explore where the relationship flows naturally and where a little care helps.</p>
       <div className="mt-9 grid gap-4 sm:grid-cols-2">
-        {[{ value: a, set: setA, label: "First person" }, { value: b, set: setB, label: "Second person" }].map((item) => <label key={item.label} className="font-bold">{item.label}<select value={item.value} onChange={(event) => item.set(event.target.value as ThirtyTwoTypeId)} className="mt-2 w-full rounded-2xl border border-[#DCDCEA] bg-white px-4 py-4">{IDS.map((id) => <option key={id} value={id}>{EN_RESULT_TYPES[id].name}</option>)}</select></label>)}
+        {[{ value: a, set: setA, label: "First person" }, { value: b, set: setB, label: "Second person" }].map((item) => <label key={item.label} className="font-bold">{item.label}<select value={item.value} onChange={(event) => item.set(event.target.value as ThirtyTwoTypeId)} className="mt-2 w-full rounded-2xl border border-[#DCDCEA] bg-white px-4 py-4">{IDS.map((id) => <option key={id} value={id}>{EN_RESULT_TYPES[id].essence}</option>)}</select></label>)}
       </div>
       <section className="mt-8 rounded-[30px] bg-white p-7 shadow-[0_15px_45px_rgba(46,46,92,.08)] sm:p-10">
         <p className="text-center text-sm font-black uppercase tracking-[.12em] text-[#77778D]">Compatibility score</p>

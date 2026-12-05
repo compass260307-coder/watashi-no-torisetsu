@@ -28,7 +28,7 @@ interface ResultHeroProps {
   /** 指定時はキャラ枠を出さず、生成画像をヒーロー全面に敷く。 */
   fullBleedImageSrc?: string;
   alt: string;
-  /** CharacterHero 内部で使う名前 (動物名)。表示はされない (essence が主役)。 */
+  /** CharacterHero に渡すタイプ名。見出しには essence を使う。 */
   name: string;
   description?: string;
   /** キャラ画像アスペクト/上限 (未指定は /me 既定) */

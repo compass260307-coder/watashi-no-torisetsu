@@ -9,7 +9,6 @@ import type { BigFiveDimension } from "./types";
 import {
   classifyThirtyTwoType,
   thirtyTwoEssence,
-  thirtyTwoName,
   type ThirtyTwoTypeId,
 } from "./thirty-two-types";
 
@@ -174,7 +173,7 @@ export function computeMinnaNoMeContext(input: {
     friendType32,
     selfEssence: thirtyTwoEssence(selfType32),
     friendEssence: thirtyTwoEssence(friendType32),
-    friendTypeName: thirtyTwoName(friendType32),
+    friendTypeName: thirtyTwoEssence(friendType32),
     friendPreviewPath: `/preview/${friendType32}`,
     matched,
     gapSentence,

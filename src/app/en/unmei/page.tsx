@@ -152,7 +152,7 @@ export default async function EnglishDestinyPage({ searchParams }: PageProps) {
         essence="Companion"
         characterSlug="jellyfish"
         identity={{
-          typeName: "Sparkling Jellyfish",
+          typeName: "Companion",
           catchphrase:
             "You stay close to people’s hearts while learning about the world.",
           groupLabel: "Ocean",

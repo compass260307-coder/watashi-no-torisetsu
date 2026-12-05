@@ -17,7 +17,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 const BUCKET = "report-pdf-cache";
 
 // print ページ (report/tako-report の print 各ロケール) の内容を変えたらバンプする。
-export const REPORT_PDF_CACHE_VERSION = "20260923-1";
+export const REPORT_PDF_CACHE_VERSION = "20261205-1";
 
 let bucketEnsured: Promise<boolean> | null = null;
 

@@ -12,7 +12,6 @@ import {
   perceivedManualFor,
   selfContentFor,
   thirtyTwoEssence,
-  thirtyTwoName,
   thirtyTwoImagePath,
   thirtyTwoGroup,
   type ThirtyTwoTypeId,
@@ -132,7 +131,6 @@ export type TakoReportOverview = {
   type32: ThirtyTwoTypeId;
   group: ThirtyTwoGroup;
   essence: string;
-  charName: string;
   imageSrc: string;
   friendCount: number;
   agreement: number;
@@ -229,7 +227,6 @@ export function buildTakoReportOverview(
     type32,
     group: thirtyTwoGroup(type32),
     essence: koType?.essence ?? idType?.essence ?? thirtyTwoEssence(type32),
-    charName: koType?.name ?? idType?.name ?? thirtyTwoName(type32),
     imageSrc: preferCutImage(thirtyTwoImagePath(type32)),
     friendCount: data.friends.length,
     agreement: deep.agreement,
@@ -267,7 +264,6 @@ export type TakoReportSheet = {
   type32: ThirtyTwoTypeId;
   group: ThirtyTwoGroup;
   essence: string;
-  charName: string;
   imageSrc: string;
   faceSrc: string;
   /** その友達がつけたスコア (0-10)。 */
@@ -410,12 +406,6 @@ export function buildTakoReportSheets(
           : locale === "id"
             ? ID_RESULT_TYPES[type32].essence
           : thirtyTwoEssence(type32),
-      charName:
-        locale === "ko"
-          ? KO_RESULT_TYPES[type32].name
-          : locale === "id"
-            ? ID_RESULT_TYPES[type32].name
-          : thirtyTwoName(type32),
       imageSrc:
         f.perceivedImageSrc ?? preferCutImage(thirtyTwoImagePath(type32)),
       faceSrc: preferFaceImage(thirtyTwoImagePath(type32)),

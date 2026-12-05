@@ -1,7 +1,7 @@
 // 詳細レポート本文 — 陸グループ 前半 4 タイプ
-//   caretaker-dog__N (せわやきイヌ / アテンダント)
-//   caretaker-dog__R (たよれるウマ / 幹事)
-//   brisk-tiger__N   (がんばりトラ / 師範)
+//   caretaker-dog__N (せわやきウサギ / アテンダント)
+//   caretaker-dog__R (たよれるイヌ / 幹事)
+//   brisk-tiger__N   (がんばりゾウ / 師範)
 //   brisk-tiger__R   (どっしりクマ / 実務家)
 // 文体・世界観は self-result-32 / career-by-type-32 / love-by-type-32 に準拠。
 
@@ -9,7 +9,7 @@ import type { ThirtyTwoTypeId } from "../thirty-two-types";
 import type { DetailedReport } from "./types";
 
 export const detailedReportLand1: Partial<Record<ThirtyTwoTypeId, DetailedReport>> = {
-  // ===== せわやきイヌ (アテンダント) =====
+  // ===== せわやきウサギ (アテンダント) =====
   "caretaker-dog__N": {
     chapters: [
       {

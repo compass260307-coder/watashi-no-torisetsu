@@ -13,7 +13,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { UNOPTIMIZED_IN_DEV } from "@/lib/image-delivery";
 import {
-  thirtyTwoName,
   thirtyTwoEssence,
   type ThirtyTwoTypeId,
 } from "@/lib/thirty-two-types";
@@ -78,11 +77,6 @@ export function TakoAnsweredDetail({
     ? `${isKo ? "/ko" : ""}/aisho?a=${ownerType32}&b=${friend.friendOwnType32}`
     : "";
 
-  const perceivedName = friend.perceivedType32
-    ? isKo
-      ? KO_RESULT_TYPES[friend.perceivedType32].name
-      : thirtyTwoName(friend.perceivedType32)
-    : null;
   const perceivedEssence = friend.perceivedType32
     ? isKo
       ? KO_RESULT_TYPES[friend.perceivedType32].essence
@@ -157,13 +151,8 @@ export function TakoAnsweredDetail({
               </span>
             )}
           </div>
-          {perceivedName && (
-            <p className="mt-2 text-[18px] font-black" style={{ color: NAVY }}>
-              {perceivedName}
-            </p>
-          )}
           {perceivedEssence && (
-            <p className="mt-0.5 text-center text-[13px] font-bold" style={{ color: INACTIVE }}>
+            <p className="mt-2 text-[18px] font-black" style={{ color: NAVY }}>
               {perceivedEssence}
             </p>
           )}
