@@ -458,6 +458,10 @@ export function FullAccessTreasure({
             reveal: "roulette" as const,
             rouletteLandOn: 0,
             rouletteWheelSrc: ROULETTE_WHEEL_800_SRC,
+            // 結果アップグレード（5.2秒・7回転）より長く回して、ためを作る（2026-12-05 本人の指定「もう少し長く」）。
+            // 回転数も増やして、回り始めの速さは同じくらいに保つ。
+            rouletteSpinMs: 7000,
+            rouletteSpinTurns: 9,
             rouletteNote: (
               <>※この特典ルーレットは、<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
             ),

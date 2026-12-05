@@ -343,6 +343,9 @@ type Props = {
   reveal?: "chest" | "roulette";
   rouletteLandOn?: number;
   rouletteWheelSrc?: string;
+  /** ルーレットが回る時間（ミリ秒）と回転数。未指定は結果アップグレードと同じ（SPIN_MS・SPIN_TURNS）。 */
+  rouletteSpinMs?: number;
+  rouletteSpinTurns?: number;
   /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
   rouletteNote?: ReactNode;
 };
@@ -370,6 +373,8 @@ export function ResultUpgradeTreasure({
   reveal = "chest",
   rouletteLandOn = 0,
   rouletteWheelSrc = ROULETTE_WHEEL_SRC,
+  rouletteSpinMs = SPIN_MS,
+  rouletteSpinTurns = SPIN_TURNS,
   rouletteNote,
 }: Props) {
   const roulette = reveal === "roulette";
@@ -629,7 +634,7 @@ export function ResultUpgradeTreasure({
     if (roulette) {
       // 止める区画が真上の針の下に来る角度。区画の真ん中から少しだけずらして、毎回同じ止まり方にしない。
       const jitter = (Math.random() - 0.5) * 18;
-      const target = 360 * (reducedMotion ? 1 : SPIN_TURNS) - rouletteLandOn * 45 + jitter;
+      const target = 360 * (reducedMotion ? 1 : rouletteSpinTurns) - rouletteLandOn * 45 + jitter;
       setSpinAngle(target);
       if (reducedMotion) {
         setPhase("open");
@@ -639,7 +644,7 @@ export function ResultUpgradeTreasure({
       later(() => {
         setPhase("open");
         try { navigator.vibrate?.([30, 50, 30, 50, 60]); } catch { /* optional */ }
-      }, SPIN_MS + SPIN_SETTLE_MS);
+      }, rouletteSpinMs + SPIN_SETTLE_MS);
       return;
     }
     if (reducedMotion) {
@@ -784,7 +789,7 @@ export function ResultUpgradeTreasure({
                 className={styles.wheel}
                 style={{
                   transform: `rotate(${spinAngle}deg)`,
-                  transitionDuration: phase === "charging" ? `${SPIN_MS}ms` : "0ms",
+                  transitionDuration: phase === "charging" ? `${rouletteSpinMs}ms` : "0ms",
                 }}
               >
                 <Image src={rouletteWheelSrc} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
