@@ -25,6 +25,8 @@ const SPIN_MS = 5200;
 const SPIN_TURNS = 7;
 const SPIN_SETTLE_MS = 450;
 export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
+// 区画の並びは ROULETTE_SEGMENTS と同じで、大当たりの表示だけが ¥800 OFF。
+export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-800.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
 export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
@@ -233,13 +235,13 @@ export function preloadTreasureScene() {
 }
 
 /** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
-export function preloadRouletteScene() {
+export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC) {
   if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
     warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
   } else {
     warmImage(ROOM_SRC, ROOM_SIZES);
   }
-  warmImage(ROULETTE_WHEEL_SRC, CHEST_SIZES);
+  warmImage(wheelSrc, CHEST_SIZES);
   warmImage(ROULETTE_POINTER_SRC, "60px");
   warmImage(ALICE_SRC, ALICE_SIZES);
 }
@@ -339,6 +341,7 @@ type Props = {
    */
   reveal?: "chest" | "roulette";
   rouletteLandOn?: number;
+  rouletteWheelSrc?: string;
   /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
   rouletteNote?: ReactNode;
 };
@@ -365,6 +368,7 @@ export function ResultUpgradeTreasure({
   guaranteeNote = "買い切り・30日間の返金保証つき",
   reveal = "chest",
   rouletteLandOn = 0,
+  rouletteWheelSrc = ROULETTE_WHEEL_SRC,
   rouletteNote,
 }: Props) {
   const roulette = reveal === "roulette";
@@ -782,7 +786,7 @@ export function ResultUpgradeTreasure({
                   transitionDuration: phase === "charging" ? `${SPIN_MS}ms` : "0ms",
                 }}
               >
-                <Image src={ROULETTE_WHEEL_SRC} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
+                <Image src={rouletteWheelSrc} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
                 {/* 当たった区画を照らす光。盤と一緒に回るので、止まる角度を少しずらしても区画にぴったり重なる。 */}
                 <div
                   className={`${styles.wheelWinRing} ${opened ? styles.wheelWinRingOn : ""}`}
