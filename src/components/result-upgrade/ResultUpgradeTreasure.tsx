@@ -25,8 +25,9 @@ const SPIN_MS = 5200;
 const SPIN_TURNS = 7;
 const SPIN_SETTLE_MS = 450;
 export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
-// 区画の並びは ROULETTE_SEGMENTS と同じで、大当たりの表示だけが ¥800 OFF。
-export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-800.webp";
+// 完全版の特典ルーレットの盤（2026-12-05）。大当たり（0番、¥800 OFF）の位置は ROULETTE_SEGMENTS と同じ。
+// ほかの区画は真上から時計回りに ¥100 OFF・OFFなし・¥300 OFF・¥50 OFF・¥500 OFF・OFFなし・¥200 OFF（絵だけで、止まるのは常に大当たり）。
+export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
 export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
