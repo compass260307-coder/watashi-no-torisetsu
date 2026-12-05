@@ -7,7 +7,7 @@ import type { ThirtyTwoTypeId } from "../thirty-two-types";
 import type { DetailedReport } from "./types";
 
 export const detailedReportLand2: Partial<Record<ThirtyTwoTypeId, DetailedReport>> = {
-  // ===== にこにこパンダ (演出家) =====
+  // ===== にこにこキツネ (演出家) =====
   "smiley-panda__N": {
     chapters: [
       {
@@ -171,7 +171,7 @@ export const detailedReportLand2: Partial<Record<ThirtyTwoTypeId, DetailedReport
     ],
   },
 
-  // ===== おっとりゾウ (楽天家) =====
+  // ===== おっとりリス (楽天家) =====
   "smiley-panda__R": {
     chapters: [
       {
@@ -335,7 +335,7 @@ export const detailedReportLand2: Partial<Record<ThirtyTwoTypeId, DetailedReport
     ],
   },
 
-  // ===== やんちゃアライグマ (開拓者) =====
+  // ===== やんちゃチーター (開拓者) =====
   "playful-raccoon__N": {
     chapters: [
       {
@@ -499,7 +499,7 @@ export const detailedReportLand2: Partial<Record<ThirtyTwoTypeId, DetailedReport
     ],
   },
 
-  // ===== ごうかいサイ (勝負師) =====
+  // ===== ごうかいトラ (勝負師) =====
   "playful-raccoon__R": {
     chapters: [
       {

@@ -1,5 +1,5 @@
 // 詳細レポート本文 — 海グループ前半 4 タイプ
-//   sparkle-dolphin__N (きらめきイルカ / 寄添者)
+//   sparkle-dolphin__N (きらめきクラゲ / 寄添者)
 //   sparkle-dolphin__R (れいせいシャチ / 先導者)
 //   ambition-lion__N   (やさしいタツノオトシゴ / 采配者)
 //   ambition-lion__R   (ゆうゆうウミガメ / 将軍)
@@ -11,7 +11,7 @@ import type { ThirtyTwoTypeId } from "../thirty-two-types";
 import type { DetailedReport } from "./types";
 
 export const detailedReportSea1: Partial<Record<ThirtyTwoTypeId, DetailedReport>> = {
-  // ===== きらめきイルカ (寄添者) =====
+  // ===== きらめきクラゲ (寄添者) =====
   "sparkle-dolphin__N": {
     chapters: [
       {

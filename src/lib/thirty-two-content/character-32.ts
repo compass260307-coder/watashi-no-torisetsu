@@ -44,15 +44,15 @@ export const thirtyTwoCharacter: Record<ThirtyTwoTypeId, ThirtyTwoCharacter> = {
   // ===== 陸グループ (ピンク) base16: caretaker-dog / brisk-tiger / smiley-panda / playful-raccoon =====
   // ⚠ 陸グループは画像を ES系の新マスコットに差し替え (slug のみ更新)。MBTI→内部タイプ対応は
   //   Big Five 標準対応: ESFJ=caretaker-dog / ESTJ=brisk-tiger / ESFP=smiley-panda /
-  //   ESTP=playful-raccoon。※ name/animal/essence/oneLiner と本文は旧動物のまま (別途更新)。
-  "caretaker-dog__N": { name: "せわやきイヌ", animal: "イヌ", essence: "アテンダント", oneLiner: "みんなの小さな変化に、誰より早く気づいてしまう。", catchphrase: "あなたの小さな変化に、まっ先に気づく。", zukanDesc: "相手の小さな変化に気づき気を配る。繊細で献身的。", slug: "rabbit_N", group: "land" },
-  "caretaker-dog__R": { name: "たよれるウマ", animal: "ウマ", essence: "幹事", oneLiner: "どんな時も背中を預けられる、揺るがず支え続ける頼れる相棒。", catchphrase: "そばにいるだけで、頼れる存在でいたい。", zukanDesc: "人を迎え、場をもてなす。面倒見がよく頼れる。", slug: "dog_R", group: "land" },
-  "brisk-tiger__N": { name: "がんばりトラ", animal: "トラ", essence: "師範", oneLiner: "積み重ねた一歩は、決して裏切らない。", catchphrase: "地道こそ、いちばんの近道。", zukanDesc: "地道に積み重ね全体に目を配る。几帳面で世話焼き。", slug: "elephant_N", group: "land" },
+  //   ESTP=playful-raccoon。name/animal は 2026-12-05 に今の絵の動物へ合わせた (essence/oneLiner と本文は動物に触れないので変えていない)。
+  "caretaker-dog__N": { name: "せわやきウサギ", animal: "ウサギ", essence: "アテンダント", oneLiner: "みんなの小さな変化に、誰より早く気づいてしまう。", catchphrase: "あなたの小さな変化に、まっ先に気づく。", zukanDesc: "相手の小さな変化に気づき気を配る。繊細で献身的。", slug: "rabbit_N", group: "land" },
+  "caretaker-dog__R": { name: "たよれるイヌ", animal: "イヌ", essence: "幹事", oneLiner: "どんな時も背中を預けられる、揺るがず支え続ける頼れる相棒。", catchphrase: "そばにいるだけで、頼れる存在でいたい。", zukanDesc: "人を迎え、場をもてなす。面倒見がよく頼れる。", slug: "dog_R", group: "land" },
+  "brisk-tiger__N": { name: "がんばりゾウ", animal: "ゾウ", essence: "師範", oneLiner: "積み重ねた一歩は、決して裏切らない。", catchphrase: "地道こそ、いちばんの近道。", zukanDesc: "地道に積み重ね全体に目を配る。几帳面で世話焼き。", slug: "elephant_N", group: "land" },
   "brisk-tiger__R": { name: "どっしりクマ", animal: "クマ", essence: "実務家", oneLiner: "どんな重圧の前でも、その背中だけは揺るがない。", catchphrase: "重圧の中でこそ、静かに立っていたい。", zukanDesc: "規律を保ち組織を回す。重圧の前でも動じない。", slug: "bear_R", group: "land" },
-  "smiley-panda__N": { name: "にこにこパンダ", animal: "パンダ", essence: "演出家", oneLiner: "その場にいるだけで、空気がふっとやわらかくなる。", catchphrase: "私がいる場所が、笑顔であふれるように。", zukanDesc: "その場の空気をやわらげ魅せる。人の反応に敏感。", slug: "fox_N", group: "land" },
-  "smiley-panda__R": { name: "おっとりゾウ", animal: "ゾウ", essence: "楽天家", oneLiner: "明日はきっといい日になる、と本気で思える。", catchphrase: "明日は、きっといい日になる。", zukanDesc: "場を盛り上げ楽しませる。度胸があり人目を気にしない。", slug: "squirrel_R", group: "land" },
-  "playful-raccoon__N": { name: "やんちゃアライグマ", animal: "アライグマ", essence: "開拓者", oneLiner: "楽しいことは、待つものじゃなく、自分でつくるもの。", catchphrase: "楽しさは、いつも自分の手でつくる。", zukanDesc: "楽しみを自ら作り出す。行動的だが繊細さも持つ。", slug: "cheetah_N", group: "land" },
-  "playful-raccoon__R": { name: "ごうかいサイ", animal: "サイ", essence: "勝負師", oneLiner: "迷ったら、まっすぐ進む。それだけは決めている。", catchphrase: "迷ったら、まっすぐ進むと決めている。", zukanDesc: "迷わずまっすぐ進む。度胸があり恐れを知らない。", slug: "tiger_R", group: "land" },
+  "smiley-panda__N": { name: "にこにこキツネ", animal: "キツネ", essence: "演出家", oneLiner: "その場にいるだけで、空気がふっとやわらかくなる。", catchphrase: "私がいる場所が、笑顔であふれるように。", zukanDesc: "その場の空気をやわらげ魅せる。人の反応に敏感。", slug: "fox_N", group: "land" },
+  "smiley-panda__R": { name: "おっとりリス", animal: "リス", essence: "楽天家", oneLiner: "明日はきっといい日になる、と本気で思える。", catchphrase: "明日は、きっといい日になる。", zukanDesc: "場を盛り上げ楽しませる。度胸があり人目を気にしない。", slug: "squirrel_R", group: "land" },
+  "playful-raccoon__N": { name: "やんちゃチーター", animal: "チーター", essence: "開拓者", oneLiner: "楽しいことは、待つものじゃなく、自分でつくるもの。", catchphrase: "楽しさは、いつも自分の手でつくる。", zukanDesc: "楽しみを自ら作り出す。行動的だが繊細さも持つ。", slug: "cheetah_N", group: "land" },
+  "playful-raccoon__R": { name: "ごうかいトラ", animal: "トラ", essence: "勝負師", oneLiner: "迷ったら、まっすぐ進む。それだけは決めている。", catchphrase: "迷ったら、まっすぐ進むと決めている。", zukanDesc: "迷わずまっすぐ進む。度胸があり恐れを知らない。", slug: "tiger_R", group: "land" },
 
   // ===== 海グループ (青) base16: sparkle-dolphin / ambition-lion / idea-monkey / whim-fox =====
   // ⚠ 海グループは画像を EN系の新マスコットに差し替え (slug のみ更新)。MBTI→内部タイプ対応は
