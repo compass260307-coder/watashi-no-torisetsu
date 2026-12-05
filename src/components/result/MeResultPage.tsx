@@ -44,7 +44,6 @@ import { isThirtyTwoEnabled } from "@/lib/feature-flags";
 import {
   classifyThirtyTwoType,
   selfContentFor,
-  thirtyTwoName,
   thirtyTwoAnimal,
   thirtyTwoEssence,
   thirtyTwoImagePath,
@@ -973,15 +972,6 @@ async function MeResultPageContent({
         body: personalize(s.body),
       }))
     : sectionsRaw;
-  const dispName = isEnglish
-    ? EN_RESULT_TYPES[t32].name
-    : isKorean
-      ? KO_RESULT_TYPES[t32].name
-      : isIndonesian
-        ? ID_RESULT_TYPES[t32].name
-      : flag32
-        ? thirtyTwoName(t32)
-        : sixteenType.name;
   const dispEssence = isEnglish
     ? EN_RESULT_TYPES[t32].essence
     : isKorean
@@ -991,6 +981,8 @@ async function MeResultPageContent({
       : flag32
         ? thirtyTwoEssence(t32)
         : sixteenType.essence;
+  const dispName =
+    flag32 || isEnglish || isKorean || isIndonesian ? dispEssence : sixteenType.name;
   const displayEssence = resultUpgradeReady
     ? resultUpgrade.personalized_type_name
     : dispEssence;

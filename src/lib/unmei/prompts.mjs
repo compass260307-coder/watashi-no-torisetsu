@@ -405,9 +405,9 @@ export function buildNatalSystemPrompt(locale = "ja") {
 }
 
 // ===== ユーザープロンプト (動的・plan + chart から組み立て) =====
-//   chart: エフェメリス計算結果 / scores: Big Five 0-10 / essence: 称号 / typeName: 32タイプ名
+//   chart: エフェメリス計算結果 / scores: Big Five 0-10 / essence: 称号
 //   timeUnknown: 出生時刻不明フラグ
-export function buildNatalUserPrompt({ chart, scores, essence, typeName, timeUnknown, nowIso, locale = "ja" }) {
+export function buildNatalUserPrompt({ chart, scores, essence, timeUnknown, nowIso, locale = "ja" }) {
   const isKo = locale === "ko";
   const isEn = locale === "en";
   const isId = locale === "id";
@@ -432,7 +432,7 @@ export function buildNatalUserPrompt({ chart, scores, essence, typeName, timeUnk
 ## 내용 자료
 주요 점수: ${plan.pctLine}
 haichi의 주어: ${plan.haichiSubject}
-32가지 유형: ${typeName ?? "(확인되지 않음)"} / 별칭: ${essence ?? "(확인되지 않음)"}
+32가지 유형: ${essence ?? "(확인되지 않음)"}
 출생 시간 미확인: ${timeUnknown === true ? "예" : "아니요"}
 
 사용할 수 있는 별 배치 요소는 아래뿐입니다.
@@ -468,7 +468,7 @@ Output language: natural English
 ## Personal data
 Big Five scores: ${plan.pctLine}
 Subject for haichi: ${plan.haichiSubject}
-32-type profile: ${typeName ?? "(unavailable)"} / essence: ${essence ?? "(unavailable)"}
+32-type profile: ${essence ?? "(unavailable)"}
 Birth time unknown: ${timeUnknown === true ? "yes" : "no"}
 
 The following are the only chart elements you may use:
@@ -492,7 +492,7 @@ Bahasa keluaran: Bahasa Indonesia alami
 
 Skor Big Five: ${plan.pctLine}
 Subjek haichi: ${plan.haichiSubject}
-Profil 32 tipe: ${typeName ?? "(tidak tersedia)"} / esensi: ${essence ?? "(tidak tersedia)"}
+Profil 32 tipe: ${essence ?? "(tidak tersedia)"}
 Waktu lahir tidak diketahui: ${timeUnknown === true ? "ya" : "tidak"}
 
 Gunakan hanya elemen peta berikut:
@@ -516,7 +516,7 @@ Tulis haichi dan kokoro sekitar 300–450 kata. Tulis chosen sekitar 400–550 k
 ## 内容レイヤー
 主要スコア(%表記): ${plan.pctLine}
 haichi の主語: ${plan.haichiSubject}
-32タイプ: ${typeName ?? "(未取得)"} / 称号: ${essence ?? "(未取得)"}
+32タイプ: ${essence ?? "(未取得)"}
 time_unknown: ${timeUnknown === true}
 
 利用可能なホロスコープ要素(この中からのみ選ぶ):

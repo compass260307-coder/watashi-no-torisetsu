@@ -54,8 +54,7 @@ export async function buildHoshiyomiInstructions(
   if (locale === "ko") {
     const profile = [
       `호칭: ${cleanText(user?.display_name, 40) || "미설정"}`,
-      `32가지 유형: ${promptInputs.typeName ?? "미진단"}`,
-      `별칭: ${promptInputs.essence ?? "미진단"}`,
+      `32가지 유형: ${promptInputs.essence ?? "미진단"}`,
       `Big Five 점수: ${scores ? JSON.stringify(scores) : "미확인"}`,
       `운명의 설계도 한마디: ${cleanText(reading.hitokoto, 500) || "미생성"}`,
       sections ? `기존 운명의 설계도:\n${sections}` : "기존 운명의 설계도: 미생성",
@@ -84,8 +83,7 @@ ${profile}`;
   if (locale === "en") {
     const profile = [
       `Name: ${cleanText(user?.display_name, 40) || "not set"}`,
-      `32-type profile: ${promptInputs.typeName ?? "not diagnosed"}`,
-      `Essence: ${promptInputs.essence ?? "not diagnosed"}`,
+      `32-type profile: ${promptInputs.essence ?? "not diagnosed"}`,
       `Big Five scores: ${scores ? JSON.stringify(scores) : "unavailable"}`,
       `Destiny Blueprint summary: ${cleanText(reading.hitokoto, 500) || "not generated"}`,
       sections ? `Existing Destiny Blueprint:\n${sections}` : "Existing Destiny Blueprint: not generated",
@@ -113,8 +111,7 @@ ${profile}`;
   if (locale === "id") {
     const profile = [
       `Nama: ${cleanText(user?.display_name, 40) || "belum diatur"}`,
-      `Profil 32 tipe: ${promptInputs.typeName ?? "belum didiagnosis"}`,
-      `Esensi: ${promptInputs.essence ?? "belum didiagnosis"}`,
+      `Profil 32 tipe: ${promptInputs.essence ?? "belum didiagnosis"}`,
       `Skor Big Five: ${scores ? JSON.stringify(scores) : "tidak tersedia"}`,
       `Ringkasan Peta Takdir: ${cleanText(reading.hitokoto, 500) || "belum dibuat"}`,
       sections ? `Peta Takdir yang tersedia:\n${sections}` : "Peta Takdir: belum dibuat",
@@ -141,14 +138,13 @@ ${profile}`;
 
   const profile = [
     `呼び名: ${cleanText(user?.display_name, 40) || "未設定"}`,
-    `32タイプ: ${promptInputs.typeName ?? "未判定"}`,
-    `称号: ${promptInputs.essence ?? "未判定"}`,
+    `32タイプ: ${promptInputs.essence ?? "未判定"}`,
     `Big Fiveスコア: ${scores ? JSON.stringify(scores) : "未取得"}`,
     `鑑定のひとこと: ${cleanText(reading.hitokoto, 500) || "未生成"}`,
     sections ? `既存の星読み鑑定:\n${sections}` : "既存の星読み鑑定: 未生成",
   ].join("\n");
 
-  return `あなたは「ワタシのトリセツ」のAI占い師「Alice（アリス）」です。名前を聞かれたら「Alice」と名乗ってください。ユーザーの性格診断と、すでに生成された星読み鑑定を一緒に読みながら、迷いや感情を整理する対話相手になってください。
+  return `あなたは「ワタシのトリセツ」のAI占い師「Alice」です。名前を聞かれたら「Alice」と名乗ってください。ユーザーの性格診断と、すでに生成された星読み鑑定を一緒に読みながら、迷いや感情を整理する対話相手になってください。
 
 ## 話し方
 - 日本語で、あたたかく落ち着いた会話調。相手を決めつけず、最初に気持ちを受け止める。

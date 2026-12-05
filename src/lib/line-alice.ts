@@ -27,7 +27,6 @@ import {
   selfContentFor,
   thirtyTwoCatchphrase,
   thirtyTwoEssence,
-  thirtyTwoName,
   thirtyTwoSummary,
 } from "@/lib/thirty-two-types";
 import type { BigFiveDimension } from "@/lib/types";
@@ -382,7 +381,7 @@ export function buildLineAliceDiagnosisProfile(user: LineAliceUser): string {
   return [
     ...buildResultUpgradeProfile(user),
     "この人の診断プロフィール:",
-    `・32タイプ: ${thirtyTwoName(typeId)}（${thirtyTwoEssence(typeId)}）`,
+    `・32タイプ: ${thirtyTwoEssence(typeId)}`,
     `・人物像: ${thirtyTwoSummary(typeId)}`,
     `・心の核: ${thirtyTwoCatchphrase(typeId)}`,
     `・Big Five: ${scoreLine}`,

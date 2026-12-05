@@ -179,7 +179,7 @@ export function buildKoSelfSections(
   return [
     {
       title: "사용설명서",
-      heading: `${type.name}, 이런 사람이에요`,
+      heading: `${type.essence}, 이런 사람이에요`,
       body: `${type.oneLiner} ${firstCopy.body}\n\n${secondCopy.body} ${type.essence}라는 이름처럼, 자신의 리듬을 지킬 때 가장 자연스러운 매력이 드러나요.\n\n사람들이 당신을 편안하게 대하려면 결과만 재촉하기보다 생각과 감정이 움직이는 속도를 존중해 주는 것이 좋아요. 잘하고 있는 부분을 구체적으로 알아봐 주면 훨씬 큰 힘을 낼 수 있어요.\n\n혼자 정리할 시간과 믿을 수 있는 사람과 연결되는 시간이 모두 필요해요. 둘 사이의 균형을 찾으면 가진 장점이 오래 안정적으로 이어져요.`,
     },
     {

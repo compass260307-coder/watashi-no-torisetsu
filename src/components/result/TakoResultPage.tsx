@@ -76,7 +76,6 @@ import {
   classifyThirtyTwoType,
   thirtyTwoEssence,
   thirtyTwoGroup,
-  thirtyTwoName,
   thirtyTwoImagePath,
   perceivedContentFor,
   baseIdOf,
@@ -879,13 +878,7 @@ export async function TakoResultPage({
                       codeTint={sh.hero.codeTint}
                       imageSrc={sh.imageSrc}
                       alt={sh.essence}
-                      name={
-                        isKo
-                          ? KO_RESULT_TYPES[sh.type32].name
-                          : isId
-                            ? ID_RESULT_TYPES[sh.type32].name
-                          : thirtyTwoName(sh.type32)
-                      }
+                      name={sh.essence}
                     />
 
                     {/* ① 理解度。友達の回答直後ページと同じ画像を、キャラの直後に置く。 */}

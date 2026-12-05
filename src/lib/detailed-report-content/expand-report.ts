@@ -3,7 +3,6 @@ import {
   baseIdOf,
   nAxisOf,
   thirtyTwoEssence,
-  thirtyTwoName,
   type ThirtyTwoTypeId,
 } from "../thirty-two-types";
 import type { DetailedReport, ReportSection } from "./types";
@@ -283,7 +282,6 @@ const AXIS_PROFILES: Record<"N" | "R", AxisExpansionProfile> = {
 
 function practicalSection(
   chapterIndex: number,
-  name: string,
   essence: string,
   base: BaseExpansionProfile,
   axis: AxisExpansionProfile,
@@ -291,8 +289,8 @@ function practicalSection(
   switch (chapterIndex) {
     case 0:
       return {
-        heading: `${name}の力を、毎日に落とし込む`,
-        body: `${name}の核にあるのは、${base.coreValue}です。${axis.lens}という特徴が重なることで、同じ出来事からも多くの情報を受け取り、自分なりの意味を見つけられます。${essence}らしさは、特別な場面だけでなく、日々の選び方や人との距離に表れています。`,
+        heading: `${essence}の力を、毎日に落とし込む`,
+        body: `${essence}の核にあるのは、${base.coreValue}です。${axis.lens}という特徴が重なることで、同じ出来事からも多くの情報を受け取り、自分なりの意味を見つけられます。${essence}らしさは、特別な場面だけでなく、日々の選び方や人との距離に表れています。`,
         bullets: [
           {
             title: "力が自然に出る場面",
@@ -315,7 +313,7 @@ function practicalSection(
     case 1:
       return {
         heading: "長所と短所を、状況で使い分ける",
-        body: `あなたの長所と短所は、別々の性質ではありません。${base.coreValue}という同じ根が、余裕のあるときには才能になり、負荷が高いときにはつまずきとして表れます。短所を消すより、力の量と使う場面を調整するほうが、${name}らしい成長につながります。`,
+        body: `あなたの長所と短所は、別々の性質ではありません。${base.coreValue}という同じ根が、余裕のあるときには才能になり、負荷が高いときにはつまずきとして表れます。短所を消すより、力の量と使う場面を調整するほうが、${essence}らしい成長につながります。`,
         bullets: [
           {
             title: "才能として働いているとき",
@@ -338,7 +336,7 @@ function practicalSection(
     case 2:
       return {
         heading: "愛情を、相手に届く形へ変える",
-        body: `あなたは、${base.loveLanguage}で愛情を示します。それは${name}らしい、誠実な愛し方です。ただ、相手が同じ方法で愛を読み取るとは限りません。していることに短い言葉を添えると、心の中にある深さが、相手にも見える形になります。`,
+        body: `あなたは、${base.loveLanguage}で愛情を示します。それは${essence}らしい、誠実な愛し方です。ただ、相手が同じ方法で愛を読み取るとは限りません。していることに短い言葉を添えると、心の中にある深さが、相手にも見える形になります。`,
         bullets: [
           {
             title: "行動に、一言を添える",
@@ -361,7 +359,7 @@ function practicalSection(
     case 3:
       return {
         heading: "友情を長くする、距離の整え方",
-        body: `${name}にとって大切なのは、${base.friendshipNeed}です。友達の数や連絡の頻度より、無理をせずに本音へ戻れるかが友情の質を決めます。親しさを証明するために頑張るのではなく、双方が続けられる距離を一緒に見つけてください。`,
+        body: `${essence}にとって大切なのは、${base.friendshipNeed}です。友達の数や連絡の頻度より、無理をせずに本音へ戻れるかが友情の質を決めます。親しさを証明するために頑張るのではなく、双方が続けられる距離を一緒に見つけてください。`,
         bullets: [
           {
             title: "連絡は、完成させなくていい",
@@ -403,7 +401,7 @@ function practicalSection(
     case 5:
       return {
         heading: "仕事選びの、具体的な見取り図",
-        body: `${name}の力が伸びやすいのは、${base.careerFuel}です。向いている職業名を一つ当てるより、どんな一日なら納得して眠れるかを考えてください。同じ職種でも、任される役割、評価の基準、周囲との距離によって働き心地は大きく変わります。`,
+        body: `${essence}の力が伸びやすいのは、${base.careerFuel}です。向いている職業名を一つ当てるより、どんな一日なら納得して眠れるかを考えてください。同じ職種でも、任される役割、評価の基準、周囲との距離によって働き心地は大きく変わります。`,
         bullets: [
           {
             title: "力が育つ環境",
@@ -449,7 +447,7 @@ function practicalSection(
     default:
       return {
         heading: "これからのための、3つの合言葉",
-        body: `${name}であるあなたの成長は、別の性格になることではありません。${base.coreValue}という核を守りながら、力を使う量と場所を選べるようになることです。迷ったときは、次の四つへ戻ってきてください。`,
+        body: `${essence}であるあなたの成長は、別の性格になることではありません。${base.coreValue}という核を守りながら、力を使う量と場所を選べるようになることです。迷ったときは、次の四つへ戻ってきてください。`,
         bullets: [
           {
             title: "強みは、使う量まで選ぶ",
@@ -470,7 +468,7 @@ function practicalSection(
 
 function scenarioSection(
   chapterIndex: number,
-  name: string,
+  essence: string,
   base: BaseExpansionProfile,
   axis: AxisExpansionProfile,
 ): ReportSection | null {
@@ -478,7 +476,7 @@ function scenarioSection(
     case 2:
       return {
         heading: "よくあるすれ違いを、場面からほどく",
-        body: `${name}の愛情がうまく届かないとき、気持ちの強さが足りないのではなく、表し方と受け取り方がずれている場合があります。関係全体を疑う前に、一つの出来事を小さく取り出して話してください。次のような場面では、結論より確認を先に置くことが役立ちます。`,
+        body: `${essence}の愛情がうまく届かないとき、気持ちの強さが足りないのではなく、表し方と受け取り方がずれている場合があります。関係全体を疑う前に、一つの出来事を小さく取り出して話してください。次のような場面では、結論より確認を先に置くことが役立ちます。`,
         bullets: [
           {
             title: "返信が短く、素っ気なく感じたとき",
@@ -501,7 +499,7 @@ function scenarioSection(
     case 3:
       return {
         heading: "友達との場面別・小さな選び方",
-        body: `友情では、大きな出来事より、小さな遠慮や行き違いの積み重ねが距離を作ります。${name}の持ち味を無理なく使うために、よくある場面ごとの選び方を持っておきましょう。どれも完璧に行う必要はなく、一つ試せれば十分です。`,
+        body: `友情では、大きな出来事より、小さな遠慮や行き違いの積み重ねが距離を作ります。${essence}の持ち味を無理なく使うために、よくある場面ごとの選び方を持っておきましょう。どれも完璧に行う必要はなく、一つ試せれば十分です。`,
         bullets: [
           {
             title: "新しい集団へ入ったとき",
@@ -547,7 +545,7 @@ function scenarioSection(
     case 6:
       return {
         heading: "チームで困ったときの、伝え方の型",
-        body: `${name}は、自分の中で状況を整理してから話そうとするぶん、相談が遅くなることがあります。結論が出ていなくても、現在地を共有するだけでチームは動けます。困った場面でそのまま使える、短い伝え方を持っておきましょう。`,
+        body: `${essence}は、自分の中で状況を整理してから話そうとするぶん、相談が遅くなることがあります。結論が出ていなくても、現在地を共有するだけでチームは動けます。困った場面でそのまま使える、短い伝え方を持っておきましょう。`,
         bullets: [
           {
             title: "仕事量が多いとき",
@@ -584,17 +582,16 @@ export function expandDetailedReport(
 
   const base = BASE_PROFILES[baseIdOf(id)];
   const axis = AXIS_PROFILES[nAxisOf(id)];
-  const name = thirtyTwoName(id);
   const essence = thirtyTwoEssence(id);
 
   return {
     chapters: report.chapters.map((chapter, chapterIndex) => {
-      const scenario = scenarioSection(chapterIndex, name, base, axis);
+      const scenario = scenarioSection(chapterIndex, essence, base, axis);
       return {
         ...chapter,
         sections: [
           ...chapter.sections,
-          practicalSection(chapterIndex, name, essence, base, axis),
+          practicalSection(chapterIndex, essence, base, axis),
           ...(scenario ? [scenario] : []),
         ],
       };

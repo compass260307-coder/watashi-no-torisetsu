@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const type = ID_RESULT_TYPES[typeId as ThirtyTwoTypeId];
   const idPath = `/id/preview/${typeId}`;
   return {
-    title: `${type.name} — ${type.essence}`,
+    title: type.essence,
     description: type.oneLiner,
     alternates: { canonical: idPath, languages: { "ja-JP": `/preview/${typeId}`, "ko-KR": `/ko/preview/${typeId}`, "en-US": `/en/preview/${typeId}`, "id-ID": idPath, "x-default": `/preview/${typeId}` } },
-    openGraph: { locale: "id_ID", alternateLocale: ["ja_JP", "ko_KR", "en_US"], url: `${SITE_URL}${idPath}`, title: `${type.name} | Alice Test`, description: type.oneLiner, siteName: GLOBAL_SITE_NAME, images: ["/characters/keyvisual.webp"] },
+    openGraph: { locale: "id_ID", alternateLocale: ["ja_JP", "ko_KR", "en_US"], url: `${SITE_URL}${idPath}`, title: `${type.essence} | Alice Test`, description: type.oneLiner, siteName: GLOBAL_SITE_NAME, images: ["/characters/keyvisual.webp"] },
     robots: { index: true, follow: true },
   };
 }

@@ -101,7 +101,7 @@ export function buildIdSelfSections(
   return [
     {
       title: "Panduan penggunaan",
-      heading: `${type.name} — cara alami Anda bergerak di dunia`,
+      heading: `${type.essence} — cara alami Anda bergerak di dunia`,
       body: `${type.oneLiner} ${description(scores, first)} Karena itu, orang lain sering melihat ciri khas Anda bahkan sebelum Anda sendiri menyadarinya.\n\n${strength(scores, first)} ${strength(scores, second)} Perpaduan ini membuat sosok “${type.essence}” dalam diri Anda terasa nyata dalam tindakan sehari-hari.\n\n${description(scores, third)} Anda paling bersinar ketika dapat menggunakan kekuatan ini tanpa harus mengikuti ritme yang tidak sesuai dengan diri sendiri.\n\nAgar dapat berhubungan baik dengan Anda, orang lain perlu menghargai cara Anda berpikir, memberi ruang untuk memproses sesuatu, dan menyampaikan harapan secara jelas. Pengakuan yang spesifik jauh lebih bermakna bagi Anda daripada pujian yang samar.`,
     },
     {

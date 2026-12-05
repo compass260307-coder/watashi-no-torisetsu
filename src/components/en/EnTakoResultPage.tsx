@@ -341,7 +341,7 @@ export default async function EnTakoResultPage({
             preferCutImage(thirtyTwoImagePath(type32))
           }
           alt={type.essence}
-          name={type.name}
+          name={type.essence}
           locale="en"
         />
 

@@ -47,12 +47,13 @@ export default function UnmeiReading({
   moonArc?: MoonArc | null;
   essence?: string | null;
   characterSlug?: string | null; // 表紙のキャラクター星座アート選択 (例: "dolphin")
-  identity?: UnmeiIdentity | null; // 表紙カードのキャラ名・キャッチ・グループ
+  identity?: UnmeiIdentity | null; // 表紙カードの称号・キャッチ・グループ
   trackView?: boolean;
   locale?: AppResultLocale;
   upgradeOffer?: UnmeiUpgradeOffer;
 }) {
   const copy = UNMEI_READING_COPY[locale];
+  const typeTitle = essence ?? identity?.typeName;
   const data = (reading ?? {}) as UnmeiReadingData;
   const hitokoto = typeof data.hitokoto === "string" ? data.hitokoto.trim() : "";
   const sections: UnmeiSection[] = Array.isArray(data.sections)
@@ -141,17 +142,16 @@ export default function UnmeiReading({
               </div>
 
               {/* 称号 = 金の主役 (＝この鑑定が告げる「あなた」) */}
-              {essence ? (
+              {typeTitle ? (
                 <>
                   <p className="mt-4 text-[12px] font-bold tracking-[0.2em] text-white/55">
                     {copy.youAre}
                   </p>
                   <h2 className="mt-1.5 bg-gradient-to-b from-[#F9EBB0] via-[#EDD174] to-[#C9A63E] bg-clip-text text-[34px] font-black tracking-[0.14em] text-transparent md:text-[40px]">
-                    {essence}
+                    {typeTitle}
                   </h2>
                   {identity && (
                     <p className="mt-2 flex items-center justify-center gap-2 text-[12.5px] font-bold text-white/70">
-                      <span>{identity.typeName}</span>
                       <span
                         aria-hidden="true"
                         className="inline-block h-1.5 w-1.5 rounded-full"

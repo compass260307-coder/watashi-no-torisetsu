@@ -13,7 +13,6 @@ import { REPORT_FRIEND_THRESHOLD } from "./report-data";
 import {
   classifyThirtyTwoType,
   thirtyTwoEssence,
-  thirtyTwoName,
   thirtyTwoImagePath,
   baseIdOf,
   nAxisOf,
@@ -169,7 +168,7 @@ export function mockTakoData(
     friendCharacter: {
       type32: t,
       essence: thirtyTwoEssence(t),
-      name: thirtyTwoName(t),
+      name: thirtyTwoEssence(t),
       imageSrc: preferCutImage(thirtyTwoImagePath(t)),
       previewPath: `/preview/${t}`,
     },

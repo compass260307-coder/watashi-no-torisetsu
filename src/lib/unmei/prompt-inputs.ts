@@ -12,7 +12,6 @@ import {
   thirtyTwoColor,
   thirtyTwoEssence,
   thirtyTwoGroup,
-  thirtyTwoName,
 } from "@/lib/thirty-two-types";
 import type { ThirtyTwoGroup } from "@/lib/thirty-two-content/character-32";
 import { KO_RESULT_TYPES } from "@/i18n/ko/result";
@@ -42,7 +41,7 @@ const ID_GROUP_LABEL: Record<ThirtyTwoGroup, string> = {
 };
 
 export type UnmeiIdentity = {
-  typeName: string; // きらめきクラゲ
+  typeName: string; // 寄添者
   catchphrase: string; // 心に寄り添いながら、世界を知っていく。
   groupLabel: string; // 海
   groupColor: string; // #8EC5E8
@@ -55,9 +54,8 @@ export async function resolveUnmeiPromptInputs(
 ): Promise<{
   scores: Scores | null;
   essence: string | null;
-  typeName: string | null;
   animalSlug: string | null; // キャラクター星座 (/unmei 表紙) のアート選択用
-  identity: UnmeiIdentity | null; // 表紙カードの副次情報 (キャラ名・キャッチ・グループ)
+  identity: UnmeiIdentity | null; // 表紙カードの副次情報 (称号・キャッチ・グループ)
 }> {
   const { data } = await supabaseAdmin
     .from("users")
@@ -69,7 +67,6 @@ export async function resolveUnmeiPromptInputs(
     return {
       scores: null,
       essence: null,
-      typeName: null,
       animalSlug: null,
       identity: null,
     };
@@ -80,15 +77,13 @@ export async function resolveUnmeiPromptInputs(
     const koCopy = locale === "ko" ? KO_RESULT_TYPES[id] : null;
     const enCopy = locale === "en" ? EN_RESULT_TYPES[id] : null;
     const idCopy = locale === "id" ? ID_RESULT_TYPES[id] : null;
-    const typeName = idCopy?.name ?? enCopy?.name ?? koCopy?.name ?? thirtyTwoName(id);
     const essence = idCopy?.essence ?? enCopy?.essence ?? koCopy?.essence ?? thirtyTwoEssence(id);
     return {
       scores,
       essence,
-      typeName,
       animalSlug: thirtyTwoAnimalSlug(id),
       identity: {
-        typeName,
+        typeName: essence,
         catchphrase: idCopy?.oneLiner ?? enCopy?.oneLiner ?? koCopy?.oneLiner ?? thirtyTwoCatchphrase(id),
         groupLabel: locale === "id" ? ID_GROUP_LABEL[group] : locale === "ko" ? KO_GROUP_LABEL[group] : locale === "en" ? EN_GROUP_LABEL[group] : GROUP_LABEL[group],
         groupColor: thirtyTwoColor(id),
@@ -98,7 +93,6 @@ export async function resolveUnmeiPromptInputs(
     return {
       scores,
       essence: null,
-      typeName: null,
       animalSlug: null,
       identity: null,
     };

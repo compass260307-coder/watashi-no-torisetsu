@@ -55,7 +55,7 @@ export default function KoreanUnmeiReadingPreviewPage() {
       essence="동행자"
       characterSlug="dolphin"
       identity={{
-        typeName: "반짝 해파리",
+        typeName: "동행자",
         catchphrase: "사람의 마음에 다정히 발맞추며 새로운 세계로 함께 나아가요.",
         groupLabel: "바다",
         groupColor: "#8EC5E8",
