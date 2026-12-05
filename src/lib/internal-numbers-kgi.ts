@@ -65,6 +65,14 @@ export const KGI_DEFINITIONS: readonly KgiDefinition[] = [
   },
 ];
 
+// Soraness のゴール「1人あたり利益を¥5にする」のツリーの値 (2027-03-31 期日)。
+// 目標が変わったら、ここの数字を直す。
+export const KGI_DAILY_KPI_TARGETS = {
+  rate: { target: 0.013, better: "higher" },
+  cpaAd: { target: 5.8, better: "lower" },
+  adShare: { target: 0.76, better: "lower" },
+} as const;
+
 /** 期間の合計。どれも円、診断数は件。 */
 export interface KgiTotals {
   diagnoses: number;
@@ -101,7 +109,10 @@ export function kgiPerDiagnosis(totals: KgiTotals): KgiValues | null {
 }
 
 /** 目標に届いているか。 */
-export function kgiMet(definition: KgiDefinition, value: number): boolean {
+export function kgiMet(
+  definition: Pick<KgiDefinition, "target" | "better">,
+  value: number,
+): boolean {
   return definition.better === "higher"
     ? value >= definition.target
     : value <= definition.target;

@@ -27,9 +27,15 @@ import {
   type NumbersAiCostsDaily,
 } from "@/lib/internal-numbers";
 import {
+  KGI_DAILY_KPI_TARGETS,
+  KGI_DEFINITIONS,
   kgiDailyDiagnoses,
+  kgiEstimated,
   kgiFromDailyRows,
+  kgiMet,
   kgiPerDiagnosis,
+  type KgiDefinition,
+  type KgiKey,
 } from "@/lib/internal-numbers-kgi";
 import {
   FRIEND_RATE_TARGET,
@@ -67,6 +73,8 @@ interface Filled {
 const signedYen = (value: number) =>
   `${value < 0 ? "−" : ""}¥${numberFormat.format(Math.abs(Math.round(value)))}`;
 const unitYen = (value: number) => `¥${value.toFixed(2)}`;
+const signedUnitYen = (value: number) =>
+  `${value < 0 ? "−" : ""}${unitYen(Math.abs(value))}`;
 
 /* ------------------------------------------------------------------ 取得 */
 
@@ -1110,6 +1118,90 @@ const TABLE_FIRST =
 const TABLE_HEAD =
   "whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] px-3 py-2.5 text-[13px] font-medium text-[var(--nb-text-3)] last:pr-0";
 
+type DailyRowWithAmounts = NumbersDailyRow & { amounts: NumbersDailyAmounts };
+
+interface DailyTargetColumn
+  extends Pick<KgiDefinition, "label" | "target" | "better"> {
+  targetLabel: string;
+  value: (row: DailyRowWithAmounts) => number | null;
+  format: (value: number) => string;
+  strong?: boolean;
+  estimate?: (row: NumbersDailyRow) => "推定" | "概算" | undefined;
+}
+
+const DAILY_KGI_ORDER: readonly KgiKey[] = [
+  "profit",
+  "net",
+  "fee",
+  "acquisition",
+  "server",
+  "ai",
+];
+
+const DAILY_TARGET_COLUMNS: readonly DailyTargetColumn[] = [
+  ...[...KGI_DEFINITIONS]
+    .sort(
+      (a, b) => DAILY_KGI_ORDER.indexOf(a.key) - DAILY_KGI_ORDER.indexOf(b.key),
+    )
+    .map((definition): DailyTargetColumn => ({
+      ...definition,
+      label: `${definition.label}/人`,
+      targetLabel: `${unitYen(definition.target)}${definition.better === "lower" ? "以内" : ""}`,
+      value: ({ amounts, economics }) => {
+        if (!economics) return null;
+        const { key } = definition;
+        const total =
+          key === "net" ? amounts.net : economics[key === "acquisition" ? "cost" : key];
+        return total / amounts.diagnoses;
+      },
+      format: signedUnitYen,
+      strong: definition.key === "profit",
+      estimate: (row) => {
+        const cost = row.costPlan > 0;
+        const estimated = kgiEstimated(definition.key, {
+          cost,
+          server: row.serverEstimated,
+          ai: row.aiEstimated,
+        });
+        if (!estimated) return undefined;
+        return cost &&
+          (definition.key === "profit" || definition.key === "acquisition")
+          ? "推定"
+          : "概算";
+      },
+    })),
+  {
+    ...KGI_DAILY_KPI_TARGETS.rate,
+    label: "課金率",
+    targetLabel: percent(KGI_DAILY_KPI_TARGETS.rate.target, 2),
+    value: (row) => row.rate,
+    format: (value) => percent(value, 2),
+  },
+  {
+    ...KGI_DAILY_KPI_TARGETS.cpaAd,
+    label: "CPA",
+    targetLabel: `${unitYen(KGI_DAILY_KPI_TARGETS.cpaAd.target)}以内`,
+    value: (row) => row.economics?.cpaAd ?? null,
+    format: unitYen,
+    estimate: (row) => (row.costPlan > 0 ? "推定" : undefined),
+  },
+  {
+    ...KGI_DAILY_KPI_TARGETS.adShare,
+    label: "広告比率",
+    targetLabel: `${percent(KGI_DAILY_KPI_TARGETS.adShare.target, 0)}以下`,
+    value: ({ amounts }) => amounts.ad_diagnoses / amounts.diagnoses,
+    format: percent,
+  },
+  {
+    label: "友達診断率",
+    target: FRIEND_RATE_TARGET,
+    better: "higher",
+    targetLabel: percent(FRIEND_RATE_TARGET, 0),
+    value: (row) => row.friendRate,
+    format: percent,
+  },
+];
+
 function DailyTable({
   rows,
   today,
@@ -1123,7 +1215,9 @@ function DailyTable({
   failed: Record<string, true>;
   todayLoaded: boolean;
 }) {
-  const head = [
+  const [view, setView] = useState<"total" | "per">("total");
+  const perPerson = view === "per";
+  const totalHead = [
     "日付",
     "診断数",
     "純売上",
@@ -1139,6 +1233,12 @@ function DailyTable({
     "友達診断率",
     "シェア率",
   ];
+  const head = perPerson
+    ? [
+        ...totalHead.slice(0, 2),
+        ...DAILY_TARGET_COLUMNS.map((column) => column.label),
+      ]
+    : totalHead;
   const cell = TABLE_CELL;
   const first = TABLE_FIRST;
   // 新しい日を上に。
@@ -1147,25 +1247,48 @@ function DailyTable({
     <Section
       title="日別実績"
       plain
-      hint="日付を押すと、その日の詳しい数字に移ります。広告費の「推定」は、配信計画の金額で補った分を含む日です。サーバー費は、11月29日からはCloudflareの利用料と月額の日割り、12月1日まではVercelの請求額を円に直した実額で、利益から引いています。1ドル160円で換算しています。Vercelは1日（日本時間17時始まり）を時間の比で日本時間の1日に分け直し、同じチームのほかのプロジェクトとプランの定額も含みます（12月2日からは本番に使っていないので入れていません）。Supabaseなどは入りません。実額は2日ほど遅れて入るので、それまでは「概算」です（12月2日からはCloudflareの月額の日割り、それより前は診断1件あたりの単価）。AI費も利益から引いています。印が無い日はClaude Consoleの費用を円に直した実額、「計算」はAIの利用の記録に単価を掛けた金額（終わった日の分が翌朝に入ります）、「概算」は購入1件あたりの単価で出した金額です"
+      action={
+        <Segmented
+          label="表の見方"
+          value={view}
+          options={[
+            { value: "total", label: "合計" },
+            { value: "per", label: "1人あたり（KGI・KPI）" },
+          ]}
+          onChange={setView}
+        />
+      }
+      hint={
+        perPerson
+          ? "「/人」の金額は、その日の金額をその日の診断数で割った値です。利益は、純売上 − 決済手数料 − 広告費 − サーバー費 − AI費です。目標は「1人あたり利益を¥5にする」のゴールツリーの2027年3月末の値です。「推定」「概算」が付く値は色を付けません。CPAは広告費 ÷ 広告から来た診断数、広告比率は広告から来た診断数 ÷ 診断数です。直近7日ほどの友達診断率は、回答が後から届くため今後も伸びます。"
+          : "日付を押すと、その日の詳しい数字に移ります。広告費の「推定」は、配信計画の金額で補った分を含む日です。サーバー費は、11月29日からはCloudflareの利用料と月額の日割り、12月1日まではVercelの請求額を円に直した実額で、利益から引いています。1ドル160円で換算しています。Vercelは1日（日本時間17時始まり）を時間の比で日本時間の1日に分け直し、同じチームのほかのプロジェクトとプランの定額も含みます（12月2日からは本番に使っていないので入れていません）。Supabaseなどは入りません。実額は2日ほど遅れて入るので、それまでは「概算」です（12月2日からはCloudflareの月額の日割り、それより前は診断1件あたりの単価）。AI費も利益から引いています。印が無い日はClaude Consoleの費用を円に直した実額、「計算」はAIの利用の記録に単価を掛けた金額（終わった日の分が翌朝に入ります）、「概算」は購入1件あたりの単価で出した金額です"
+      }
     >
       <div className="overflow-x-auto">
         <table className="w-full min-w-max border-separate border-spacing-0 text-base">
           <thead>
             <tr>
-              {head.map((label, index) => (
-                <th
-                  key={label}
-                  scope="col"
-                  className={`${TABLE_HEAD} ${
-                    index === 0
-                      ? "sticky left-0 z-[1] pl-0 text-left"
-                      : "text-right"
-                  }`}
-                >
-                  {label}
-                </th>
-              ))}
+              {head.map((label, index) => {
+                const column = perPerson ? DAILY_TARGET_COLUMNS[index - 2] : undefined;
+                return (
+                  <th
+                    key={label}
+                    scope="col"
+                    className={`${TABLE_HEAD} ${
+                      index === 0
+                        ? "sticky left-0 z-[1] pl-0 text-left"
+                        : "text-right"
+                    }${column?.strong ? " font-semibold" : ""}`}
+                  >
+                    {label}
+                    {column && (
+                      <span className="block text-[11px] font-normal text-[var(--nb-text-3)]">
+                        目標 {column.targetLabel}
+                      </span>
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -1208,6 +1331,49 @@ function DailyTable({
                             ? "集計しています..."
                             : "集計を待っています"}
                     </td>
+                  </tr>
+                );
+              }
+              if (perPerson) {
+                const { amounts } = row;
+                const dailyRow = { ...row, amounts };
+                return (
+                  <tr
+                    key={row.day}
+                    className="group hover:bg-[var(--nb-surface-2)]"
+                  >
+                    {date}
+                    <td className={`${cell} font-semibold`}>
+                      {numberFormat.format(amounts.diagnoses)}
+                    </td>
+                    {DAILY_TARGET_COLUMNS.map((column) => {
+                      const value = amounts.diagnoses > 0 ? column.value(dailyRow) : null;
+                      const estimate = value === null ? undefined : column.estimate?.(row);
+                      const color =
+                        value === null || estimate
+                          ? undefined
+                          : kgiMet(column, value)
+                            ? "var(--nb-up)"
+                            : "var(--nb-down)";
+                      return (
+                        <td
+                          key={column.label}
+                          className={column.strong ? `${cell} font-semibold` : cell}
+                          style={{ color }}
+                        >
+                          {estimate && (
+                            <span className="mr-2 text-[13px] font-normal text-[var(--nb-text-3)]">
+                              {estimate}
+                            </span>
+                          )}
+                          {value === null ? (
+                            <span className="text-[var(--nb-text-3)]">–</span>
+                          ) : (
+                            column.format(value)
+                          )}
+                        </td>
+                      );
+                    })}
                   </tr>
                 );
               }
