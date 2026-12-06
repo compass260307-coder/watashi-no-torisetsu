@@ -2237,10 +2237,12 @@ async function MeResultPageContent({
         <div
           className={
             publicPreview
-              ? "pt-8 [&>section]:pb-4 md:pt-10"
+              ? "pt-8 pb-8 [&>section]:pb-4 md:pt-10"
               : // スマホは上の余白を詰める (2026-11-17: 直前に友達診断の導線が入り、
                 // 波線から課金カードまでが間延びして見えたため pt-8 → pt-3)。
-                "-mt-12 pt-3 [&>section]:pb-4 md:-mt-16 md:pt-10"
+                // pb-8: この帯は clipPath で切り抜いているので、帯の外にはみ出たカードの影が
+                // 途中で切れて見えていた。影 (下へ約46px) が帯の中で消えるよう下に余白を足す (2026-12-06)。
+                "-mt-12 pt-3 pb-8 [&>section]:pb-4 md:-mt-16 md:pt-10"
           }
           style={{ background: "#FFFFFF", clipPath: JAGGED_CLIP_TOP }}
         >
