@@ -33,6 +33,7 @@ import {
   preloadRouletteScene,
   preloadTreasureScene,
   ROULETTE_WHEEL_800_SRC,
+  ROULETTE_WHEEL_1000_SRC,
 } from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { takeFullAccessCheckoutReturn } from "@/lib/full-access-checkout-return";
 import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
@@ -218,7 +219,7 @@ function useFullAccessTrustNote(ownerToken: string | undefined): FullAccessTrust
   return trustNote;
 }
 
-// クーポンを渡す演出の群（A/B）。計算が終わるまでは null、見本表示では群を計算しない。
+// クーポンを渡す演出。見本表示では指定された演出を優先する。
 function useFullAccessReveal(ownerToken: string | undefined, previewReveal: FullAccessReveal | undefined): FullAccessReveal | null {
   const [reveal, setReveal] = useState<FullAccessReveal | null>(null);
   useEffect(() => {
@@ -529,9 +530,8 @@ export function PaywallModal(
   // このページのどのCTAからも宝箱が開くとき（自己診断結果ページ）は、ページを読んでいる間の空き時間に
   // 最初の場面の絵を読み込んでおく。押してから読み込むと、宝箱が出るまで間が空く。
   // 通信量を節約する設定の人には先読みしない。
-  // クーポンを渡す演出が特典ルーレットの群（lib/full-access-reveal-test.ts）には、宝箱ではなくルーレットの盤を読み込む。
-  // 2026-12-05 の開始時はルーレットの群でも宝箱を先読みしていて、盤は押してから読み込んでいた。そのためルーレットだけ
-  // 盤が出るまで間が空き、回す前に閉じる人が宝箱の約5倍いた（35% と 7%）。比べ方をそろえるために直した。
+  // この時点ではモーダルの見積もり（その人のクーポンの額）がまだ無いので、ルーレットは ¥800 と ¥1,000 の盤を両方先読みする。
+  // 片方だけだと、もう片方の群は盤が出るまで間が空き、回す前に閉じる人が増える（2026-12-05 に宝箱の約5倍だった）。
   const warmsTreasure = returnsToTreasure;
   const warmOwnerToken = props.ownerToken;
   useEffect(() => {
@@ -544,7 +544,11 @@ export function PaywallModal(
     const timer = window.setTimeout(() => {
       void fullAccessRevealFor(warmOwnerToken).then((reveal) => {
         if (cancelled) return;
-        const warm = () => (reveal === "roulette" ? preloadRouletteScene(ROULETTE_WHEEL_800_SRC) : preloadTreasureScene());
+        const warm = () => {
+          if (reveal !== "roulette") return preloadTreasureScene();
+          preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
+          preloadRouletteScene(ROULETTE_WHEEL_1000_SRC);
+        };
         if (typeof window.requestIdleCallback === "function") {
           idle = window.requestIdleCallback(warm, { timeout: 3000 });
         } else {

@@ -4,6 +4,7 @@ import {
   preloadRouletteScene,
   ResultUpgradeTreasure,
   ROULETTE_WHEEL_800_SRC,
+  ROULETTE_WHEEL_1000_SRC,
   type TreasureBenefit,
   type TreasureOffer,
 } from "@/components/result-upgrade/ResultUpgradeTreasure";
@@ -29,11 +30,8 @@ import { useEffect, useRef, useState } from "react";
 import { FullAccessCta } from "./FullAccessCta";
 import { rememberFullAccessCheckoutLeft } from "@/lib/full-access-checkout-return";
 
-// 日本語Webの完全版（¥499）: 課金カードを開くCTAを押したとき、課金カードの代わりに
-// 宝箱から「リリース記念 ¥800 OFF」クーポンを受け取る全画面演出を出す。
-// クーポンは全員に同じ額で付く（通常価格¥1,299 − ¥800 = 請求額¥499）。抽選や期限があるようには見せない。
-// 2026-11-22からの価格テストで¥699の群に入った人には、同じ¥800クーポンで 通常価格¥1,499 − ¥800 = ¥699 を見せる。
-// 値札の額は必ずサーバーの見積もり（priceState）から決め、決済で請求する額と同じにする。
+// 日本語Webの完全版では、サーバーの見積もりに合わせてルーレットの大当たり、クーポン券、値札をそろえる。
+// 表示した額のクーポンが必ず当たることを回す前に伝える。
 
 const COUPON_RECEIVED_KEY = "torisetsu_full_access_coupon_received";
 
@@ -305,7 +303,7 @@ type Props = {
   copy?: FullAccessTreasureCopy;
   /** 信頼の1行を出すか（A/B の群。lib/full-access-trust-note.ts）。未指定は show。 */
   trustNote?: FullAccessTrustNote;
-  /** クーポンを渡す演出（A/B の群。lib/full-access-reveal-test.ts）。未指定は宝箱。 */
+  /** クーポンを渡す演出（lib/full-access-reveal-test.ts）。 */
   reveal?: FullAccessReveal;
   /**
    * 閉じたとき。宝箱を開けずに「閉じる」を押したときも、値札と特典を見たあと「あとで決める」を
@@ -338,8 +336,11 @@ export function FullAccessTreasure({
   // 開いている間に額が変わらないよう、最初に決めた値札を使い続ける。
   const [priceOffer] = useState(() =>
     (previewMode ? null : jaFullAccessOfferForQuote(priceState?.quote)) ?? jaFullAccessOfferForArm(previewArm));
-  // 盤に ¥800 OFF と描いてあるため、ほかの額のクーポンは宝箱で渡す。
-  const effectiveReveal = reveal === "roulette" && priceOffer.couponAmount === 800 ? "roulette" : "treasure";
+  // 盤の絵は ¥800 と ¥1,000 だけ。ほかの額のクーポンになったときは宝箱で渡す。
+  const rouletteWheelSrc = priceOffer.couponAmount === 1000 ? ROULETTE_WHEEL_1000_SRC : ROULETTE_WHEEL_800_SRC;
+  const effectiveReveal = reveal === "roulette" && (priceOffer.couponAmount === 800 || priceOffer.couponAmount === 1000)
+    ? "roulette"
+    : "treasure";
   // 同じタブで受け取り済みなら、宝箱を開け直させずに値札と特典から見せる。
   // ページ末尾の宝箱から来たときも、ルーレットは盤を見せてタップを待つ。
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
@@ -353,8 +354,8 @@ export function FullAccessTreasure({
     shownAt.current = performance.now();
   }, []);
   useEffect(() => {
-    if (effectiveReveal === "roulette") preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
-  }, [effectiveReveal]);
+    if (effectiveReveal === "roulette") preloadRouletteScene(rouletteWheelSrc);
+  }, [effectiveReveal, rouletteWheelSrc]);
 
   // 受け口（DB）はイベント名の許可リストを持ち、知らない名前が1つでも混ざると同じ束の記録ごと捨てる。
   // そのため新しい名前は足さず、既存の paywall_plan_viewed に placement: "treasure" と step を付けて送る
@@ -457,13 +458,14 @@ export function FullAccessTreasure({
         ? {
             reveal: "roulette" as const,
             rouletteLandOn: 0,
-            rouletteWheelSrc: ROULETTE_WHEEL_800_SRC,
+            rouletteWheelSrc,
             // 結果アップグレード（5.2秒・7回転）より長く回して、ためを作る（2026-12-05 本人の指定「もう少し長く」）。
             // 回転数も増やして、回り始めの速さは同じくらいに保つ。
             rouletteSpinMs: 7000,
             rouletteSpinTurns: 9,
+            rouletteLarge: true,
             rouletteNote: (
-              <>※この特典ルーレットは、<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
+              <>※この特典ルーレットは、<br />{/* ¥1,000 OFF だと1行に収まらず最後の1文字だけ落ちるので、読点で必ず改行する。 */}<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
             ),
           }
         : {})}

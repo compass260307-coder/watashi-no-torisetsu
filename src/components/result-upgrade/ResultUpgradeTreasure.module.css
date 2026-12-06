@@ -2460,6 +2460,12 @@
   width: 70%;
 }
 
+/* 完全版の特典ルーレットは、マスの文字が読めるよう盤を大きく出す。 */
+.stageWheelLarge {
+  left: 6%;
+  bottom: 22%;
+  width: 88%;
+}
 .wheelButton {
   border-radius: 50%;
 }

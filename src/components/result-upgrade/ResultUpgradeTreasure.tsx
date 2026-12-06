@@ -28,6 +28,8 @@ export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 // 完全版の特典ルーレットの盤（2026-12-05）。大当たり（0番、¥800 OFF）の位置は ROULETTE_SEGMENTS と同じ。
 // ほかの区画は真上から時計回りに ¥100 OFF・OFFなし・¥300 OFF・¥50 OFF・¥500 OFF・OFFなし・¥200 OFF（絵だけで、止まるのは常に大当たり）。
 export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access.webp";
+// 完全版の ¥1,000 OFF クーポン用の盤。大当たりは ¥800 OFF の盤と同じ0番。
+export const ROULETTE_WHEEL_1000_SRC = "/result-upgrade/roulette-wheel-full-access-1000.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
 export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
@@ -346,6 +348,8 @@ type Props = {
   /** ルーレットが回る時間（ミリ秒）と回転数。未指定は結果アップグレードと同じ（SPIN_MS・SPIN_TURNS）。 */
   rouletteSpinMs?: number;
   rouletteSpinTurns?: number;
+  /** 盤を大きく出す（完全版の特典ルーレット）。未指定は結果アップグレードと同じ大きさ。 */
+  rouletteLarge?: boolean;
   /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
   rouletteNote?: ReactNode;
 };
@@ -375,6 +379,7 @@ export function ResultUpgradeTreasure({
   rouletteWheelSrc = ROULETTE_WHEEL_SRC,
   rouletteSpinMs = SPIN_MS,
   rouletteSpinTurns = SPIN_TURNS,
+  rouletteLarge = false,
   rouletteNote,
 }: Props) {
   const roulette = reveal === "roulette";
@@ -773,7 +778,7 @@ export function ResultUpgradeTreasure({
         </p>
       </div>
 
-      <div className={`${styles.stage} ${roulette ? styles.stageWheel : ""} ${roulette && (opened || pricing) ? styles.stageWheelDone : ""} ${offerPhase && !spilling ? (spillStyle ? styles.chestGone : styles.chestDim) : ""}`}>
+      <div className={`${styles.stage} ${roulette ? styles.stageWheel : ""} ${roulette && rouletteLarge ? styles.stageWheelLarge : ""} ${roulette && (opened || pricing) ? styles.stageWheelDone : ""} ${offerPhase && !spilling ? (spillStyle ? styles.chestGone : styles.chestDim) : ""}`}>
         <div className={`${styles.glow} ${opened ? styles.glowOn : ""}`} aria-hidden="true" />
         {roulette ? (
           <button
