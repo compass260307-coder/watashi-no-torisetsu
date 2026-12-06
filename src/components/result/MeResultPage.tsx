@@ -170,6 +170,7 @@ import {
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { BigDataReport } from "@/components/result/BigDataReport";
 import { bigDataLockArm } from "@/lib/bigdata-lock-test";
+import { headerFriendInviteArm } from "@/lib/header-friend-invite-test";
 import { buildBigDataReport } from "@/lib/bigdata-report";
 import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
 import { normalizeProfileAgeGroup, normalizeProfileGender } from "@/lib/diagnosis-profile";
@@ -1117,6 +1118,19 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
+  const headerFriendInvite =
+    locale === "ja" &&
+    Boolean(inviteCode) &&
+    friendEvalCount === 0 &&
+    !acquisition &&
+    !publicPreview &&
+    ((isOwnedResult && (await headerFriendInviteArm(token)) === "invite") ||
+      (process.env.NODE_ENV === "development" && previewType !== null && sp.headerInvite === "1"));
+  const resultInviteUrl = `${SITE_URL}/friend/${encodeURIComponent(inviteCode || "preview")}`;
+  // 友達診断ページの招待カードと同じ見本 (本人のタイプで作る・友達1人分)。
+  const resultInviteDemoHref = `/tako/preview?previewType=${encodeURIComponent(t32)}&friends=1&fromPreview=1&demo=1${
+    inviteCode ? `&invite=${encodeURIComponent(inviteCode)}` : ""
+  }`;
   // ⑦「114万人の中のあなた」(日本語版完全版の9つ目の特典。2026-12-04 本人の明示的な決定。docs/COMMERCE_CATALOG.md)。
   // 完全版の購入者は全員 (これまでの購入者も) 、決済後に戻るこの結果ページで読める。出し分けはしない。
   // 本人の結果ページでは本人の回答を使う。年代・性別 (user_demographics) は本人のログインで開いたときだけ使い、
@@ -1309,6 +1323,17 @@ async function MeResultPageContent({
         (isOwnedResult ||
           (process.env.NODE_ENV === "development" && previewType !== null))
           ? withTakoEntry(`${localePrefix}/tako/${encodeURIComponent(token)}`, "me_sticky_header")
+          : undefined
+      }
+      friendInvite={
+        headerFriendInvite
+          ? {
+              ownerToken: token,
+              inviteCode: inviteCode || "preview",
+              inviteUrl: resultInviteUrl,
+              demoHref: resultInviteDemoHref,
+              previewMode: !isOwnedResult,
+            }
           : undefined
       }
       ownerToken={acquisition || publicPreview ? undefined : token}
@@ -2290,11 +2315,8 @@ async function MeResultPageContent({
             <ResultInviteCard
               ownerToken={token}
               inviteCode={inviteCode || "preview"}
-              inviteUrl={`${SITE_URL}/friend/${encodeURIComponent(inviteCode || "preview")}`}
-              // 友達診断ページの招待カードと同じ見本 (本人のタイプで作る・友達1人分)。
-              demoHref={`/tako/preview?previewType=${encodeURIComponent(t32)}&friends=1&fromPreview=1&demo=1${
-                inviteCode ? `&invite=${encodeURIComponent(inviteCode)}` : ""
-              }`}
+              inviteUrl={resultInviteUrl}
+              demoHref={resultInviteDemoHref}
               previewMode={!isOwnedResult}
               previewDelayMs={
                 !isOwnedResult && typeof sp.inviteCardDelay === "string"

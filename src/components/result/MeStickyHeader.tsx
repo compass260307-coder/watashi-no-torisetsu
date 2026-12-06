@@ -12,7 +12,7 @@
 // ここではヘッダー実高を測り、隠すときは -headerHeight だけ動かす (バーは残る)。
 //
 // /me のシェアは上部バーの丸ボタン1個に集約し、押すとシェアカードを開く。
-// その隣に、本人の友達診断ページへ移動する丸アイコンを表示する。
+// その隣に、本人の友達診断ページへ移動する丸アイコンを表示する (出し分けの対象者は招待カードを開く)。
 // /tako の招待モードは、「友達を招待」ボタン (ほかのピルが出る画面では丸ボタン) から、同じページの
 // 招待カード (TakoFriendTabs の「＋招待」と同じもの) を開く。このヘッダーの招待モーダルは使わない。
 // モーダルは createPortal で body 直下に出す。ヘッダーは隠れるとき transform を
@@ -23,6 +23,7 @@ import {
   Component,
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -42,6 +43,8 @@ import { withRef } from "@/lib/acquisition-link";
 import { KakaoTalkGlyph } from "@/components/icons/KakaoTalkGlyph";
 import { shareToKakaoTalk, kakaoShareFeedback, kakaoShareMetadata, KO_FRIEND_INVITE_TEXT } from "@/lib/kakao-share";
 import { SHARE_OPEN_EVENT } from "@/components/result/ShareModalOpenButton";
+import { InviteCardDialog } from "@/components/result/InviteCardDialog";
+import { useTakoInviteCardLook } from "@/components/result/tako-invite-card-look";
 import { TAKO_INVITE_CARD_OPEN_EVENT } from "@/components/result/tako-invite-card-open";
 import type { AppResultLocale } from "@/i18n/result";
 import { resultActionColorsForGroup } from "@/lib/hero-colors";
@@ -78,6 +81,14 @@ interface MeStickyHeaderProps {
   friendShareUrl?: string;
   /** 本人の友達診断ページ (/tako/[token]) への遷移先。指定時は上部バーに導線を出す。 */
   friendDiagnosisHref?: string;
+  /** /me の友達診断ボタンから、その場で開く招待カード。 */
+  friendInvite?: {
+    ownerToken: string;
+    inviteCode: string;
+    inviteUrl: string;
+    demoHref?: string;
+    previewMode?: boolean;
+  };
   /** アップグレード済み結果で表示するLINE追加導線。指定時はシェア/友達診断を置き換える。 */
   lineAddHref?: string;
   /**
@@ -243,6 +254,7 @@ export function MeStickyHeader({
   shareUrl,
   friendShareUrl,
   friendDiagnosisHref,
+  friendInvite,
   lineAddHref,
   shareKind = "character",
   ownerToken,
@@ -281,6 +293,9 @@ export function MeStickyHeader({
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [kakaoNote, setKakaoNote] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
+  const [friendInviteOpen, setFriendInviteOpen] = useState(false);
+  const closeFriendInvite = useCallback(() => setFriendInviteOpen(false), []);
+  const look = useTakoInviteCardLook(friendInvite?.ownerToken);
   useEffect(() => {
     if (shareOpen) void preloadResultQrCode().catch(() => {});
   }, [shareOpen]);
@@ -844,16 +859,29 @@ export function MeStickyHeader({
               )}
 
               {!lineAddHref && friendDiagnosisHref && (
-                <Link
-                  href={friendDiagnosisHref}
-                  aria-label={
-                    isEn ? "Open friend perspective" : isId ? "Buka halaman pandangan teman" : isKo ? "친구 진단 페이지로 이동" : "友達診断ページへ移動"
-                  }
-                  className={circleButtonClass}
-                  style={circleButtonStyle}
-                >
-                  <FriendDiagnosisGlyph />
-                </Link>
+                friendInvite ? (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label="友達に診断してもらう"
+                    onClick={() => setFriendInviteOpen(true)}
+                    className={circleButtonClass}
+                    style={circleButtonStyle}
+                  >
+                    <FriendDiagnosisGlyph />
+                  </button>
+                ) : (
+                  <Link
+                    href={friendDiagnosisHref}
+                    aria-label={
+                      isEn ? "Open friend perspective" : isId ? "Buka halaman pandangan teman" : isKo ? "친구 진단 페이지로 이동" : "友達診断ページへ移動"
+                    }
+                    className={circleButtonClass}
+                    style={circleButtonStyle}
+                  >
+                    <FriendDiagnosisGlyph />
+                  </Link>
+                )
               )}
 
               {/* invite モード (/tako) の「友達を招待」ボタン: 招待カードを開く (openInviteUi)。
@@ -1130,6 +1158,24 @@ export function MeStickyHeader({
           </div>
         )}
       </div>
+
+      {friendInviteOpen &&
+        friendInvite &&
+        look !== null &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <InviteCardDialog
+            titleId="header-friend-invite-title"
+            onClose={closeFriendInvite}
+            inviteUrl={friendInvite.inviteUrl}
+            trackSource={friendInvite.previewMode ? undefined : "me_sticky_header"}
+            ownerToken={friendInvite.ownerToken}
+            inviteCode={friendInvite.inviteCode}
+            demoHref={friendInvite.demoHref}
+            look={look}
+          />,
+          document.body,
+        )}
 
       {/* /me は共有先が2種類あるため、参考UIと同じく最初に2つを並べて見せる。
           各行の右端ボタンは、その行のURLを直接クリップボードへコピーする。 */}
