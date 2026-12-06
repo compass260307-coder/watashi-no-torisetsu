@@ -1,4 +1,4 @@
-// 自己診断結果ページの鍵つきの本文（9か所）の中身の名前。キーは計測の入口（paywall source）。
+// 自己診断結果ページの鍵つきの本文の中身の名前。キーは計測の入口（paywall source）。
 // 言葉は、それぞれの鍵のカードの「ここから先には、〜が書かれています。」に合わせる。
 // 使う場所:
 //   - 宝箱の値札の先頭のカードの見出し（〜を解放）: components/result/FullAccessTreasure.tsx
@@ -13,6 +13,7 @@ export const LOCK_SECTION_NAMES: Readonly<Record<string, string>> = {
   friend_dislike_card: "誤解されやすい点",
   relations_card: "周りの人の本音",
   caution_lock_card: "残りの注意点と対処法",
+  bigdata_lock_card: "114万人の中のあなた",
 };
 
 export function lockSectionName(source: string | null | undefined): string | null {

@@ -37,6 +37,7 @@ const PAYWALL_SOURCES = new Set([
   // 2026-11-19: 計測上「直接」に混ざっていた本文のロック解除CTAを、導線として記録する。
   "love_endure_card",
   "caution_lock_card",
+  "bigdata_lock_card",
   "traits_card",
   "career_fit_card",
   "career_avoid_card",
