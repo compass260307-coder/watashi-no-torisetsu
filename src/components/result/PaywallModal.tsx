@@ -29,7 +29,11 @@ import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/li
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { fullAccessTrustNoteFor, type FullAccessTrustNote } from "@/lib/full-access-trust-note";
-import { preloadTreasureScene } from "@/components/result-upgrade/ResultUpgradeTreasure";
+import {
+  preloadRouletteScene,
+  preloadTreasureScene,
+  ROULETTE_WHEEL_800_SRC,
+} from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { takeFullAccessCheckoutReturn } from "@/lib/full-access-checkout-return";
 import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
 import { PAYWALL_OPEN_EVENT } from "@/lib/scroll-to-paywall";
@@ -524,25 +528,35 @@ export function PaywallModal(
   // このページのどのCTAからも宝箱が開くとき（自己診断結果ページ）は、ページを読んでいる間の空き時間に
   // 最初の場面の絵を読み込んでおく。押してから読み込むと、宝箱が出るまで間が空く。
   // 通信量を節約する設定の人には先読みしない。
+  // クーポンを渡す演出が特典ルーレットの群（lib/full-access-reveal-test.ts）には、宝箱ではなくルーレットの盤を読み込む。
+  // 2026-12-05 の開始時はルーレットの群でも宝箱を先読みしていて、盤は押してから読み込んでいた。そのためルーレットだけ
+  // 盤が出るまで間が空き、回す前に閉じる人が宝箱の約5倍いた（35% と 7%）。比べ方をそろえるために直した。
   const warmsTreasure = returnsToTreasure;
+  const warmOwnerToken = props.ownerToken;
   useEffect(() => {
     if (!warmsTreasure) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
+    let cancelled = false;
     let idle: number | null = null;
     // ページ自体の読み込みを邪魔しないよう、少し待ってから手の空いたときに始める。
     const timer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        idle = window.requestIdleCallback(() => preloadTreasureScene(), { timeout: 3000 });
-      } else {
-        preloadTreasureScene();
-      }
+      void fullAccessRevealFor(warmOwnerToken).then((reveal) => {
+        if (cancelled) return;
+        const warm = () => (reveal === "roulette" ? preloadRouletteScene(ROULETTE_WHEEL_800_SRC) : preloadTreasureScene());
+        if (typeof window.requestIdleCallback === "function") {
+          idle = window.requestIdleCallback(warm, { timeout: 3000 });
+        } else {
+          warm();
+        }
+      });
     }, 1500);
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       if (idle !== null) window.cancelIdleCallback(idle);
     };
-  }, [warmsTreasure]);
+  }, [warmsTreasure, warmOwnerToken]);
 
   if (!open) return null;
 
