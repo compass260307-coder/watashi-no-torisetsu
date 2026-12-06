@@ -169,6 +169,7 @@ import {
 } from "@/lib/result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { BigDataReport } from "@/components/result/BigDataReport";
+import { bigDataLockArm } from "@/lib/bigdata-lock-test";
 import { buildBigDataReport } from "@/lib/bigdata-report";
 import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
 import { normalizeProfileAgeGroup, normalizeProfileGender } from "@/lib/diagnosis-profile";
@@ -177,6 +178,17 @@ const SITE_URL =
   resolveSiteUrl();
 // 結果ページの本文の背景 (薄グレー)。日本語のタイプ紹介ページでは末尾のシェアの帯もこの色にする (2026-12-02)。
 const RESULT_PAGE_BACKGROUND = "#F9F9FC";
+
+// 鍵の後ろに敷く見本。どのタイプにも同じ説明を出す。
+const BIGDATA_LOCK_DECOY_ITEMS = [
+  { title: "あなたのめずらしい強み TOP3", body: "114万人と比べて、あなたが特に強く出ている3つの力と、それが光る場面。" },
+  { title: "あなたの個性の強さ", body: "10の項目で、あなたの答えがどれだけ平均から離れているか。" },
+  { title: "あなたと好相性の人は何人？", body: "114万人の中に、あなたと相性のいいタイプの人がどれくらいいるか。" },
+  { title: "友達の目に映るあなた", body: "同じタイプの人が、友達からどう見られやすいか。" },
+  { title: "32タイプの中のあなたのタイプ", body: "あなたのタイプが、32タイプの中でどれくらいめずらしいか。" },
+  { title: "10の項目で見るあなた", body: "10の項目それぞれで、あなたがどちら側に寄っているか。" },
+];
+
 type StoredScores = Partial<Record<BigFiveDimension, number>> & {
   fullCode?: string;
   cModifier?: CModifier;
@@ -1146,6 +1158,32 @@ async function MeResultPageContent({
           }
         })()
       : null;
+  const bigDataLockedReport =
+    locale === "ja" &&
+    !fullAccessPaid &&
+    !partTwoUnlocked &&
+    !acquisition &&
+    !publicPreview &&
+    ((isOwnedResult && (await bigDataLockArm(token)) === "show") ||
+      (process.env.NODE_ENV === "development" &&
+        previewType !== null &&
+        previewLocked &&
+        sp.bigdataLock !== "hide"))
+      ? (() => {
+          try {
+            if (previewType) {
+              const samples: Partial<Record<ThirtyTwoTypeId, Parameters<typeof buildBigDataReport>[0]>> =
+                bigDataSampleProfiles;
+              const sample = samples[previewType];
+              return sample ? buildBigDataReport(sample) : null;
+            }
+            return buildBigDataReport(user.scores as Parameters<typeof buildBigDataReport>[0]);
+          } catch (error) {
+            console.error("[me] locked bigdata report failed:", error instanceof Error ? error.message : error);
+            return null;
+          }
+        })()
+      : null;
   // 鍵のカードと上部バーの見せ方（lib/lock-cta-style.ts）。日本語・本人・未課金の出し分け（lib/self-lock-cta-test.ts）は
   // 2026-12-04 に終了し、全員 lock（従来）。開発環境の見本は ?ctaStyle=lock / unlock / gift で指定できる。
   const lockStyle =
@@ -2046,10 +2084,66 @@ async function MeResultPageContent({
             );
           })()}
 
-        {/* ===== ⑦ 114万人の中のあなた (完全版の購入者だけ。上の bigDataReport を参照) ===== */}
+        {/* ===== ⑦ 114万人の中のあなた。購入者は全文、未購入の人は出し分けで冒頭と鍵 (lib/bigdata-lock-test.ts) ===== */}
         {bigDataReport && (
           <section className="mb-14 mt-16">
             <BigDataReport report={bigDataReport} chapterNumber={7} />
+          </section>
+        )}
+        {bigDataLockedReport && (
+          <section className="mb-14 mt-16">
+            <BigDataReport
+              report={bigDataLockedReport}
+              chapterNumber={7}
+              locked
+              lockSlot={
+                <div className="mt-10 px-1">
+                  <h3 className="mb-3 text-[20px] font-black text-[#2E2E5C]">
+                    あなたのめずらしい強みと、114万人の中での位置
+                  </h3>
+                  <div className="relative">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none grid select-none grid-cols-1 gap-x-10 gap-y-5 px-1 py-2 opacity-60 blur-[3px] md:grid-cols-2"
+                    >
+                      {BIGDATA_LOCK_DECOY_ITEMS.map(({ title, body }) => (
+                        <div key={title}>
+                          <p className="mb-1.5 text-[17px] font-black leading-[1.4] text-[#2E2E5C]">{title}</p>
+                          <p className="body-gothic text-[15px] leading-[1.6] text-[#1A1A1A]">{body}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center px-4">
+                      <div className="result-themed-lock-card relative w-[84%] max-w-[320px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-4 pb-5 pt-7 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm md:w-full md:max-w-[420px] md:px-6 md:pb-9 md:pt-10">
+                        <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
+                          <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
+                        </span>
+                        <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
+                          {lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
+                        </p>
+                        <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
+                          {lockGift ? (
+                            <LockGiftBody source={"bigdata_lock_card"} />
+                          ) : (
+                            <>
+                              ここから先には、
+                              <br className="md:hidden" />
+                              あなたのめずらしい強みと114万人の中での位置が書かれています。
+                            </>
+                          )}
+                        </p>
+                        <PaywallScrollButton
+                          source="bigdata_lock_card"
+                          className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
+                        >
+                          {lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
+                        </PaywallScrollButton>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            />
           </section>
         )}
 
@@ -2143,10 +2237,12 @@ async function MeResultPageContent({
         <div
           className={
             publicPreview
-              ? "pt-8 [&>section]:pb-4 md:pt-10"
+              ? "pt-8 pb-8 [&>section]:pb-4 md:pt-10"
               : // スマホは上の余白を詰める (2026-11-17: 直前に友達診断の導線が入り、
                 // 波線から課金カードまでが間延びして見えたため pt-8 → pt-3)。
-                "-mt-12 pt-3 [&>section]:pb-4 md:-mt-16 md:pt-10"
+                // pb-8: この帯は clipPath で切り抜いているので、帯の外にはみ出たカードの影が
+                // 途中で切れて見えていた。影 (下へ約46px) が帯の中で消えるよう下に余白を足す (2026-12-06)。
+                "-mt-12 pt-3 pb-8 [&>section]:pb-4 md:-mt-16 md:pt-10"
           }
           style={{ background: "#FFFFFF", clipPath: JAGGED_CLIP_TOP }}
         >
