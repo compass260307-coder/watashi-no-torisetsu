@@ -184,6 +184,7 @@ const TREASURE_CTA_SOURCES: ReadonlySet<string> = new Set([
   "friend_dislike_card",
   "relations_card",
   "caution_lock_card",
+  "bigdata_lock_card",
   "traits_card",
 ]);
 // 自己診断結果ページ（surface が tako 以外）のときだけ宝箱にする導線。

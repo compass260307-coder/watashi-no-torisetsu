@@ -98,8 +98,8 @@ function individualityResult(metrics: FacetMetric[], data: Individuality | undef
     label: unique ? "個性がはっきりした人" : "バランスのとれた人",
     top: share <= 0.25 ? topText(share) : null,
     body: unique
-      ? "いくつもの項目で、はっきりとした持ち味があるタイプです。あなたらしさが、会った人の印象に残りやすい人です。"
-      : "どの項目もかたよりが少なく、場面に合わせていろいろな顔を見せられるタイプです。誰とでも合わせやすい、懐の深い人です。",
+      ? "いくつもの項目で、はっきりとした持ち味があるタイプです。会った人の印象に残りやすいのも、そのためです。"
+      : "どの項目もかたよりが少なく、場面に合わせていろいろな顔を見せられるタイプです。誰とでも自然に合わせられる、懐の深い人です。",
   };
 }
 
@@ -174,13 +174,13 @@ function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
     nLabel: `約${(Math.round(view.n / 10) * 10).toLocaleString("ja-JP")}件`,
     matchPercent,
     // 一致率が低くても「欠点」にしない。低い・中くらい・高いの3つとも、良さとして言い切る見出しにする。
-    headline: view.match < 0.10 ? "友達もまだ知らない一面を持つタイプ"
+    headline: view.match < 0.10 ? "まだ見せていない一面を持つタイプ"
       : view.match >= 0.20 ? "中身がまっすぐ伝わるタイプ" : "知るほど味が出るタイプ",
     note: view.match < 0.10
-      ? `友達から同じ${name}と見られたのは${matchPercent}%。まだ見せていない一面が、たくさんありそうです。`
+      ? `友達の回答で「${name}」だったのは${matchPercent}%。友達もまだ知らない一面が、たくさんありそうです。`
       : view.match >= 0.20
-        ? `友達の${matchPercent}%が、同じ${name}だと見ていました。あなたの中身が、そのまま伝わっています。`
-        : `友達から同じ${name}と見られたのは${matchPercent}%。付き合うほど、本当のあなたが伝わっていきます。`,
+        ? `友達の回答の${matchPercent}%が「${name}」でした。あなたの中身が、そのまま伝わりやすいタイプです。`
+        : `友達の回答で「${name}」だったのは${matchPercent}%。付き合うほど、本当のあなたが伝わっていきます。`,
     perceived: view.topPerceived.flatMap(([id, share]) => {
       const perceived = types.find((candidate) => candidate === id);
       if (!perceived || typeof share !== "number") return [];
@@ -228,9 +228,9 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     friendView,
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
-      ...(individuality ? [`個性の強さは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
+      ...(individuality ? [`あなたは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
       ...(love ? [`好相性の人は${love.people}`] : []),
-      ...(friendView ? [`友達の目には「${friendView.headline}」`] : []),
+      ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
     ],
   };
 }
