@@ -219,12 +219,12 @@ export function NotFoundScreenJa({ pathname = "" }: { pathname?: string }) {
       title={isResultPath ? "結果ページを開けませんでした" : "ページが見つかりませんでした"}
       lead={
         isResultPath
-          ? "URLが途中で切れていないか、ご確認ください"
+          ? "古いURLは、使えなくなっていることがあります"
           : "URLが正しいか、もう一度ご確認ください"
       }
       sub={
         isResultPath
-          ? "URLが違うか、この結果がなくなった可能性があります"
+          ? "もう一度診断すると、新しい結果ページができます"
           : "ページが移動したか、なくなった可能性があります"
       }
       card={
@@ -249,14 +249,18 @@ export function NotFoundScreenJa({ pathname = "" }: { pathname?: string }) {
             <Row
               first
               icon={<ClipboardIcon />}
-              title="性格診断をはじめる"
+              title={isResultPath ? "もう一度診断する" : "性格診断をはじめる"}
               body="50問・無料で、32タイプから診断します"
               href="/diagnosis"
             />
             <Row
               icon={<PersonIcon />}
-              title="診断したことがある方"
-              body="登録したメールアドレスでログインします"
+              title={isResultPath ? "購入した方・メールを登録した方" : "診断したことがある方"}
+              body={
+                isResultPath
+                  ? "ログインすると、ご自分の結果に戻れます"
+                  : "登録したメールアドレスでログインします"
+              }
               href="/login"
             />
           </ul>
