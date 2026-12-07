@@ -360,12 +360,14 @@ export const FULL_ACCESS_COUPON_TEST_END_AT =
 export const FULL_ACCESS_COUPON_TEST_LIST_PRICE_JPY = 1699;
 // 2026-12-06の本人判断: 完全版の演出を全員ルーレットにそろえ、期間中に初めて診断した人で
 // ¥800 と ¥1,000 のクーポンを改めて半々で比べる。請求額はどちらも ¥699。前回とは別の版で計測する。
+// 2026-12-07夜の明示判断: 予定（2026-12-14 12:00 JST）より早く終え、全員 ¥1,499 − ¥800 = ¥699 に戻す。
+// 終了時刻は過去の時刻にしてあるので、実際に止まるのはこの変更の本番反映の時点。
 export const FULL_ACCESS_COUPON_TEST_V2_VERSION =
   "ja_full_access_coupon_test_1000_v2_20261207" as const;
 export const FULL_ACCESS_COUPON_TEST_V2_START_AT =
   "2026-12-07T12:00:00+09:00" as const;
 export const FULL_ACCESS_COUPON_TEST_V2_END_AT =
-  "2026-12-14T12:00:00+09:00" as const;
+  "2026-12-07T23:00:00+09:00" as const;
 export const PREMIUM_BUNDLE_LIST_PRICE_JPY = 1980;
 export const PREMIUM_BUNDLE_PRICE_JPY = 1299;
 // 旧完全版からのアップグレード価格。新規完全版の価格テストとは独立させる。

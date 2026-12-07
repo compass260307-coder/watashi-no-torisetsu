@@ -67,7 +67,6 @@ import { DeepDiveSections } from "@/components/result/DeepDiveSections";
 import { resolveDeepDiveSections } from "@/lib/deep-dive-resolve";
 import { cautionCopingItemsFor } from "@/lib/caution-coping-items-32";
 import { ResultItemGrid } from "@/components/result/ResultItemGrid";
-import { CAUTION_COPING_DECOY_ITEMS } from "@/lib/result-item-decoys";
 import { buildMoshimoScenes } from "@/lib/moshimo-resolve";
 import { MoshimoScenes } from "@/components/result/MoshimoScenes";
 import {
@@ -1923,24 +1922,13 @@ async function MeResultPageContent({
             const paragraphs = upgradedSelfSections
               ? upgradedSelfSections.caution.body.split("\n\n")
               : sections[1].body.split("\n\n");
-            // 未解放時は先頭1段落のみ無料。日本版・韓国版で同じ境界にする。
-            //   1段落目は「〜ありませんか。」で終わるフック、2段落目は「それから、」
-            //   始まりの続き物なので、この境界で切ると自然なクリフハンガーになる。
-            //   獲得モード/公開プレビューは課金コンテンツを無いものとして扱う
-            //   (無料ぶんだけ表示しロックUIは出さない。⑤やシーン別と同じ扱い)。
-            const cautionAllVisible = partTwoUnlocked;
-            const visibleParagraphs = cautionAllVisible
-              ? paragraphs
-              : paragraphs.slice(0, 1);
-            const showCautionLock =
-              !cautionAllVisible &&
-              paragraphs.length > 1 &&
-              !acquisition &&
-              !publicPreview;
+            // 本文は課金の有無によらず全段落を無料で出す (2026-12-08、2026-08-17 の
+            //   「先頭1段落だけ無料」の縮小を戻す。本人の判断)。
+            const visibleParagraphs = paragraphs;
             // 「残りの注意点と対処法」のタイプ別6項目 (日本語のみ)。ロック中に敷いている見本
             // (下のデコイ) と同じ見出し。解放済みのときだけ解決する (フェイルクローズ)。
             const cautionCopingItems =
-              cautionAllVisible && locale === "ja"
+              partTwoUnlocked && locale === "ja"
                 ? cautionCopingItemsFor(t32)
                 : undefined;
             return (
@@ -2020,100 +2008,6 @@ async function MeResultPageContent({
                       残りの注意点と対処法
                     </h3>
                     <ResultItemGrid items={cautionCopingItems} />
-                  </div>
-                )}
-                {/* 続きの注意点 (2段落目以降) のロック。本文はレンダリングすらしない
-                    (フェイルクローズ)。⑤嫌われやすい性格と同じ見せ方: 枠なしの
-                    デコイ本文をスマホ1カラム・PC2カラムでぼかして敷き、中央に解除カードを
-                    重ねる。デコイは全ユーザー共通で実本文とは無関係。 */}
-                {showCautionLock && (
-                  <div className="mt-10 px-1">
-                    {/* 見出しはシーン別の注意点と同スタイル (ぼかしの外に置く)。 */}
-                    <h3 className="mb-3 text-[20px] font-black text-[#2E2E5C]">
-                      {isEnglish ? "More patterns and practical guidance" : isKorean ? "남은 주의점과 대처법" : isIndonesian ? "Pola lain dan panduan praktis" : "残りの注意点と対処法"}
-                    </h3>
-                    <div className="relative">
-                    {locale === "ja" ? (
-                      /* 日本語: 課金後と同じ形・同じ量の見本 (見出し + 結論の一行 + 本文)。 */
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none select-none px-1 py-2 opacity-60 blur-[3px]"
-                      >
-                        <ResultItemGrid items={CAUTION_COPING_DECOY_ITEMS} />
-                      </div>
-                    ) : (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none grid select-none grid-cols-1 gap-x-10 gap-y-4 px-1 py-2 blur-[3px] md:grid-cols-2"
-                      >
-                        {(isEnglish
-                          ? [
-                              { title: "When you take on too much", body: "Notice the first signal that your capacity is running low." },
-                              { title: "When your standards become pressure", body: "Separate what truly matters from what only feels urgent." },
-                              { title: "When you need to say no", body: "A clear boundary can protect a relationship better than silent resentment." },
-                              { title: "When you need support", body: "Ask for one specific kind of help before the situation becomes heavy." },
-                              { title: "When you put yourself last", body: "Reserve time for recovery before the rest of the calendar fills it." },
-                              { title: "When care loses its balance", body: "Give your closest relationships the same attention you offer everyone else." },
-                            ]
-                          : isKorean
-                          ? [
-                              { title: "혼자 너무 많이 떠안지 않는 법", body: "전부 혼자 짊어지기 전에 한 가지만 다른 사람에게 맡기는 연습부터 시작해요." },
-                              { title: "‘내가 해야 해’를 다시 보는 법", body: "맡은 역할을 세어 보고 정말 나 아니면 안 되는 일만 남겨요." },
-                              { title: "지치기 전 신호를 찾는 법", body: "한계에 닿기 조금 전에 나타나는 신호를 미리 정해 두는 것이 요령이에요." },
-                              { title: "관계를 해치지 않고 거절하는 법", body: "어색해지지 않게 ‘오늘은 어려워요’라고 전하는 방법이 있어요." },
-                              { title: "나를 뒤로 미루지 않는 요령", body: "일정의 맨 앞에 나를 위한 시간을 먼저 넣어 두세요." },
-                              { title: "다정함을 나누는 방향 바로잡기", body: "다른 사람을 챙기느라 가까운 사람에게 소홀해지지는 않았는지 돌아봐요." },
-                            ]
-                          : isIndonesian
-                          ? [
-                              { title: "Saat Anda mengambil terlalu banyak tanggung jawab", body: "Kenali tanda pertama bahwa kapasitas Anda mulai menipis." },
-                              { title: "Saat standar berubah menjadi tekanan", body: "Pisahkan hal yang benar-benar penting dari yang hanya terasa mendesak." },
-                              { title: "Saat Anda perlu berkata tidak", body: "Batas yang jelas dapat melindungi hubungan lebih baik daripada rasa kesal yang dipendam." },
-                              { title: "Saat Anda membutuhkan dukungan", body: "Mintalah satu bentuk bantuan yang spesifik sebelum keadaan terasa terlalu berat." },
-                              { title: "Saat Anda selalu menaruh diri terakhir", body: "Sisihkan waktu untuk pulih sebelum kalender kembali penuh." },
-                              { title: "Saat perhatian kehilangan keseimbangan", body: "Berikan hubungan terdekat perhatian yang sama seperti yang Anda berikan kepada orang lain." },
-                            ]
-                          : []
-                        ).map((decoy) => (
-                          <div key={decoy.title}>
-                            <p className="mb-1 text-[16px] font-black text-[#2E2E5C]/55">
-                              {decoy.title}
-                            </p>
-                            <p className="body-gothic text-[15px] leading-[1.55] text-[#1A1A1A]/45">
-                              {decoy.body}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="absolute inset-0 flex items-center justify-center px-4">
-                      <div className="result-themed-lock-card relative w-[84%] max-w-[320px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-4 pb-5 pt-7 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm md:w-full md:max-w-[420px] md:px-6 md:pb-9 md:pt-10">
-                        <span className="result-themed-lock-badge absolute -top-4 left-1/2 flex h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full bg-[#5B5BEF] text-white">
-                          <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
-                        </span>
-                        <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
-                          {isEnglish ? "Unlock now" : isKorean ? "지금 잠금 해제" : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
-                        </p>
-                        <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
-                          {lockGift ? (
-                            <LockGiftBody source={"caution_lock_card"} />
-                          ) : (
-                            <>
-                          {isEnglish ? "Unlock the remaining guidance " : isKorean ? "여기서부터는" : isIndonesian ? "Buka panduan lainnya " : "ここから先には、"}
-                          <br className="md:hidden" />
-                          {isEnglish ? "and complete your personal manual." : isKorean ? " 남은 주의점과 대처법이 담겨 있어요." : isIndonesian ? "dan lengkapi panduan pribadi Anda." : "残りの注意点と対処法が書かれています。"}
-                            </>
-                          )}
-                        </p>
-                        <PaywallScrollButton
-                          source="caution_lock_card"
-                          className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
-                        >
-                          {isEnglish ? "See the complete result" : isKorean ? "지금 확인하기" : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
-                        </PaywallScrollButton>
-                      </div>
-                    </div>
-                    </div>
                   </div>
                 )}
               </section>
