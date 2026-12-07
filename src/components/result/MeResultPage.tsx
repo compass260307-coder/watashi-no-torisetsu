@@ -2244,7 +2244,7 @@ async function MeResultPageContent({
             </p>
             <Link
               href={`${localePrefix}/diagnosis`}
-              className="inline-flex items-center gap-2 rounded-full bg-[#5B5BEF] px-8 py-4 text-[15px] font-bold text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#5B5BEF] px-8 py-2.5 text-[15px] font-bold text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
               style={resultActionButtonStyle}
             >
               テストを受ける →
