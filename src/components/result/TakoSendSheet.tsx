@@ -303,7 +303,7 @@ export function TakoSendSheet({
             <p className="mb-2 text-[12px] font-bold" style={{ color: INACTIVE }}>
               {isKo
                 ? "(미리 보기) 카카오톡 공유"
-                : "（プレビュー）LINEの友だちを選ぶ"}
+                : "（プレビュー）LINEの友達を選ぶ"}
             </p>
             <div className="flex gap-3 overflow-x-auto pb-1">
               {["A", "K", "M", "R", "Y", "S"].map((c, i) => (

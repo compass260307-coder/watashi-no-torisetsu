@@ -10,6 +10,7 @@ import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import LoginCodeScreen from "./login/LoginCodeScreen";
 import type { ResultLocale } from "@/i18n/result";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
 
 type LoginLocale = ResultLocale | "en" | "id";
 
@@ -112,9 +113,12 @@ export function LoginCard({
   const copy = LOGIN_COPY[locale];
   const [googleAvailable, setGoogleAvailable] = useState(false);
   // Googleログインは日本語と韓国語で出す。
+  // LINE・Instagram・X などのアプリ内ブラウザでは、Google が OAuth を拒否する
+  // (403 disallowed_useragent) ため、ボタンを出さずメールのログインだけにする。
   const googleLocale = locale === "ja" || locale === "ko" ? locale : null;
   useEffect(() => {
     if (!googleLocale) return;
+    if (detectInAppBrowser(navigator.userAgent)) return;
     let active = true;
     void fetch("/api/auth/google", { cache: "no-store" })
       .then(res => res.ok ? res.json() : null)
