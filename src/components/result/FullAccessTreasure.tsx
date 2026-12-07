@@ -465,7 +465,7 @@ export function FullAccessTreasure({
             rouletteSpinTurns: 9,
             rouletteLarge: true,
             rouletteNote: (
-              <>※この特典ルーレットは、<br />{/* ¥1,000 OFF だと1行に収まらず最後の1文字だけ落ちるので、読点で必ず改行する。 */}<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
+              <>※この特典ルーレットは、<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
             ),
           }
         : {})}
