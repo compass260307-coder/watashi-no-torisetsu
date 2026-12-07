@@ -2236,6 +2236,26 @@ async function MeResultPageContent({
               {isEnglish ? "Take the free test →" : isKorean ? "무료 성격 진단 시작하기 →" : isIndonesian ? "Ikuti tes gratis →" : "無料で性格診断をする →"}
             </ShareDiagnosisLink>
           </div>
+        ) : publicPreview && locale === "ja" ? (
+          // 日本語の公開タイプページは、本文のあとに「ここは初めてですか？」のカードを置く (2026-12-07 本人指示)。
+          <div className="mt-10 mb-10 rounded-2xl border border-[#E3E6F5] bg-white px-6 py-8 text-center md:py-10">
+            <p className="mb-5 text-[22px] font-black leading-tight text-[#2E2E5C] md:text-[26px]">
+              ここは初めてですか？
+            </p>
+            <Link
+              href={`${localePrefix}/diagnosis`}
+              className="inline-flex items-center gap-2 rounded-full bg-[#5B5BEF] px-8 py-4 text-[15px] font-bold text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
+              style={resultActionButtonStyle}
+            >
+              テストを受ける →
+            </Link>
+            <p className="mt-5 text-[14px] text-[#54565D]">
+              すでに結果をお持ちですか？{" "}
+              <Link href="/login" className="font-bold text-[#2E2E5C] underline underline-offset-4">
+                ログイン
+              </Link>
+            </p>
+          </div>
         ) : publicPreview ? (
           <div className="mt-6 mb-8 text-center">
             <Link
@@ -2243,7 +2263,7 @@ async function MeResultPageContent({
               className="inline-flex items-center gap-2 rounded-full bg-[#5B5BEF] px-8 py-4 text-[15px] font-bold text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
               style={resultActionButtonStyle}
             >
-              {isEnglish ? "Take the free test →" : isKorean ? "무료 성격 진단 시작하기 →" : isIndonesian ? "Ikuti tes gratis →" : "テストを受ける →"}
+              {isEnglish ? "Take the free test →" : isKorean ? "무료 성격 진단 시작하기 →" : isIndonesian ? "Ikuti tes gratis →" : "無料で性格診断をする →"}
             </Link>
           </div>
         ) : null}
