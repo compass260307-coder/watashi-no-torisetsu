@@ -68,7 +68,7 @@ export function buildIdDetailedReport(
         title: "Pengantar",
         sections: [
           {
-            heading: `${type.name}, inilah diri Anda`,
+            heading: `${type.essence}, inilah diri Anda`,
             quote: type.oneLiner,
             body: selfSections[0]?.body,
           },
@@ -121,7 +121,7 @@ export function buildIdDetailedReport(
           {
             heading: "Saat mendampingi pertumbuhan seseorang",
             quote: "Kepedulian yang baik bukan membentuk orang lain menjadi seperti kita, melainkan menjaga ruang agar mereka menemukan ritmenya sendiri.",
-            body: `Tipe ${type.name} secara alami membawa nilai yang dianggap penting ke dalam cara merawat orang lain. Karena itu Anda mampu memperhatikan detail dan memberi arah, tetapi tetap penting untuk memastikan bahwa ritme yang nyaman bagi Anda juga sesuai bagi mereka.\n\nHal yang sama berlaku saat membimbing junior atau merawat keluarga. Ketika Anda menyeimbangkan bantuan langsung dengan kesempatan bagi mereka untuk mencoba sendiri, kekuatan Anda menjadi dukungan yang kokoh, bukan kendali.`,
+            body: `Tipe ${type.essence} secara alami membawa nilai yang dianggap penting ke dalam cara merawat orang lain. Karena itu Anda mampu memperhatikan detail dan memberi arah, tetapi tetap penting untuk memastikan bahwa ritme yang nyaman bagi Anda juga sesuai bagi mereka.\n\nHal yang sama berlaku saat membimbing junior atau merawat keluarga. Ketika Anda menyeimbangkan bantuan langsung dengan kesempatan bagi mereka untuk mencoba sendiri, kekuatan Anda menjadi dukungan yang kokoh, bukan kendali.`,
           },
           {
             heading: "Cara menjaga kepedulian khas Anda",

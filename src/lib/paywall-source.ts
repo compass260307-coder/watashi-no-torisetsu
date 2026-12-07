@@ -7,7 +7,10 @@
 export const DIRECT_PAYWALL_SOURCE = "paywall_direct";
 export const FRIEND_INDIVIDUAL_PAYWALL_SOURCE = "friend_individual_paywall";
 
+export const FRIEND_RAW_ANSWERS_SOURCE = "friend_raw_answers";
+
 export const TAKO_PAYWALL_SOURCES = new Set([
+  FRIEND_RAW_ANSWERS_SOURCE,
   "tako_lock",
   "tako_mote_card",
   "tako_hints_card",
@@ -34,6 +37,7 @@ const PAYWALL_SOURCES = new Set([
   // 2026-11-19: 計測上「直接」に混ざっていた本文のロック解除CTAを、導線として記録する。
   "love_endure_card",
   "caution_lock_card",
+  "bigdata_lock_card",
   "traits_card",
   "career_fit_card",
   "career_avoid_card",

@@ -6,6 +6,9 @@ import {
   FULL_ACCESS_COUPON_TEST_END_AT,
   FULL_ACCESS_COUPON_TEST_START_AT,
   FULL_ACCESS_COUPON_TEST_VERSION,
+  FULL_ACCESS_COUPON_TEST_V2_END_AT,
+  FULL_ACCESS_COUPON_TEST_V2_START_AT,
+  FULL_ACCESS_COUPON_TEST_V2_VERSION,
   FULL_ACCESS_PRICE_TEST_980_END_AT,
   FULL_ACCESS_PRICE_TEST_980_START_AT,
   FULL_ACCESS_PRICE_TEST_980_VERSION,
@@ -127,6 +130,26 @@ function couponTestEnabled() {
     now >= COUPON_TEST_START_MS && now < COUPON_TEST_END_MS;
 }
 
+const devCouponTestV2StartAt =
+  process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
+    ? process.env.DEV_FULL_ACCESS_COUPON_TEST_V2_START_AT?.trim() || null
+    : null;
+const COUPON_TEST_V2_START_MS = Date.parse(devCouponTestV2StartAt ?? FULL_ACCESS_COUPON_TEST_V2_START_AT);
+const COUPON_TEST_V2_END_MS = Date.parse(FULL_ACCESS_COUPON_TEST_V2_END_AT);
+
+function couponTestV2Enabled() {
+  const now = Date.now();
+  return process.env.FULL_ACCESS_COUPON_TEST_V2 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&
+    now >= COUPON_TEST_V2_START_MS && now < COUPON_TEST_V2_END_MS;
+}
+
+function couponTestAssignment(version: string, userId: string): JaFullAccessPriceAssignment {
+  const digest = createHash("sha256").update(`${version}:${userId}`).digest();
+  return digest[0] % 2 === 0
+    ? { arm: "test", enrolled: true, test: { version, arm: "control" } }
+    : { arm: "test1000", enrolled: true, test: { version, arm: "test" } };
+}
+
 // テストの対象外の人・テストが止まっているときの額。終了時刻までは従来の¥499、終了時刻からは全員¥699。
 // ¥499に戻すときは、環境変数 FULL_ACCESS_JA_PRICE=499 を設定して再デプロイする。
 function standardAssignment(): JaFullAccessPriceAssignment {
@@ -158,10 +181,13 @@ export function jaFullAccessPriceAssignmentForUser(
     // 開始後に初めて診断した人だけが対象。開始前に診断した人は ¥1,499 − ¥800 のまま。請求額はどちらの群も¥699。
     const completedCouponMs = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
     if (!Number.isFinite(completedCouponMs) || completedCouponMs < COUPON_TEST_START_MS) return standardAssignment();
-    const digestCoupon = createHash("sha256").update(`${FULL_ACCESS_COUPON_TEST_VERSION}:${userId}`).digest();
-    return digestCoupon[0] % 2 === 0
-      ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_COUPON_TEST_VERSION, arm: "control" } }
-      : { arm: "test1000", enrolled: true, test: { version: FULL_ACCESS_COUPON_TEST_VERSION, arm: "test" } };
+    return couponTestAssignment(FULL_ACCESS_COUPON_TEST_VERSION, userId);
+  }
+  if (couponTestV2Enabled()) {
+    const completedMs = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
+    return completedMs >= COUPON_TEST_V2_START_MS && completedMs < COUPON_TEST_V2_END_MS
+      ? couponTestAssignment(FULL_ACCESS_COUPON_TEST_V2_VERSION, userId)
+      : standardAssignment();
   }
   if (!priceTestEnabled() || !diagnosisCompletedAt) return standardAssignment();
   const completedMs = Date.parse(diagnosisCompletedAt);
@@ -177,7 +203,7 @@ export function jaFullAccessPriceAssignmentForUser(
 export async function resolveJaFullAccessPriceAssignment(
   buyer: Pick<FullAccessBuyer, "id"> | null,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled()) || !buyer) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled() || couponTestV2Enabled()) || !buyer) return standardAssignment();
   const { data, error } = await supabaseAdmin
     .from("users")
     .select("id, diagnosis_completed_at")
@@ -197,7 +223,7 @@ export async function resolveJaFullAccessPriceAssignmentForRequest(
   request: NextRequest,
   ownerToken: string,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled())) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled() || couponTestV2Enabled())) return standardAssignment();
   if (ownerToken) {
     const { data, error } = await supabaseAdmin
       .from("users")

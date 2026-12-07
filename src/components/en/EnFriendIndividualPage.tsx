@@ -84,7 +84,7 @@ export default async function EnFriendIndividualPage({
                   How you came across
                 </p>
                 <p className="mt-1 text-xl font-black text-[#2E2E5C]">
-                  {perceivedType.name}
+                  {perceivedType.essence}
                 </p>
               </div>
             </div>

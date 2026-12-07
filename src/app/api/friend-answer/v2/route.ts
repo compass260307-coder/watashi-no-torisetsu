@@ -431,7 +431,7 @@ export async function POST(request: NextRequest) {
   // 補足ラベル (例「計画 × 繊細」) は日本語しかないため、韓国語では付けない。
   const perceivedTypeName =
     submissionLocale === "ko"
-      ? KO_RESULT_TYPES[classifyThirtyTwoType(perception.scores)].name
+      ? KO_RESULT_TYPES[classifyThirtyTwoType(perception.scores)].essence
       : (torisetsuTypes[perceivedTypeId]?.name ?? perceivedTypeId);
   const perceivedModifierLabel =
     submissionLocale === "ko" ? null : perception.modifierLabel;

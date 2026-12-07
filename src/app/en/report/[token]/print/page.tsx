@@ -359,15 +359,15 @@ export default async function EnglishReportPrintPage({
           locale="en"
           profileLabel="PERSONALITY PROFILE"
           imageSrc={cutImagePath}
-          imageAlt={type.name}
-          characterName={type.name}
+          imageAlt={type.essence}
+          characterName={type.essence}
           title={type.essence}
           subtitle="Personality profile"
           quote={`“${type.oneLiner}”`}
           readerLabel={`${reader}'s report`}
           reportLabel="SELF-DISCOVERY REPORT"
           coverTitle="My Personality Manual"
-          storyTitle={`${type.name}'s Story`}
+          storyTitle={`${type.essence}'s Story`}
           fullBleed
         />
 
@@ -376,7 +376,7 @@ export default async function EnglishReportPrintPage({
           <h2 className={styles.overviewTitle}>How to read this report</h2>
           <p className={styles.leadText}>
             This report brings together your five personality dimensions and the
-            character pattern they form: <strong>{type.name}</strong>. No
+            character pattern they form: <strong>{type.essence}</strong>. No
             tendency is inherently good or bad. Use the parts that feel true
             today to understand your choices and find a level of closeness that
             feels right in your relationships.

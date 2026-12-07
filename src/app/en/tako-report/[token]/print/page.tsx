@@ -295,7 +295,7 @@ function FriendChapter({
       <div className={styles.friendHero}>
         <Image
           src={imageSrc}
-          alt={type.name}
+          alt={type.essence}
           width={520}
           height={520}
           className={styles.friendHeroImage}
@@ -304,7 +304,6 @@ function FriendChapter({
         <div>
           <p>You through {name}&apos;s eyes</p>
           <h3>{type.essence}</h3>
-          <span>{type.name}</span>
         </div>
       </div>
 
@@ -483,15 +482,15 @@ export default async function EnglishFriendReportPrintPage({
           locale="en"
           profileLabel="SOCIAL MIRROR REPORT"
           imageSrc={coverImage}
-          imageAlt={avgType.name}
-          characterName={avgType.name}
+          imageAlt={avgType.essence}
+          characterName={avgType.essence}
           title={avgType.essence}
           subtitle="How your friends see you"
           quote={`A personal analysis shaped by ${data.friends.length} friend ${data.friends.length === 1 ? "perspective" : "perspectives"}.`}
           readerLabel={`${ownerName}'s report`}
           reportLabel="SOCIAL MIRROR REPORT"
           coverTitle="Through Your Friends' Eyes"
-          storyTitle={`${avgType.name}'s Story`}
+          storyTitle={`${avgType.essence}'s Story`}
           storyImageSrc={friendReportStoryImagePath(coverImage) ?? undefined}
           fullBleed
         />
@@ -511,7 +510,7 @@ export default async function EnglishFriendReportPrintPage({
             <p>A profile built from your friends&apos; voices</p>
             <strong>{avgType.essence}</strong>
             <span>
-              {avgType.name} · {data.friends.length}{" "}
+              {data.friends.length}{" "}
               {data.friends.length === 1 ? "perspective" : "perspectives"}
             </span>
           </div>
@@ -560,7 +559,6 @@ export default async function EnglishFriendReportPrintPage({
           <div className={styles.profileStatement}>
             <p>When your friends&apos; voices come together</p>
             <strong>You appear as {avgType.essence}</strong>
-            <span>{avgType.name}</span>
           </div>
           <div className={styles.sectionBlock}>
             <h3>Another side of you seen from outside</h3>

@@ -164,7 +164,7 @@ function IdentityScene() {
           <h2 className="mt-1 bg-gradient-to-b from-[#F9EBB0] via-[#EDD174] to-[#C9A63E] bg-clip-text text-[32px] font-black tracking-[0.12em] text-transparent">
             寄添者
           </h2>
-          <p className="mt-1 text-[10px] font-bold text-white/65">きらめきクラゲ ・ 海のタイプ</p>
+          <p className="mt-1 text-[10px] font-bold text-white/65">寄添者 ・ 海のタイプ</p>
         </div>
 
         <p className="mt-4 text-[15px] font-black leading-[1.7]">

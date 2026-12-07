@@ -22,15 +22,21 @@ import type { AppResultLocale } from "@/i18n/result";
 import { THREE_COURSE_PAYWALL_VERSION, type AccessProduct } from "@/lib/access-products";
 import { paywallCardMode, type PaywallCardMode } from "@/lib/feature-flags";
 import { jaFullAccessOfferForQuote, type JaFullAccessPriceArm } from "@/lib/full-access-pricing";
+import { fullAccessRevealFor, type FullAccessReveal } from "@/lib/full-access-reveal-test";
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
 import { FullAccessTreasure, type FullAccessTreasureCopy } from "./FullAccessTreasure";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { fullAccessTrustNoteFor, type FullAccessTrustNote } from "@/lib/full-access-trust-note";
-import { preloadTreasureScene } from "@/components/result-upgrade/ResultUpgradeTreasure";
+import {
+  preloadRouletteScene,
+  preloadTreasureScene,
+  ROULETTE_WHEEL_800_SRC,
+  ROULETTE_WHEEL_1000_SRC,
+} from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { takeFullAccessCheckoutReturn } from "@/lib/full-access-checkout-return";
-import { normalizePaywallSource } from "@/lib/paywall-source";
+import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
 import { PAYWALL_OPEN_EVENT } from "@/lib/scroll-to-paywall";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
@@ -82,6 +88,7 @@ export function PaywallOverlay({
   treasurePreviewLayout,
   treasurePreviewMotion,
   treasurePreviewReceive,
+  treasurePreviewReveal,
   treasurePreviewCtaLabel,
   treasurePreviewCopy,
   treasureStartOpening = false,
@@ -102,6 +109,8 @@ export function PaywallOverlay({
   treasurePreviewMotion?: FullAccessTreasureMotion;
   /** ローカルのプレビュー専用: クーポンが出たあとの進み方を指定する（未指定なら本番と同じ tap）。 */
   treasurePreviewReceive?: FullAccessTreasureReceive;
+  /** ローカルのプレビュー専用: クーポンを渡す演出を指定する（未指定は宝箱）。 */
+  treasurePreviewReveal?: FullAccessReveal;
   /** ローカルのプレビュー専用: 宝箱の購入ボタンの文言を見比べる（未指定なら本番と同じ）。 */
   treasurePreviewCtaLabel?: string;
   /** ローカルのプレビュー専用: 宝箱の値札の画面の文言を見比べる（未指定なら本番と同じ）。 */
@@ -110,7 +119,11 @@ export function PaywallOverlay({
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
   // 信頼の1行の出し分け（lib/full-access-trust-note.ts、2026-12-02 に終了し全員 show）。見本表示では常に出す（消すのは ?trust=0）。
   const assignedTrustNote = useFullAccessTrustNote(cardProps.previewMode ? undefined : cardProps.ownerToken);
-  if (presentation.mode === "pending" || (presentation.mode === "treasure" && assignedTrustNote === null)) {
+  const assignedReveal = useFullAccessReveal(
+    cardProps.ownerToken,
+    cardProps.previewMode ? treasurePreviewReveal ?? "treasure" : undefined,
+  );
+  if (presentation.mode === "pending" || (presentation.mode === "treasure" && (assignedTrustNote === null || assignedReveal === null))) {
     return createPortal(
       <div
         aria-hidden="true"
@@ -139,6 +152,7 @@ export function PaywallOverlay({
         ctaLabel={treasurePreviewCtaLabel}
         copy={treasurePreviewCopy}
         trustNote={assignedTrustNote ?? "show"}
+        reveal={assignedReveal ?? "treasure"}
         onClose={onClose}
       />
     );
@@ -171,6 +185,7 @@ const TREASURE_CTA_SOURCES: ReadonlySet<string> = new Set([
   "friend_dislike_card",
   "relations_card",
   "caution_lock_card",
+  "bigdata_lock_card",
   "traits_card",
 ]);
 // 自己診断結果ページ（surface が tako 以外）のときだけ宝箱にする導線。
@@ -180,6 +195,7 @@ const TREASURE_SELF_ONLY_CTA_SOURCES: ReadonlySet<string> = new Set(["sticky_bar
 const TREASURE_TAKO_CTA_SOURCES: ReadonlySet<string> = new Set([
   "sticky_bar",
   "friend_list",
+  FRIEND_RAW_ANSWERS_SOURCE,
   "tako_promo_card",
   // 未購入・回答1人の上部バーのプレゼントの丸ボタン。
   "tako_gift_icon",
@@ -201,6 +217,22 @@ function useFullAccessTrustNote(ownerToken: string | undefined): FullAccessTrust
     };
   }, [ownerToken]);
   return trustNote;
+}
+
+// クーポンを渡す演出。見本表示では指定された演出を優先する。
+function useFullAccessReveal(ownerToken: string | undefined, previewReveal: FullAccessReveal | undefined): FullAccessReveal | null {
+  const [reveal, setReveal] = useState<FullAccessReveal | null>(null);
+  useEffect(() => {
+    if (previewReveal !== undefined) return;
+    let cancelled = false;
+    void fullAccessRevealFor(ownerToken).then((value) => {
+      if (!cancelled) setReveal(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerToken, previewReveal]);
+  return previewReveal ?? reveal;
 }
 
 function useFullAccessTreasurePresentation(
@@ -431,6 +463,8 @@ export function PaywallModal(
     treasurePreviewMotion?: FullAccessTreasureMotion;
     /** 見本表示専用: クーポンが出たあとの進み方を指定する（未指定なら本番と同じく owner_token で決まる）。 */
     treasurePreviewReceive?: FullAccessTreasureReceive;
+    /** 見本表示専用: クーポンを渡す演出を指定する（未指定は宝箱）。 */
+    treasurePreviewReveal?: FullAccessReveal;
   },
 ) {
   // open は必ずクライアントの CustomEvent (ユーザークリック) 経由でのみ true になる。
@@ -496,25 +530,38 @@ export function PaywallModal(
   // このページのどのCTAからも宝箱が開くとき（自己診断結果ページ）は、ページを読んでいる間の空き時間に
   // 最初の場面の絵を読み込んでおく。押してから読み込むと、宝箱が出るまで間が空く。
   // 通信量を節約する設定の人には先読みしない。
+  // この時点ではモーダルの見積もり（その人のクーポンの額）がまだ無いので、ルーレットは ¥800 と ¥1,000 の盤を両方先読みする。
+  // 片方だけだと、もう片方の群は盤が出るまで間が空き、回す前に閉じる人が増える（2026-12-05 に宝箱の約5倍だった）。
   const warmsTreasure = returnsToTreasure;
+  const warmOwnerToken = props.ownerToken;
   useEffect(() => {
     if (!warmsTreasure) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
+    let cancelled = false;
     let idle: number | null = null;
     // ページ自体の読み込みを邪魔しないよう、少し待ってから手の空いたときに始める。
     const timer = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === "function") {
-        idle = window.requestIdleCallback(() => preloadTreasureScene(), { timeout: 3000 });
-      } else {
-        preloadTreasureScene();
-      }
+      void fullAccessRevealFor(warmOwnerToken).then((reveal) => {
+        if (cancelled) return;
+        const warm = () => {
+          if (reveal !== "roulette") return preloadTreasureScene();
+          preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
+          preloadRouletteScene(ROULETTE_WHEEL_1000_SRC);
+        };
+        if (typeof window.requestIdleCallback === "function") {
+          idle = window.requestIdleCallback(warm, { timeout: 3000 });
+        } else {
+          warm();
+        }
+      });
     }, 1500);
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       if (idle !== null) window.cancelIdleCallback(idle);
     };
-  }, [warmsTreasure]);
+  }, [warmsTreasure, warmOwnerToken]);
 
   if (!open) return null;
 

@@ -12,7 +12,7 @@
 // ここではヘッダー実高を測り、隠すときは -headerHeight だけ動かす (バーは残る)。
 //
 // /me のシェアは上部バーの丸ボタン1個に集約し、押すとシェアカードを開く。
-// その隣に、本人の友達診断ページへ移動する丸アイコンを表示する。
+// その隣に、本人の友達診断ページへ移動する丸アイコンを表示する (出し分けの対象者は招待カードを開く)。
 // /tako の招待モードは、「友達を招待」ボタン (ほかのピルが出る画面では丸ボタン) から、同じページの
 // 招待カード (TakoFriendTabs の「＋招待」と同じもの) を開く。このヘッダーの招待モーダルは使わない。
 // モーダルは createPortal で body 直下に出す。ヘッダーは隠れるとき transform を
@@ -23,6 +23,7 @@ import {
   Component,
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -42,6 +43,8 @@ import { withRef } from "@/lib/acquisition-link";
 import { KakaoTalkGlyph } from "@/components/icons/KakaoTalkGlyph";
 import { shareToKakaoTalk, kakaoShareFeedback, kakaoShareMetadata, KO_FRIEND_INVITE_TEXT } from "@/lib/kakao-share";
 import { SHARE_OPEN_EVENT } from "@/components/result/ShareModalOpenButton";
+import { InviteCardDialog } from "@/components/result/InviteCardDialog";
+import { useTakoInviteCardLook } from "@/components/result/tako-invite-card-look";
 import { TAKO_INVITE_CARD_OPEN_EVENT } from "@/components/result/tako-invite-card-open";
 import type { AppResultLocale } from "@/i18n/result";
 import { resultActionColorsForGroup } from "@/lib/hero-colors";
@@ -69,21 +72,23 @@ interface MeStickyHeaderProps {
   unlockCtaIcon?: "upgrade" | "gift";
   /**
    * invite モードの「友達を招待」ボタンの文言差し替え。指定時は紫で塗った目立つボタンにする
-   * (/tako の未購入・回答1人: 「2人目を招待」。2人目を集めてもらうため・2026-11-26)。
+   * (/tako の未購入・回答1人: 「招待する」。2人目を集めてもらうため・2026-11-26)。
    */
   invitePillLabel?: string;
-  /**
-   * true のとき、「友達を招待」ボタンの左にプレゼントの丸ボタンを出し、押すと宝箱 (課金の表示) を開く。
-   * /tako の未購入・回答1人で使う (この状態には課金の入口が無かった・2026-11-26)。
-   * ページ側に PaywallModal を置いておくこと。
-   */
-  invitePillGift?: boolean;
   /** 共有 URL。character=/share/[inviteCode]、invite=/friend/[inviteCode]。 */
   shareUrl?: string;
   /** 友達診断への招待 URL。指定時は共有ポップアップに2つ目の選択肢を表示する。 */
   friendShareUrl?: string;
   /** 本人の友達診断ページ (/tako/[token]) への遷移先。指定時は上部バーに導線を出す。 */
   friendDiagnosisHref?: string;
+  /** /me の友達診断ボタンから、その場で開く招待カード。 */
+  friendInvite?: {
+    ownerToken: string;
+    inviteCode: string;
+    inviteUrl: string;
+    demoHref?: string;
+    previewMode?: boolean;
+  };
   /** アップグレード済み結果で表示するLINE追加導線。指定時はシェア/友達診断を置き換える。 */
   lineAddHref?: string;
   /**
@@ -246,10 +251,10 @@ export function MeStickyHeader({
   unlockCtaLabel,
   unlockCtaIcon = "upgrade",
   invitePillLabel,
-  invitePillGift = false,
   shareUrl,
   friendShareUrl,
   friendDiagnosisHref,
+  friendInvite,
   lineAddHref,
   shareKind = "character",
   ownerToken,
@@ -288,6 +293,9 @@ export function MeStickyHeader({
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [kakaoNote, setKakaoNote] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
+  const [friendInviteOpen, setFriendInviteOpen] = useState(false);
+  const closeFriendInvite = useCallback(() => setFriendInviteOpen(false), []);
+  const look = useTakoInviteCardLook(friendInvite?.ownerToken);
   useEffect(() => {
     if (shareOpen) void preloadResultQrCode().catch(() => {});
   }, [shareOpen]);
@@ -851,50 +859,36 @@ export function MeStickyHeader({
               )}
 
               {!lineAddHref && friendDiagnosisHref && (
-                <Link
-                  href={friendDiagnosisHref}
-                  aria-label={
-                    isEn ? "Open friend perspective" : isId ? "Buka halaman pandangan teman" : isKo ? "친구 진단 페이지로 이동" : "友達診断ページへ移動"
-                  }
-                  className={circleButtonClass}
-                  style={circleButtonStyle}
-                >
-                  <FriendDiagnosisGlyph />
-                </Link>
+                friendInvite ? (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label="友達に診断してもらう"
+                    onClick={() => setFriendInviteOpen(true)}
+                    className={circleButtonClass}
+                    style={circleButtonStyle}
+                  >
+                    <FriendDiagnosisGlyph />
+                  </button>
+                ) : (
+                  <Link
+                    href={friendDiagnosisHref}
+                    aria-label={
+                      isEn ? "Open friend perspective" : isId ? "Buka halaman pandangan teman" : isKo ? "친구 진단 페이지로 이동" : "友達診断ページへ移動"
+                    }
+                    className={circleButtonClass}
+                    style={circleButtonStyle}
+                  >
+                    <FriendDiagnosisGlyph />
+                  </Link>
+                )
               )}
 
               {/* invite モード (/tako) の「友達を招待」ボタン: 招待カードを開く (openInviteUi)。
                   他のピル (レポート/解除CTA) が出る画面では出さない (そちらは丸ボタンから開く)。
                   2026-11-25: 紫で塗ったピル「友達に診断してもらう」+ 丸ボタンの2つから、
                   白地・枠線のこのボタン1つに変更 (見本ページの上部バーと同じ見た目)。 */}
-              {showInvitePill && invitePillGift && (
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  aria-label="特典を受け取る"
-                  onClick={() => scrollToPaywall("tako_gift_icon", paywallTargetId)}
-                  className={circleButtonClass}
-                  style={circleButtonStyle}
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="3" y="8" width="18" height="4" rx="1" />
-                    <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" />
-                    <path d="M12 8v13" />
-                    <path d="M12 8c-1.2-3-3-4.5-4.6-4.5A2.2 2.2 0 0 0 7.5 8" />
-                    <path d="M12 8c1.2-3 3-4.5 4.6-4.5A2.2 2.2 0 0 1 16.5 8" />
-                  </svg>
-                </button>
-              )}
+              {/* プレゼントの丸ボタン (未購入・回答1人) は 2026-12-04 の本人の指示で外した。 */}
 
               {showInvitePill && (
                 <button
@@ -1164,6 +1158,24 @@ export function MeStickyHeader({
           </div>
         )}
       </div>
+
+      {friendInviteOpen &&
+        friendInvite &&
+        look !== null &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <InviteCardDialog
+            titleId="header-friend-invite-title"
+            onClose={closeFriendInvite}
+            inviteUrl={friendInvite.inviteUrl}
+            trackSource={friendInvite.previewMode ? undefined : "me_sticky_header"}
+            ownerToken={friendInvite.ownerToken}
+            inviteCode={friendInvite.inviteCode}
+            demoHref={friendInvite.demoHref}
+            look={look}
+          />,
+          document.body,
+        )}
 
       {/* /me は共有先が2種類あるため、参考UIと同じく最初に2つを並べて見せる。
           各行の右端ボタンは、その行のURLを直接クリップボードへコピーする。 */}

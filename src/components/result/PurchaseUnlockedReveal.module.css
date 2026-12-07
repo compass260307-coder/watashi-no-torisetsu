@@ -169,7 +169,7 @@
 @keyframes column-out {
   to { transform: scale(1.05); }
 }
-/* 舞台: 下に宝箱、その上に特典が3段 (2つ・3つ・2つ) に並ぶ。 */
+/* 舞台: 下に宝箱、その上に特典が3段 (3つずつ) に並ぶ。 */
 .scene {
   position: relative;
   width: 100%;
@@ -343,7 +343,7 @@
   100% { opacity: 0.38; transform: scaleY(1); }
 }
 
-/* ---- 7つの特典: 宝箱の口から飛び出して、上に3段に並ぶ ---- */
+/* ---- 特典（2026-12-04）: 宝箱の口から飛び出して、上に3段に並ぶ ---- */
 .benefit {
   position: absolute;
   left: 50%;

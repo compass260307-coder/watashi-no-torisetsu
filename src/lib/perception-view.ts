@@ -10,7 +10,6 @@ import {
   perceivedManualFor,
   perceivedContentFor,
   perceivedTipsKeyFor,
-  thirtyTwoName,
   thirtyTwoEssence,
   thirtyTwoImagePath,
   thirtyTwoOneLiner,
@@ -157,15 +156,6 @@ export function buildPerceptionView(input: PerceptionViewInput): PerceptionView 
   const enType = EN_RESULT_TYPES[perceived32Id];
   const idType = ID_RESULT_TYPES[perceived32Id];
 
-  const perceivedTypeName = isEn
-    ? enType.name
-    : isId
-      ? idType.name
-    : isKo
-      ? koType.name
-      : flag32
-        ? thirtyTwoName(perceived32Id)
-        : perceivedType16.name;
   const dispEssence = isEn
     ? enType.essence
     : isId
@@ -175,6 +165,8 @@ export function buildPerceptionView(input: PerceptionViewInput): PerceptionView 
       : flag32
         ? thirtyTwoEssence(perceived32Id)
         : perceivedType16.essence;
+  const perceivedTypeName =
+    flag32 || isEn || isId || isKo ? dispEssence : perceivedType16.name;
   const dispImage = thirtyTwoImagePath(perceived32Id);
   const dispDesc = isEn
     ? enType.oneLiner

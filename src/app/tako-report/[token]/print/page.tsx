@@ -283,7 +283,7 @@ function FriendChapter({
       <div className={styles.friendHero}>
         <Image
           src={sheet.imageSrc}
-          alt={sheet.charName}
+          alt={sheet.essence}
           width={520}
           height={520}
           className={styles.friendHeroImage}
@@ -298,7 +298,6 @@ function FriendChapter({
               : `${sheet.viewer}の目に映るあなた`}
           </p>
           <h3>{sheet.essence}</h3>
-          <span>{sheet.charName}{isKo ? " 유형" : isId ? " / tipe" : "タイプ"}</span>
         </div>
       </div>
 
@@ -490,7 +489,6 @@ function OverviewChapter({
               ? `Anda terlihat sebagai sosok “${overview.essence}”`
             : `「${overview.essence}」として映っています`}
         </strong>
-        <span>{overview.charName}{isKo ? " 유형" : isId ? " / tipe" : "タイプ"}</span>
       </div>
 
       <div className={styles.sectionBlock}>
@@ -642,8 +640,8 @@ export default async function TakoReportPrintPage({
           locale={locale}
           profileLabel="SOCIAL MIRROR PROFILE"
           imageSrc={overview.imageSrc}
-          imageAlt={overview.charName}
-          characterName={overview.charName}
+          imageAlt={overview.essence}
+          characterName={overview.essence}
           title={overview.essence}
           coverTitle={isKo ? "친구들이 본 나" : isId ? "Saya di mata teman" : "みんなから見た"}
           storyTitle={
@@ -700,7 +698,7 @@ export default async function TakoReportPrintPage({
             <p>{isKo ? "친구들의 목소리로 완성한 나의 프로필" : isId ? "Profil dari luar yang dibentuk oleh suara teman" : "友達の声から生まれた、外側のプロフィール"}</p>
             <strong>{overview.essence}</strong>
             <span>
-              {overview.charName}{isKo ? " 유형 / 관점 일치도 " : isId ? " / keselarasan pandangan " : "タイプ / 見方の一致 "}
+              {isKo ? "관점 일치도 " : isId ? "Keselarasan pandangan " : "見方の一致 "}
               {overview.agreement}%
             </span>
           </div>

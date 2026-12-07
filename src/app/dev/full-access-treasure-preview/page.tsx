@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { FullAccessBenefitKey, FullAccessTreasureCopy } from "@/components/result/FullAccessTreasure";
 
-const BENEFIT_KEYS = ["sections", "book", "chat", "fortune", "aisho", "friends", "report"] as const;
+const BENEFIT_KEYS = ["sections", "bigdata", "book", "chat", "fortune", "aisho", "friends", "rawAnswers", "report"] as const;
 import { FullAccessTreasurePreviewClient } from "./FullAccessTreasurePreviewClient";
 
 // ローカル専用: 結果ページの「アンロック」CTAで開く、完全版の宝箱クーポン演出を繰り返し確認する。
@@ -9,7 +9,7 @@ import { FullAccessTreasurePreviewClient } from "./FullAccessTreasurePreviewClie
 // ?cta=文言 で購入ボタンの文言を指定できる。
 // 値札の画面の文言の見比べ（2026-12-01、見比べページ copy が使う）:
 //   ?hero=先頭のカードの2行目 &book=電子書籍の短い名前 &friends=友達診断の短い名前（改行は \n）
-//   &report=分析レポートの短い名前 &chat=Aliceとチャットの短い名前 &order=2枚目以降の並び（book,chat,fortune,aisho,friends,report をカンマで）
+//   &report=分析レポートの短い名前 &chat=Aliceとチャットの短い名前 &order=2枚目以降の並び（book,chat,fortune,aisho,friends,rawAnswers,report をカンマで）
 //   &lead=宝箱の見出し1行目|2行目 &guarantee=購入ボタンの下の行 &trust=0（信頼の1行を消す）&open=1（宝箱から自動で開く）
 export default async function FullAccessTreasurePreviewPage({
   searchParams,
@@ -23,6 +23,7 @@ export default async function FullAccessTreasurePreviewPage({
   const shorts = {
     ...(sp.book ? { book: nl(sp.book) } : {}),
     ...(sp.friends ? { friends: nl(sp.friends) } : {}),
+    ...(sp.rawAnswers ? { rawAnswers: nl(sp.rawAnswers) } : {}),
     ...(sp.report ? { report: nl(sp.report) } : {}),
     ...(sp.chat ? { chat: nl(sp.chat) } : {}),
   };

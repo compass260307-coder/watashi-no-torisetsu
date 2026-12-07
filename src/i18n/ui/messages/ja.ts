@@ -9,6 +9,10 @@ const U_FRIEND_RESULTS: UnlockItem = {
   title: "2人目以降の友達診断結果をすべて解放",
   desc: "友達から見たキャラ・性格のギャップ・恋愛傾向・相性まで、友達ごとの結果シートをすべて読めます。",
 };
+const U_RAW_ANSWERS: UnlockItem = {
+  title: "友達の生の回答を解放",
+  desc: "友達があなたについて答えた30問を、1問ずつ確認できます。",
+};
 const U_FRIEND_REPORT: UnlockItem = {
   title: "みんなから見たあなたの分析レポートを何度でも更新",
   desc: "友達の回答をまとめた他己分析PDFを作成。回答が増えるたびに、最新の内容へ何度でも更新できます。",
@@ -46,22 +50,31 @@ const SELF_UNLOCKS: UnlockItem[] = [
     peek: PEEK_EBOOK,
   },
 ];
+// 9つ目の特典（2026-12-04 本人の明示的な決定）。結果ページの章⑦（BigDataReport）。
+const U_BIGDATA: UnlockItem = {
+  title: "114万人の中のあなた",
+  desc: "好相性の人は何人？ 友達の目にはどう映ってる？ 114万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します。",
+};
 const FULL_ACCESS_SELF_UNLOCKS: UnlockItem[] = [
   SELF_UNLOCKS[0],
+  U_BIGDATA,
   SELF_UNLOCKS[1],
   U_ALICE,
   U_ALICE_FORTUNE,
   U_AISHO,
   U_FRIEND_RESULTS,
+  U_RAW_ANSWERS,
   U_FRIEND_REPORT,
 ];
 const FULL_ACCESS_TAKO_UNLOCKS: UnlockItem[] = [
   U_FRIEND_RESULTS,
+  U_RAW_ANSWERS,
   U_FRIEND_REPORT,
   U_ALICE,
   U_ALICE_FORTUNE,
   U_AISHO,
   SELF_UNLOCKS[0],
+  U_BIGDATA,
   SELF_UNLOCKS[1],
 ];
 const STUDENT_LITE_UNLOCKS: UnlockItem[] = [
@@ -78,9 +91,8 @@ const STUDENT_LITE_TAKO_UNLOCKS: UnlockItem[] = [
   SELF_UNLOCKS[1],
   U_AISHO,
 ];
-const JA_DESTINY_ITEM = "あなた専用「運命の設計図」";
+const JA_FORTUNE_ITEM = "Aliceの占い（あなた専用「運命の設計図」と3種類のタロット占い）";
 const JA_AISHO_ITEM = "相性診断機能を解放";
-const JA_TAROT_ITEM = "Aliceのタロット占い3種類をすべて解放";
 const JA_LIGHT_ACCESS_ITEMS = [
   "自己診断結果のロック9つ全て",
   "16ページ以上の専用の電子書籍",
@@ -90,9 +102,10 @@ const JA_LIGHT_ACCESS_ITEMS = [
 ] as const;
 const JA_FULL_ACCESS_ITEMS = [
   ...JA_LIGHT_ACCESS_ITEMS,
-  JA_DESTINY_ITEM,
+  U_RAW_ANSWERS.title,
+  U_BIGDATA.title,
+  JA_FORTUNE_ITEM,
   "占い師『Alice』とのチャット30回",
-  JA_TAROT_ITEM,
 ] as const;
 const JA_PLANS: readonly PlanDefinition[] = [
   {
@@ -131,6 +144,7 @@ const JA_PLANS: readonly PlanDefinition[] = [
   },
 ] as const;
 function peekForItem(item: string, ebookPeek?: UnlockPeek): UnlockPeek | undefined {
+  if (item === JA_FORTUNE_ITEM) return peeks.alice_fortune;
   if (item.includes("Alice"))
     return peeks.alice;
   if (item.includes("相性診断"))

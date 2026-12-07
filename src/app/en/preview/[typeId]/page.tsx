@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const koreanPath = `/ko/preview/${typeId}`;
   const englishPath = `/en/preview/${typeId}`;
   return {
-    title: `${type.name} — ${type.essence}`,
+    title: type.essence,
     description: type.oneLiner,
     alternates: {
       canonical: englishPath,
@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
       alternateLocale: ["ja_JP", "ko_KR"],
       url: `${SITE_URL}${englishPath}`,
-      title: `${type.name} | ${EN_BRAND_NAME}`,
+      title: `${type.essence} | ${EN_BRAND_NAME}`,
       description: type.oneLiner,
       siteName: EN_BRAND_NAME,
-      images: [{ url: "/characters/keyvisual.webp", width: 1536, height: 1024, alt: `${type.name} personality type` }],
+      images: [{ url: "/characters/keyvisual.webp", width: 1536, height: 1024, alt: `${type.essence} personality type` }],
     },
-    twitter: { card: "summary_large_image", title: `${type.name} | ${EN_BRAND_NAME}`, description: type.oneLiner, images: ["/characters/keyvisual.webp"] },
+    twitter: { card: "summary_large_image", title: `${type.essence} | ${EN_BRAND_NAME}`, description: type.oneLiner, images: ["/characters/keyvisual.webp"] },
     robots: { index: true, follow: true },
   };
 }

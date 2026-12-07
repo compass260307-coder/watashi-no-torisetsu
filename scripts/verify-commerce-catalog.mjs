@@ -103,8 +103,8 @@ const contractChecks = [
       catalogIncludes("2026-11-26 0:00 JST") &&
       read("src/app/api/checkout/full-access-price/route.ts").includes("resolveJaFullAccessPriceAssignmentForRequest(request, ownerToken)") &&
       checkoutRoute.includes("resolveJaFullAccessPriceAssignment(buyer)") &&
-      checkoutRoute.includes('"ja_full_access_checkout_plain_699_v2_20261124"') &&
-      catalogIncludes("`ja_full_access_checkout_plain_699_v2_20261124`") &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_699_v4_20261204"') &&
+      catalogIncludes("`ja_full_access_checkout_plain_699_v4_20261204`") &&
       commercePage.includes("FULL_ACCESS_TEST_PRICE_JPY.toLocaleString"),
   },
   {
@@ -127,10 +127,10 @@ const contractChecks = [
       regionalPricing.includes("listAmount: FULL_ACCESS_TEST_980_LIST_PRICE_JPY,") &&
       read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_PRICE_TEST_980 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&') &&
       read("src/lib/full-access-checkout-server.ts").includes("now >= PRICE_TEST_980_START_MS && now < PRICE_TEST_980_END_MS") &&
-      checkoutRoute.includes('"ja_full_access_checkout_plain_980_v1_20261129"') &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_980_v3_20261204"') &&
       checkoutRoute.includes("price_test_version: jaPriceAssignment.test.version, price_test_arm: jaPriceAssignment.test.arm") &&
       catalogIncludes("`ja_full_access_price_test_980_v1_20261129`") &&
-      catalogIncludes("`ja_full_access_checkout_plain_980_v1_20261129`") &&
+      catalogIncludes("`ja_full_access_checkout_plain_980_v3_20261204`") &&
       catalogIncludes("2026-11-30 0:00 JST") &&
       catalogIncludes("`FULL_ACCESS_PRICE_TEST_980=off`") &&
       commercePage.includes("FULL_ACCESS_TEST_980_PRICE_JPY.toLocaleString"),
@@ -145,9 +145,9 @@ const contractChecks = [
       regionalPricing.includes("saleAmount: FULL_ACCESS_TEST_299_PRICE_JPY,") &&
       regionalPricing.includes("listAmount: FULL_ACCESS_TEST_299_LIST_PRICE_JPY,") &&
       read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_PRICE_TEST_ABC !== "off" && completed980Ms >= PRICE_TEST_ABC_START_MS') &&
-      checkoutRoute.includes('"ja_full_access_checkout_plain_299_v1_20261129"') &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_299_v3_20261204"') &&
       catalogIncludes("`ja_full_access_price_test_abc_v1_20261129`") &&
-      catalogIncludes("`ja_full_access_checkout_plain_299_v1_20261129`") &&
+      catalogIncludes("`ja_full_access_checkout_plain_299_v3_20261204`") &&
       catalogIncludes("`FULL_ACCESS_PRICE_TEST_ABC=off`") &&
       commercePage.includes("FULL_ACCESS_TEST_299_PRICE_JPY.toLocaleString"),
   },
@@ -166,6 +166,18 @@ const contractChecks = [
       catalogIncludes("`ja_full_access_coupon_test_1000_v1_20261130`") &&
       catalogIncludes("2026-11-30 0:00 JST 〜 2026-12-01 12:00 JST") &&
       catalogIncludes("`FULL_ACCESS_COUPON_TEST=off`"),
+  },
+  {
+    label: "Japanese full access coupon test v2 runs December 7–14 at JPY 699 and has its own stop switch",
+    valid:
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_VERSION =\n  "ja_full_access_coupon_test_1000_v2_20261207" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_START_AT =\n  "2026-12-07T12:00:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_END_AT =\n  "2026-12-14T12:00:00+09:00" as const;') &&
+      read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_COUPON_TEST_V2 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&') &&
+      read("src/lib/full-access-checkout-server.ts").includes("now >= COUPON_TEST_V2_START_MS && now < COUPON_TEST_V2_END_MS") &&
+      catalogIncludes("`ja_full_access_coupon_test_1000_v2_20261207`") &&
+      catalogIncludes("2026-12-07 12:00 JST 〜 2026-12-14 12:00 JST") &&
+      catalogIncludes("`FULL_ACCESS_COUPON_TEST_V2=off`"),
   },
   {
     label: "Japanese full access price change records its effective time",
@@ -245,9 +257,9 @@ const contractChecks = [
       ) &&
       checkoutRoute.includes("!usesPlainJapaneseFullAccessCheckout &&") &&
       checkoutRoute.includes(
-        '"ja_full_access_checkout_plain_499_v2_20261124"',
+        '"ja_full_access_checkout_plain_499_v4_20261204"',
       ) &&
-      catalogIncludes("`ja_full_access_checkout_plain_499_v2_20261124`"),
+      catalogIncludes("`ja_full_access_checkout_plain_499_v4_20261204`"),
   },
   {
     label: "English Stripe Checkout uses the frozen reference price",

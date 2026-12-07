@@ -8,7 +8,7 @@ import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import {
   classifyThirtyTwoType,
-  thirtyTwoName,
+  thirtyTwoEssence,
 } from "@/lib/thirty-two-types";
 import type { BigFiveDimension } from "@/lib/types";
 
@@ -81,7 +81,7 @@ async function toLinkedUser(row: UserRow): Promise<LineLinkedUser> {
     typeName = resultUpgrade.personalized_type_name;
   } else if (scores) {
     try {
-      typeName = thirtyTwoName(classifyThirtyTwoType(scores));
+      typeName = thirtyTwoEssence(classifyThirtyTwoType(scores));
     } catch {
       typeName = null;
     }

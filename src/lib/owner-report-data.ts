@@ -17,7 +17,6 @@ import { REPORT_FRIEND_THRESHOLD } from "./report-data";
 import {
   classifyThirtyTwoType,
   thirtyTwoEssence,
-  thirtyTwoName,
   thirtyTwoImagePath,
   baseIdOf,
   type ThirtyTwoTypeId,
@@ -334,7 +333,7 @@ export async function loadOwnerReportData(
           return {
             type32: t,
             essence: thirtyTwoEssence(t),
-            name: thirtyTwoName(t),
+            name: thirtyTwoEssence(t),
             imageSrc: preferCutImage(thirtyTwoImagePath(t)),
             previewPath: `/preview/${t}`,
           };

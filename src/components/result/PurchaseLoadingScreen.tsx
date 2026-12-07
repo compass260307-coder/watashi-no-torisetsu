@@ -105,7 +105,7 @@ const buildSlides = (self: PurchaseLoadingSelf): AnalyzingSlide[] => [
 
 const STEPS = [
   "お支払いを確認中",
-  "7つの特典を準備中",
+  "9つの特典を準備中",
   "あなた専用の結果を作成中",
 ];
 

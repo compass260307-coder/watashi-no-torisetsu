@@ -470,7 +470,6 @@ export async function runForUser(supabaseAdmin, userId, opts = {}) {
       chart,
       scores,
       essence,
-      typeName: opts.typeName ?? null,
       timeUnknown,
       locale,
     });

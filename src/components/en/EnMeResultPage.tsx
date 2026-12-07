@@ -176,14 +176,11 @@ export default async function EnMeResultPage(props: EnMeResultPageProps) {
             {EN_RESULT_COPY.heroLabel.toUpperCase()}
           </p>
           <h1 className="mt-3 text-[38px] font-black leading-tight sm:text-[56px]">
-            {type.name}
+            {type.essence}
           </h1>
-          <p className="mt-2 text-xl font-bold text-[#727287]">
-            {type.essence} · {type.animal}
-          </p>
           <SmoothImage
             src={thirtyTwoImagePath(typeId)}
-            alt={type.name}
+            alt={type.essence}
             width={720}
             height={720}
             priority
@@ -307,7 +304,7 @@ export default async function EnMeResultPage(props: EnMeResultPageProps) {
                 Your public link shows your display name and personality type.
                 It never includes your scores or private result token.
               </p>
-              <EnResultShareButtons shareUrl={shareUrl} typeName={type.name} />
+              <EnResultShareButtons shareUrl={shareUrl} typeName={type.essence} />
             </section>
           ) : null}
 

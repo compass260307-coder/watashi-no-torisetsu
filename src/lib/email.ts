@@ -456,6 +456,49 @@ interface DetailedReportTemplateArgs {
   purchasePriceLabel?: string;
 }
 
+// 購入時の権利に合わせ、HTMLとテキストに同じ特典を載せる（2026-12-04）。
+function japaneseReportPurchaseItems(args: DetailedReportTemplateArgs): string[] {
+  const isPremiumBundle = args.product === "premium_bundle";
+  const hasUnmei = args.destinyFeaturesIncluded ?? isPremiumBundle;
+  // 占い師チャットは設計図と独立 (完全版にも付く)。未指定は旧来どおり設計図に追従。
+  const hasHoshiyomi = args.hoshiyomiChatIncluded ?? hasUnmei;
+  const hoshiyomiChatCredits =
+    args.hoshiyomiChatCredits ?? HOSHIYOMI_CHAT_CREDITS_CURRENT_FULL_ACCESS;
+  const hasTarot = args.tarotFeaturesIncluded ?? isPremiumBundle;
+  const hasFriendFeatures = args.friendFeaturesIncluded ?? false;
+  const sections = "自己診断結果のロックされた9セクションをすべて解放";
+  const friendResults = "2人目以降の友達診断結果もすべて解放";
+  const friendReport = "何度でも作り直せる友達診断分析PDF";
+  if (args.product === "self_report") {
+    return [sections, "16ページ以上の自己分析PDF", ...(hasFriendFeatures ? [friendResults, friendReport] : [])];
+  }
+  const chat = hasHoshiyomi ? [`あなたの専属占い師とのチャット${hoshiyomiChatCredits}回分`] : [];
+  const destiny = hasUnmei ? ["あなた専用の運命の設計図"] : [];
+  const tarot = hasTarot ? ["Aliceのタロット占い3種類をすべて解放"] : [];
+  if (isPremiumBundle) {
+    return [
+      "キャリア・成長の深掘り",
+      "友達ひとりずつの本音",
+      "シーン別の相性",
+      ...destiny,
+      ...chat,
+      ...tarot,
+    ];
+  }
+  const fortune = [...destiny, ...tarot];
+  return [
+    sections,
+    friendResults,
+    "1人目を含む友達ごとの生の回答（各30問）",
+    "114万人の診断データと比べる「114万人の中のあなた」",
+    friendReport,
+    "16ページ以上の専用電子書籍",
+    ...chat,
+    ...(fortune.length ? [fortune.join("、")] : []),
+    "相性診断",
+  ];
+}
+
 // export はテンプレプレビュー (scripts/preview-report-email.ts) 用
 export function renderDetailedReportHtml(
   args: DetailedReportTemplateArgs,
@@ -465,13 +508,6 @@ export function renderDetailedReportHtml(
     : "こんにちは。";
   const isSelfReport = args.product === "self_report";
   const isPremiumBundle = args.product === "premium_bundle";
-  const hasUnmei = args.destinyFeaturesIncluded ?? isPremiumBundle;
-  // 占い師チャットは設計図と独立 (完全版にも付く)。未指定は旧来どおり設計図に追従。
-  const hasHoshiyomi = args.hoshiyomiChatIncluded ?? hasUnmei;
-  const hoshiyomiChatCredits =
-    args.hoshiyomiChatCredits ?? HOSHIYOMI_CHAT_CREDITS_CURRENT_FULL_ACCESS;
-  const hasTarot = args.tarotFeaturesIncluded ?? isPremiumBundle;
-  const hasFriendFeatures = args.friendFeaturesIncluded ?? false;
   const heroImageUrl = `${SITE_URL}${
     isPremiumBundle
       ? "/mascot/unmei-hero.png"
@@ -498,60 +534,10 @@ export function renderDetailedReportHtml(
   const purchasePrice = args.purchasePriceLabel ?? `¥${(
     args.purchaseAmountJpy ?? defaultPurchaseAmount
   ).toLocaleString("ja-JP")}`;
-  const purchaseItems = isSelfReport
-    ? `<tr>
+  const purchaseItems = japaneseReportPurchaseItems(args).map((item) => `<tr>
                           <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">自己診断結果のロックされた9セクションをすべて解放</td>
-                        </tr>
-                        <tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">16ページ以上の自己分析PDF</td>
-                        </tr>
-                        ${
-                          hasFriendFeatures
-                            ? `<tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">2人目以降の友達診断結果もすべて解放</td>
-                        </tr>
-                        <tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">何度でも作り直せる友達診断分析PDF</td>
-                        </tr>`
-                            : ""
-                        }`
-    : `<tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">キャリア・成長の深掘り</td>
-                        </tr>
-                        <tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">友達ひとりずつの本音</td>
-                        </tr>
-                        <tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">シーン別の相性</td>
-                        </tr>${
-                          hasUnmei
-                            ? `<tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">あなた専用の運命の設計図</td>
-                        </tr>`
-                            : ""
-                        }${
-                          hasHoshiyomi
-                            ? `<tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">あなたの専属占い師とのチャット${hoshiyomiChatCredits}回分</td>
-                        </tr>`
-                            : ""
-                        }${
-                          hasTarot
-                            ? `<tr>
-                          <td valign="top" style="width:22px;padding:3px 0 9px;color:#5B5BEF;font-size:15px;font-weight:800;">&#10003;</td>
-                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">Aliceのタロット占い3種類をすべて解放</td>
-                        </tr>`
-                            : ""
-                        }`;
+                          <td style="padding:0 0 9px;font-size:15px;line-height:1.75;color:#5A5A6E;">${escapeHtml(item)}</td>
+                        </tr>`).join("");
 
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -652,39 +638,11 @@ function renderDetailedReportText(args: DetailedReportTemplateArgs): string {
     : "こんにちは。";
   const isSelfReport = args.product === "self_report";
   const isPremiumBundle = args.product === "premium_bundle";
-  const hasUnmei = args.destinyFeaturesIncluded ?? isPremiumBundle;
-  // 占い師チャットは設計図と独立 (完全版にも付く)。未指定は旧来どおり設計図に追従。
-  const hasHoshiyomi = args.hoshiyomiChatIncluded ?? hasUnmei;
-  const hoshiyomiChatCredits =
-    args.hoshiyomiChatCredits ?? HOSHIYOMI_CHAT_CREDITS_CURRENT_FULL_ACCESS;
-  const hasTarot = args.tarotFeaturesIncluded ?? isPremiumBundle;
-  const hasFriendFeatures = args.friendFeaturesIncluded ?? false;
   const reportName = isSelfReport
     ? "ワタシのトリセツ 学生向けプラン"
     : isPremiumBundle
       ? "ワタシのトリセツ 全部入り"
       : "ワタシのトリセツ 性格レポート完全版";
-  const purchaseItems = isSelfReport
-    ? [
-        "・自己診断結果のロックされた9セクションをすべて解放",
-        "・16ページ以上の自己分析PDF",
-        ...(hasFriendFeatures
-          ? [
-              "・2人目以降の友達診断結果もすべて解放",
-              "・何度でも作り直せる友達診断分析PDF",
-            ]
-          : []),
-      ]
-    : [
-        "・キャリア・成長の深掘り",
-        "・友達ひとりずつの本音",
-        "・シーン別の相性",
-        ...(hasUnmei ? ["・あなた専用の運命の設計図"] : []),
-        ...(hasHoshiyomi
-          ? [`・あなたの専属占い師とのチャット${hoshiyomiChatCredits}回分`]
-          : []),
-        ...(hasTarot ? ["・Aliceのタロット占い3種類をすべて解放"] : []),
-      ];
   const defaultPurchaseAmount = isSelfReport
     ? SELF_REPORT_PRICE_JPY
     : isPremiumBundle
@@ -712,7 +670,7 @@ function renderDetailedReportText(args: DetailedReportTemplateArgs): string {
     "【ご購入内容】",
     reportName,
     `${purchasePrice}（税込・買い切り）`,
-    ...purchaseItems,
+    ...japaneseReportPurchaseItems(args).map((item) => `・${item}`),
     "",
     "※ 購入時点で診断がお済みでない場合は、診断完了後にこのメールのリンクを開いてください。",
     "あなたのタイプに合わせた内容へ更新されます。",

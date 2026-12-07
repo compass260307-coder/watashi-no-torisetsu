@@ -37,7 +37,6 @@ const koUser = buildNatalUserPrompt({
   chart,
   scores,
   essence: "전략가",
-  typeName: "쿨한 매",
   timeUnknown: false,
   nowIso,
   locale: "ko",
@@ -47,7 +46,6 @@ const jaUser = buildNatalUserPrompt({
   chart,
   scores,
   essence: "戦略家",
-  typeName: "クールな鷹",
   timeUnknown: false,
   nowIso,
   locale: "ja",
@@ -59,9 +57,12 @@ assert.match(koSystem, /당신이 차곡차곡 쌓아 온 것/);
 assert.match(koUser, /개방성75/);
 assert.match(koUser, /태양: 황소자리5\.8°/);
 assert.match(koUser, /현재 흐름: 목성=/);
-assert.match(koUser, /32가지 유형: 쿨한 매 \/ 별칭: 전략가/);
+assert.match(koUser, /^32가지 유형: 전략가$/m);
 assert.match(jaSystem, /あなたが積み上げてきたもの/);
 assert.match(jaUser, /太陽: 牡牛座5\.8°/);
+assert.match(jaUser, /^32タイプ: 戦略家$/m);
+assert.match(buildNatalUserPrompt({ chart, scores, essence: "Challenger", nowIso, locale: "en" }), /^32-type profile: Challenger$/m);
+assert.match(buildNatalUserPrompt({ chart, scores, essence: "Penantang", nowIso, locale: "id" }), /^Profil 32 tipe: Penantang$/m);
 
 const koPlan = buildUnmeiPlan(scores, "ko");
 assert.match(koPlan.haichiSubject, /개방성75/);

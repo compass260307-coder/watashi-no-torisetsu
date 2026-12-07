@@ -14,7 +14,6 @@ import { getSession } from "@/lib/session";
 import { isUndiagnosedPlaceholderUser } from "@/lib/placeholder-user";
 import {
   classifyThirtyTwoType,
-  thirtyTwoName,
   thirtyTwoEssence,
   thirtyTwoCatchphrase,
   thirtyTwoImagePath,
@@ -422,7 +421,6 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
 
   const koType = isKo ? KO_RESULT_TYPES[t32] : null;
   const idType = isId ? ID_RESULT_TYPES[t32] : null;
-  const name = koType?.name ?? idType?.name ?? thirtyTwoName(t32);
   const essence = koType?.essence ?? idType?.essence ?? thirtyTwoEssence(t32);
   const catchphrase = koType?.oneLiner ?? idType?.oneLiner ?? thirtyTwoCatchphrase(t32);
   const color = thirtyTwoColor(t32);
@@ -460,8 +458,8 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
           locale={isKo ? "ko" : isId ? "id" : "ja"}
           profileLabel={isKo ? "PERSONALITY STORY" : isId ? "PROFIL KEPRIBADIAN" : "PERSONALITY PROFILE"}
           imageSrc={cutImagePath}
-          imageAlt={name}
-          characterName={name}
+          imageAlt={essence}
+          characterName={essence}
           title={essence}
           subtitle={isKo ? "나의 성격 스토리" : isId ? "Profil kepribadian" : "パーソナリティプロフィール"}
           metric={<CoverOcean scores={scores} locale={isKo ? "ko" : isId ? "id" : "ja"} />}
@@ -487,7 +485,7 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
           <LocalizedStoryPages
             report={report}
             essence={essence}
-            characterName={name}
+            characterName={essence}
             characterImagePath={cutImagePath}
             characterGroup={group}
             locale={isId ? "id" : "ko"}
@@ -503,21 +501,21 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
             {isKo ? (
               <>
                 이 한 권은 자기 진단에서 나타난 다섯 가지 경향과, 그 결과로
-                도출된 <strong>{name}</strong>의 모습을 함께 읽어 낸 리포트예요.
+                도출된 <strong>{essence}</strong>의 모습을 함께 읽어 낸 리포트예요.
                 어떤 경향에도 좋고 나쁨은 없어요. 지금의 나와 맞는 부분을 단서
                 삼아 나다운 선택과 사람들과의 편안한 거리를 찾아보세요.
               </>
             ) : isId ? (
               <>
                 Laporan ini membaca lima kecenderungan dari penilaian diri bersama
-                pola karakter <strong>{name}</strong>. Tidak ada kecenderungan yang
+                pola karakter <strong>{essence}</strong>. Tidak ada kecenderungan yang
                 mutlak baik atau buruk. Gunakan bagian yang terasa sesuai sebagai
                 petunjuk untuk menemukan pilihan dan jarak hubungan yang nyaman bagi Anda.
               </>
             ) : (
               <>
                 この一冊は、自己診断で表れた5つの傾向と、そこから導かれた
-                <strong>{name}</strong>の人物像を重ねて読み解いたものです。
+                <strong>{essence}</strong>の人物像を重ねて読み解いたものです。
                 どの傾向にも良し悪しはありません。今の自分に当てはまるところを手がかりに、
                 自分らしい選び方や、人との心地よい距離を見つけてください。
               </>
