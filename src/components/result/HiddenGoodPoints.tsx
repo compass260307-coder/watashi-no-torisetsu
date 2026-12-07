@@ -14,6 +14,7 @@
 // 根拠の1問 (友達の生の回答) は出さない: 未購入で見せる生の回答の数を変えることになるため。
 
 import { buildDimensionGaps, type BigFiveScores } from "@/lib/perception-analysis";
+import { CheckList } from "./PartTwoSections";
 import type { BigFiveDimension } from "@/lib/types";
 const GAP = 15;
 const SOFT_GAP = 10;
@@ -118,25 +119,6 @@ function pickPoints(self: BigFiveScores, friend: BigFiveScores, viewer: string):
   });
 }
 
-function Bar({ label, percent, strong }: { label: string; percent: number; strong?: boolean }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className={`w-[5.5em] flex-shrink-0 truncate text-[12px] font-bold ${strong ? "text-[#5B5BEF]" : "text-[#8A8AA3]"}`}>
-        {label}
-      </span>
-      <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#ECEDF7]">
-        <span
-          className={`block h-full rounded-full ${strong ? "bg-[#5B5BEF]" : "bg-[#B4B7C9]"}`}
-          style={{ width: `${Math.max(4, percent)}%` }}
-        />
-      </span>
-      <span className={`w-[3em] flex-shrink-0 text-right text-[13px] font-black ${strong ? "text-[#5B5BEF]" : "text-[#8A8AA3]"}`}>
-        {percent}%
-      </span>
-    </div>
-  );
-}
-
 export function HiddenGoodPoints({
   selfScores,
   friendScores,
@@ -166,23 +148,9 @@ export function HiddenGoodPoints({
       <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
         自分の診断より、{viewer}のほうが強く感じていたところです。
       </p>
-      <ul className="flex flex-col gap-4">
-        {points.map((p) => (
-          <li
-            key={p.key}
-            className="rounded-2xl border border-[#2E2E5C]/10 bg-white px-5 py-6 shadow-[0_2px_10px_rgba(42,58,92,0.08)] md:px-7"
-          >
-            <p className="mb-4 text-[20px] font-black leading-snug text-[#2E2E5C] md:text-[22px]">{p.title}</p>
-            {/* 棒は「この持ち味の強さ」(上の②の性格グラフとは向きが逆の軸もあるので、何の強さかを書く)。 */}
-            <p className="mb-2 text-[12px] font-bold text-[#8A8AA3]">{p.trait}の強さ</p>
-            <div className="mb-4 flex flex-col gap-2" aria-label={`${p.trait}: 自分の診断 ${p.selfPercent}%、${viewer} ${p.friendPercent}%`}>
-              <Bar label="自分の診断" percent={p.selfPercent} />
-              <Bar label={viewer} percent={p.friendPercent} strong />
-            </div>
-            <p className="body-gothic text-[15px] leading-[1.8] text-[#1A1A1A]">{p.body}</p>
-          </li>
-        ))}
-      </ul>
+      {/* 2026-12-07 本人の指示で、/me の「羨ましいあなたの武器」「嫌われやすい性格」と同じ形
+          (枠なし・丸チェック・太字の名前・説明文、PC幅は2列) にした。カードと棒グラフはやめた。 */}
+      <CheckList items={points.map(({ title, body }) => ({ title, body }))} />
     </section>
   );
 }
