@@ -1,4 +1,6 @@
 import type { Article } from "../articles";
+import { selfOtherDataSections } from "../article-data/self-other-section";
+import { SELF_OTHER_STATS } from "../article-data/self-other-stats";
 
 // 自己評価と他者評価のずれをどう解釈するか。構成と文体は src/lib/articles.ts 冒頭の執筆ルールに従う。
 export const article: Article = {
@@ -10,7 +12,7 @@ export const article: Article = {
     "自分で答えた性格と、友達から見た性格が食い違うのはなぜかを、研究にもとづいて整理します。両者はふだんどの程度一致するのか、特性によって一致が違う理由、ずれを生む要因、他者からの見え方を推測する正確さを扱います。そのうえで、この診断のギャップをどう読めばよいかと、その限界を述べます。",
   category: "自己理解",
   published: "2026-11-09",
-  updated: "2026-11-26",
+  updated: SELF_OTHER_STATS.asOf,
   image: "/article-covers/jiko-hyoka-tasha-hyoka-scene.webp",
   imageAlt: "丸眼鏡のタコがノートに自分と友達を表す2枚のカードを並べている",
   abstract: [
@@ -168,6 +170,7 @@ export const article: Article = {
         "方向についても同様である。友達の評価が自己評価より高い場合も低い場合も、それだけでは望ましいとも望ましくないとも言えない。第9節で述べたとおり、ずれの方向は適応の良否を示す指標ではない。また、友達診断の回答者は、本人についての印象を、その友達自身の基準で7段階に置き換えている。同じ行動を見ていても、基準の厳しい回答者と緩やかな回答者とでは、得点は異なる。",
       ],
     },
+    ...selfOtherDataSections(),
     {
       heading: "12. 限界",
       paragraphs: [
