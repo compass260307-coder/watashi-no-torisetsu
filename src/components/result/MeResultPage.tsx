@@ -332,6 +332,8 @@ async function MeResultPageContent({
   // この公開タイプページ自身を共有する。
   // dev の課金導線QA (?previewType&previewLock=1、fromPreview 無し) は従来どおり。
   const publicPreview = previewLocked && sp.fromPreview === "1";
+  // 公開タイプページは「① 五つの性格傾向」を出さないので、以降の章番号を1つ繰り上げる (2026-12-07 本人指示)。
+  const chapterOffset = publicPreview ? 1 : 0;
   // ローカルの課金導線QA (?previewType&previewLock=1) では見積もりを取れないので、ページ末尾の宝箱と
   // 宝箱の演出を見本表示（計測・決済なし）で出す。本番の表示には影響しない。
   const devTreasurePreview =
@@ -1341,6 +1343,8 @@ async function MeResultPageContent({
       inviteCode={acquisition?.inviteCode ?? (publicPreview ? undefined : inviteCode)}
       qrImageSrc={isOwnedResult ? preferFaceImage(v3Image) : null}
       diagnosisCta={Boolean(acquisition) || publicPreview}
+      // 公開タイプページ (/preview/[typeId]) は上のバーを出さず、ヘッダーだけにする (2026-12-07 本人指示)。
+      hideBar={publicPreview}
       diagnosisCtaHref={acquisitionDiagnosisHref}
       diagnosisCtaTrackSource={acquisition ? "sticky_bar" : undefined}
       diagnosisCtaEvent="share_to_diagnosis_clicked"
@@ -1628,6 +1632,8 @@ async function MeResultPageContent({
                   </section>
                 )}
                 <div className="mb-14 mt-4">
+                  {/* 公開タイプページ (/preview/[typeId]) では「五つの性格傾向」を出さない (2026-12-07 本人指示)。 */}
+                  {!publicPreview && (
                   <BigFiveDivergingBars
                     scores={stored}
                     facetWeighted
@@ -1684,8 +1690,9 @@ async function MeResultPageContent({
                       ) : undefined
                     }
                   />
+                  )}
                   {afterGraph.length > 0 && (
-                    <div className="mt-8 px-1 pb-1">
+                    <div className={publicPreview ? "px-1 pb-1" : "mt-8 px-1 pb-1"}>
                       {afterGraph.map((para, pIdx) => (
                         <p key={`intro-after-${pIdx}`} className={paraClass}>
                           {para}
@@ -1699,12 +1706,15 @@ async function MeResultPageContent({
           })()}
         </section>
 
+        {/* 公開タイプページは「自分が見た自分」の本文のあと、すぐ「無料で性格診断をする」へ。恋愛傾向以下の章は出さない (2026-12-07 本人指示)。 */}
+        {!publicPreview && (
+        <>
         {/* ===== ② 恋愛傾向 / ③ キャリア傾向 =====
             2026-07-14 指示: 「アナタの深掘り」の親見出しを廃止し、各カテゴリを章に昇格。
             「みんなの目」(他己) は /tako へ移設。 */}
         <div className="mt-16">
           <DeepDiveSections
-            number="2"
+            number={String(2 - chapterOffset)}
             sections={deepDiveSections}
             hideLocked={Boolean(acquisition) || publicPreview}
             locale={locale}
@@ -1731,7 +1741,7 @@ async function MeResultPageContent({
               aria-hidden="true"
               className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black text-[#2E2E5C]"
             >
-              4
+              {4 - chapterOffset}
             </span>
             <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
               {isEnglish
@@ -1816,7 +1826,7 @@ async function MeResultPageContent({
               aria-hidden="true"
               className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black text-[#2E2E5C]"
             >
-              5
+              {5 - chapterOffset}
             </span>
             <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
               {isEnglish
@@ -1945,7 +1955,7 @@ async function MeResultPageContent({
                     aria-hidden="true"
                     className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black text-[#2E2E5C]"
                   >
-                    6
+                    {6 - chapterOffset}
                   </span>
                   <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
                     {isEnglish
@@ -2113,14 +2123,14 @@ async function MeResultPageContent({
         {/* ===== ⑦ 114万人の中のあなた。購入者は全文、未購入の人は出し分けで冒頭と鍵 (lib/bigdata-lock-test.ts) ===== */}
         {bigDataReport && (
           <section className="mb-14 mt-16">
-            <BigDataReport report={bigDataReport} chapterNumber={7} />
+            <BigDataReport report={bigDataReport} chapterNumber={7 - chapterOffset} />
           </section>
         )}
         {bigDataLockedReport && (
           <section className="mb-14 mt-16">
             <BigDataReport
               report={bigDataLockedReport}
-              chapterNumber={7}
+              chapterNumber={7 - chapterOffset}
               locked
               lockSlot={
                 <div className="mt-10 px-1">
@@ -2173,11 +2183,14 @@ async function MeResultPageContent({
           </section>
         )}
 
+        </>
+        )}
+
         {/* ===== 友達診断への導線。⑥注意点の直後・課金カードの手前に置く。
             無料ユーザーにも出す (2026-11-17。旧: 完全版の購入者だけ)。友達診断は1人目の結果が
             無料で見られるため、無料部分を読み終えた人の次の行き先として案内する。 ===== */}
         {(isOwnedResult ||
-            (process.env.NODE_ENV === "development" && previewType !== null)) && (
+            (process.env.NODE_ENV === "development" && previewType !== null && !publicPreview)) && (
             // 余白: 直前の⑥は mb-14 (56px) を持ち、直後の課金カードは -mt-12 で48px食い込む。
             // 上は負のマージンで約36pxに、下はボタンと波線の間が約20pxになるように詰めている。
             <section className="-mt-5 mb-11">
@@ -2222,6 +2235,26 @@ async function MeResultPageContent({
             >
               {isEnglish ? "Take the free test →" : isKorean ? "무료 성격 진단 시작하기 →" : isIndonesian ? "Ikuti tes gratis →" : "無料で性格診断をする →"}
             </ShareDiagnosisLink>
+          </div>
+        ) : publicPreview && locale === "ja" ? (
+          // 日本語の公開タイプページは、本文のあとに「ここは初めてですか？」のカードを置く (2026-12-07 本人指示)。
+          <div className="mt-10 mb-10 rounded-2xl border border-[#E3E6F5] bg-white px-6 py-8 text-center md:py-10">
+            <p className="mb-5 text-[22px] font-black leading-tight text-[#2E2E5C] md:text-[26px]">
+              ここは初めてですか？
+            </p>
+            <Link
+              href={`${localePrefix}/diagnosis`}
+              className="inline-flex items-center gap-2 rounded-full bg-[#5B5BEF] px-8 py-2.5 text-[15px] font-bold text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
+              style={resultActionButtonStyle}
+            >
+              テストを受ける →
+            </Link>
+            <p className="mt-5 text-[14px] text-[#54565D]">
+              すでに結果をお持ちですか？{" "}
+              <Link href="/login" className="font-bold text-[#2E2E5C] underline underline-offset-4">
+                ログイン
+              </Link>
+            </p>
           </div>
         ) : publicPreview ? (
           <div className="mt-6 mb-8 text-center">
