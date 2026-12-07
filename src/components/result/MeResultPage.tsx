@@ -119,6 +119,7 @@ import { PreferredLocaleSync } from "@/components/result/PreferredLocaleSync";
 import TopHeader from "@/components/top/TopHeader";
 import TopFooter from "@/components/top/TopFooter";
 import ResetResultSection from "./ResetResultSection";
+import ResultAccuracyRating from "./ResultAccuracyRating";
 import KoTopHeader from "@/components/ko/top/KoTopHeader";
 import KoTopFooter from "@/components/ko/top/KoTopFooter";
 import EnSiteHeader from "@/components/en/EnSiteHeader";
@@ -2385,6 +2386,19 @@ async function MeResultPageContent({
             )}
           </div>
         </div>
+      </div>
+    )}
+    {/* 16Personalities の結果評価を参考にした末尾の5段階評価 (2026-12-07)。
+        計測イベントは result_accuracy_rated。 */}
+    {(isOwnedResult ||
+      (process.env.NODE_ENV === "development" && previewType && !publicPreview && !acquisition)) && (
+      <div className="w-full bg-white px-5 pb-12 pt-2">
+        <ResultAccuracyRating
+          userId={isOwnedResult ? (user.id as string) : null}
+          typeId={deepDiveTypeId}
+          fullCode={stored.fullCode ?? null}
+          locale={locale}
+        />
       </div>
     )}
     </div>

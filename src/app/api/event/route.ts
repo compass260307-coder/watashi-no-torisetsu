@@ -71,6 +71,9 @@ const CLIENT_EVENT_NAMES = new Set([
   // 同じく track() ではなく trackViaApi() で送る。components/result-upgrade/ResultUpgradeChatLauncher.tsx。
   "result_upgrade_entry_shown",
   "result_upgrade_entry_clicked",
+  // 結果ページ末尾の「この結果、当たってる？」5段階 (2026-12-07)。
+  // track() ではなく trackViaApi() で送る。components/result/ResultAccuracyRating.tsx。
+  "result_accuracy_rated",
 ]);
 
 type OptionalIdentifierResult =
