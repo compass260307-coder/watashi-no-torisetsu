@@ -1,4 +1,4 @@
-// /tako ⑤「隠れたクセ」(日本語のみ)。
+// /tako ⑤「自分では気づかないあなた」(日本語のみ)。2026-12-07 本人の指示で「隠れたクセ」から変えた。
 //
 // 4つの窓のジョハリ (JohariWindow) を、日本語版ではこれに置き換えた (2026-12-07)。ジョハリの「盲点の窓」だけを取り出し、
 // 自分の診断と友達の見え方がずれていた軸を見せる。鍵なし。
@@ -148,7 +148,7 @@ export function HiddenGoodPoints({
           5
         </span>
         <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
-          隠れたクセ
+          自分では気づかないあなた
         </h2>
       </div>
       <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
