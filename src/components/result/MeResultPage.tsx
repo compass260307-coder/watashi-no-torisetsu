@@ -1597,10 +1597,13 @@ async function MeResultPageContent({
               : sections[0]
                 ? sections[0].body.split("\n\n")
                 : [];
-            const introImage = sceneImage("normal1");
-            const imageAfter = Math.max(0, Math.floor(paragraphs.length / 2) - 1);
+            // 公開タイプページ (/preview/[typeId]) は冒頭2段落だけを出し、挿絵・続きの段落は出さない (2026-12-07 本人指示)。
+            const introImage = publicPreview ? null : sceneImage("normal1");
+            const imageAfter = publicPreview
+              ? 1
+              : Math.max(0, Math.floor(paragraphs.length / 2) - 1);
             const beforeGraph = paragraphs.slice(0, imageAfter + 1);
-            const afterGraph = paragraphs.slice(imageAfter + 1);
+            const afterGraph = publicPreview ? [] : paragraphs.slice(imageAfter + 1);
             const paraClass =
               "body-gothic text-[#1A1A1A] font-normal text-[17px] leading-[1.4] mb-4 last:mb-0";
             return (
@@ -1706,6 +1709,9 @@ async function MeResultPageContent({
           })()}
         </section>
 
+        {/* 公開タイプページは冒頭2段落のあと、すぐ「無料で性格診断をする」へ。恋愛傾向以下の章は出さない (2026-12-07 本人指示)。 */}
+        {!publicPreview && (
+        <>
         {/* ===== ② 恋愛傾向 / ③ キャリア傾向 =====
             2026-07-14 指示: 「アナタの深掘り」の親見出しを廃止し、各カテゴリを章に昇格。
             「みんなの目」(他己) は /tako へ移設。 */}
@@ -2180,11 +2186,14 @@ async function MeResultPageContent({
           </section>
         )}
 
+        </>
+        )}
+
         {/* ===== 友達診断への導線。⑥注意点の直後・課金カードの手前に置く。
             無料ユーザーにも出す (2026-11-17。旧: 完全版の購入者だけ)。友達診断は1人目の結果が
             無料で見られるため、無料部分を読み終えた人の次の行き先として案内する。 ===== */}
         {(isOwnedResult ||
-            (process.env.NODE_ENV === "development" && previewType !== null)) && (
+            (process.env.NODE_ENV === "development" && previewType !== null && !publicPreview)) && (
             // 余白: 直前の⑥は mb-14 (56px) を持ち、直後の課金カードは -mt-12 で48px食い込む。
             // 上は負のマージンで約36pxに、下はボタンと波線の間が約20pxになるように詰めている。
             <section className="-mt-5 mb-11">
