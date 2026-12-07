@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ErrorScreenBeacon } from "@/components/ErrorScreenBeacon";
 import { AppErrorScreen } from "@/components/ErrorScreens";
 import { isChunkLoadError } from "@/lib/chunk-load-error";
+import { errorScreenDetails } from "@/lib/error-screen-tracking";
 
 export default function Error({
   error,
@@ -21,11 +22,7 @@ export default function Error({
     <>
       <ErrorScreenBeacon
         kind="error"
-        extra={{
-          chunk: chunkError,
-          error_name: (error.name || "Error").slice(0, 60),
-          digest: error.digest ? error.digest.slice(0, 60) : null,
-        }}
+        extra={errorScreenDetails(error, chunkError)}
       />
       <AppErrorScreen
         chunkError={chunkError}
