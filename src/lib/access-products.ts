@@ -363,9 +363,9 @@ export const FULL_ACCESS_COUPON_TEST_LIST_PRICE_JPY = 1699;
 export const FULL_ACCESS_COUPON_TEST_V2_VERSION =
   "ja_full_access_coupon_test_1000_v2_20261207" as const;
 export const FULL_ACCESS_COUPON_TEST_V2_START_AT =
-  "2026-12-07T00:00:00+09:00" as const;
+  "2026-12-07T12:00:00+09:00" as const;
 export const FULL_ACCESS_COUPON_TEST_V2_END_AT =
-  "2026-12-14T00:00:00+09:00" as const;
+  "2026-12-14T12:00:00+09:00" as const;
 export const PREMIUM_BUNDLE_LIST_PRICE_JPY = 1980;
 export const PREMIUM_BUNDLE_PRICE_JPY = 1299;
 // 旧完全版からのアップグレード価格。新規完全版の価格テストとは独立させる。
