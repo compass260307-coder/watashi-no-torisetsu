@@ -40,7 +40,7 @@ export function TopDiagnosisCta({ locale, children }: { locale: TopLocale; child
     href={locale === "ja" ? "/diagnosis" : `/${locale}/diagnosis`}
     prefetch={false}
     onClick={() => trackTopCta(locale)}
-    className="sora-cta top-hero-cta block w-full rounded-full px-6 py-5 sm:px-16 text-center font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5 lg:inline-block lg:w-auto lg:min-w-[380px]"
+    className="sora-cta top-hero-cta block w-full rounded-full px-6 py-4 sm:px-16 text-center font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5 lg:inline-block lg:w-auto lg:min-w-[380px]"
     style={{ boxShadow: "0 8px 20px rgba(91,91,239,0.30)" }}
   >{children}</Link>;
 }
