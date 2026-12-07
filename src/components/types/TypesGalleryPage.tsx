@@ -2,11 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 import EnSiteFooter from "@/components/en/EnSiteFooter";
-import EnSiteHeader from "@/components/en/EnSiteHeader";
 import KoTopFooter from "@/components/ko/top/KoTopFooter";
-import KoTopHeader from "@/components/ko/top/KoTopHeader";
 import TopFooter from "@/components/top/TopFooter";
-import TopHeader from "@/components/top/TopHeader";
 import { SmoothImage } from "@/components/ui/SmoothImage";
 import { EN_RESULT_TYPES } from "@/i18n/en/result";
 import { ID_RESULT_TYPES } from "@/i18n/id/result";
@@ -172,7 +169,6 @@ export default function TypesGalleryPage({
       className="flex flex-1 flex-col bg-white"
       style={locale === "ja" ? { fontFamily: FONT_STACK } : undefined}
     >
-      {isKo ? <KoTopHeader /> : isEn ? <EnSiteHeader /> : <TopHeader locale={isId ? "id" : "ja"} />}
 
       <main className="w-full pb-0">
         <header className="mx-auto max-w-[1160px] px-6 pt-12 text-center md:pt-16">
