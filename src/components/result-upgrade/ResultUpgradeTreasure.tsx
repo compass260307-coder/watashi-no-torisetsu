@@ -24,6 +24,8 @@ const CLOSE_MS = 320;
 const SPIN_MS = 5200;
 const SPIN_TURNS = 7;
 const SPIN_SETTLE_MS = 450;
+// 当たりを見せる間を足す。CSSの表示と自動受け取りに同じ時間を使う。
+const ROULETTE_FANFARE_HOLD_MS = 1250;
 export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 // 完全版の特典ルーレットの盤（2026-12-07 に文字を大きく描き直した。¥800 と ¥1,000 は大当たりの額だけが違う同じ絵）。
 // 大当たり（0番）の位置は ROULETTE_SEGMENTS と同じ。ほかの区画は真上から時計回りに
@@ -32,6 +34,7 @@ export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access-800.webp";
 export const ROULETTE_WHEEL_1000_SRC = "/result-upgrade/roulette-wheel-full-access-1000.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
+const ROULETTE_WIN_PATCH_SRC = "/result-upgrade/roulette-win-patch.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
 export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
 // 値下げ演出の時刻（受け取るを押してからのミリ秒）。
@@ -189,6 +192,7 @@ const ROOM_BLUR_SIZES = "256px";
 // 横長の書斎は、画面の高さの約1.5倍の幅になる。ページ末尾の宝箱の小窓（PC幅）も同じ指定で同じ絵を取り、2回読み込まない。
 export const ROOM_WIDE_SIZES = `${DENSE} 85vh, 150vh`;
 const CHEST_SIZES = `${DENSE} 21vh, 31vh`;
+const ROULETTE_WIN_PATCH_SIZES = "35vh";
 const ALICE_SIZES = "(max-width: 520px) 28vw, 140px";
 const PRICE_TAG_SIZES = `${DENSE} and (max-width: 520px) 59vw, (max-width: 520px) 88vw, 360px`;
 const COUPON_SIZES = `${DENSE} and (max-width: 520px) 56vw, (max-width: 520px) 84vw, 330px`;
@@ -239,7 +243,7 @@ export function preloadTreasureScene() {
 }
 
 /** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
-export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC) {
+export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC, fanfare = false) {
   if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
     warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
   } else {
@@ -248,6 +252,8 @@ export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC) {
   warmImage(wheelSrc, CHEST_SIZES);
   warmImage(ROULETTE_POINTER_SRC, "60px");
   warmImage(ALICE_SRC, ALICE_SIZES);
+  // 当たってから取りにいくと、盤が明るいうちにワッペンが出ない。
+  if (fanfare) warmImage(ROULETTE_WIN_PATCH_SRC, ROULETTE_WIN_PATCH_SIZES, "high");
 }
 
 /** 宝箱を開けたあとの場面の絵（開いた宝箱・クーポン・値札・数字・特典）を、宝箱を見ている間に読み込んでおく。 */
@@ -283,15 +289,19 @@ const SPARKLES = [
 
 // 舞い落ちるフェルトの飾り。位置・速さ・揺れは固定値にして、毎回同じ見た目にする（乱数を使わない）。
 const CONFETTI_KINDS = ["heart", "star", "flower", "star"] as const;
-const CONFETTI = Array.from({ length: 28 }, (_, index) => ({
-  kind: CONFETTI_KINDS[index % CONFETTI_KINDS.length],
-  x: `${(index * 37) % 100}%`,
-  size: `${18 + (index % 4) * 6}px`,
-  duration: `${3 + ((index * 7) % 10) / 8}s`,
-  delay: `${(index % 9) * 90}ms`,
-  drift: `${((index * 53) % 140) - 70}px`,
-  rot: `${((index * 97) % 300) - 150}deg`,
-}));
+function makeConfetti(fanfare: boolean) {
+  return Array.from({ length: fanfare ? 60 : 28 }, (_, index) => ({
+    kind: CONFETTI_KINDS[index % CONFETTI_KINDS.length],
+    x: `${(index * 37) % 100}%`,
+    size: `${18 + (index % 4) * 6}px`,
+    duration: `${fanfare ? 5 + ((index * 7) % 11) / 10 : 3 + ((index * 7) % 10) / 8}s`,
+    delay: `${(index % 9) * 90}ms`,
+    drift: `${((index * 53) % 140) - 70}px`,
+    rot: `${((index * 97) % 300) - 150}deg`,
+  }));
+}
+const CONFETTI = makeConfetti(false);
+const FANFARE_CONFETTI = makeConfetti(true);
 
 const noopSubscribe = () => () => {};
 
@@ -351,6 +361,8 @@ type Props = {
   rouletteSpinTurns?: number;
   /** 盤を大きく出す（完全版の特典ルーレット）。未指定は結果アップグレードと同じ大きさ。 */
   rouletteLarge?: boolean;
+  /** 完全版の当たりを見せてからクーポンを出す。 */
+  rouletteFanfare?: boolean;
   /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
   rouletteNote?: ReactNode;
 };
@@ -381,6 +393,7 @@ export function ResultUpgradeTreasure({
   rouletteSpinMs = SPIN_MS,
   rouletteSpinTurns = SPIN_TURNS,
   rouletteLarge = false,
+  rouletteFanfare = false,
   rouletteNote,
 }: Props) {
   const roulette = reveal === "roulette";
@@ -388,6 +401,9 @@ export function ResultUpgradeTreasure({
   const wheelRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef<HTMLDivElement>(null);
   const [reducedMotion] = useState(prefersReducedMotion);
+  const fanfare = roulette && rouletteFanfare && startAt !== "offer";
+  const fanfareMotion = fanfare && !reducedMotion;
+  const revealHoldMs = fanfareMotion ? ROULETTE_FANFARE_HOLD_MS : 0;
   const [phase, setPhase] = useState<Phase>(
     startAt === "offer" ? "offer"
       : startAt === "opening" ? (reducedMotion ? "open" : "charging")
@@ -494,9 +510,9 @@ export function ResultUpgradeTreasure({
   });
   useEffect(() => {
     if (!autoReceive || phase !== "open") return;
-    const timer = window.setTimeout(() => receiveLatest.current(), AUTO_RECEIVE_MS);
+    const timer = window.setTimeout(() => receiveLatest.current(), AUTO_RECEIVE_MS + revealHoldMs);
     return () => window.clearTimeout(timer);
-  }, [autoReceive, phase]);
+  }, [autoReceive, phase, revealHoldMs]);
 
   useEffect(() => {
     onCouponReceivedRef.current = onCouponReceived;
@@ -678,6 +694,9 @@ export function ResultUpgradeTreasure({
   // 受け取る: クーポンが値札に貼りつき、通常価格に取り消し線が引かれ、支払額まで数えて止まる。
   function receive() {
     if (phase !== "open") return;
+    // Escapeで押した場合も、クーポンが出る前に当たりの演出を飛ばさない。
+    if (fanfareMotion && !autoReceive && receiveRef.current &&
+        getComputedStyle(receiveRef.current).visibility === "hidden") return;
     onCouponReceivedRef.current();
     if (reducedMotion) {
       setPriceStep("landed");
@@ -725,7 +744,8 @@ export function ResultUpgradeTreasure({
   return createPortal(
     <div
       ref={overlayRef}
-      className={`${styles.overlay} ${fromCard ? styles.overlayFromCard : ""} ${phase === "closing" ? styles.closing : ""}`}
+      className={`${styles.overlay} ${fromCard ? styles.overlayFromCard : ""} ${phase === "closing" ? styles.closing : ""} ${fanfareMotion ? styles.rouletteFanfare : ""}`}
+      style={fanfareMotion ? { "--reveal-hold": `${revealHoldMs}ms` } as CSSProperties : undefined}
       role="dialog"
       aria-modal="true"
       aria-label={offer.dialogLabel}
@@ -762,7 +782,7 @@ export function ResultUpgradeTreasure({
       </div>
       <div className={`${styles.backdropShade} ${opened ? styles.backdropShadeOpen : ""}`} aria-hidden="true" />
       <div className={`${styles.rays} ${opened ? styles.raysOn : ""}`} aria-hidden="true" />
-      {opened && !reducedMotion && <ConfettiLayer />}
+      {opened && !reducedMotion && <ConfettiLayer fanfare={fanfareMotion} />}
       <div className={`${styles.flash} ${opened && !reducedMotion ? styles.flashOn : ""}`} aria-hidden="true" />
 
       {/* 特典が並び終わったら、背景と宝箱を暗く沈めて、値札・一覧・購入ボタンだけを残す。 */}
@@ -806,9 +826,15 @@ export function ResultUpgradeTreasure({
                   aria-hidden="true"
                 />
               </div>
+              {opened && fanfareMotion && <div className={styles.wheelWinBurst} aria-hidden="true" />}
               <div ref={pointerRef} className={`${styles.wheelPointer} ${opened ? styles.wheelPointerWon : ""}`} aria-hidden="true">
                 <Image src={ROULETTE_POINTER_SRC} alt="" fill priority sizes="60px" className={styles.chestImage} />
               </div>
+              {opened && fanfare && (
+                <div className={styles.wheelWinPatch} aria-hidden="true">
+                  <Image src={ROULETTE_WIN_PATCH_SRC} alt="" fill loading="eager" sizes={ROULETTE_WIN_PATCH_SIZES} />
+                </div>
+              )}
             </div>
           </button>
         ) : (
@@ -845,7 +871,8 @@ export function ResultUpgradeTreasure({
           </button>
         )}
       </div>
-      <div key={landed ? "alice-landed" : "alice"} className={`${styles.alice} ${startAt === "opening" && !opened ? styles.alicePresent : ""} ${opened ? styles.aliceHop : ""} ${spillStyle && offerPhase && !spilling ? styles.aliceAway : ""}`} aria-hidden="true">
+      {/* 完全版では値下げが止まったときに跳ね直さず、そのまま揺れ続ける。 */}
+      <div key={landed && !fanfareMotion ? "alice-landed" : "alice"} className={`${styles.alice} ${startAt === "opening" && !opened ? styles.alicePresent : ""} ${opened ? styles.aliceHop : ""} ${spillStyle && offerPhase && !spilling ? styles.aliceAway : ""}`} aria-hidden="true">
         <Image src={ALICE_SRC} alt="" fill priority sizes={ALICE_SIZES} />
       </div>
       {phase === "open" && (
@@ -1361,10 +1388,11 @@ const BenefitShelf = memo(function BenefitShelf({
 });
 
 /** 宝箱が開いたときに舞う紙ふぶき。中身は変わらないので、まわりが描き直されても作り直さない。 */
-const ConfettiLayer = memo(function ConfettiLayer() {
+const ConfettiLayer = memo(function ConfettiLayer({ fanfare }: { fanfare: boolean }) {
+  const pieces = fanfare ? FANFARE_CONFETTI : CONFETTI;
   return (
     <div aria-hidden="true">
-      {CONFETTI.map((piece, index) => (
+      {pieces.map((piece, index) => (
         <span
           key={index}
           className={styles.confetti}
@@ -1375,6 +1403,8 @@ const ConfettiLayer = memo(function ConfettiLayer() {
             "--delay": piece.delay,
             "--drift": piece.drift,
             "--rot": piece.rot,
+            // 3枚に1枚は画面外から、残りは舞台の上のほうから降らせる。
+            ...(fanfare && { top: index % 3 === 0 ? "-8vh" : `${8 + (index * 13) % 29}vh` }),
           } as CSSProperties}
         >
           {piece.kind === "star" ? (

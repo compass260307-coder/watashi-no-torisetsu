@@ -2619,6 +2619,126 @@
   color: #fff7e6;
 }
 
+/* 完全版では当たりを見せる間を足し、盤・クーポン・見出し・ボタンの順番をそろえる。 */
+.rouletteFanfare .stageWheelDone {
+  --wheel-dim-delay: calc(1.25s + var(--reveal-hold));
+  transition-delay: var(--wheel-dim-delay);
+}
+
+.rouletteFanfare .couponRiseLate,
+.rouletteFanfare .receive {
+  animation-delay: calc(1.45s + var(--reveal-hold));
+}
+
+.rouletteFanfare .revealHeadlineJackpot {
+  animation-delay: calc(0.15s + var(--reveal-hold));
+}
+
+/* 待っている間は見えないボタンに触れたり、Tabで移動したりできないようにする。 */
+.rouletteFanfare .receive {
+  animation-name: fanfare-receive;
+}
+
+@keyframes fanfare-receive {
+  from { visibility: hidden; opacity: 0; transform: translateY(12px); }
+  to { visibility: visible; opacity: 1; transform: translateY(0); }
+}
+
+.rouletteFanfare .wheelWinRingOn {
+  animation: fanfare-pulse 1.8s ease-in-out, win-glow 1.8s ease-in-out 1.8s infinite;
+}
+
+@keyframes fanfare-pulse {
+  0%, 33.33%, 66.67% { opacity: 0.25; }
+  16.67%, 50%, 83.33% { opacity: 1; }
+  /* 光が落ち着くところを、そのあとのゆっくりした光の始まりとそろえる。 */
+  100% { opacity: 0.75; }
+}
+
+/* ワッペンは盤と一緒に奥へ下げ、クーポンの後ろに文字が残らないようにする。 */
+.wheelWinPatch {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: 70%;
+  aspect-ratio: 2.4;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.wheelWinPatch img {
+  object-fit: contain;
+}
+
+.rouletteFanfare .wheelWinPatch {
+  animation: win-patch-fade 0.6s ease var(--wheel-dim-delay) forwards;
+}
+
+.rouletteFanfare .wheelWinPatch img {
+  animation: win-patch-pop 0.5s ease-out 0.3s both;
+}
+
+@keyframes win-patch-pop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-5deg); }
+  46% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+  72% { transform: scale(0.98) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes win-patch-fade {
+  to { opacity: 0; }
+}
+
+/* 針の先を起点に、盤の外まで金の光が一度だけ広がる。 */
+.wheelWinBurst {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  left: 50%;
+  width: 135%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 8deg, transparent 0deg 9deg, #ffdb85 12deg, transparent 15deg 24deg);
+  mask-image: radial-gradient(circle closest-side, transparent 6%, #000 26%, rgba(0, 0, 0, 0.3) 68%, transparent 100%);
+  animation: wheel-win-burst 1.4s ease-out both;
+}
+
+@keyframes wheel-win-burst {
+  0% { opacity: 0; transform: scale(0.3); }
+  28% { opacity: 0.75; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+.rouletteFanfare .flashOn {
+  background: radial-gradient(ellipse 48% 50% at 50% 58%, #ffda8e 0%, rgba(255, 209, 125, 0.42) 46%, transparent 100%);
+  animation: fanfare-flash 1.2s ease-in-out both;
+}
+
+@keyframes fanfare-flash {
+  0%, 100% { opacity: 0; }
+  30% { opacity: 0.6; }
+}
+
+.rouletteFanfare .confetti {
+  opacity: 0;
+  animation-fill-mode: forwards;
+}
+
+.rouletteFanfare .aliceHop {
+  animation: alice-double-hop 1.2s ease-in-out both, alice-sway 3.2s ease-in-out 1.2s infinite;
+}
+
+@keyframes alice-double-hop {
+  0% { transform: none; }
+  20% { transform: translateY(-26%) rotate(-6deg) scale(1.04); }
+  43% { transform: scale(1.06, 0.94); }
+  64% { transform: translateY(-19%) rotate(4deg) scale(1.03); }
+  88% { transform: scale(1.04, 0.96); }
+  100% { transform: rotate(-2deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wheelIdle,
   .wheelFrameWon,
@@ -2628,5 +2748,12 @@
   }
   .stageWheelDone {
     transition: none !important;
+  }
+  .wheelWinBurst {
+    display: none;
+  }
+  .rouletteFanfare .wheelWinPatch,
+  .rouletteFanfare .wheelWinPatch img {
+    animation: none;
   }
 }

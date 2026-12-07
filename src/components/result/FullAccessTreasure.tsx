@@ -354,7 +354,7 @@ export function FullAccessTreasure({
     shownAt.current = performance.now();
   }, []);
   useEffect(() => {
-    if (effectiveReveal === "roulette") preloadRouletteScene(rouletteWheelSrc);
+    if (effectiveReveal === "roulette") preloadRouletteScene(rouletteWheelSrc, true);
   }, [effectiveReveal, rouletteWheelSrc]);
 
   // 受け口（DB）はイベント名の許可リストを持ち、知らない名前が1つでも混ざると同じ束の記録ごと捨てる。
@@ -464,6 +464,7 @@ export function FullAccessTreasure({
             rouletteSpinMs: 7000,
             rouletteSpinTurns: 9,
             rouletteLarge: true,
+            rouletteFanfare: true,
             rouletteNote: (
               <>※この特典ルーレットは、<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
             ),
