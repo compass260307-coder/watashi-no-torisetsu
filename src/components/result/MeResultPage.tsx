@@ -1630,6 +1630,8 @@ async function MeResultPageContent({
                   </section>
                 )}
                 <div className="mb-14 mt-4">
+                  {/* 公開タイプページ (/preview/[typeId]) では「五つの性格傾向」を出さない (2026-12-07 本人指示)。 */}
+                  {!publicPreview && (
                   <BigFiveDivergingBars
                     scores={stored}
                     facetWeighted
@@ -1686,8 +1688,9 @@ async function MeResultPageContent({
                       ) : undefined
                     }
                   />
+                  )}
                   {afterGraph.length > 0 && (
-                    <div className="mt-8 px-1 pb-1">
+                    <div className={publicPreview ? "px-1 pb-1" : "mt-8 px-1 pb-1"}>
                       {afterGraph.map((para, pIdx) => (
                         <p key={`intro-after-${pIdx}`} className={paraClass}>
                           {para}
