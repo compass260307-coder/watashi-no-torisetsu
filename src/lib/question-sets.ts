@@ -3,6 +3,7 @@ import {
   QUESTIONS_V2_REVISION,
   questionsV2,
   questionsV2Original,
+  questionsV2Revision2,
 } from "./questions-v2";
 import type { Question } from "./types";
 
@@ -60,8 +61,8 @@ export const JA_QUESTION_SET_REVISION = QUESTIONS_V2_REVISION;
  * 日本語版・韓国語版で既知の id が指定されたときだけそのセット、それ以外は従来の v1。
  *
  * v2 は、日本語版の今の版 (revision が QUESTIONS_V2_REVISION と一致) のときだけ今の向きで
- * 採点する。版を送らない回答 (反映の時点で開いていた日本語版の画面・韓国語版) は、
- * 答えた人が見た文に合わせて最初の向きで採点する。
+ * 採点する。版 2 を送る回答 (版 3 の反映時点で開いていた画面) は版 2 の向き、版を送らない回答
+ * (版 2 より前の画面・韓国語版) は、答えた人が見た文に合わせて最初の向きで採点する。
  */
 export function resolveQuestionSet(
   value: unknown,
@@ -73,12 +74,14 @@ export function resolveQuestionSet(
     (value === "v1" || value === "v2")
   ) {
     if (value === "v2") {
-      const isCurrentJapanese =
-        locale === "ja" && revision === QUESTIONS_V2_REVISION;
-      return {
-        id: value,
-        questions: isCurrentJapanese ? questionsV2 : questionsV2Original,
-      };
+      let questionsForRevision = questionsV2Original;
+      if (locale === "ja" && revision === QUESTIONS_V2_REVISION) {
+        questionsForRevision = questionsV2;
+      } else if (locale === "ja" && revision === 2) {
+        // 版 3 (2026-12-07) の反映時点で開いていた画面。版 2 の文と向きで答えている。
+        questionsForRevision = questionsV2Revision2;
+      }
+      return { id: value, questions: questionsForRevision };
     }
     return { id: value, questions: JA_QUESTION_SETS[value] };
   }
