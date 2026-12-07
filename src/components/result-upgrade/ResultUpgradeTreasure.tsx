@@ -1068,7 +1068,7 @@ export function ResultUpgradeTreasure({
         </p>
       )}
       {roulette && rouletteNote && (phase === "intro" || phase === "idle" || phase === "charging" || phase === "open") && (
-        <p className={styles.rouletteNote}>{rouletteNote}</p>
+        <p className={`${styles.rouletteNote} ${rouletteLarge ? styles.rouletteNoteSmall : ""}`}>{rouletteNote}</p>
       )}
       </div>
     </div>,

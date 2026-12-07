@@ -2587,6 +2587,10 @@
   text-shadow: 0 1px 8px rgba(8, 15, 32, 0.95);
 }
 
+/* 完全版の特典ルーレットは、¥1,000 OFF でも375px幅で1行に収まるよう1px小さくする（2026-12-07 本人の指示）。 */
+.rouletteNoteSmall {
+  font-size: 10px;
+}
 .rouletteNote strong {
   color: #ffd98a;
   font-weight: 900;
