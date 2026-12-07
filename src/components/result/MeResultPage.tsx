@@ -1597,13 +1597,10 @@ async function MeResultPageContent({
               : sections[0]
                 ? sections[0].body.split("\n\n")
                 : [];
-            // 公開タイプページ (/preview/[typeId]) は冒頭2段落だけを出し、挿絵・続きの段落は出さない (2026-12-07 本人指示)。
-            const introImage = publicPreview ? null : sceneImage("normal1");
-            const imageAfter = publicPreview
-              ? 1
-              : Math.max(0, Math.floor(paragraphs.length / 2) - 1);
+            const introImage = sceneImage("normal1");
+            const imageAfter = Math.max(0, Math.floor(paragraphs.length / 2) - 1);
             const beforeGraph = paragraphs.slice(0, imageAfter + 1);
-            const afterGraph = publicPreview ? [] : paragraphs.slice(imageAfter + 1);
+            const afterGraph = paragraphs.slice(imageAfter + 1);
             const paraClass =
               "body-gothic text-[#1A1A1A] font-normal text-[17px] leading-[1.4] mb-4 last:mb-0";
             return (
@@ -1709,7 +1706,7 @@ async function MeResultPageContent({
           })()}
         </section>
 
-        {/* 公開タイプページは冒頭2段落のあと、すぐ「無料で性格診断をする」へ。恋愛傾向以下の章は出さない (2026-12-07 本人指示)。 */}
+        {/* 公開タイプページは「自分が見た自分」の本文のあと、すぐ「無料で性格診断をする」へ。恋愛傾向以下の章は出さない (2026-12-07 本人指示)。 */}
         {!publicPreview && (
         <>
         {/* ===== ② 恋愛傾向 / ③ キャリア傾向 =====
