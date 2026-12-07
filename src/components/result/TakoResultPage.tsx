@@ -45,6 +45,7 @@ import {
 import { TakoViewTracker } from "@/components/result/TakoViewTracker";
 import { TakoLiveAnswers } from "@/components/result/TakoLiveAnswers";
 import { JohariWindow } from "@/components/result/JohariWindow";
+import { HiddenGoodPoints } from "@/components/result/HiddenGoodPoints";
 import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaywallModal } from "@/components/result/PaywallModal";
 import { TakoSecondFriendInvite } from "@/components/result/TakoSecondFriendInvite";
@@ -1344,8 +1345,17 @@ export async function TakoResultPage({
                       })()}
                     </section>
 
-                    {/* ⑤ 2人がつくるジョハリの窓 (2026-07-23 追加)。
-                        自己診断 × この友達の回答を4つの窓に仕分け。盲点の窓のみ課金ゲート。 */}
+                    {/* ⑤ 日本語: 「あなたも気づいていない、あなたの良いところ」(2026-12-07、ジョハリの4つの窓から置き換え。
+                        理由は HiddenGoodPoints の冒頭)。ほかの言語は、これまでどおりジョハリの窓。 */}
+                    {locale === "ja" ? (
+                      <HiddenGoodPoints
+                        selfScores={data.selfScores}
+                        friendScores={sh.scores}
+                        viewer={sh.viewer}
+                      />
+                    ) : (
+                    /* ⑤ 2人がつくるジョハリの窓 (2026-07-23 追加)。
+                        自己診断 × この友達の回答を4つの窓に仕分け。盲点の窓のみ課金ゲート。 */
                     <section className="mb-14">
                       <div className="mb-4 flex items-center gap-3">
                         <span
@@ -1377,6 +1387,7 @@ export async function TakoResultPage({
                         locale={locale}
                       />
                     </section>
+                    )}
 
                   </div>
                   );
