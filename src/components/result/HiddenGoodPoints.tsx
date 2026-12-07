@@ -14,7 +14,9 @@
 // 選び方:
 //   良いところ: 差が GAP 以上を差の大きい順に最大 MAX_GOOD。足りなければ SOFT_GAP 以上で足す。
 //     それも無ければ、良い向きで差がいちばん大きい軸を1つ (差が0なら出さない)。
-//   誤解されやすいところ: 差が GAP 以上だけを、最大 MAX_MISREAD。小さいずれまで悪く書かないため、足しはしない。
+//   誤解されやすいところ: 良いところと同じく、差が GAP 以上を最大 MAX_MISREAD、足りなければ SOFT_GAP 以上で足す。
+//     ただし差が SOFT_GAP 未満のずれは出さない (良いところのような「最低1つ」はしない)。
+//   2026-12-07 本人の指示で、どちらも最大3つにした (誤解されやすいところは最大2つ・差15以上だけ、だった)。
 // 根拠の1問 (友達の生の回答) は出さない: 未購入で見せる生の回答の数を変えることになるため。
 
 import { buildDimensionGaps, type BigFiveScores } from "@/lib/perception-analysis";
@@ -24,7 +26,7 @@ import type { BigFiveDimension } from "@/lib/types";
 const GAP = 15;
 const SOFT_GAP = 10;
 const MAX_GOOD = 3;
-const MAX_MISREAD = 2;
+const MAX_MISREAD = 3;
 
 type Item = { title: string; body: string };
 
@@ -94,7 +96,10 @@ function pickItems(self: BigFiveScores, friend: BigFiveScores, viewer: string) {
     good = goodGaps.filter((g) => Math.abs(g.diff) >= SOFT_GAP).slice(0, MAX_GOOD);
   }
   if (good.length === 0) good = goodGaps.slice(0, 1);
-  const misread = misreadGaps.filter((g) => Math.abs(g.diff) >= GAP).slice(0, MAX_MISREAD);
+  let misread = misreadGaps.filter((g) => Math.abs(g.diff) >= GAP).slice(0, MAX_MISREAD);
+  if (misread.length < MAX_MISREAD) {
+    misread = misreadGaps.filter((g) => Math.abs(g.diff) >= SOFT_GAP).slice(0, MAX_MISREAD);
+  }
 
   const fill = (it: Item): Item => ({ title: it.title, body: it.body.replace(/\{v\}/g, viewer) });
   return {
