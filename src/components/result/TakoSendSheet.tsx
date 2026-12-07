@@ -22,6 +22,7 @@ import { SHARE_TEXT, lineShareUrl } from "@/lib/tako-share";
 import { KakaoTalkGlyph } from "@/components/icons/KakaoTalkGlyph";
 import { shareToKakaoTalk, kakaoShareFeedback, kakaoShareMetadata, KO_FRIEND_INVITE_TEXT } from "@/lib/kakao-share";
 import type { ResultLocale } from "@/i18n/result";
+import { copyText } from "@/lib/copy-text";
 
 const NAVY = "#2E2E5C";
 const INACTIVE = "#9BA3B4";
@@ -205,17 +206,7 @@ export function TakoSendSheet({
   };
 
   const copyInviteLink = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setNote(
-        isKo
-          ? "링크를 복사했어요. 보내고 싶은 친구에게 붙여 넣어 주세요."
-          : "リンクをコピーしました。送りたい相手に貼り付けてください",
-      );
-      window.setTimeout(() => setCopied(false), 2000);
-      return true;
-    } catch {
+    if (!(await copyText(value))) {
       setNote(
         isKo
           ? "복사하지 못했어요. 아래 QR 코드나 다른 방법을 이용해 주세요."
@@ -223,6 +214,14 @@ export function TakoSendSheet({
       );
       return false;
     }
+    setCopied(true);
+    setNote(
+      isKo
+        ? "링크를 복사했어요. 보내고 싶은 친구에게 붙여 넣어 주세요."
+        : "リンクをコピーしました。送りたい相手に貼り付けてください",
+    );
+    window.setTimeout(() => setCopied(false), 2000);
+    return true;
   };
 
   const handleCopy = async (channel = "copy") => {

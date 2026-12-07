@@ -49,6 +49,7 @@ import { TAKO_INVITE_CARD_OPEN_EVENT } from "@/components/result/tako-invite-car
 import type { AppResultLocale } from "@/i18n/result";
 import { resultActionColorsForGroup } from "@/lib/hero-colors";
 import type { ThirtyTwoGroup } from "@/lib/thirty-two-content/character-32";
+import { copyText } from "@/lib/copy-text";
 
 // QR is needed only inside the friend invitation dialog. Keep it out of result
 // generation warmup; share actions remain usable while the optional QR loads.
@@ -699,25 +700,7 @@ export function MeStickyHeader({
   };
 
   const writeClipboard = async (value: string) => {
-    let succeeded = false;
-    try {
-      await navigator.clipboard.writeText(value);
-      succeeded = true;
-    } catch {
-      // アプリ内ブラウザなど Clipboard API が使えない環境向けのフォールバック。
-      const textarea = document.createElement("textarea");
-      textarea.value = value;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      try {
-        textarea.select();
-        succeeded = document.execCommand("copy");
-      } finally {
-        textarea.remove();
-      }
-    }
-    return succeeded;
+    return copyText(value);
   };
 
   const copyShareValue = async (value: string) => {

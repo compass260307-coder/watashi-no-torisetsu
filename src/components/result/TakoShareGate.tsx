@@ -18,6 +18,7 @@ import { KakaoTalkGlyph } from "@/components/icons/KakaoTalkGlyph";
 import { shareToKakaoTalk, kakaoShareFeedback, kakaoShareMetadata, KO_FRIEND_INVITE_TEXT } from "@/lib/kakao-share";
 import { useTakoPeek } from "./TakoRevealStage";
 import type { ResultLocale } from "@/i18n/result";
+import { copyText } from "@/lib/copy-text";
 
 const SHARE_TEXT =
   "友達から見たわたしを教えて！「ワタシのトリセツ」で友達診断テストができるよ";
@@ -142,15 +143,11 @@ export function TakoShareGate({
   };
 
   const copyInviteValue = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-      return true;
-    } catch {
-      // クリップボード不可環境では何もしない (QR / 他ボタンを使ってもらう)
-      return false;
-    }
+    // コピーできない環境では何もしない (QR / 他ボタンを使ってもらう)
+    if (!(await copyText(value))) return false;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+    return true;
   };
 
   const handleKakaoShare = async () => {

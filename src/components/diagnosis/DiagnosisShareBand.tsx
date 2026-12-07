@@ -11,6 +11,7 @@ import { KO_DEFAULT_OG_IMAGE_PATH } from "@/lib/og-images";
 import type { ThirtyTwoGroup } from "@/lib/thirty-two-content/character-32";
 import { track } from "@/lib/track";
 import { useEffect, useState } from "react";
+import { copyText } from "@/lib/copy-text";
 
 // 診断ページ下部 (フッター直上) のシェアバンド。16P のシェア帯
 // (ギザギザ縁のグレー帯 + 実績数 + SNS 丸ボタン) を参考に、サイトの
@@ -140,24 +141,7 @@ export function DiagnosisShareBand({
   };
 
   const copyShareValue = async (value: string) => {
-    let succeeded = false;
-    try {
-      await navigator.clipboard.writeText(value);
-      succeeded = true;
-    } catch {
-      // アプリ内ブラウザなど Clipboard API が使えない環境向けのフォールバック。
-      const textarea = document.createElement("textarea");
-      textarea.value = value;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      try {
-        textarea.select();
-        succeeded = document.execCommand("copy");
-      } finally {
-        textarea.remove();
-      }
-    }
+    const succeeded = await copyText(value);
     if (!succeeded) return false;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
