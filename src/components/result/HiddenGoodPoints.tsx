@@ -78,7 +78,17 @@ const MISREAD: Record<BigFiveDimension, Item> = {
   },
 };
 
-/** 良い向き = 友達のほうが強く見ていた (神経症傾向だけは、友達のほうが低く見ていた)。 */
+/** リストが0個のときに代わりに出す、「見え方がぴったり」の1項目。 */
+const GOOD_MATCH: Item = {
+  title: "良いところがそのまま伝わっている",
+  body: "あなたが自分で思っている良いところは、{v}にもそのまま伝わっています。大きなずれがないのは、ふだんから自分らしくいられている証拠です。飾らないあなたを、{v}はちゃんと見ています。",
+};
+const MISREAD_MATCH: Item = {
+  title: "誤解なし。ぴったり伝わっている",
+  body: "{v}の目に映るあなたは、あなたが思っているあなたとほとんど同じです。自分の見せ方と、相手の受け取り方がそろっているのは、なかなかないことです。{v}には、ありのままのあなたがちゃんと届いています。",
+};
+
+/** 良い向き =友達のほうが強く見ていた (神経症傾向だけは、友達のほうが低く見ていた)。 */
 function isGoodDirection(key: BigFiveDimension, diff: number): boolean {
   return key === "N" ? diff < 0 : diff > 0;
 }
@@ -123,7 +133,11 @@ export function HiddenGoodPoints({
   viewer: string;
 }) {
   const { good, misread } = pickItems(selfScores, friendScores, viewer);
-  if (good.length === 0 && misread.length === 0) return null;
+  // 2026-12-07 本人の指示: 0個のリストは消さずに、「見え方がぴったり」の1項目を緑の丸チェックで出す。
+  //   誤解されやすいところが0個は約35%、良いところが0個は約1% (本番の1人目の友達のペア 2,970組で数えた)。
+  const fill = (s: string) => s.replace(/\{v\}/g, viewer);
+  const goodItems = good.length > 0 ? good : [{ title: GOOD_MATCH.title, body: fill(GOOD_MATCH.body) }];
+  const misreadEmpty = misread.length === 0;
   return (
     <section className="mb-14">
       <div className="mb-4 flex items-center gap-3">
@@ -140,18 +154,18 @@ export function HiddenGoodPoints({
       <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
         自分の診断と、{viewer}の見え方がずれていたところです。
       </p>
-      {good.length > 0 && (
-        <div className="mb-10 last:mb-0">
-          <SubHeading>良いところ</SubHeading>
-          <CheckList items={good} />
-        </div>
-      )}
-      {misread.length > 0 && (
-        <div>
-          <SubHeading>誤解されやすいところ</SubHeading>
+      <div className="mb-10">
+        <SubHeading>良いところ</SubHeading>
+        <CheckList items={goodItems} />
+      </div>
+      <div>
+        <SubHeading>誤解されやすいところ</SubHeading>
+        {misreadEmpty ? (
+          <CheckList items={[{ title: MISREAD_MATCH.title, body: fill(MISREAD_MATCH.body) }]} />
+        ) : (
           <WarnList items={misread} />
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
