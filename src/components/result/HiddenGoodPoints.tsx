@@ -147,7 +147,8 @@ export function HiddenGoodPoints({
         >
           5
         </span>
-        <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
+        {/* 2026-12-07 本人の指示で、スマホでも1行に収める (12文字なので、他の章の30pxより小さく、画面幅に合わせる)。 */}
+        <h2 className="text-[clamp(19px,6vw,30px)] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
           自分では気づかないあなた
         </h2>
       </div>
