@@ -49,6 +49,10 @@ const readDirSafe = (dir: string): Set<string> => {
   }
 };
 const cutFiles = readDirSafe(CUT_DIR);
+// Character-only images (no companions or scenery) for the type gallery.
+// The result pages keep using the scene/cut images.
+const SOLO_DIR = path.join(process.cwd(), "public", "characters", "solo");
+const soloFiles = readDirSafe(SOLO_DIR);
 
 function slugOf(id: ThirtyTwoTypeId): string {
   return path.basename(thirtyTwoImagePath(id), ".webp");
@@ -56,6 +60,9 @@ function slugOf(id: ThirtyTwoTypeId): string {
 
 function displayImagePath(id: ThirtyTwoTypeId): string {
   const file = `${slugOf(id)}.webp`;
+  if (soloFiles.has(file)) {
+    return versionCharacterAssetPath(`/characters/solo/${file}`);
+  }
   return cutFiles.has(file)
     ? versionCharacterAssetPath(`/characters/cut/${file}`)
     : thirtyTwoImagePath(id);
