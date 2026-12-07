@@ -1341,6 +1341,8 @@ async function MeResultPageContent({
       inviteCode={acquisition?.inviteCode ?? (publicPreview ? undefined : inviteCode)}
       qrImageSrc={isOwnedResult ? preferFaceImage(v3Image) : null}
       diagnosisCta={Boolean(acquisition) || publicPreview}
+      // 公開タイプページ (/preview/[typeId]) は上のバーを出さず、ヘッダーだけにする (2026-12-07 本人指示)。
+      hideBar={publicPreview}
       diagnosisCtaHref={acquisitionDiagnosisHref}
       diagnosisCtaTrackSource={acquisition ? "sticky_bar" : undefined}
       diagnosisCtaEvent="share_to_diagnosis_clicked"

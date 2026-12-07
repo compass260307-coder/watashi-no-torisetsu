@@ -154,6 +154,8 @@ interface MeStickyHeaderProps {
   fullWidthBar?: boolean;
   /** ローカル確認用。シェアUIの計測イベントを送信しない。 */
   previewMode?: boolean;
+  /** true のとき、ヘッダー直下のバー（シェア・友達・CTA）を出さない。ヘッダーだけ残す。 */
+  hideBar?: boolean;
   locale?: AppResultLocale;
 }
 
@@ -277,17 +279,19 @@ export function MeStickyHeader({
   diagnosisCtaEvent = "friend_to_diagnosis_clicked",
   fullWidthBar = true,
   previewMode = false,
+  hideBar = false,
   locale = "ja",
 }: MeStickyHeaderProps) {
   // バー自体は CTA (未解放) か シェアボタン (shareUrl) のどちらかがあれば出す。
   const showBar =
-    showUnlockCta ||
+    !hideBar &&
+    (showUnlockCta ||
     Boolean(shareUrl) ||
     Boolean(friendDiagnosisHref) ||
     Boolean(lineAddHref) ||
     Boolean(reportHref) ||
     Boolean(reportCta) ||
-    Boolean(diagnosisCta);
+    Boolean(diagnosisCta));
   const [hidden, setHidden] = useState(false);
   const [copied, setCopied] = useState(false);
   const [kakaoBusy, setKakaoBusy] = useState(false);
