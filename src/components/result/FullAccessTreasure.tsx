@@ -460,9 +460,11 @@ export function FullAccessTreasure({
             rouletteLandOn: 0,
             rouletteWheelSrc,
             // 結果アップグレード（5.2秒・7回転）より長く回して、ためを作る（2026-12-05 本人の指定「もう少し長く」）。
-            // 回転数も増やして、回り始めの速さは同じくらいに保つ。
-            rouletteSpinMs: 7000,
-            rouletteSpinTurns: 9,
+            // 2026-12-07 本人の指定「最後の方をもっとゆっくり長く」で 7秒・9回転 → 9.5秒・10回転にし、減速の曲線も
+            // 終わりをなだらかにした。最後の1周は約4.5秒 → 約6.4秒、最後の1マスは約2.0秒 → 約2.9秒かけて止まる。
+            rouletteSpinMs: 9500,
+            rouletteSpinTurns: 10,
+            rouletteSpinEasing: "cubic-bezier(0.1, 0.7, 0, 1)",
             rouletteLarge: true,
             rouletteFanfare: true,
             rouletteNote: (

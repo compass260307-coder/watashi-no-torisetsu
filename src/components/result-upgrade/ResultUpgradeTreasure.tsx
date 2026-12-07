@@ -359,6 +359,8 @@ type Props = {
   /** ルーレットが回る時間（ミリ秒）と回転数。未指定は結果アップグレードと同じ（SPIN_MS・SPIN_TURNS）。 */
   rouletteSpinMs?: number;
   rouletteSpinTurns?: number;
+  /** ルーレットの減速の曲線（CSSの transition-timing-function）。未指定は .wheel の既定（結果アップグレードと同じ）。 */
+  rouletteSpinEasing?: string;
   /** 盤を大きく出す（完全版の特典ルーレット）。未指定は結果アップグレードと同じ大きさ。 */
   rouletteLarge?: boolean;
   /** 完全版の当たりを見せてからクーポンを出す。 */
@@ -392,6 +394,7 @@ export function ResultUpgradeTreasure({
   rouletteWheelSrc = ROULETTE_WHEEL_SRC,
   rouletteSpinMs = SPIN_MS,
   rouletteSpinTurns = SPIN_TURNS,
+  rouletteSpinEasing,
   rouletteLarge = false,
   rouletteFanfare = false,
   rouletteNote,
@@ -816,6 +819,7 @@ export function ResultUpgradeTreasure({
                 style={{
                   transform: `rotate(${spinAngle}deg)`,
                   transitionDuration: phase === "charging" ? `${rouletteSpinMs}ms` : "0ms",
+                  ...(rouletteSpinEasing ? { transitionTimingFunction: rouletteSpinEasing } : {}),
                 }}
               >
                 <Image src={rouletteWheelSrc} alt="" fill priority sizes={CHEST_SIZES} className={styles.chestImage} />
