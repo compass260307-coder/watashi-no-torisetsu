@@ -2243,7 +2243,7 @@ async function MeResultPageContent({
               className="inline-flex items-center gap-2 rounded-full bg-[#5B5BEF] px-8 py-4 text-[15px] font-bold text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
               style={resultActionButtonStyle}
             >
-              {isEnglish ? "Take the free test →" : isKorean ? "무료 성격 진단 시작하기 →" : isIndonesian ? "Ikuti tes gratis →" : "無料で性格診断をする →"}
+              {isEnglish ? "Take the free test →" : isKorean ? "무료 성격 진단 시작하기 →" : isIndonesian ? "Ikuti tes gratis →" : "テストを受ける →"}
             </Link>
           </div>
         ) : null}
