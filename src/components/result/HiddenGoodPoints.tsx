@@ -21,6 +21,7 @@
 
 import { buildDimensionGaps, type BigFiveScores } from "@/lib/perception-analysis";
 import { CheckList, WarnList } from "./PartTwoSections";
+import { SmoothImage } from "@/components/ui/SmoothImage";
 import type { BigFiveDimension } from "@/lib/types";
 
 const GAP = 15;
@@ -126,11 +127,14 @@ export function HiddenGoodPoints({
   selfScores,
   friendScores,
   viewer,
+  sceneSrc,
 }: {
   selfScores: BigFiveScores;
   friendScores: BigFiveScores;
   /** 「誰から見たか」の表示名 (例 "ゆいさん")。 */
   viewer: string;
+  /** 挿絵の URL (sceneImageFor(自分のタイプ, "hidden"))。無ければ出さない。 */
+  sceneSrc?: string | null;
 }) {
   const { good, misread } = pickItems(selfScores, friendScores, viewer);
   // 2026-12-07 本人の指示: 0個のリストは消さずに、「見え方がぴったり」の1項目を緑の丸チェックで出す。
@@ -155,6 +159,19 @@ export function HiddenGoodPoints({
       <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
         自分の診断と、{viewer}の見え方がずれていたところです。
       </p>
+      {/* 2026-12-07 本人の指示で挿絵を入れた。自分のタイプのグループの絵
+          (public/characters/scenes/<group>_hidden.webp: 背中の札を、友達が手鏡で見せてくれる場面)。
+          大きさは ③ 恋愛傾向の挿絵と同じ。 */}
+      {sceneSrc && (
+        <SmoothImage
+          src={sceneSrc}
+          alt=""
+          width={1536}
+          height={768}
+          sizes="(min-width: 824px) 760px, (min-width: 768px) calc(100vw - 64px), (min-width: 592px) 560px, calc(100vw - 32px)"
+          className="mx-auto mb-8 h-auto w-full max-w-[560px] md:max-w-[760px]"
+        />
+      )}
       <div className="mb-10">
         <SubHeading>良いところ</SubHeading>
         <CheckList items={goodItems} />
