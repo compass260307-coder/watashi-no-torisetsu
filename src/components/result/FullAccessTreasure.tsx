@@ -477,8 +477,9 @@ export function FullAccessTreasure({
           ? undefined
           : `${DIAGNOSIS_COUNT_SNAPSHOT}人以上のお客様から信頼されています`
       }
-      // 月額で引き落とされる不安を先に消す（2026-12-01 本人が見比べて選択。それまでは「買い切り・30日間の返金保証つき」）。
-      guaranteeNote={copy?.guarantee ?? "買い切り（月額なし）・30日間の返金保証つき"}
+      // 2026-12-01〜12-06 は「買い切り（月額なし）・30日間の返金保証つき」だった。
+      // 2026-12-07 本人の指示で「（月額なし）」を外す（ぱっと見で「月額」の字だけが目に入り、月額課金と勘違いされやすいため）。
+      guaranteeNote={copy?.guarantee ?? "買い切り・30日間の返金保証つき"}
       purchaseCta={
         <FullAccessCta
           ownerToken={ownerToken}
