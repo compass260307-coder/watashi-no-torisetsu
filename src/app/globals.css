@@ -1026,6 +1026,17 @@ html[lang="ko"] .top-hero-sub {
   }
 }
 
+/* 日本語トップのボタン文言の A/B (src/lib/top-cta-test.ts)。群が無いときは a を見せる。 */
+.top-cta-label-b {
+  display: none;
+}
+html[data-top-cta="b"] .top-cta-label-a {
+  display: none;
+}
+html[data-top-cta="b"] .top-cta-label-b {
+  display: inline;
+}
+
 /* feat/top-page: トップ CTA (Sora ブルー / hover で少し暗く) */
 .sora-cta {
   background: var(--sora-blue);
