@@ -5,6 +5,7 @@ import recoveryImage from "../../public/types/penguin-recovery.webp";
 import { usePathname } from "next/navigation";
 import { NotFoundScreenJa } from "@/components/ErrorScreens";
 import { reportErrorScreen } from "@/lib/error-screen-tracking";
+import { findStaleOwnerToken, recoverStaleOwnerToken } from "@/lib/stale-owner-token";
 
 const COPY = {
   ja: {
@@ -61,9 +62,14 @@ export function LocalizedNotFound() {
       // 保存領域が使えない環境
     }
     const isResultPath = /^\/(?:(?:ko|en|id)\/)?(?:me|tako)\/[^/]+/.test(window.location.pathname);
+    // 開けなかった鍵が、この端末に保存された鍵そのものか (古い鍵が残っている)。
+    const stale = isResultPath ? findStaleOwnerToken(window.location.pathname) : null;
     reportErrorScreen(isResultPath ? "result_not_found" : "not_found", {
       has_result: hasResult,
+      ...(isResultPath ? { stale_token: stale !== null } : {}),
     });
+    // 古い鍵なら、今の鍵に差し替えて移るか、案内に使わないようにする (lib/stale-owner-token.ts)。
+    if (stale) void recoverStaleOwnerToken(stale);
   }, []);
 
   // 日本語は専用の画面 (行き先を3つ並べる)。ほかの言語は今までの画面。

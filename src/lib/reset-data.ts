@@ -7,6 +7,8 @@ import { SESSION_MARKER_COOKIE_NAME, SESSION_ACCESS_CACHE_COOKIE_NAME } from "./
 // 「最初にどこから来たか」は変えない)。
 export const RESET_KEYS = [
   "torisetsu_owner_token",
+  // 使えなくなった古い結果の鍵の控え (lib/stale-owner-token.ts)
+  "torisetsu_owner_token_retired",
   "torisetsu_full_token",
   "torisetsu_result",
   "torisetsu_result_ko",
