@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { trackViaApi } from "@/lib/track";
 
 const COPY = {
@@ -13,22 +13,22 @@ const COPY = {
       "けっこう当たってる",
       "すごく当たってる",
     ],
-    thanks: "答えてくれてありがとう！",
+    thanks: "ありがとうございます！",
   },
   ko: {
     question: "이 결과, 잘 맞나요?",
     labels: ["전혀 안 맞아요", "별로 안 맞아요", "잘 모르겠어요", "꽤 맞아요", "완전 맞아요"],
-    thanks: "답해 줘서 고마워요!",
+    thanks: "감사합니다!",
   },
   en: {
     question: "Does this result sound like you?",
     labels: ["Not at all", "Not really", "Not sure", "Mostly", "Spot on"],
-    thanks: "Thanks for telling us!",
+    thanks: "Thank you!",
   },
   id: {
     question: "Apakah hasil ini cocok denganmu?",
     labels: ["Sama sekali tidak", "Kurang cocok", "Tidak yakin", "Cukup cocok", "Sangat cocok"],
-    thanks: "Terima kasih atas jawabanmu!",
+    thanks: "Terima kasih!",
   },
 };
 
@@ -85,67 +85,49 @@ export default function ResultAccuracyRating({ userId, typeId, fullCode, locale 
     });
   }
 
-  function handleRadioKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const { key, currentTarget } = event;
-    let step: number;
-    if (key === "ArrowRight" || key === "ArrowDown") {
-      step = 1;
-    } else if (key === "ArrowLeft" || key === "ArrowUp") {
-      step = -1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    const nextIndex = (index + step + labels.length) % labels.length;
-    currentTarget.parentElement?.querySelectorAll("button")[nextIndex]?.focus();
-    selectRating(nextIndex + 1);
-  }
-
+  // 答えたあとは問いと顔を消し、お礼の1行だけにする (16Personalities と同じ、2026-12-07 本人指示)。
+  // 高さは答える前とそろえ、下の要素が跳ねないようにする。
   return (
-    <div className="mx-auto w-full max-w-[560px] text-center">
-      <p className="text-[15px] font-bold text-[#5B5F7A]">{question}</p>
-      <div role="radiogroup" aria-label={question} className="mt-3 flex justify-center gap-2 min-[360px]:gap-4">
-        {labels.map((label, index) => {
-          const value = index + 1;
-          const selected = rating === value;
-
-          return (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              aria-label={label}
-              tabIndex={value === (rating ?? 1) ? 0 : -1}
-              onClick={() => selectRating(value)}
-              onKeyDown={(event) => handleRadioKeyDown(event, index)}
-              className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E2E5C] ${
-                selected ? "bg-[#EEF0FA] text-[#2E2E5C]" : "text-[#9A9DB0] hover:text-[#2E2E5C]"
-              }`}
-            >
-              <svg
-                width="40"
-                height="40"
-                viewBox="0 0 40 40"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="20" cy="20" r="17" />
-                <path d="M14 15v2m12-2v2" />
-                <path d={MOUTH_PATHS[index]} />
-              </svg>
-            </button>
-          );
-        })}
-      </div>
-      <p aria-live="polite" className="mt-2 min-h-5 text-[13px] leading-5 text-[#6E717A]">
-        {rating !== null ? thanks : null}
-      </p>
+    <div className="mx-auto flex min-h-[108px] w-full max-w-[560px] flex-col items-center justify-center text-center">
+      {rating !== null ? (
+        <p role="status" className="text-[20px] font-bold text-[#2E2E5C]">
+          {thanks}
+        </p>
+      ) : (
+        <>
+          <p className="text-[15px] font-bold text-[#5B5F7A]">{question}</p>
+          <div role="group" aria-label={question} className="mt-3 flex justify-center gap-2 min-[360px]:gap-4">
+            {labels.map((label, index) => {
+              const value = index + 1;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-label={label}
+                  onClick={() => selectRating(value)}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#9A9DB0] transition-colors hover:bg-[#EEF0FA] hover:text-[#2E2E5C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E2E5C]"
+                >
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="20" cy="20" r="17" />
+                    <path d="M14 15v2m12-2v2" />
+                    <path d={MOUTH_PATHS[index]} />
+                  </svg>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
