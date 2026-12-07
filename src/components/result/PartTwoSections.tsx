@@ -84,7 +84,8 @@ export function CheckList({ items }: { items: ContentItem[] }) {
 
 // 武器の CheckList と同じ組版 (枠なし2カラム) で、アイコンだけ黄色の注意マークにした
 // リスト (嫌われやすい性格用。2026-07-15 指示でカード枠 → チェックリスト風に統一)。
-function WarnList({ items }: { items: ContentItem[] }) {
+// /tako ⑤「誤解されやすいところ」(HiddenGoodPoints) でも同じ形で使う。
+export function WarnList({ items }: { items: ContentItem[] }) {
   return (
     <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
       {items.map((it, index) => (
