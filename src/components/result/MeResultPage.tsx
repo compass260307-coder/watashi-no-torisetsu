@@ -332,6 +332,8 @@ async function MeResultPageContent({
   // この公開タイプページ自身を共有する。
   // dev の課金導線QA (?previewType&previewLock=1、fromPreview 無し) は従来どおり。
   const publicPreview = previewLocked && sp.fromPreview === "1";
+  // 公開タイプページは「① 五つの性格傾向」を出さないので、以降の章番号を1つ繰り上げる (2026-12-07 本人指示)。
+  const chapterOffset = publicPreview ? 1 : 0;
   // ローカルの課金導線QA (?previewType&previewLock=1) では見積もりを取れないので、ページ末尾の宝箱と
   // 宝箱の演出を見本表示（計測・決済なし）で出す。本番の表示には影響しない。
   const devTreasurePreview =
@@ -1709,7 +1711,7 @@ async function MeResultPageContent({
             「みんなの目」(他己) は /tako へ移設。 */}
         <div className="mt-16">
           <DeepDiveSections
-            number="2"
+            number={String(2 - chapterOffset)}
             sections={deepDiveSections}
             hideLocked={Boolean(acquisition) || publicPreview}
             locale={locale}
@@ -1736,7 +1738,7 @@ async function MeResultPageContent({
               aria-hidden="true"
               className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black text-[#2E2E5C]"
             >
-              4
+              {4 - chapterOffset}
             </span>
             <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
               {isEnglish
@@ -1821,7 +1823,7 @@ async function MeResultPageContent({
               aria-hidden="true"
               className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black text-[#2E2E5C]"
             >
-              5
+              {5 - chapterOffset}
             </span>
             <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
               {isEnglish
@@ -1950,7 +1952,7 @@ async function MeResultPageContent({
                     aria-hidden="true"
                     className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] border-[#2E2E5C] text-lg font-black text-[#2E2E5C]"
                   >
-                    6
+                    {6 - chapterOffset}
                   </span>
                   <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
                     {isEnglish
@@ -2118,14 +2120,14 @@ async function MeResultPageContent({
         {/* ===== ⑦ 114万人の中のあなた。購入者は全文、未購入の人は出し分けで冒頭と鍵 (lib/bigdata-lock-test.ts) ===== */}
         {bigDataReport && (
           <section className="mb-14 mt-16">
-            <BigDataReport report={bigDataReport} chapterNumber={7} />
+            <BigDataReport report={bigDataReport} chapterNumber={7 - chapterOffset} />
           </section>
         )}
         {bigDataLockedReport && (
           <section className="mb-14 mt-16">
             <BigDataReport
               report={bigDataLockedReport}
-              chapterNumber={7}
+              chapterNumber={7 - chapterOffset}
               locked
               lockSlot={
                 <div className="mt-10 px-1">
