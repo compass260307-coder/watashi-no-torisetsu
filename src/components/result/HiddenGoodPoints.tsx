@@ -1,140 +1,125 @@
-// /tako ⑤「あなたも気づいていない、あなたの良いところ」(日本語のみ・2026-12-07)。
+// /tako ⑤「自分では気づかないあなた」(日本語のみ)。2026-12-07 本人の指示で「隠れたクセ」から変えた。
 //
-// 4つの窓のジョハリ (JohariWindow) を、日本語版ではこれに置き換えた。ジョハリの「盲点の窓」だけを取り出し、
-// 自分の診断より友達のほうが強く感じていた持ち味を、良いところとして最大3つ、鍵なしで全部見せる。
-// 背景: SSR (読み手6人) で、4つの窓は「文字が多い・ふわっとしている」と読まれ総合 2.71。
-//   この形 (鍵なし・3つ) は 3.26 で最も高く、鍵つきの案は「焦らし」と読まれて2人目の招待に向かなかった
-//   (~/claude-shared/docs/ssr-torisetsu/runs/2026-12-07-tako-blind-good)。
+// 4つの窓のジョハリ (JohariWindow) を、日本語版ではこれに置き換えた (2026-12-07)。ジョハリの「盲点の窓」だけを取り出し、
+// 自分の診断と友達の見え方がずれていた軸を見せる。鍵なし。
 // 1人目の友達のシートは未購入でも鍵なし (2人目以降のシートは描画しない) ので、特典の範囲は変わらない。
 //
-// 選び方: 自分と友達の見え方の差が GAP 以上の軸を、差が大きい順に最大3つ。足りなければ SOFT_GAP 以上で足す。
-//   それも無ければ、差がいちばん大きい軸を1つだけ出す (差が0なら何も出さない)。
-//   友達のほうが低く見ていた軸は、反対側の持ち味 (例: 神経症傾向が低い = 落ち着き) として出す。
-//   どちらの向きでも、棒は「その持ち味の強さ」に直すので、いつも友達の棒のほうが長くなる。
+// 2026-12-07 本人の指示で、良いところだけの形から、/me の「羨ましいあなたの武器」「嫌われやすい性格」と同じ
+//   2つのリスト (緑の丸チェック / 黄色の注意マーク) に分けた。
+//   - 良いところ: 友達のほうが強く見ていた向き (開放性・誠実性・外向性・協調性が高い、神経症傾向が低い)。
+//   - 誤解されやすいところ: その逆の向き。責める言い方はせず、「〜に見られがち」と、伝わり方のずれとして書く。
+//   SSR では、良いところだけ (3.30) より、2つに分けた形 (3.03) のほうが低かった
+//   (~/claude-shared/docs/ssr-torisetsu/runs/2026-12-07-tako-good-weak)。それでも本人の判断で入れた。
+//
+// 選び方:
+//   良いところ: 差が GAP 以上を差の大きい順に最大 MAX_GOOD。足りなければ SOFT_GAP 以上で足す。
+//     それも無ければ、良い向きで差がいちばん大きい軸を1つ (差が0なら出さない)。
+//   誤解されやすいところ: 良いところと同じく、差が GAP 以上を最大 MAX_MISREAD、足りなければ SOFT_GAP 以上で足す。
+//     ただし差が SOFT_GAP 未満のずれは出さない (良いところのような「最低1つ」はしない)。
+//   2026-12-07 本人の指示で、どちらも最大3つにした (誤解されやすいところは最大2つ・差15以上だけ、だった)。
 // 根拠の1問 (友達の生の回答) は出さない: 未購入で見せる生の回答の数を変えることになるため。
 
 import { buildDimensionGaps, type BigFiveScores } from "@/lib/perception-analysis";
+import { CheckList, WarnList } from "./PartTwoSections";
 import type { BigFiveDimension } from "@/lib/types";
+
 const GAP = 15;
 const SOFT_GAP = 10;
-const MAX_ITEMS = 3;
+const MAX_GOOD = 3;
+const MAX_MISREAD = 3;
 
-type Pole = "high" | "low";
+type Item = { title: string; body: string };
 
-const POINTS: Record<BigFiveDimension, Record<Pole, { title: string; trait: string; body: string }>> = {
+/** 友達のほうが強く見ていた向きで出す、良いところ。 */
+const GOOD: Record<BigFiveDimension, Item> = {
   O: {
-    high: {
-      title: "隠れきれてない好奇心",
-      trait: "好奇心",
-      body: "新しいお店や話題を見つけてくるあなたを、{v}はいつも楽しみにしています。あなたが「これ面白いよ」と話すと、{v}も試してみたくなります。自分では普通だと思っている好奇心が、まわりの毎日を少しずつ楽しくしています。",
-    },
-    low: {
-      title: "通なこだわり",
-      trait: "こだわり",
-      body: "流行に流されず、気に入ったものを長く大切にするところを、{v}は素敵だと感じています。あなたが選ぶお店や持ち物には、いつもちゃんと理由があります。だから{v}は、迷ったときにあなたのおすすめを信じられます。",
-    },
+    title: "隠れきれてない好奇心",
+    body: "新しいお店や話題を見つけてくるあなたを、{v}はいつも楽しみにしています。あなたが「これ面白いよ」と話すと、{v}も試してみたくなります。自分では普通だと思っている好奇心が、まわりの毎日を少しずつ楽しくしています。",
   },
   C: {
-    high: {
-      title: "思った以上のしっかり者",
-      trait: "しっかりさ",
-      body: "約束の時間や頼まれごとを、あなたはきちんと守ります。自分では当たり前のことでも、{v}はそこにいつも助けられています。「この人に任せれば大丈夫」と、{v}は安心してあなたを頼っています。",
-    },
-    low: {
-      title: "いい脱力感",
-      trait: "ゆとり",
-      body: "あなたといると、{v}は肩の力を抜いて過ごせます。予定が少し変わっても、あなたは「まあ、いっか」と笑って合わせられます。きっちりしすぎない、ほどよいゆるさがあるから、一緒にいる時間がいつも気楽です。",
-    },
+    title: "思った以上のしっかり者",
+    body: "約束の時間や頼まれごとを、あなたはきちんと守ります。自分では当たり前のことでも、{v}はそこにいつも助けられています。「この人に任せれば大丈夫」と、{v}は安心してあなたを頼っています。",
   },
   E: {
-    high: {
-      title: "無自覚ムードメーカー",
-      trait: "明るさ",
-      body: "あなたが来ると、その場が少し明るくなります。{v}は、あなたのひと言や笑い声に何度も元気をもらっています。自分では控えめなつもりでも、まわりを明るくする力はちゃんと届いています。",
-    },
-    low: {
-      title: "安心の聞き役",
-      trait: "聞き上手さ",
-      body: "あなたは、相手の話を最後までじっくり聞ける人です。{v}は、あなたの前だと安心して本音を話せます。ゆっくりうなずいてくれるその聞き方に、{v}の気持ちはいつも軽くなっています。",
-    },
+    title: "無自覚ムードメーカー",
+    body: "あなたが来ると、その場が少し明るくなります。{v}は、あなたのひと言や笑い声に何度も元気をもらっています。自分では控えめなつもりでも、まわりを明るくする力はちゃんと届いています。",
   },
   A: {
-    high: {
-      title: "気づかれてるやさしさ",
-      trait: "やさしさ",
-      body: "あなたは、誰かが困っているとさりげなく手を貸せる人です。そんな小さな気づかいを、{v}はちゃんと見ています。あなたが忘れてしまうくらい自然にやっていることが、{v}にはうれしい思い出として残っています。",
-    },
-    low: {
-      title: "ブレない人",
-      trait: "自分軸",
-      body: "あなたは、まわりに流されず自分の考えを持っています。{v}は、そんなあなたを頼もしく感じています。意見が違うときも正直に言ってくれるから、{v}はあなたの言葉を信じられます。",
-    },
+    title: "気づかれてるやさしさ",
+    body: "あなたは、誰かが困っているとさりげなく手を貸せる人です。そんな小さな気づかいを、{v}はちゃんと見ています。あなたが忘れてしまうくらい自然にやっていることが、{v}にはうれしい思い出として残っています。",
   },
   N: {
-    high: {
-      title: "やさしいアンテナ",
-      trait: "感受性",
-      body: "あなたは、人の表情や声の小さな変化によく気づく人です。元気のない日にそっと声をかけてくれるあなたに、{v}は安心しています。人よりたくさんのことを感じ取れるのは、あなたのやさしさそのものです。",
-    },
-    low: {
-      title: "頼れる落ち着き",
-      trait: "落ち着き",
-      body: "まわりが慌てている場面でも、あなたは落ち着いていられます。{v}は、そんなあなたがそばにいるだけで安心できます。自分では普通にしているつもりでも、その落ち着きが{v}の支えになっています。",
-    },
+    title: "頼れる落ち着き",
+    body: "まわりが慌てている場面でも、あなたは落ち着いていられます。{v}は、そんなあなたがそばにいるだけで安心できます。自分では普通にしているつもりでも、その落ち着きが{v}の支えになっています。",
   },
 };
 
-type Point = {
-  key: BigFiveDimension;
-  title: string;
-  trait: string;
-  body: string;
-  selfPercent: number;
-  friendPercent: number;
+/** 良いところの逆の向きで出す、誤解されやすいところ。 */
+const MISREAD: Record<BigFiveDimension, Item> = {
+  O: {
+    title: "慎重派に見られがち",
+    body: "{v}から見ると、あなたは新しいものより、慣れたものを選ぶ人に映っています。本当は気になっていても、口に出さずにいることが多いのかもしれません。「これ気になってる」とひと言話すだけで、{v}はあなたの好奇心にもっと気づけます。",
+  },
+  C: {
+    title: "マイペースに見られがち",
+    body: "{v}から見ると、あなたは自分で思うより、のんびりした人に映っています。連絡や予定を、あとでまとめて片づけようとしていませんか。返事を少し早めるだけで、あなたのきちんとしたところが{v}にも伝わります。",
+  },
+  E: {
+    title: "おとなしく見られがち",
+    body: "{v}から見ると、あなたは自分で思うより、静かな人に映っています。楽しんでいても、それが顔や声に出にくいのかもしれません。「楽しいね」と言葉にするだけで、{v}はもっと気軽にあなたを誘えます。",
+  },
+  A: {
+    title: "クールに見られがち",
+    body: "{v}から見ると、あなたは自分で思うより、さっぱりした人に映っています。やさしい気持ちがあっても、言葉が短いと伝わりにくいことがあります。「ありがとう」をひと言足すだけで、あなたのやさしさが{v}にちゃんと届きます。",
+  },
+  N: {
+    title: "心配性に見られがち",
+    body: "{v}から見ると、あなたは自分で思うより、気にしやすい人に映っています。小さな不安が、表情や言葉に出ているのかもしれません。それは物事をていねいに考えているからこそなので、不安なときは{v}に話してみてください。",
+  },
 };
 
-function pickPoints(self: BigFiveScores, friend: BigFiveScores, viewer: string): Point[] {
-  const gaps = buildDimensionGaps(self, friend)
-    .map((g) => ({ ...g, diff: g.otherPercent - g.selfPercent }))
-    .filter((g) => g.diff !== 0)
-    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
-  let picked = gaps.filter((g) => Math.abs(g.diff) >= GAP).slice(0, MAX_ITEMS);
-  if (picked.length < MAX_ITEMS) {
-    picked = gaps.filter((g) => Math.abs(g.diff) >= SOFT_GAP).slice(0, MAX_ITEMS);
-  }
-  if (picked.length === 0) picked = gaps.slice(0, 1);
-  return picked.map((g) => {
-    const pole: Pole = g.diff > 0 ? "high" : "low";
-    const point = POINTS[g.key][pole];
-    return {
-      key: g.key,
-      title: point.title,
-      trait: point.trait,
-      body: point.body.replace(/\{v\}/g, viewer),
-      // 「その持ち味の強さ」に直す (low の向きは反転)。
-      selfPercent: pole === "high" ? g.selfPercent : 100 - g.selfPercent,
-      friendPercent: pole === "high" ? g.otherPercent : 100 - g.otherPercent,
-    };
-  });
+/** リストが0個のときに代わりに出す、「見え方がぴったり」の1項目。 */
+const GOOD_MATCH: Item = {
+  title: "良いところがそのまま伝わっている",
+  body: "あなたが自分で思っている良いところは、{v}にもそのまま伝わっています。大きなずれがないのは、ふだんから自分らしくいられている証拠です。飾らないあなたを、{v}はちゃんと見ています。",
+};
+const MISREAD_MATCH: Item = {
+  title: "誤解なし。ぴったり伝わっている",
+  body: "{v}の目に映るあなたは、あなたが思っているあなたとほとんど同じです。自分の見せ方と、相手の受け取り方がそろっているのは、なかなかないことです。{v}には、ありのままのあなたがちゃんと届いています。",
+};
+
+/** 良い向き =友達のほうが強く見ていた (神経症傾向だけは、友達のほうが低く見ていた)。 */
+function isGoodDirection(key: BigFiveDimension, diff: number): boolean {
+  return key === "N" ? diff < 0 : diff > 0;
 }
 
-function Bar({ label, percent, strong }: { label: string; percent: number; strong?: boolean }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className={`w-[5.5em] flex-shrink-0 truncate text-[12px] font-bold ${strong ? "text-[#5B5BEF]" : "text-[#8A8AA3]"}`}>
-        {label}
-      </span>
-      <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#ECEDF7]">
-        <span
-          className={`block h-full rounded-full ${strong ? "bg-[#5B5BEF]" : "bg-[#B4B7C9]"}`}
-          style={{ width: `${Math.max(4, percent)}%` }}
-        />
-      </span>
-      <span className={`w-[3em] flex-shrink-0 text-right text-[13px] font-black ${strong ? "text-[#5B5BEF]" : "text-[#8A8AA3]"}`}>
-        {percent}%
-      </span>
-    </div>
-  );
+function pickItems(self: BigFiveScores, friend: BigFiveScores, viewer: string) {
+  const gaps = buildDimensionGaps(self, friend)
+    .map((g) => ({ key: g.key, diff: g.otherPercent - g.selfPercent }))
+    .filter((g) => g.diff !== 0)
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+  const goodGaps = gaps.filter((g) => isGoodDirection(g.key, g.diff));
+  const misreadGaps = gaps.filter((g) => !isGoodDirection(g.key, g.diff));
+
+  let good = goodGaps.filter((g) => Math.abs(g.diff) >= GAP).slice(0, MAX_GOOD);
+  if (good.length < MAX_GOOD) {
+    good = goodGaps.filter((g) => Math.abs(g.diff) >= SOFT_GAP).slice(0, MAX_GOOD);
+  }
+  if (good.length === 0) good = goodGaps.slice(0, 1);
+  let misread = misreadGaps.filter((g) => Math.abs(g.diff) >= GAP).slice(0, MAX_MISREAD);
+  if (misread.length < MAX_MISREAD) {
+    misread = misreadGaps.filter((g) => Math.abs(g.diff) >= SOFT_GAP).slice(0, MAX_MISREAD);
+  }
+
+  const fill = (it: Item): Item => ({ title: it.title, body: it.body.replace(/\{v\}/g, viewer) });
+  return {
+    good: good.map((g) => fill(GOOD[g.key])),
+    misread: misread.map((g) => fill(MISREAD[g.key])),
+  };
+}
+
+function SubHeading({ children }: { children: string }) {
+  return <h3 className="mb-3 text-[20px] font-bold text-[#2E2E5C]">{children}</h3>;
 }
 
 export function HiddenGoodPoints({
@@ -147,8 +132,12 @@ export function HiddenGoodPoints({
   /** 「誰から見たか」の表示名 (例 "ゆいさん")。 */
   viewer: string;
 }) {
-  const points = pickPoints(selfScores, friendScores, viewer);
-  if (points.length === 0) return null;
+  const { good, misread } = pickItems(selfScores, friendScores, viewer);
+  // 2026-12-07 本人の指示: 0個のリストは消さずに、「見え方がぴったり」の1項目を緑の丸チェックで出す。
+  //   誤解されやすいところが0個は約35%、良いところが0個は約1% (本番の1人目の友達のペア 2,970組で数えた)。
+  const fill = (s: string) => s.replace(/\{v\}/g, viewer);
+  const goodItems = good.length > 0 ? good : [{ title: GOOD_MATCH.title, body: fill(GOOD_MATCH.body) }];
+  const misreadEmpty = misread.length === 0;
   return (
     <section className="mb-14">
       <div className="mb-4 flex items-center gap-3">
@@ -158,31 +147,26 @@ export function HiddenGoodPoints({
         >
           5
         </span>
-        {/* 2026-12-07 本人の指示でタイトルを短くした (旧「あなたも気づいていない、あなたの良いところ」)。 */}
-        <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
-          隠れた良いところ
+        {/* 2026-12-07 本人の指示で、スマホでも1行に収める (12文字なので、他の章の30pxより小さく、画面幅に合わせる)。 */}
+        <h2 className="text-[clamp(19px,6vw,30px)] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
+          自分では気づかないあなた
         </h2>
       </div>
       <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
-        自分の診断より、{viewer}のほうが強く感じていたところです。
+        自分の診断と、{viewer}の見え方がずれていたところです。
       </p>
-      <ul className="flex flex-col gap-4">
-        {points.map((p) => (
-          <li
-            key={p.key}
-            className="rounded-2xl border border-[#2E2E5C]/10 bg-white px-5 py-6 shadow-[0_2px_10px_rgba(42,58,92,0.08)] md:px-7"
-          >
-            <p className="mb-4 text-[20px] font-black leading-snug text-[#2E2E5C] md:text-[22px]">{p.title}</p>
-            {/* 棒は「この持ち味の強さ」(上の②の性格グラフとは向きが逆の軸もあるので、何の強さかを書く)。 */}
-            <p className="mb-2 text-[12px] font-bold text-[#8A8AA3]">{p.trait}の強さ</p>
-            <div className="mb-4 flex flex-col gap-2" aria-label={`${p.trait}: 自分の診断 ${p.selfPercent}%、${viewer} ${p.friendPercent}%`}>
-              <Bar label="自分の診断" percent={p.selfPercent} />
-              <Bar label={viewer} percent={p.friendPercent} strong />
-            </div>
-            <p className="body-gothic text-[15px] leading-[1.8] text-[#1A1A1A]">{p.body}</p>
-          </li>
-        ))}
-      </ul>
+      <div className="mb-10">
+        <SubHeading>良いところ</SubHeading>
+        <CheckList items={goodItems} />
+      </div>
+      <div>
+        <SubHeading>誤解されやすいところ</SubHeading>
+        {misreadEmpty ? (
+          <CheckList items={[{ title: MISREAD_MATCH.title, body: fill(MISREAD_MATCH.body) }]} />
+        ) : (
+          <WarnList items={misread} />
+        )}
+      </div>
     </section>
   );
 }
