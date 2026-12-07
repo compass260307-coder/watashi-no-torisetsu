@@ -34,7 +34,6 @@ export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access-800.webp";
 export const ROULETTE_WHEEL_1000_SRC = "/result-upgrade/roulette-wheel-full-access-1000.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
-const ROULETTE_WIN_PATCH_SRC = "/result-upgrade/roulette-win-patch.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
 export const ROULETTE_SEGMENTS = [499, 0, 150, 0, 150, 0, 150, 0] as const;
 // 値下げ演出の時刻（受け取るを押してからのミリ秒）。
@@ -192,7 +191,6 @@ const ROOM_BLUR_SIZES = "256px";
 // 横長の書斎は、画面の高さの約1.5倍の幅になる。ページ末尾の宝箱の小窓（PC幅）も同じ指定で同じ絵を取り、2回読み込まない。
 export const ROOM_WIDE_SIZES = `${DENSE} 85vh, 150vh`;
 const CHEST_SIZES = `${DENSE} 21vh, 31vh`;
-const ROULETTE_WIN_PATCH_SIZES = "35vh";
 const ALICE_SIZES = "(max-width: 520px) 28vw, 140px";
 const PRICE_TAG_SIZES = `${DENSE} and (max-width: 520px) 59vw, (max-width: 520px) 88vw, 360px`;
 const COUPON_SIZES = `${DENSE} and (max-width: 520px) 56vw, (max-width: 520px) 84vw, 330px`;
@@ -243,7 +241,7 @@ export function preloadTreasureScene() {
 }
 
 /** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
-export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC, fanfare = false) {
+export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC) {
   if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
     warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
   } else {
@@ -252,8 +250,6 @@ export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC, fanfare = fa
   warmImage(wheelSrc, CHEST_SIZES);
   warmImage(ROULETTE_POINTER_SRC, "60px");
   warmImage(ALICE_SRC, ALICE_SIZES);
-  // 当たってから取りにいくと、盤が明るいうちにワッペンが出ない。
-  if (fanfare) warmImage(ROULETTE_WIN_PATCH_SRC, ROULETTE_WIN_PATCH_SIZES, "high");
 }
 
 /** 宝箱を開けたあとの場面の絵（開いた宝箱・クーポン・値札・数字・特典）を、宝箱を見ている間に読み込んでおく。 */
@@ -285,6 +281,23 @@ const SPARKLES = [
   { dx: "-120px", dy: "-220px", rot: "260deg", size: "16px", delay: "160ms" },
   { dx: "120px", dy: "-235px", rot: "-240deg", size: "16px", delay: "140ms" },
   { dx: "30px", dy: "-140px", rot: "140deg", size: "18px", delay: "220ms" },
+] as const;
+
+// 針の先から扇状に広げる。移動距離と大きさは盤の幅を基準にし、画面が変わっても同じ形に見せる。
+const JACKPOT_STAR_WAVES = [
+  {
+    delay: "150ms",
+    duration: "1100ms",
+    stars: [
+      [-42, -9, 5], [-38, -23, 7], [-28, -33, 5], [-17, -40, 8], [-8, -30, 5],
+      [2, -44, 7], [11, -35, 5], [20, -42, 6], [29, -28, 8], [39, -20, 6], [44, -7, 5],
+    ],
+  },
+  {
+    delay: "900ms",
+    duration: "850ms",
+    stars: [[-29, -13, 4], [-16, -26, 5], [0, -32, 4], [16, -24, 5], [31, -14, 4]],
+  },
 ] as const;
 
 // 舞い落ちるフェルトの飾り。位置・速さ・揺れは固定値にして、毎回同じ見た目にする（乱数を使わない）。
@@ -834,10 +847,31 @@ export function ResultUpgradeTreasure({
               <div ref={pointerRef} className={`${styles.wheelPointer} ${opened ? styles.wheelPointerWon : ""}`} aria-hidden="true">
                 <Image src={ROULETTE_POINTER_SRC} alt="" fill priority sizes="60px" className={styles.chestImage} />
               </div>
-              {opened && fanfare && (
-                <div className={styles.wheelWinPatch} aria-hidden="true">
-                  <Image src={ROULETTE_WIN_PATCH_SRC} alt="" fill loading="eager" sizes={ROULETTE_WIN_PATCH_SIZES} />
-                </div>
+              {opened && fanfareMotion && (
+                <>
+                  <div className={styles.wheelRimLight} aria-hidden="true" />
+                  <div className={styles.wheelSpotlight} aria-hidden="true" />
+                  <div className={styles.wheelJackpotStars} aria-hidden="true">
+                    {JACKPOT_STAR_WAVES.flatMap(({ delay, duration, stars }) =>
+                      stars.map(([x, y, size]) => (
+                        <span
+                          key={`${delay}-${x}`}
+                          className={styles.wheelJackpotStar}
+                          style={{
+                            "--dx": `${x}cqw`,
+                            "--dy": `${y}cqw`,
+                            "--size": `${size}cqw`,
+                            "--rot": `${x * 2}deg`,
+                            "--delay": delay,
+                            "--duration": duration,
+                          } as CSSProperties}
+                        >
+                          <FeltStar />
+                        </span>
+                      ))
+                    )}
+                  </div>
+                </>
               )}
             </div>
           </button>

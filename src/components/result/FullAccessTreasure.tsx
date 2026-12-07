@@ -354,7 +354,7 @@ export function FullAccessTreasure({
     shownAt.current = performance.now();
   }, []);
   useEffect(() => {
-    if (effectiveReveal === "roulette") preloadRouletteScene(rouletteWheelSrc, true);
+    if (effectiveReveal === "roulette") preloadRouletteScene(rouletteWheelSrc);
   }, [effectiveReveal, rouletteWheelSrc]);
 
   // 受け口（DB）はイベント名の許可リストを持ち、知らない名前が1つでも混ざると同じ束の記録ごと捨てる。

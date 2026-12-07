@@ -546,8 +546,8 @@ export function PaywallModal(
         if (cancelled) return;
         const warm = () => {
           if (reveal !== "roulette") return preloadTreasureScene();
-          preloadRouletteScene(ROULETTE_WHEEL_800_SRC, true);
-          preloadRouletteScene(ROULETTE_WHEEL_1000_SRC, true);
+          preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
+          preloadRouletteScene(ROULETTE_WHEEL_1000_SRC);
         };
         if (typeof window.requestIdleCallback === "function") {
           idle = window.requestIdleCallback(warm, { timeout: 3000 });

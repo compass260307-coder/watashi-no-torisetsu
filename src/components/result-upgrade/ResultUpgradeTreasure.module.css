@@ -2655,39 +2655,117 @@
   100% { opacity: 0.75; }
 }
 
-/* ワッペンは盤と一緒に奥へ下げ、クーポンの後ろに文字が残らないようにする。 */
-.wheelWinPatch {
+/* 当たりマスの近くを支点にすると、針と盤を一緒に寄せても当たりの位置がぶれない。 */
+.rouletteFanfare .wheelFrameWon {
+  transform-origin: 50% 12%;
+  animation: jackpot-push-in 0.9s ease-out both;
+}
+
+@keyframes jackpot-push-in {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+/* 縄と小さな星が並ぶ外周だけを照らす。帯は盤の回転から独立させ、光が2周したら外周全体を光らせる。 */
+.wheelRimLight {
   position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: 50%;
-  width: 70%;
-  aspect-ratio: 2.4;
-  translate: -50% -50%;
+  inset: 0;
+  z-index: 1;
   pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 80%, #000 86% 96%, transparent 99%);
+  mask-image: radial-gradient(circle closest-side, transparent 80%, #000 86% 96%, transparent 99%);
+  animation: jackpot-light-out 0.6s ease var(--wheel-dim-delay) forwards;
 }
 
-.wheelWinPatch img {
-  object-fit: contain;
+.wheelRimLight::before,
+.wheelRimLight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-.rouletteFanfare .wheelWinPatch {
-  animation: win-patch-fade 0.6s ease var(--wheel-dim-delay) forwards;
+.wheelRimLight::before {
+  background: conic-gradient(from -30deg, transparent, #ffe08a 40deg, transparent 60deg);
+  animation: jackpot-rim-chase 1.6s linear both;
 }
 
-.rouletteFanfare .wheelWinPatch img {
-  animation: win-patch-pop 0.5s ease-out 0.3s both;
+.wheelRimLight::after {
+  background: #ffe08a;
+  animation: jackpot-rim-pulse 0.9s ease-in-out 1.6s both;
 }
 
-@keyframes win-patch-pop {
-  0% { opacity: 0; transform: scale(0.4) rotate(-5deg); }
-  46% { opacity: 1; transform: scale(1.12) rotate(2deg); }
-  72% { transform: scale(0.98) rotate(-1deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
+@keyframes jackpot-rim-chase {
+  0% { transform: rotate(0turn); opacity: 0.86; }
+  85% { opacity: 0.86; }
+  100% { transform: rotate(2turn); opacity: 0; }
 }
 
-@keyframes win-patch-fade {
+@keyframes jackpot-rim-pulse {
+  0% { opacity: 0; }
+  50% { opacity: 0.38; }
+  100% { opacity: 0.17; }
+}
+
+/* 画面の上から針と当たりマスに光を落とし、縁をぼかして刺しゅうになじませる。 */
+.wheelSpotlight {
+  position: absolute;
+  inset: -105% 17% 65%;
+  z-index: 4;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(clamp(8px, 2vmin, 16px));
+  animation: jackpot-spotlight-in 0.4s ease-out both, jackpot-light-out 0.6s ease var(--wheel-dim-delay) forwards;
+}
+
+.wheelSpotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(255, 224, 138, 0.25), #ffe08a 76%, transparent);
+}
+
+@keyframes jackpot-spotlight-in {
+  from { opacity: 0; }
+  to { opacity: 0.5; }
+}
+
+@keyframes jackpot-light-out {
   to { opacity: 0; }
+}
+
+/* 針の先で星が膨らみ、外へ飛ぶ間に一度きらめいて消える。小さい2波目で余韻を残す。 */
+.wheelJackpotStars {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.wheelJackpotStar {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: var(--size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  animation: jackpot-star-flight var(--duration) ease-out var(--delay) both;
+}
+
+.wheelJackpotStar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes jackpot-star-flight {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.15); }
+  20% { opacity: 1; transform: translate(calc(var(--dx) * 0.35), calc(var(--dy) * 0.35)) rotate(calc(var(--rot) * 0.35)) scale(1.25); }
+  38% { opacity: 0.5; }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.35); }
 }
 
 /* 針の先を起点に、盤の外まで金の光が一度だけ広がる。 */
@@ -2749,11 +2827,10 @@
   .stageWheelDone {
     transition: none !important;
   }
-  .wheelWinBurst {
+  .wheelWinBurst,
+  .wheelRimLight,
+  .wheelSpotlight,
+  .wheelJackpotStars {
     display: none;
-  }
-  .rouletteFanfare .wheelWinPatch,
-  .rouletteFanfare .wheelWinPatch img {
-    animation: none;
   }
 }
