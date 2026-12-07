@@ -168,6 +168,18 @@ const contractChecks = [
       catalogIncludes("`FULL_ACCESS_COUPON_TEST=off`"),
   },
   {
+    label: "Japanese full access coupon test v2 runs December 7–14 at JPY 699 and has its own stop switch",
+    valid:
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_VERSION =\n  "ja_full_access_coupon_test_1000_v2_20261207" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_START_AT =\n  "2026-12-07T12:00:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_END_AT =\n  "2026-12-14T12:00:00+09:00" as const;') &&
+      read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_COUPON_TEST_V2 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&') &&
+      read("src/lib/full-access-checkout-server.ts").includes("now >= COUPON_TEST_V2_START_MS && now < COUPON_TEST_V2_END_MS") &&
+      catalogIncludes("`ja_full_access_coupon_test_1000_v2_20261207`") &&
+      catalogIncludes("2026-12-07 12:00 JST 〜 2026-12-14 12:00 JST") &&
+      catalogIncludes("`FULL_ACCESS_COUPON_TEST_V2=off`"),
+  },
+  {
     label: "Japanese full access price change records its effective time",
     valid: accessProducts.includes(
       '"2026-09-21T10:02:00+09:00" as const',
