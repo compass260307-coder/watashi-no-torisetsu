@@ -168,11 +168,12 @@ const contractChecks = [
       catalogIncludes("`FULL_ACCESS_COUPON_TEST=off`"),
   },
   {
-    label: "Japanese full access coupon test v2 runs December 7–14 at JPY 699 and has its own stop switch",
+    label: "Japanese full access coupon test v2 ran from December 7, ended early that night, and has its own stop switch",
     valid:
       accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_VERSION =\n  "ja_full_access_coupon_test_1000_v2_20261207" as const;') &&
       accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_START_AT =\n  "2026-12-07T12:00:00+09:00" as const;') &&
-      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_END_AT =\n  "2026-12-14T12:00:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_COUPON_TEST_V2_END_AT =\n  "2026-12-07T23:00:00+09:00" as const;') &&
+      catalogIncludes("2026-12-07夜の本人の明示的な決定により、予定より早く終える") &&
       read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_COUPON_TEST_V2 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&') &&
       read("src/lib/full-access-checkout-server.ts").includes("now >= COUPON_TEST_V2_START_MS && now < COUPON_TEST_V2_END_MS") &&
       catalogIncludes("`ja_full_access_coupon_test_1000_v2_20261207`") &&
