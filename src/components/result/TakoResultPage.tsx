@@ -1352,6 +1352,7 @@ export async function TakoResultPage({
                         selfScores={data.selfScores}
                         friendScores={sh.scores}
                         viewer={sh.viewer}
+                        sceneSrc={data.ownerType32 ? sceneImageFor(data.ownerType32, "hidden") : null}
                       />
                     ) : (
                     /* ⑤ 2人がつくるジョハリの窓 (2026-07-23 追加)。
