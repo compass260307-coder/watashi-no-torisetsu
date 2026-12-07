@@ -20,6 +20,7 @@ import { InviteTrackOverrideContext } from "@/components/result/tako-invite-card
 import { TakoInviteCardLookContext } from "@/components/result/tako-invite-card-look";
 import { TAKO_INVITE_CARD_LOOK_TEST_VERSION } from "@/lib/tako-invite-card-look";
 import { inviteBrowserDetails, watchInviteReturn } from "@/lib/invite-send-measure";
+import { copyText } from "@/lib/copy-text";
 
 interface LockedInviteShareProps {
   /** 友達評価の招待 URL (絶対 URL, /friend/[inviteCode])。 */
@@ -173,15 +174,11 @@ export function LockedInviteShare({
   };
 
   const copyInviteValue = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-      return true;
-    } catch {
-      // クリップボード不可環境では何もしない (QR / 他ピルを使ってもらう)
-      return false;
-    }
+    // コピーできない環境では何もしない (QR / 他ピルを使ってもらう)
+    if (!(await copyText(value))) return false;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+    return true;
   };
 
   const handleKakao = async () => {

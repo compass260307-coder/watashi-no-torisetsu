@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 import { scrollToPaywall } from "@/lib/scroll-to-paywall";
 import { track } from "@/lib/track";
 import { withRef } from "@/lib/acquisition-link";
+import { copyText } from "@/lib/copy-text";
 
 function CircleIconButton({
   label,
@@ -74,23 +75,7 @@ export function TakoShareBar({
   const handleCopy = async () => {
     if (!shareUrl) return;
     const value = `${shareText}\n${withRef(shareUrl, "copy")}`;
-    let succeeded = false;
-    try {
-      await navigator.clipboard.writeText(value);
-      succeeded = true;
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = value;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      try {
-        textarea.select();
-        succeeded = document.execCommand("copy");
-      } finally {
-        textarea.remove();
-      }
-    }
+    const succeeded = await copyText(value);
     if (!succeeded) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);

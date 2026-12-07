@@ -596,7 +596,7 @@ function AishoResultGate({
     return (
       <div className="flex min-h-[360px] items-center justify-center" role="status">
         <p className="text-sm font-bold" style={{ color: INACTIVE }}>
-          {aishoText(locale, "結果を確認中…", "결과를 확인하고 있어요…", "Checking your result…", "Memeriksa hasilmu…")}
+          {aishoText(locale, "結果を確認中...", "결과를 확인하고 있어요…", "Checking your result…", "Memeriksa hasilmu…")}
         </p>
       </div>
     );
@@ -1653,7 +1653,7 @@ export default function AishoPage({
               </Link>
             </nav>
             <p className="mt-5 text-sm font-bold" style={{ color: INACTIVE }}>
-              {aishoText(locale, "読み込み中…", "불러오는 중…", "Loading…", "Memuat…")}
+              {aishoText(locale, "読み込み中...", "불러오는 중…", "Loading…", "Memuat…")}
             </p>
           </div>
         </main>
