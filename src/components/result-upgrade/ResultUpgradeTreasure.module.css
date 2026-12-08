@@ -2163,6 +2163,12 @@
   box-shadow: 0 0 0 1.5px #e2b54e, 0 3px 6px rgba(4, 8, 20, 0.4);
 }
 
+/* 完全版の特典が10個のときは、番号の丸を出さない（2026-12-09 本人の判断。値札の画面の要素を減らすため）。
+   数は見出しの「10個全部で」で伝わる。結果アップグレードの5つの特典は今までどおり出す。 */
+.shelfGrid:has(> :nth-child(10)) .shelfNumber {
+  display: none;
+}
+
 .shelfName {
   position: relative;
   display: flex;
