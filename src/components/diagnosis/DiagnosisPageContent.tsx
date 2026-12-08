@@ -726,6 +726,8 @@ export default function DiagnosisPageContent({
           metadata: {
             userId: data.userId,
             typeId: result.typeId,
+            // 32タイプのコード。再診断で同じ32タイプになる率を出すために残す。
+            fullCode: result.fullCode ?? null,
             locale,
             sourceInviteCode: sourceInviteCode || null,
             questionSet: trackedQuestionSet,
