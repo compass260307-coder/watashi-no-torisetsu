@@ -51,6 +51,7 @@ export function KgiCard({
   compare = null,
   volume = null,
   milestone = null,
+  partial = false,
   note,
   emptyText,
 }: {
@@ -59,6 +60,7 @@ export function KgiCard({
   compare?: KgiCompare | null;
   volume?: KgiVolume | null;
   milestone?: { label: string; target: number } | null;
+  partial?: boolean;
   note?: ReactNode;
   emptyText: string;
 }) {
@@ -78,6 +80,7 @@ export function KgiCard({
               estimated={kgiEstimated(main.key, estimates)}
               compare={compare ? { label: compare.label, value: compare.values[main.key] } : null}
               milestone={milestone}
+              partial={partial}
               large
             />
           ) : null}
@@ -91,6 +94,7 @@ export function KgiCard({
                 definition={definition}
                 value={values[definition.key]}
                 estimated={kgiEstimated(definition.key, estimates)}
+                partial={partial}
                 compare={
                   compare
                     ? { label: compare.label, value: compare.values[definition.key] }
@@ -167,6 +171,7 @@ function KgiTile({
   estimated,
   compare,
   milestone = null,
+  partial,
   large = false,
 }: {
   definition: KgiDefinition;
@@ -174,10 +179,11 @@ function KgiTile({
   estimated: boolean;
   compare: { label: string; value: number } | null;
   milestone?: { label: string; target: number } | null;
+  partial: boolean;
   large?: boolean;
 }) {
   const met = kgiMet({ target: milestone?.target ?? definition.target, better: definition.better }, value);
-  const tone = estimated ? "var(--nb-text)" : met ? "var(--nb-up)" : "var(--nb-down)";
+  const tone = partial || estimated ? "var(--nb-text)" : met ? "var(--nb-up)" : "var(--nb-down)";
   return (
     <div className="min-w-0">
       <dt className="flex items-center gap-1.5 text-sm text-[var(--nb-text-2)]">
@@ -205,8 +211,9 @@ function KgiTile({
           target={definition.target}
           better={definition.better}
           value={value}
+          partial={partial}
         />
-        {milestone && <KgiTargetLine {...milestone} better={definition.better} value={value} />}
+        {milestone && <KgiTargetLine {...milestone} better={definition.better} value={value} partial={partial} />}
         {compare && (
           <span className="block text-[13px] tabular-nums text-[var(--nb-text-3)]">
             {compare.label}{" "}
@@ -223,16 +230,19 @@ function KgiTargetLine({
   target,
   better,
   value,
-}: Pick<KgiDefinition, "label" | "target" | "better"> & { value: number }) {
+  partial,
+}: Pick<KgiDefinition, "label" | "target" | "better"> & { value: number; partial: boolean }) {
   return (
     <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] tabular-nums text-[var(--nb-text-3)]">
       <span className="whitespace-nowrap">
         {label} {unitYen(target)}
         {better === "lower" ? " 以内" : ""}
       </span>
-      <span className="whitespace-nowrap">
-        {kgiMet({ target, better }, value) ? "達成" : `あと ${unitYen(Math.abs(target - value))}`}
-      </span>
+      {!partial && (
+        <span className="whitespace-nowrap">
+          {kgiMet({ target, better }, value) ? "達成" : `あと ${unitYen(Math.abs(target - value))}`}
+        </span>
+      )}
     </span>
   );
 }
@@ -284,6 +294,7 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
   return (
     <KgiCard
       milestone={kgiProfitMilestone(meta.day)}
+      partial={meta.is_today}
       volume={{
         label: "診断数（1日）",
         value: payload.day.until_cut.diagnoses,
@@ -303,7 +314,7 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
             }
           : null
       }
-      note="サーバー費（Cloudflareの月額の日割りか、単価）とAI費（単価）は概算。実額は「月の推移」"
+      note={`サーバー費（Cloudflareの月額の日割りか、単価）とAI費（単価）は概算。実額は「月の推移」${meta.is_today ? "。今日は途中なので、目標との色分けはしません" : ""}`}
       emptyText="この日の広告費がまだ入っていないので、利益と獲得コストが出せません。下の「採算」から広告費を入れてください。"
     />
   );

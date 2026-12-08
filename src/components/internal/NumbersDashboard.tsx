@@ -430,9 +430,9 @@ type SectionKey = "funnel" | "hours" | "sources" | "social";
 
 const SECTIONS: { value: SectionKey; label: string }[] = [
   { value: "funnel", label: "ファネル" },
-  { value: "hours", label: "時間帯別" },
-  { value: "sources", label: "流入経路" },
   { value: "social", label: "友達・口コミ" },
+  { value: "sources", label: "流入経路" },
+  { value: "hours", label: "時間帯別" },
 ];
 
 /** 比べる相手を選ぶ。最大 2 つ。いちばん左で選んでいるものが、増減の基準になる。 */
@@ -624,6 +624,7 @@ function Body({
     >
       {/* KGI。診断 1 件あたりの利益と内訳を、目標と並べていちばん上に出す。 */}
       <DayKgiCard payload={payload} />
+      <EconomicsCard payload={payload} onOpenEntry={onOpenCostEntry} />
 
       {/* いまの数字。指標のタブと、そのすぐ下のグラフで 1 つのまとまり。 */}
       <div className="min-w-0">
@@ -725,8 +726,6 @@ function Body({
         )}
       </div>
 
-      <EconomicsCard payload={payload} onOpenEntry={onOpenCostEntry} />
-
       {/* スマホでは下の内訳を 1 つずつ切り替えて見る。PC では全部を、上から順に並べる。 */}
       <div className="-mb-6 overflow-x-auto xl:hidden">
         <Segmented
@@ -747,17 +746,6 @@ function Body({
             className="xl:col-span-12"
           />
         </div>
-        <div className={only("hours")}>
-          <HoursCard
-            day={day}
-            previous={buildComparison(payload, "previous", extraBlocks)}
-            currentHour={currentHour}
-            className="xl:col-span-7"
-          />
-        </div>
-        <div className={only("sources")}>
-          <SourcesCard day={day} className="xl:col-span-5" />
-        </div>
         <div className={only("social")}>
           <FriendFlowCard
             day={day}
@@ -773,6 +761,17 @@ function Body({
             compareLabel={flowLabel}
             className="xl:col-span-12"
           />
+        </div>
+        <div className={only("hours")}>
+          <HoursCard
+            day={day}
+            previous={buildComparison(payload, "previous", extraBlocks)}
+            currentHour={currentHour}
+            className="xl:col-span-7"
+          />
+        </div>
+        <div className={only("sources")}>
+          <SourcesCard day={day} className="xl:col-span-5" />
         </div>
       </div>
     </div>
