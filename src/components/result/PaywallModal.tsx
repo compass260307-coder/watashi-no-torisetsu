@@ -22,16 +22,14 @@ import type { AppResultLocale } from "@/i18n/result";
 import { THREE_COURSE_PAYWALL_VERSION, type AccessProduct } from "@/lib/access-products";
 import { paywallCardMode, type PaywallCardMode } from "@/lib/feature-flags";
 import { jaFullAccessOfferForQuote, type JaFullAccessPriceArm } from "@/lib/full-access-pricing";
-import { fullAccessRevealFor, type FullAccessReveal } from "@/lib/full-access-reveal-test";
 import { useFullAccessQuote } from "@/lib/use-full-access-quote";
-import { FullAccessTreasure, type FullAccessTreasureCopy } from "./FullAccessTreasure";
+import { FullAccessTreasure, type FullAccessReveal, type FullAccessTreasureCopy } from "./FullAccessTreasure";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { fullAccessTrustNoteFor, type FullAccessTrustNote } from "@/lib/full-access-trust-note";
 import {
   preloadRouletteScene,
-  preloadTreasureScene,
   ROULETTE_WHEEL_800_SRC,
   ROULETTE_WHEEL_1000_SRC,
 } from "@/components/result-upgrade/ResultUpgradeTreasure";
@@ -120,10 +118,9 @@ export function PaywallOverlay({
   // 信頼の1行の出し分け（lib/full-access-trust-note.ts、2026-12-02 に終了し全員 show）。見本表示では常に出す（消すのは ?trust=0）。
   const assignedTrustNote = useFullAccessTrustNote(cardProps.previewMode ? undefined : cardProps.ownerToken);
   const assignedReveal = useFullAccessReveal(
-    cardProps.ownerToken,
     cardProps.previewMode ? treasurePreviewReveal ?? "treasure" : undefined,
   );
-  if (presentation.mode === "pending" || (presentation.mode === "treasure" && (assignedTrustNote === null || assignedReveal === null))) {
+  if (presentation.mode === "pending" || (presentation.mode === "treasure" && assignedTrustNote === null)) {
     return createPortal(
       <div
         aria-hidden="true"
@@ -152,7 +149,7 @@ export function PaywallOverlay({
         ctaLabel={treasurePreviewCtaLabel}
         copy={treasurePreviewCopy}
         trustNote={assignedTrustNote ?? "show"}
-        reveal={assignedReveal ?? "treasure"}
+        reveal={assignedReveal}
         onClose={onClose}
       />
     );
@@ -220,19 +217,8 @@ function useFullAccessTrustNote(ownerToken: string | undefined): FullAccessTrust
 }
 
 // クーポンを渡す演出。見本表示では指定された演出を優先する。
-function useFullAccessReveal(ownerToken: string | undefined, previewReveal: FullAccessReveal | undefined): FullAccessReveal | null {
-  const [reveal, setReveal] = useState<FullAccessReveal | null>(null);
-  useEffect(() => {
-    if (previewReveal !== undefined) return;
-    let cancelled = false;
-    void fullAccessRevealFor(ownerToken).then((value) => {
-      if (!cancelled) setReveal(value);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [ownerToken, previewReveal]);
-  return previewReveal ?? reveal;
+function useFullAccessReveal(previewReveal: FullAccessReveal | undefined): FullAccessReveal {
+  return previewReveal ?? "roulette";
 }
 
 function useFullAccessTreasurePresentation(
@@ -533,35 +519,28 @@ export function PaywallModal(
   // この時点ではモーダルの見積もり（その人のクーポンの額）がまだ無いので、ルーレットは ¥800 と ¥1,000 の盤を両方先読みする。
   // 片方だけだと、もう片方の群は盤が出るまで間が空き、回す前に閉じる人が増える（2026-12-05 に宝箱の約5倍だった）。
   const warmsTreasure = returnsToTreasure;
-  const warmOwnerToken = props.ownerToken;
   useEffect(() => {
     if (!warmsTreasure) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
-    let cancelled = false;
     let idle: number | null = null;
     // ページ自体の読み込みを邪魔しないよう、少し待ってから手の空いたときに始める。
     const timer = window.setTimeout(() => {
-      void fullAccessRevealFor(warmOwnerToken).then((reveal) => {
-        if (cancelled) return;
-        const warm = () => {
-          if (reveal !== "roulette") return preloadTreasureScene();
-          preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
-          preloadRouletteScene(ROULETTE_WHEEL_1000_SRC);
-        };
-        if (typeof window.requestIdleCallback === "function") {
-          idle = window.requestIdleCallback(warm, { timeout: 3000 });
-        } else {
-          warm();
-        }
-      });
+      const warm = () => {
+        preloadRouletteScene(ROULETTE_WHEEL_800_SRC);
+        preloadRouletteScene(ROULETTE_WHEEL_1000_SRC);
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(warm, { timeout: 3000 });
+      } else {
+        warm();
+      }
     }, 1500);
     return () => {
-      cancelled = true;
       window.clearTimeout(timer);
       if (idle !== null) window.cancelIdleCallback(idle);
     };
-  }, [warmsTreasure, warmOwnerToken]);
+  }, [warmsTreasure]);
 
   if (!open) return null;
 

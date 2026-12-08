@@ -19,8 +19,8 @@ import type {
   ResolvedDeepDiveSection,
 } from "@/lib/deep-dive-resolve";
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
-import { LOCK_GIFT_CTA, UNLOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
-import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle } from "@/components/result/LockGiftText";
 import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
 import { ResultItemGrid } from "@/components/result/ResultItemGrid";
 import {
@@ -229,7 +229,6 @@ function LockedBlock({
 }) {
   // 贈り物の見せ方（lib/lock-cta-style.ts、見本）は日本語だけ。
   const gift = lockStyle === "gift" && locale === "ja";
-  const hybrid = lockStyle === "unlock" && locale === "ja";
   // lead つきの見本 (日本語) は、課金後と同じ部品で組んでからぼかす。
   const fullItems = decoyItems.filter(
     (it): it is DecoyItem & { lead: string } => typeof it.lead === "string",
@@ -277,8 +276,6 @@ function LockedBlock({
                 ? "지금 잠금 해제"
                 : gift
                   ? <LockGiftTitle />
-                  : hybrid
-                  ? <LockUnlockTitle />
                   : "今すぐロックを解除"}
           </p>
           <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
@@ -296,8 +293,6 @@ function LockedBlock({
                 ? "지금 확인하기"
                 : gift
                   ? LOCK_GIFT_CTA
-                  : hybrid
-                  ? UNLOCK_GIFT_CTA
                   : "今すぐアクセス"}
           </PaywallScrollButton>
         </div>
