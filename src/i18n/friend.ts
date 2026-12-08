@@ -3,6 +3,33 @@ import type { AppResultLocale } from "@/i18n/result";
 import type { AnswerValue } from "@/lib/types";
 import type { FriendQuestionV2 } from "@/lib/friend-questions-v2";
 
+// 日本語の友達診断の1ページ目の上に出す「3つの手順」（2026-12-08 本人の指示。自己診断の手順の表と同じ部品）。
+// 自己診断の heroSteps と同じ形（スマホは titleSp を1行で、PC は title と body）。絵は自己診断の手順の絵をそのまま使う
+// （1: チェックリスト、2: 結果のグラフと本、3: ふきだし）。
+// 2つ目は、答えが本人に届くことを先に伝える（友達の回答の中身は本人に見える）。
+export function friendHeroStepsJa(name: string) {
+  return [
+    {
+      label: "ステップ1",
+      title: "30問に答える",
+      titleSp: `${name}さんについて30問に答える`,
+      body: `${name}さんを思い浮かべて、直感で答えてください。`,
+    },
+    {
+      label: "ステップ2",
+      title: `回答が${name}さんに届く`,
+      titleSp: `回答が${name}さんに届く`,
+      body: `あなたから見た${name}さんのキャラと性格が、${name}さんに届きます。`,
+    },
+    {
+      label: "ステップ3",
+      title: "ひとことを添えて送る",
+      titleSp: "最後にひとことを添えて送る",
+      body: "ひとことは書かなくても大丈夫です。送ったあと、あなたも自分の診断ができます。",
+    },
+  ];
+}
+
 export const FRIEND_COPY = {
   ja: {
     loading: "読み込み中...",

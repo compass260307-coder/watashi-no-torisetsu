@@ -64,7 +64,7 @@ import type { SixteenTypeId } from "@/lib/sixteen-types";
 import type { ThirtyTwoTypeId } from "@/lib/thirty-two-types";
 import type { AnswerValue } from "@/lib/types";
 import type { AppResultLocale } from "@/i18n/result";
-import { FRIEND_COPY, friendQuestionText } from "@/i18n/friend";
+import { FRIEND_COPY, friendHeroStepsJa, friendQuestionText } from "@/i18n/friend";
 import { phraseWrapJa } from "@/lib/ja-phrase";
 
 // =========================================================================
@@ -670,9 +670,11 @@ function ScaleScreen({
           subtitle={copy.heroSubtitle}
           imageSrc="/mascot/friend-hero.png"
           imageAlt={copy.heroAlt}
+          // 日本語の1ページ目だけ、絵の代わりに「3つの手順」を出す（2026-12-08、自己診断の1ページ目と同じ）。
+          steps={locale === "ja" && page === 0 ? friendHeroStepsJa(subjectLabel) : undefined}
         />
 
-        <main className="flex flex-col flex-1 w-full pt-6 pb-4">
+        <main className={`flex flex-col flex-1 w-full pb-4 ${locale === "ja" && page === 0 ? "pt-0" : "pt-6"}`}>
           {/* 名前入力: 自己診断のニックネームと同様、最初のページ先頭に白カードで置く。 */}
           {page === 0 && (
             <div className="mb-8 mx-auto w-full max-w-[1080px] px-4 md:px-8">
