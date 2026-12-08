@@ -23,13 +23,13 @@ const ITEMS_BY_FACET: ReadonlyArray<readonly [FacetId, readonly Item[]]> = [
     ["相手が年上や立場が上の人でも、違うと思ったことはその場で伝える。", false],
     ["自己紹介の順番が回ってくるのは、できれば最後のほうがいい。", true],
   ]],
-  // 定義番号 6-10 (定義番号 9 は 2026-11-25 に書き換えて順方向 → 逆転に変えた。順 2 / 逆転 3)
+  // 定義番号 6-10 (定義番号 9 は 2026-11-25 に順方向 → 逆転、定義番号 10 は 2026-12-08 に逆転 → 順方向に変えた。順 3 / 逆転 2)
   ["E_warmth", [
-    ["人から相談や打ち明け話をされることが多い。", false],
+    ["人が多い場所にいると、なんだか元気が出る。", false],
     ["誘われるのを待つより、自分から誘うことのほうが多い。", false],
     ["道で知り合いを見かけても、気づかれなければそのまま通り過ぎる。", true],
-    ["おいしい店を見つけたら、人に教えるより秘密にしたい。", true],
-    ["仲のいい相手でも、休日に何をしているかはあまり知らない。", true],
+    ["休みの日は、誰にも会わずに過ごしたい。", true],
+    ["用がなくても、友達によく連絡するほうだ。", false],
   ]],
   // 定義番号 11-15 (定義番号 13 は 2026-12-05 に「相手が誰でも」を外す文だけの書き換え。向きは同じ)
   ["A_cooperation", [
@@ -44,7 +44,7 @@ const ITEMS_BY_FACET: ReadonlyArray<readonly [FacetId, readonly Item[]]> = [
     ["泣いている人を見ると、理由を知らなくてもつられそうになる。", false],
     ["困っている人を素通りすると、あとで後悔する。", false],
     ["人の悩みを聞いていると、内心「それで結論は？」と思うことがある。", true],
-    ["相手の苦手な食べ物は、一度聞いたら忘れない。", false],
+    ["元気のない人には、声をかけるようにしている。", false],
     ["相手の立場で考えるのは、正直ちょっと苦手だ。", true],
   ]],
   // 定義番号 21-25
@@ -59,7 +59,7 @@ const ITEMS_BY_FACET: ReadonlyArray<readonly [FacetId, readonly Item[]]> = [
   ["O_imagination", [
     ["ドラマや映画の伏線を、つい自分で考察してしまう。", false],
     ["理屈で説明できない話ほど、興味をそそられる。", false],
-    ["「超能力が使えたら」の話は、正直ちょっと苦手だ。", true],
+    ["映画は、実話をもとにした作品が好きだ。", true],
     ["映画や本の結末に納得がいかないと、自分で別の結末を考える。", false],
     ["小説を読んでいると、その情景が自然と頭に浮かぶ。", false],
   ]],
@@ -68,7 +68,7 @@ const ITEMS_BY_FACET: ReadonlyArray<readonly [FacetId, readonly Item[]]> = [
     ["合格点が取れても、満点でないと少し悔しい。", false],
     ["使う予定がなくても、資格や級があると取りたくなる。", false],
     ["決めた目標も、途中で「まあいいか」となりがちだ。", true],
-    ["ゲームは、やり込み要素まで全部クリアしたくなる。", false],
+    ["やると決めたことは、疲れていても最後までやる。", false],
     ["自分から目標を立てて、何かに取り組むほうだ。", false],
   ]],
   // 定義番号 36-40 (このファセットだけ 順方向 2 / 逆転 3)
@@ -76,7 +76,7 @@ const ITEMS_BY_FACET: ReadonlyArray<readonly [FacetId, readonly Item[]]> = [
     ["買い物は、買うものを決めてから店に行く。", false],
     ["自分の部屋は、こまめに掃除しているほうだ。", false],
     ["待ち合わせでは、相手を待たせてしまうほうだ。", true],
-    ["家具を組み立てるとき、説明書を読まずに始める。", true],
+    ["カバンの中は、レシートや小物でごちゃごちゃだ。", true],
     ["締め切りがあるものは、直前にならないと手をつけない。", true],
   ]],
   // 定義番号 41-45
@@ -145,27 +145,33 @@ export const questionsV2: Question[] = DISPLAY_ORDER.map(
 //   4. src/lib/question-sets.ts で、上げる前の版の回答をその版の向きで採点する
 
 /** 日本語版 v2 の版。向きを変えるたびに上げる。 */
-export const QUESTIONS_V2_REVISION = 3;
+export const QUESTIONS_V2_REVISION = 4;
 
 /**
  * 古い版の向きのうち、今の向きと違うもの。キーは版、その中のキーは定義番号。
  *   版 1: 2026-11-17 v2 導入時。韓国語版はこの向きのまま。
  *   版 2: 2026-11-25 定義 9 を逆転に変更。
  *   版 3: 2026-12-07 15 問の文を書き換え、うち定義 30・35 を順方向に変更。
+ *   版 4: 2026-12-08 7 問の文を書き換え、うち定義 10 を順方向に変更。
  */
-const REVERSED_BY_REVISION: Readonly<Record<1 | 2, Readonly<Record<number, boolean>>>> = {
+const REVERSED_BY_REVISION: Readonly<Record<1 | 2 | 3, Readonly<Record<number, boolean>>>> = {
   1: {
     9: false, // 「うれしいことがあると、まず誰かに話したくなる。」(順方向) だった
+    10: true, // 「仲のいい相手でも、休日に何をしているかはあまり知らない。」(逆転) だった
     30: true, // 「「宝くじが当たったら」の話は、正直あまり盛り上がれない。」(逆転) だった
     35: true, // 「「5年後どうなっていたい？」と聞かれても、特に思い浮かばない。」(逆転) だった
   },
   2: {
+    10: true,
     30: true,
     35: true,
   },
+  3: {
+    10: true,
+  },
 };
 
-function questionsV2ForRevision(revision: 1 | 2): Question[] {
+function questionsV2ForRevision(revision: 1 | 2 | 3): Question[] {
   const overrides = REVERSED_BY_REVISION[revision];
   return DISPLAY_ORDER.map((definitionNumber, index) => ({
     id: index + 1,
@@ -183,6 +189,9 @@ export const questionsV2Original: Question[] = questionsV2ForRevision(1);
 
 /** 版 2 の向きでの定義。採点専用。版 3 の反映時点で開いていた日本語版の画面の回答に使う。 */
 export const questionsV2Revision2: Question[] = questionsV2ForRevision(2);
+
+/** 版 3 の向きでの定義。採点専用。版 4 の反映時点で開いていた日本語版の画面の回答に使う。 */
+export const questionsV2Revision3: Question[] = questionsV2ForRevision(3);
 
 /** 1 ファセット分の翻訳文 (上の ITEMS_BY_FACET と同じ並びの 5 問)。 */
 export type QuestionV2FacetTexts = readonly [string, string, string, string, string];
