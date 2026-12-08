@@ -72,7 +72,7 @@ export function isPreviewMode(): boolean {
 //   top_cta_clicked             トップ→診断 CTA (metadata.locale/destination)
 //   diagnosis_started            自己診断の開始
 //   diagnosis_question_answered  設問到達 (metadata.questionIndex) ※内部計測
-//   diagnosis_completed          自己診断の完了 (metadata.typeId)
+//   diagnosis_completed          自己診断の完了 (metadata.typeId/fullCode)
 //   friend_landing_viewed        友達招待ページ到達 (inviteCode)
 //   friend_answer_started        友達回答の開始            (旧 friend_v2_started)
 //   friend_answer_completed      友達回答の完了            (旧 friend_v2_completed)
