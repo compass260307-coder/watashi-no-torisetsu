@@ -292,31 +292,6 @@
   50% { transform: translateY(-6px); }
 }
 
-/* 注記を一番下に置くぶん、案内を少し上げる。 */
-.hint.hintAboveNote {
-  bottom: calc(4.5% + 22px);
-}
-
-.rouletteNote {
-  position: absolute;
-  left: 50%;
-  bottom: 2.2%;
-  display: block;
-  width: 92%;
-  transform: translateX(-50%);
-  text-align: center;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.5;
-  color: #fff1d2;
-  text-shadow: 0 1px 8px rgba(8, 15, 32, 0.95);
-}
-
-.rouletteNote strong {
-  color: #ffd98a;
-  font-weight: 900;
-}
-
 /* 縦長の書斎（スマホ）と、左右に広がる書斎（PC幅）。 */
 .roomPortrait {
   position: absolute;

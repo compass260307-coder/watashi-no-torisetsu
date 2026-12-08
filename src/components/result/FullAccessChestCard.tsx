@@ -38,18 +38,15 @@ export function FullAccessChestCard({
   onOpen,
   lead = FULL_ACCESS_TREASURE_LEAD.self,
   reveal = "chest",
-  couponJpy = 800,
 }: {
   onOpen: () => void;
   /** 見出しの2行。友達診断ページでは「友達診断してくれた」（lib/full-access-treasure-lead.ts）。 */
   lead?: readonly [string, string];
   /**
-   * 小窓に置くもの。"chest" は宝箱。"roulette" は押した先の演出と同じ特典ルーレットの盤を置き、
-   * 全員が大当たりになることを押す前から書いておく。
+   * 小窓に置くもの。"chest" は宝箱。"roulette" は押した先の演出と同じ特典ルーレットの盤（¥800）を置く。
+   * 全員が大当たりになる注記は、小窓には出さず、押した先の演出（回す前）で出す（2026-12-09 本人の指示）。
    */
   reveal?: "chest" | "roulette";
-  /** reveal="roulette" の注記に出すクーポンの額（円）。盤の絵は ¥800 の盤。 */
-  couponJpy?: number;
 }) {
   const roulette = reveal === "roulette";
   const received = useSyncExternalStore(subscribeFullAccessCouponReceived, fullAccessCouponReceived, () => false);
@@ -121,15 +118,9 @@ export function FullAccessChestCard({
           )}
         </span>
       </span>
-      <span className={`${styles.hint} ${roulette && !received ? styles.hintAboveNote : ""} ${waiting ? styles.waiting : ""} ${lively ? styles.hintIn : styles.hintBob}`}>
+      <span className={`${styles.hint} ${waiting ? styles.waiting : ""} ${lively ? styles.hintIn : styles.hintBob}`}>
         {received ? "タップして10個の特典を見る" : roulette ? "ルーレットをタップして回してね" : "宝箱をタップして開けてね"}
       </span>
-      {/* 全員が同じ結果になることを、押す前から明かしておく（抽選に見せない）。演出の注記と同じ文。 */}
-      {roulette && !received && (
-        <span className={styles.rouletteNote}>
-          ※この特典ルーレットは、<strong>全員が大当たり（¥{couponJpy.toLocaleString("ja-JP")} OFF）</strong>になります
-        </span>
-      )}
     </button>
   );
 }
