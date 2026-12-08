@@ -1429,8 +1429,9 @@ function DailyTable({
                       const value = column.value(dailyRow);
                       const estimate =
                         value === null ? undefined : column.estimate?.(row);
+                      // 今日は途中なので、目標と色で比べない (1日の数字の KGI とそろえる)。
                       const color =
-                        value === null || estimate
+                        value === null || estimate || isToday
                           ? undefined
                           : kgiMet(column, value)
                             ? "var(--nb-up)"
@@ -1533,9 +1534,12 @@ function DailyTable({
                     className={`${cell} font-semibold`}
                     style={{
                       // 赤字だけ色で知らせる。目標と比べた色は「1人あたり」の表で見る。
-                      // 広告費が推定を含む日は色を付けない (推定の利益を確かな赤字に見せない)。
+                      // 広告費が推定を含む日と、途中の今日は色を付けない (確かな赤字に見せない)。
                       color:
-                        profit !== null && row.costPlan <= 0 && profit < 0
+                        profit !== null &&
+                        !isToday &&
+                        row.costPlan <= 0 &&
+                        profit < 0
                           ? "var(--nb-down)"
                           : undefined,
                     }}
@@ -1771,7 +1775,12 @@ function FriendSourcesTable({
                         </span>
                       )}
                     </th>
-                    <FriendRateCell count={entry?.all} strong mark />
+                    {/* 途中の今日は、目標との色を付けない。 */}
+                    <FriendRateCell
+                      count={entry?.all}
+                      strong
+                      mark={day !== payload.today}
+                    />
                     {FRIEND_SOURCE_GROUPS.map((group) => (
                       <FriendRateCell
                         key={group.key}
