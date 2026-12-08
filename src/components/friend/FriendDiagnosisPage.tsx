@@ -23,21 +23,13 @@ import {
   use,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { track, trackViaApi } from "@/lib/track";
-import {
-  FRIEND_WELCOME_TEST_VERSION,
-  type FriendWelcomeGroup,
-} from "@/lib/friend-welcome-test";
-import {
-  FRIEND_AFTER_SLIDES_TEST_VERSION,
-  type FriendAfterSlidesGroup,
-} from "@/lib/friend-after-slides-test";
+import { FRIEND_AFTER_SLIDES_TEST_VERSION } from "@/lib/friend-after-slides-test";
 import { FriendAfterAnswerLoader } from "@/components/friend/FriendAfterAnswerLoader";
 import {
   FRIEND_QUESTIONS_V2_PAGE_1,
@@ -46,7 +38,6 @@ import {
   type FriendQuestionV2,
 } from "@/lib/friend-questions-v2";
 import { LikertScale } from "@/components/diagnosis/LikertScale";
-import { FriendWelcomeLoader } from "@/components/friend/FriendWelcomeLoader";
 import { DiagnosisHero } from "@/components/diagnosis/DiagnosisHero";
 import TopHeader from "@/components/top/TopHeader";
 import TopFooter from "@/components/top/TopFooter";
@@ -75,16 +66,8 @@ import { phraseWrapJa } from "@/lib/ja-phrase";
 //   name はモーダル overlay として表示し、入力後すぐ submit() を呼ぶ。
 // submitting フェーズ (回答作成中の待機ページ) は廃止。送信中はメッセージ画面のまま
 // ボタンを「送信中...」表示にし、成功後はそのまま結果ページへ遷移する。
-// welcome (2026-11-21、日本語版のみ): 質問の前に数秒だけ出す「ようこそ」画面。
-// after (2026-12-02、日本語版の slides の群のみ): 保存が終わってから答え終えた画面へ移るまでの
-//   短い待ち画面 (lib/friend-after-slides-test.ts)。
-type Phase = "welcome" | "scale" | "message" | "after" | "error";
-
-// 冒頭の画面の版。friend_landing_viewed に載せ、反映前後・版ごとに
-// 「リンクを開いた → 回答を始めた」の割合を比べられるようにする。
-const FRIEND_INTRO_VERSION = "welcome_v1";
-// 「ようこそ」画面が消えるのにかける時間。globals.css の friend-welcome-leave と同じ長さにする。
-const WELCOME_LEAVE_MS = 2000;
+// after (日本語版のみ): 保存が終わってから答え終えた画面へ移るまでの短い待ち画面。
+type Phase = "scale" | "message" | "after" | "error";
 
 interface OwnerInfo {
   displayName: string | null;
@@ -152,15 +135,9 @@ function prefersReducedMotion(): boolean {
 export default function FriendDiagnosisPage({
   params,
   locale = "ja",
-  welcomeGroup = "show",
-  afterSlidesGroup = "classic",
 }: {
   params: Promise<{ inviteCode: string }>;
   locale?: AppResultLocale;
-  // 「ようこそ」画面を出すかの出し分け (日本語版のみ。lib/friend-welcome-test.ts)。
-  welcomeGroup?: FriendWelcomeGroup;
-  // 答え終えたあとの待ち画面を出すかの出し分け (日本語版のみ。lib/friend-after-slides-test.ts)。
-  afterSlidesGroup?: FriendAfterSlidesGroup;
 }) {
   const { inviteCode } = use(params);
   const copy = FRIEND_COPY[locale];
@@ -172,12 +149,7 @@ export default function FriendDiagnosisPage({
         </div>
       }
     >
-      <FriendContent
-        inviteCode={inviteCode}
-        locale={locale}
-        welcomeGroup={welcomeGroup}
-        afterSlidesGroup={afterSlidesGroup}
-      />
+      <FriendContent inviteCode={inviteCode} locale={locale} />
     </Suspense>
   );
 }
@@ -185,19 +157,13 @@ export default function FriendDiagnosisPage({
 /** ローカル専用ルートから、本番DB・計測を使わず同じ招待ページを表示する。 */
 export function FriendDiagnosisPreview({
   locale = "ja",
-  welcomeGroup = "show",
-  afterSlidesGroup = "classic",
 }: {
   locale?: AppResultLocale;
-  welcomeGroup?: FriendWelcomeGroup;
-  afterSlidesGroup?: FriendAfterSlidesGroup;
 }) {
   return (
     <FriendContent
       inviteCode="DEVPREVIEW"
       locale={locale}
-      welcomeGroup={welcomeGroup}
-      afterSlidesGroup={afterSlidesGroup}
       previewMode
       previewOwner={PREVIEW_OWNER_INFO[locale]}
     />
@@ -207,15 +173,11 @@ export function FriendDiagnosisPreview({
 function FriendContent({
   inviteCode,
   locale,
-  welcomeGroup,
-  afterSlidesGroup,
   previewMode = false,
   previewOwner,
 }: {
   inviteCode: string;
   locale: AppResultLocale;
-  welcomeGroup: FriendWelcomeGroup;
-  afterSlidesGroup: FriendAfterSlidesGroup;
   previewMode?: boolean;
   previewOwner?: OwnerInfo;
 }) {
@@ -224,22 +186,9 @@ function FriendContent({
   const [owner, setOwner] = useState<OwnerInfo>(
     () => previewOwner ?? EMPTY_OWNER_INFO,
   );
-  // 導線改善: intro (owner トリセツ全文) を廃止し、踏んだ瞬間から質問 (scale) 直行。
-  // owner のトリセツ相当は送信完了後の /evaluate/sent で「ご褒美」+自己診断CTAとして表示。
-  // 日本語版だけ、質問の前に「ようこそ」画面 (数秒で自動的に質問へ進む) をはさむ。
-  // 2026-12-02 に招待コードごとの出し分けを終え、本番は全員ようこそ画面なし (lib/friend-welcome-test.ts)。
-  //   ようこそ画面は確認用の表示 (welcomeGroup="show") でだけ出る。
-  const hasWelcome = locale === "ja" && welcomeGroup === "show";
-  const [phase, setPhase] = useState<Phase>(hasWelcome ? "welcome" : "scale");
-  // friend-info の応答が返ったか (成功・失敗どちらでも true)。「ようこそ」画面で、
-  // 名前を含む文を出してよいかの判断に使う。
-  const [ownerReady, setOwnerReady] = useState(previewMode);
-  const introVersion = hasWelcome ? FRIEND_INTRO_VERSION : "none";
-  // 出し分けの群を計測の metadata に載せていた (2026-12-02 の出し分けの間だけ)。終了後は何も載せない。
-  //   出し分けを再開するときに呼び出し側を変えずに済むよう、形は残す。
-  const welcomeTestMeta = useMemo((): Record<string, string> => ({}), []);
-  // 答え終えたあとの待ち画面を出すか (日本語版の slides の群だけ)。
-  const hasAfterSlides = locale === "ja" && afterSlidesGroup === "slides";
+  // 招待リンクを開くと、すぐに質問を表示する。
+  const [phase, setPhase] = useState<Phase>("scale");
+  const hasAfterSlides = locale === "ja";
   // 待ち画面の「理解度の結果を見る」で移る先 (答え終えた画面)。保存が終わったときに決まる。
   const [afterSlidesPath, setAfterSlidesPath] = useState<string | null>(null);
   // 待ち画面の「自分も診断する」の行き先。答え終えた画面のボタンと同じく、招待コードを
@@ -257,20 +206,6 @@ function FriendContent({
   const seeResultAfterSlides = useCallback(() => {
     if (afterSlidesPath) router.push(afterSlidesPath);
   }, [afterSlidesPath, router]);
-  // 「ようこそ」画面が消えていく途中か。消え終わるまでは質問画面の上に重ねたままにする。
-  const [welcomeLeaving, setWelcomeLeaving] = useState(false);
-  const finishWelcome = useCallback(() => {
-    setWelcomeLeaving(true);
-    setPhase("scale");
-    setTimeout(() => setWelcomeLeaving(false), WELCOME_LEAVE_MS);
-    // ようこそ画面を最後まで見た (途中で閉じた人と分けるため)。件数が少ないので /api/event 経由。
-    if (!previewMode) {
-      trackViaApi("friend_welcome_finished", {
-        welcome_test: FRIEND_WELCOME_TEST_VERSION,
-        welcome_group: "show",
-      });
-    }
-  }, [previewMode]);
   const [pageIdx, setPageIdx] = useState<number>(0);
   const [scaleAnswers, setScaleAnswers] = useState<Record<number, AnswerValue>>(
     {},
@@ -313,7 +248,7 @@ function FriendContent({
           trackedLanding.current = true;
           track("friend_landing_viewed", {
             inviteCode,
-            metadata: { intro: introVersion, ...welcomeTestMeta },
+            metadata: { intro: "none" },
           });
         }
         // API確認より先に最初の回答が行われた場合も、検証完了後に開始イベントを補完する。
@@ -324,10 +259,7 @@ function FriendContent({
           trackedAnswerStart.current = true;
           track("friend_answer_started", {
             inviteCode,
-            metadata: {
-              questionId: firstAnswerQuestionId.current,
-              ...welcomeTestMeta,
-            },
+            metadata: { questionId: firstAnswerQuestionId.current },
           });
         }
         setOwner({
@@ -341,9 +273,8 @@ function FriendContent({
             (data.thirtyTwoTypeId as ThirtyTwoTypeId | null) ?? null,
         });
       })
-      .catch(() => {})
-      .finally(() => setOwnerReady(true));
-  }, [inviteCode, previewMode, introVersion, welcomeTestMeta]);
+      .catch(() => {});
+  }, [inviteCode, previewMode]);
 
   // 「次へ」等でステップ (ページ / フェーズ) が変わったら、必ず最上部へ。
   //   setState と同フレームで window.scrollTo すると、まだ差し替わっていない旧ページ上で
@@ -373,7 +304,7 @@ function FriendContent({
       trackedAnswerStart.current = true;
       track("friend_answer_started", {
         inviteCode,
-        metadata: { questionId, ...welcomeTestMeta },
+        metadata: { questionId },
       });
     }
     setScaleAnswers((prev) => ({ ...prev, [questionId]: value }));
@@ -451,17 +382,14 @@ function FriendContent({
         trackedLanding.current = true;
         track("friend_landing_viewed", {
           inviteCode,
-          metadata: { intro: introVersion, ...welcomeTestMeta },
+          metadata: { intro: "none" },
         });
       }
       if (!trackedAnswerStart.current) {
         trackedAnswerStart.current = true;
         track("friend_answer_started", {
           inviteCode,
-          metadata: {
-            questionId: firstAnswerQuestionId.current,
-            ...welcomeTestMeta,
-          },
+          metadata: { questionId: firstAnswerQuestionId.current },
         });
       }
       track("friend_answer_completed", {
@@ -470,11 +398,10 @@ function FriendContent({
           perceivedTypeId: data.perception?.typeId,
           perceivedFullCode: data.perception?.fullCode,
           confidence: data.perception?.confidence,
-          ...welcomeTestMeta,
-          ...(locale === "ja"
+          ...(hasAfterSlides
             ? {
                 after_test: FRIEND_AFTER_SLIDES_TEST_VERSION,
-                after_group: afterSlidesGroup,
+                after_group: "slides",
               }
             : {}),
         },
@@ -486,7 +413,7 @@ function FriendContent({
       // (遷移するので isSubmitting は false に戻さない = 二重送信も防ぐ)。
       const sentPath = `${locale === "ja" ? "" : `/${locale}`}/evaluate/sent/${data.friendPerceptionId}`;
       if (hasAfterSlides) {
-        // slides の群: 回答は保存済み。待ち画面を出してから移る (先に読み込んでおく)。
+        // 日本語版では待ち画面を出してから移る (先に読み込んでおく)。
         router.prefetch(sentPath);
         setAfterSlidesPath(sentPath);
         setPhase("after");
@@ -506,54 +433,35 @@ function FriendContent({
     }
   };
 
-  // ===== 画面分岐 (intro 廃止: 初期 phase="scale" で質問直行) =====
+  // ===== 画面分岐 =====
   // 無効な招待リンクは回答フェーズより優先して表示 (どのフェーズでも上書き)。
   if (inviteInvalid) {
     return <InvalidInviteScreen locale={locale} />;
   }
 
-  if (phase === "welcome" || phase === "scale") {
-    // 「ようこそ」画面は、質問画面の上に重ねて出す。質問画面は裏で先に用意しておき
-    // (絵の読み込みも済ませる)、終わったら「ようこそ」画面だけをふわっと消して、
-    // 画面を作り直さずにそのまま質問へつなぐ。重ねている間、裏の質問画面は操作できない。
+  if (phase === "scale") {
     return (
-      <>
-        <div className="contents" inert={phase === "welcome"}>
-          <ScaleScreen
-            page={pageIdx}
-            locale={locale}
-            totalPages={SCALE_PAGES.length}
-            questions={currentScalePage}
-            subjectLabel={subjectLabel}
-            scaleAnswers={scaleAnswers}
-            perceiverName={perceiverName}
-            onPerceiverNameChange={setPerceiverName}
-            onAnswer={handleScaleAnswer}
-            onNext={handleScaleNext}
-            onPrev={handleScalePrev}
-            isPageComplete={isCurrentScalePageComplete}
-          />
-        </div>
-        {phase === "welcome" || welcomeLeaving ? (
-          <div
-            className={`fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain bg-[#FCFCFC] ${
-              welcomeLeaving ? "friend-welcome-leave pointer-events-none" : ""
-            }`}
-          >
-            <FriendWelcomeLoader
-              ownerName={owner.displayName?.trim() || null}
-              ownerReady={ownerReady}
-              onDone={finishWelcome}
-            />
-          </div>
-        ) : null}
-      </>
+      <div className="contents">
+        <ScaleScreen
+          page={pageIdx}
+          locale={locale}
+          totalPages={SCALE_PAGES.length}
+          questions={currentScalePage}
+          subjectLabel={subjectLabel}
+          scaleAnswers={scaleAnswers}
+          perceiverName={perceiverName}
+          onPerceiverNameChange={setPerceiverName}
+          onAnswer={handleScaleAnswer}
+          onNext={handleScaleNext}
+          onPrev={handleScalePrev}
+          isPageComplete={isCurrentScalePageComplete}
+        />
+      </div>
     );
   }
 
-
   if (phase === "after") {
-    // 答え終えたあとの待ち画面 (slides の群だけ)。回答は保存済み。最後に
+    // 答え終えたあとの待ち画面 (日本語版のみ)。回答は保存済み。最後に
     // 「自分も診断する」「理解度の結果を見る」のボタンを出して、選んでもらう。
     return (
       <div className="flex min-h-screen flex-col bg-[#FCFCFC]">

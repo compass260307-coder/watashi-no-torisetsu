@@ -14,8 +14,8 @@
 // 解除カード (lockCard: 自己診断＋PDF) は /me が組んで渡す。
 
 import type { ResolvedPartTwo, RelationView } from "@/lib/part-two-resolve";
-import { LOCK_GIFT_CTA, UNLOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
-import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle } from "@/components/result/LockGiftText";
 import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
 import type { ContentItem } from "@/lib/mutual-result-content";
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
@@ -310,7 +310,6 @@ const ID_RELATION_LOCK_ITEMS: { label: string; color: string }[] = [
 
 function RelationsLocked({ locale, lockStyle = "lock" }: { locale: AppResultLocale; lockStyle?: LockCtaStyle }) {
   const gift = lockStyle === "gift" && locale === "ja";
-  const hybrid = lockStyle === "unlock" && locale === "ja";
   const relationLockItems =
     locale === "en" ? EN_RELATION_LOCK_ITEMS : locale === "id" ? ID_RELATION_LOCK_ITEMS : locale === "ko" ? KO_RELATION_LOCK_ITEMS : RELATION_LOCK_ITEMS;
   return (
@@ -324,7 +323,7 @@ function RelationsLocked({ locale, lockStyle = "lock" }: { locale: AppResultLoca
           <LockBadgeGlyph style={gift ? "gift" : "lock"} size={14} />
         </span>
         <p className="mb-1.5 text-[19px] font-black text-[#2E2E5C]">
-          {locale === "en" ? "Unlock now" : locale === "id" ? "Buka sekarang" : locale === "ko" ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : hybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
+          {locale === "en" ? "Unlock now" : locale === "id" ? "Buka sekarang" : locale === "ko" ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : "今すぐロックを解除"}
         </p>
         <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
           {locale === "en" ? (
@@ -346,7 +345,7 @@ function RelationsLocked({ locale, lockStyle = "lock" }: { locale: AppResultLoca
           source="relations_card"
           className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
         >
-          {locale === "en" ? "See the complete result" : locale === "id" ? "Lihat hasil lengkap" : locale === "ko" ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : hybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
+          {locale === "en" ? "See the complete result" : locale === "id" ? "Lihat hasil lengkap" : locale === "ko" ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : "今すぐアクセス"}
         </PaywallScrollButton>
       </div>
     </div>

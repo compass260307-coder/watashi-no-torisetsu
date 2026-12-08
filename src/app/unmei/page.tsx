@@ -24,7 +24,6 @@ import { computeMoonDailyArc } from "@/lib/unmei/moon-arc";
 import { resolveUnmeiPromptInputs } from "@/lib/unmei/prompt-inputs";
 import type { Chart } from "@/lib/unmei/chart-view";
 import { localizedAlternates } from "@/lib/locale-seo";
-import { resultUpgradeRevealArm } from "@/lib/result-upgrade-reveal-test";
 
 export const metadata = {
   title: "運命の設計図｜西洋占星術と性格診断",
@@ -616,7 +615,7 @@ async function UnmeiPageBody(sp: {
   const upgrade = canUpgrade ? await loadResultUpgradeForUser(userId!) : null;
   return (
     <UnmeiReading
-      upgradeOffer={canUpgrade ? { ownerToken: session!.owner_token!, existingAnswers: upgrade?.answers ?? [], initialState: upgrade?.state, revealStyle: resultUpgradeRevealArm(userId) } : undefined}
+      upgradeOffer={canUpgrade ? { ownerToken: session!.owner_token!, existingAnswers: upgrade?.answers ?? [], initialState: upgrade?.state, revealStyle: "roulette" } : undefined}
       reading={reading!.reading}
       chart={chart}
       timeUnknown={timeUnknown}

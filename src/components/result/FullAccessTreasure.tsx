@@ -14,7 +14,6 @@ import {
   jaFullAccessOfferForQuote,
   type JaFullAccessPriceArm,
 } from "@/lib/full-access-pricing";
-import type { FullAccessReveal } from "@/lib/full-access-reveal-test";
 import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/lib/full-access-treasure-layout";
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
@@ -29,6 +28,8 @@ import type { FullAccessQuoteState } from "@/lib/use-full-access-quote";
 import { useEffect, useRef, useState } from "react";
 import { FullAccessCta } from "./FullAccessCta";
 import { rememberFullAccessCheckoutLeft } from "@/lib/full-access-checkout-return";
+
+export type FullAccessReveal = "treasure" | "roulette";
 
 // 日本語Webの完全版では、サーバーの見積もりに合わせてルーレットの大当たり、クーポン券、値札をそろえる。
 // 表示した額のクーポンが必ず当たることを回す前に伝える。
@@ -312,7 +313,7 @@ type Props = {
   copy?: FullAccessTreasureCopy;
   /** 信頼の1行を出すか（A/B の群。lib/full-access-trust-note.ts）。未指定は show。 */
   trustNote?: FullAccessTrustNote;
-  /** クーポンを渡す演出（lib/full-access-reveal-test.ts）。 */
+  /** クーポンを渡す演出。 */
   reveal?: FullAccessReveal;
   /**
    * 閉じたとき。宝箱を開けずに「閉じる」を押したときも、値札と特典を見たあと「あとで決める」を
