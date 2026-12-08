@@ -11,6 +11,7 @@
 import {
   CAREER_FIT_ITEM_HEADINGS,
   CAREER_RELATIONS_ITEM_HEADINGS,
+  CAUTION_COPING_ITEM_HEADINGS,
   LOVE_ENDURE_ITEM_HEADINGS,
   LOVE_PAYOFF_ITEM_HEADINGS,
 } from "./result-item-headings";
@@ -102,6 +103,33 @@ export const CAREER_RELATIONS_DECOY_ITEMS = decoy(CAREER_RELATIONS_ITEM_HEADINGS
   {
     lead: "当たり前にやっている、あの動き",
     body: "あなたにとっては普通のことでも、チームはそれに支えられています。周りが口に出さないまま頼りにしている、あなたの働きを、具体的な場面で書いています。",
+  },
+]);
+
+export const CAUTION_COPING_DECOY_ITEMS = decoy(CAUTION_COPING_ITEM_HEADINGS, [
+  {
+    lead: "あなたの「抱え込み」の形",
+    body: "抱え込み方は、タイプによって違います。あなたの場合にどんな形で出るのかと、今日からできる小さな手放し方をひとつ書いています。",
+  },
+  {
+    lead: "手を出す前の、ひと呼吸",
+    body: "「自分がやらないと」と感じる場面は、人それぞれです。あなたのタイプがつい背負ってしまう役目と、それを一度だけ降りてみる方法を書いています。",
+  },
+  {
+    lead: "あなたに出やすい前ぶれ",
+    body: "限界の少し手前には、タイプごとに決まった合図が出ます。あなたの場合のサインと、それに気づいた日の過ごし方を書いています。",
+  },
+  {
+    lead: "あなたに合う断り方",
+    body: "断るのが苦手な人も、きっぱり断りすぎる人もいます。あなたのタイプに合った、角の立たない伝え方を、せりふの形で載せています。",
+  },
+  {
+    lead: "あなたが後回しにしているもの",
+    body: "後回しにしがちなものは、時間だけとは限りません。あなたのタイプが置き去りにしやすいものと、先に確保しておく方法を書いています。",
+  },
+  {
+    lead: "優しさが届く向き",
+    body: "優しさは、向ける先と伝え方で届き方が変わります。あなたの優しさが届きにくい相手と、今日できる小さな一言を書いています。",
   },
 ]);
 
