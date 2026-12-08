@@ -144,15 +144,9 @@ export function EconomicsCard({
             tag={estimated ? "推定" : null}
             value={shown?.profit ?? null}
             format={signedYen}
-            // 赤字・黒字は、符号に加えて色でも分かるようにする。広告費が推定を含むときは
-            // 色を付けない (推定の利益を、確かな黒字・赤字のように見せないため)。
-            tone={
-              estimated
-                ? undefined
-                : now.profit < 0
-                  ? "var(--nb-down)"
-                  : "var(--nb-up)"
-            }
+            // 赤字だけ色で知らせる。黒字は緑にしない (すぐ上の KGI が目標に届いていないのに、
+            // ここだけ緑で「良い」に見えるため)。広告費が推定を含むときは色を付けない。
+            tone={!estimated && now.profit < 0 ? "var(--nb-down)" : undefined}
             notes={[beforeNote(before ? signedYen(before.profit) : null)]}
             className="col-span-2"
           />

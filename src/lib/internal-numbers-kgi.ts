@@ -1,13 +1,12 @@
 // KGI (診断 1 件あたりの利益と、その内訳)。目標は Soraness のゴール
-// 「1人あたり利益を¥5にする」(2027-03-31 期日) とその子ゴールの値。
+// 「1人あたり利益を¥3にする」(2027-03-31 期日) とそのゴールツリーの値 (2026-12-06 決定)。
 // 目標が変わったら、ここの数字だけを直す。
 import type { NumbersDailyRow } from "./internal-numbers";
 
 /**
- * 1 日の診断数の目標。事業計画の 2027-02 末の「月間 150 万人」を 30 日で割った値
- * (Soraness のゴール「月間の診断数を150万人にする」)。
+ * 1 日の診断数の目標。2027 年 3 月の月間 150 万件を 31 日で割り、切り上げた値。
  */
-export const KGI_DAILY_DIAGNOSES_TARGET = 50_000;
+export const KGI_DAILY_DIAGNOSES_TARGET = 48_388;
 
 export type KgiKey = "profit" | "net" | "acquisition" | "server" | "ai" | "fee";
 
@@ -24,14 +23,14 @@ export const KGI_DEFINITIONS: readonly KgiDefinition[] = [
   {
     key: "profit",
     label: "利益",
-    target: 5,
+    target: 3,
     better: "higher",
     hint: "（純売上 − 決済手数料 − 広告費 − サーバー費 − AI費）÷ 診断数",
   },
   {
     key: "net",
     label: "売上",
-    target: 10,
+    target: 7.9,
     better: "higher",
     hint: "純売上 ÷ 診断数",
   },
@@ -59,19 +58,37 @@ export const KGI_DEFINITIONS: readonly KgiDefinition[] = [
   {
     key: "fee",
     label: "決済手数料",
-    target: 0.43,
+    target: 0.34,
     better: "lower",
-    hint: "決済手数料 ÷ 診断数（目標は売上の4.3%）",
+    hint: "決済手数料 ÷ 診断数（目標は売上¥7.9の4.3%）",
   },
 ];
 
-// Soraness のゴール「1人あたり利益を¥5にする」のツリーの値 (2027-03-31 期日)。
-// 目標が変わったら、ここの数字を直す。
 export const KGI_DAILY_KPI_TARGETS = {
-  rate: { target: 0.013, better: "higher" },
+  rate: { target: 0.01, better: "higher" },
+  // 結果のアップグレード購入数 ÷ 買い切り購入数。
+  upsell: { target: 0.1, better: "higher" },
   cpaAd: { target: 5.8, better: "lower" },
   adShare: { target: 0.76, better: "lower" },
 } as const;
+
+export const KGI_PROFIT_MILESTONES: readonly { month: string; target: number }[] = [
+  { month: "2026-12", target: 1.81 },
+  { month: "2027-01", target: 2.2 },
+  { month: "2027-02", target: 2.6 },
+  { month: "2027-03", target: 3.0 },
+];
+
+/** YYYY-MM または YYYY-MM-DD から、その月の利益の目安を返す。 */
+export function kgiProfitMilestone(
+  monthOrDay: string,
+): { label: string; target: number } | null {
+  const month = /^(\d{4}-\d{2})(?:-\d{2})?$/.exec(monthOrDay)?.[1];
+  const milestone = KGI_PROFIT_MILESTONES.find((entry) => entry.month === month);
+  return milestone
+    ? { label: `${Number(milestone.month.slice(5))}月の目安`, target: milestone.target }
+    : null;
+}
 
 /** 期間の合計。どれも円、診断数は件。 */
 export interface KgiTotals {
