@@ -431,6 +431,8 @@ export function ResultUpgradeTreasure({
   const settledMotion = offer.settledMotion ?? true;
   const autoReceive = offer.autoReceive ?? false;
   const benefitCount = offer.benefits.length;
+  // 完全版の特典が10個のときの値段の見出し（「¥1,499 → ¥699」の1行）。
+  const arrowHead = benefitCount === 10;
   // 一覧に並んだ特典の数（spill）。
   const [spilled, setSpilled] = useState(startAt === "offer" ? benefitCount : 0);
   // 一覧から押して大きく見ている特典（何番目か）。見ていないときは null。
@@ -928,21 +930,42 @@ export function ResultUpgradeTreasure({
       {/* spill では、値下げが終わったら値札の絵は上へ移りながら消え、暗い背景に金の数字だけの値段に替わる。 */}
       {spillStyle && offerPhase && (
         <div className={`${styles.priceHead} ${startAt === "offer" || reducedMotion ? styles.priceHeadInstant : ""}`} aria-hidden="true">
-          <p className={styles.priceHeadTop}>
-            <span className={styles.priceHeadCoupon}>クーポンで ¥{couponJpy.toLocaleString("ja-JP")} OFF</span>
-            <s className={styles.priceHeadOld}>¥{listPriceJpy.toLocaleString("ja-JP")}</s>
-          </p>
-          <p className={styles.priceHeadMain}>
-            <span className={styles.priceHeadLead}>{countLabel(benefitCount)}全部で</span>
-            <span ref={headPriceRef} className={styles.priceHeadNow}>
-              <EmbroideredPrice value={priceJpy} />
-            </span>
-          </p>
-          <span className={styles.priceHeadRule}>
-            <i />
-            <FeltStar />
-            <i />
-          </span>
+          {/* 完全版の特典が10個のときは「¥1,499 → ¥699」を1行で見せ、何が付くかとクーポンは下の1行にまとめる
+              （2026-12-09 本人の判断。見出しの部品を減らし、元の値段から今の値段へ目が流れるようにする）。 */}
+          {arrowHead ? (
+            <>
+              <p className={`${styles.priceHeadMain} ${styles.priceHeadMainArrow}`}>
+                <span className={`${styles.priceHeadLead} ${styles.priceHeadLeadOld}`}>
+                  <s className={styles.priceHeadOldInline}>¥{listPriceJpy.toLocaleString("ja-JP")}</s>
+                  <span className={styles.priceHeadArrow}>→</span>
+                </span>
+                <span ref={headPriceRef} className={styles.priceHeadNow}>
+                  <EmbroideredPrice value={priceJpy} />
+                </span>
+              </p>
+              <span className={`${styles.priceHeadRule} ${styles.priceHeadCaption}`}>
+                {countLabel(benefitCount)}全部・クーポンで ¥{couponJpy.toLocaleString("ja-JP")} OFF
+              </span>
+            </>
+          ) : (
+            <>
+              <p className={styles.priceHeadTop}>
+                <span className={styles.priceHeadCoupon}>クーポンで ¥{couponJpy.toLocaleString("ja-JP")} OFF</span>
+                <s className={styles.priceHeadOld}>¥{listPriceJpy.toLocaleString("ja-JP")}</s>
+              </p>
+              <p className={styles.priceHeadMain}>
+                <span className={styles.priceHeadLead}>{countLabel(benefitCount)}全部で</span>
+                <span ref={headPriceRef} className={styles.priceHeadNow}>
+                  <EmbroideredPrice value={priceJpy} />
+                </span>
+              </p>
+              <span className={styles.priceHeadRule}>
+                <i />
+                <FeltStar />
+                <i />
+              </span>
+            </>
+          )}
           {ambient && (
             <span className={styles.priceTwinkles}>
               <span className={styles.priceGlow} />
