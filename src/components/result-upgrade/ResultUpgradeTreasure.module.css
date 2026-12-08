@@ -2023,9 +2023,12 @@
   gap: 6px;
 }
 
+/* 先頭の横長カードも、絵を9個のとき（約84px）に近づける（2026-12-09 本人の指定）。
+   カードを高くし、上下の余白を詰めたぶんを絵に回す。 */
 .shelfGrid:has(> :nth-child(10)) > .shelfHero {
-  height: 9.2vh;
-  height: 9.2dvh;
+  height: 11.5vh;
+  height: 11.5dvh;
+  padding-block: 5px;
 }
 
 /* 下の9枚は、絵を9個のとき（4列・絵 約69px）と同じくらいに見せる（2026-12-09 本人の指定）。
@@ -2042,12 +2045,12 @@
 
 /* 一覧が長くなったぶん、値札の見出しの下の間を詰めて一覧を少し上から始める。 */
 .shelf:has(> .shelfGrid > :nth-child(10)) {
-  top: 25%;
+  top: 23.5%;
 }
 
 /* 3段ぶん一覧が長いので、「カードを押すと〜」の行を一覧に寄せ、購入ボタンとの間を空ける（2026-12-08 本人の指定）。 */
 .shelfGrid:has(> :nth-child(10)) + .shelfHint {
-  margin-top: 9px;
+  margin-top: 5px;
 }
 
 /* 高さの低い画面 (iPhone SE など) では、上の値札と下のボタンの高さが変わらないぶん棚がはみ出すので、
@@ -2058,8 +2061,13 @@
   }
 
   .shelfGrid:has(> :nth-child(10)) > .shelfHero {
-    height: 8.6vh;
-    height: 8.6dvh;
+    height: 9.8vh;
+    height: 9.8dvh;
+  }
+
+  /* 低い画面では値札の見出しとの間が無くなるので、一覧の始まりを少しだけ下げる。 */
+  .shelf:has(> .shelfGrid > :nth-child(10)) {
+    top: 24.5%;
   }
 
   .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
