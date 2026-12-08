@@ -575,39 +575,6 @@ html[data-a11y-motion] .after-cta-shine a::after {
   }
 }
 
-/* 友達診断の「ようこそ」画面の始まり: カードの山が下から弾んで出てくる。 */
-@keyframes friend-welcome-enter {
-  0% { opacity: 0; transform: translateY(56px) scale(0.86); }
-  55% { opacity: 1; transform: translateY(-10px) scale(1.03); }
-  78% { transform: translateY(4px) scale(0.99); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.friend-welcome-enter {
-  animation: friend-welcome-enter 0.9s cubic-bezier(0.3, 0.9, 0.4, 1) both;
-}
-
-/* 同じ瞬間に、画面の左下と右下からクラッカーのように紙吹雪が打ち上がって散る (1回だけ)。
-   --dx / --dy は打ち上がる先 (頂点)、--spin は回る量。頂点のあとはゆっくり落ちながら消える。 */
-@keyframes friend-welcome-burst {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.4); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
-  6% { opacity: 1; }
-  42% { opacity: 1; transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--spin) * 0.6)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
-  100% { opacity: 0; transform: translate3d(calc(var(--dx) * 1.2), calc(var(--dy) + 46vh), 0) rotate(var(--spin)) scale(0.9); }
-}
-
-.friend-welcome-burst {
-  opacity: 0;
-  animation: friend-welcome-burst 2.4s linear both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .friend-welcome-enter,
-  .friend-welcome-burst {
-    animation: none;
-  }
-}
-
 /* 自己診断の発表演出 (ResultRevealStage) のあいだ、結果ページ本体の名前と絵を隠しておく。
    演出側の名前と絵が同じ位置に着地した瞬間に、この目印を外して本体と入れ替える。 */
 html[data-result-reveal="on"] [data-result-hero-name],
@@ -615,8 +582,8 @@ html[data-result-reveal="on"] [data-result-hero-image] {
   opacity: 0;
 }
 
-/* 友達診断の「ようこそ」画面の終わり: 少しふくらみながら透けて消え、裏の質問画面が現れる。
-   長さは FriendDiagnosisPage.tsx の WELCOME_LEAVE_MS と同じにする。 */
+/* 自己診断の解析待ち画面が少しふくらみながら透けて消える。
+   長さは lib/analyzing-veil.ts の定数と同じにする。 */
 @keyframes friend-welcome-leave {
   0% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.04); }

@@ -61,11 +61,8 @@ const CLIENT_EVENT_NAMES = new Set([
   // エラー画面・404・購入まわりの「うまくいかなかった」画面が出た回数 (2026-11-26)。
   // Supabase の受け口の許可リストには無いので、track() ではなく trackViaApi() でここへ直接送る。
   "error_screen_shown",
-  // 友達診断の「ようこそ」画面を最後まで見た (出し分けの判定用、2026-12-02)。
-  // 同じく track() ではなく trackViaApi() で送る。lib/friend-welcome-test.ts。
-  "friend_welcome_finished",
-  // 友達診断の答え終えたあとの待ち画面を最後まで見た (出し分けの判定用、2026-12-02)。
-  // 同じく track() ではなく trackViaApi() で送る。lib/friend-after-slides-test.ts。
+  // 日本語版の友達診断で、回答後の待ち画面を最後まで見た回数。
+  // 同じく trackViaApi() で送る。
   "friend_after_slides_finished",
   // 結果アップグレードの入口が出た回数・押された回数 (metadata.placement で入口を分ける、2026-12-03)。
   // 同じく track() ではなく trackViaApi() で送る。components/result-upgrade/ResultUpgradeChatLauncher.tsx。
