@@ -24,11 +24,9 @@ export type FullAccessTrustNote = "show" | "hide";
 // 2026-12-02 に終了（本人の判断）: 出さない群で購入は増えず、出して悪いことはないので、全員に出す。
 //   群の計算はやめ、計測の trust_note は show だけになる。
 //   呼び出し側（本人ごとに群を求める作り）はそのまま使えるよう、引数は残す。
-// 2026-12-09 本人の判断で、全員に出さない（hide）に変える。値札の画面の要素を減らすため
-//   （本人「なんかごちゃごちゃしている」。出し分けで、出さない群で購入は下がらなかった）。計測の trust_note は hide だけになる。
 export async function fullAccessTrustNoteFor(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   ownerToken: string | null | undefined,
 ): Promise<FullAccessTrustNote> {
-  return "hide";
+  return "show";
 }

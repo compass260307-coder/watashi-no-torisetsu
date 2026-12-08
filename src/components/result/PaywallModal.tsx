@@ -151,7 +151,7 @@ export function PaywallOverlay({
         priceState={presentation.priceState}
         ctaLabel={treasurePreviewCtaLabel}
         copy={treasurePreviewCopy}
-        trustNote={assignedTrustNote ?? "hide"}
+        trustNote={assignedTrustNote ?? "show"}
         reveal={assignedReveal ?? "treasure"}
         onClose={onClose}
       />

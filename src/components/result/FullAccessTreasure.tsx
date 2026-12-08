@@ -310,7 +310,7 @@ type Props = {
   ctaLabel?: string;
   /** 見本表示専用: 値札の画面の文言を見比べる（未指定は本番と同じ）。 */
   copy?: FullAccessTreasureCopy;
-  /** 信頼の1行を出すか（lib/full-access-trust-note.ts）。未指定は hide（2026-12-09〜）。 */
+  /** 信頼の1行を出すか（A/B の群。lib/full-access-trust-note.ts）。未指定は show。 */
   trustNote?: FullAccessTrustNote;
   /** クーポンを渡す演出（lib/full-access-reveal-test.ts）。 */
   reveal?: FullAccessReveal;
@@ -337,7 +337,7 @@ export function FullAccessTreasure({
   priceState,
   ctaLabel = FULL_ACCESS_TREASURE_CTA_LABEL,
   copy,
-  trustNote = "hide",
+  trustNote = "show",
   reveal = "treasure",
   onClose,
 }: Props) {
@@ -483,7 +483,7 @@ export function FullAccessTreasure({
         : {})}
       backLabel="戻る"
       // 課金カードの信頼行と同じ文言・同じ数字（無料診断の累計完了者数）。
-      // 信頼の1行の出し分けは 2026-12-02 に終え、全員に出していた。2026-12-09 から全員に出さない（lib/full-access-trust-note.ts）。
+      // 信頼の1行の出し分けは 2026-12-02 に終え、全員に出す（lib/full-access-trust-note.ts）。数字は無料診断の累計完了者数。
       trustNote={
         trustNote === "hide" || copy?.trust === false
           ? undefined
