@@ -11,7 +11,12 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fullAccessCouponReceived, subscribeFullAccessCouponReceived } from "@/components/result/FullAccessTreasure";
-import { ROOM_WIDE_SIZES, ROOM_WIDE_SRC } from "@/components/result-upgrade/ResultUpgradeTreasure";
+import {
+  ROOM_WIDE_SIZES,
+  ROOM_WIDE_SRC,
+  ROULETTE_POINTER_SRC,
+  ROULETTE_WHEEL_800_SRC,
+} from "@/components/result-upgrade/ResultUpgradeTreasure";
 import { FULL_ACCESS_TREASURE_LEAD } from "@/lib/full-access-treasure-lead";
 import styles from "./FullAccessChestCard.module.css";
 
@@ -26,15 +31,24 @@ const ALICE_SRC = "/result-upgrade/alice-cheer.webp";
 const ROOM_SIZES = "(max-width: 492px) 100vw, 460px";
 const CHEST_SIZES = "(max-width: 492px) 54vw, 250px";
 const ALICE_SIZES = "(max-width: 492px) 27vw, 125px";
+// 特典ルーレットの盤（reveal="roulette"）。幅の50%。
+const WHEEL_SIZES = "(max-width: 492px) 50vw, 230px";
 
 export function FullAccessChestCard({
   onOpen,
   lead = FULL_ACCESS_TREASURE_LEAD.self,
+  reveal = "chest",
 }: {
   onOpen: () => void;
   /** 見出しの2行。友達診断ページでは「友達診断してくれた」（lib/full-access-treasure-lead.ts）。 */
   lead?: readonly [string, string];
+  /**
+   * 小窓に置くもの。"chest" は宝箱。"roulette" は押した先の演出と同じ特典ルーレットの盤（¥800）を置く。
+   * 全員が大当たりになる注記は、小窓には出さず、押した先の演出（回す前）で出す（2026-12-09 本人の指示）。
+   */
+  reveal?: "chest" | "roulette";
 }) {
+  const roulette = reveal === "roulette";
   const received = useSyncExternalStore(subscribeFullAccessCouponReceived, fullAccessCouponReceived, () => false);
   // 小窓の半分が画面に入ったら「着いた」とする。着くまでは台座だけを見せておく。一度着いたら戻さない。
   const cardRef = useRef<HTMLButtonElement>(null);
@@ -72,19 +86,30 @@ export function FullAccessChestCard({
           <Image src={ROOM_SRC} alt="" fill sizes={ROOM_SIZES} className={styles.room} />
         </span>
         <span className={styles.shade} />
-        <span className={styles.stage}>
+        <span className={`${styles.stage} ${roulette ? styles.stageWheel : ""}`}>
           <span className={`${styles.glow} ${received ? styles.glowOn : ""}`} />
-          <span className={`${styles.chest} ${waiting ? styles.waiting : ""} ${lively ? styles.dropIn : ""}`}>
-            <Image src={received ? CHEST_OPEN_SRC : CHEST_CLOSED_SRC} alt="" fill sizes={CHEST_SIZES} className={styles.chestImage} />
-            {lively && <span className={styles.seam} />}
-          </span>
+          {roulette ? (
+            <span className={`${styles.wheelFrame} ${waiting ? styles.waiting : ""} ${lively ? styles.wheelDropIn : ""}`}>
+              <span className={styles.wheel}>
+                <Image src={ROULETTE_WHEEL_800_SRC} alt="" fill sizes={WHEEL_SIZES} className={styles.chestImage} />
+              </span>
+              <span className={styles.wheelPointer}>
+                <Image src={ROULETTE_POINTER_SRC} alt="" fill sizes="40px" className={styles.chestImage} />
+              </span>
+            </span>
+          ) : (
+            <span className={`${styles.chest} ${waiting ? styles.waiting : ""} ${lively ? styles.dropIn : ""}`}>
+              <Image src={received ? CHEST_OPEN_SRC : CHEST_CLOSED_SRC} alt="" fill sizes={CHEST_SIZES} className={styles.chestImage} />
+              {lively && <span className={styles.seam} />}
+            </span>
+          )}
         </span>
         <span className={`${styles.alice} ${waiting ? styles.waiting : ""} ${lively ? styles.aliceIn : styles.aliceSway}`}>
           <Image src={ALICE_SRC} alt="" fill sizes={ALICE_SIZES} className={styles.chestImage} />
         </span>
       </span>
       <span className={styles.heading}>
-        <span className={styles.title}>PRESENT</span>
+        <span className={styles.title}>{roulette ? "SPECIAL ROULETTE" : "PRESENT"}</span>
         <span className={styles.lead}>
           {received ? (
             <>クーポンは<br />受け取り済みです</>
@@ -93,7 +118,9 @@ export function FullAccessChestCard({
           )}
         </span>
       </span>
-      <span className={`${styles.hint} ${waiting ? styles.waiting : ""} ${lively ? styles.hintIn : styles.hintBob}`}>{received ? "タップして10個の特典を見る" : "宝箱をタップして開けてね"}</span>
+      <span className={`${styles.hint} ${waiting ? styles.waiting : ""} ${lively ? styles.hintIn : styles.hintBob}`}>
+        {received ? "タップして10個の特典を見る" : roulette ? "ルーレットをタップして回してね" : "宝箱をタップして開けてね"}
+      </span>
     </button>
   );
 }
