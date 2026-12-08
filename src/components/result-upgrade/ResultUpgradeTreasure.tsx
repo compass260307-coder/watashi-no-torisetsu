@@ -930,8 +930,9 @@ export function ResultUpgradeTreasure({
       {/* spill では、値下げが終わったら値札の絵は上へ移りながら消え、暗い背景に金の数字だけの値段に替わる。 */}
       {spillStyle && offerPhase && (
         <div className={`${styles.priceHead} ${startAt === "offer" || reducedMotion ? styles.priceHeadInstant : ""}`} aria-hidden="true">
-          {/* 完全版の特典が10個のときは「¥1,499 → ¥699」を1行で見せ、何が付くかとクーポンは下の1行にまとめる
-              （2026-12-09 本人の判断。見出しの部品を減らし、元の値段から今の値段へ目が流れるようにする）。 */}
+          {/* 完全版の特典が10個のときは「¥1,499 → ¥699」を1行で見せ、下は細い金の線1本だけにする
+              （2026-12-09 本人の判断。見出しの部品を減らし、元の値段から今の値段へ目が流れるようにする。
+              「10個全部・クーポンで ¥800 OFF」の1行も置いてみたが、本人の判断で線に替えた）。 */}
           {arrowHead ? (
             <>
               <p className={`${styles.priceHeadMain} ${styles.priceHeadMainArrow}`}>
@@ -943,8 +944,9 @@ export function ResultUpgradeTreasure({
                   <EmbroideredPrice value={priceJpy} />
                 </span>
               </p>
-              <span className={`${styles.priceHeadRule} ${styles.priceHeadCaption}`}>
-                {countLabel(benefitCount)}全部・クーポンで ¥{couponJpy.toLocaleString("ja-JP")} OFF
+              <span className={`${styles.priceHeadRule} ${styles.priceHeadRuleThin}`}>
+                <i />
+                <i />
               </span>
             </>
           ) : (
