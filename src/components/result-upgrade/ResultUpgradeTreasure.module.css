@@ -2366,6 +2366,18 @@
   animation: fade-in-quick 0.5s ease-out 0.5s both;
 }
 
+/* 完全版の特典が10個のとき、5秒たつかカードを押したら、案内の文字だけふわっと消す。行の高さは残す（2026-12-09 本人の判断）。 */
+.shelfHint.shelfHintGone {
+  opacity: 0;
+  pointer-events: none;
+  animation: shelf-hint-out 0.6s ease-out both;
+}
+
+@keyframes shelf-hint-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 .shelfHint svg {
   width: 15px;
   height: 15px;

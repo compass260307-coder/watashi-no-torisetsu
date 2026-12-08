@@ -1376,6 +1376,9 @@ const PRICE_TWINKLES = [
   { "--x": "20%", "--y": "12%", "--size": "11px", "--delay": "1.1s" },
 ] as const;
 
+/** 完全版の特典が10個のとき、「カードを押すと〜」の案内を消すまでの時間。 */
+const HINT_FADE_AFTER_MS = 5000;
+
 /**
  * 宝箱から飛び出した特典が、値札の下に並ぶ一覧（benefitStyle: "spill"）。
  * 先頭（その人が開けようとしたもの）を横長の1枚で大きく、残りを2段に並べる。押すと、その特典を大きく見られる。
@@ -1399,6 +1402,16 @@ const BenefitShelf = memo(function BenefitShelf({
   ambient: boolean;
   onPick: (index: number) => void;
 }) {
+  // 完全版の特典が10個のときは、「カードを押すと〜」の案内を、見えてから5秒たつか、カードを1枚押したら消す（2026-12-09 本人の判断）。
+  // 行の場所は残して文字だけ消すので、下の購入ボタンは動かない。結果アップグレードの5つの特典では今までどおり出したままにする。
+  const fadeHint = benefits.length === 10;
+  const hintVisible = revealed >= benefits.length && !preload && !hidden;
+  const [hintGone, setHintGone] = useState(false);
+  useEffect(() => {
+    if (!fadeHint || !hintVisible || hintGone) return;
+    const timer = window.setTimeout(() => setHintGone(true), HINT_FADE_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [fadeHint, hintVisible, hintGone]);
   return (
     <div className={`${styles.shelf} ${hidden ? styles.shelfAway : ""} ${preload ? styles.shelfPreload : ""} ${ambient ? styles.shelfAmbient : ""}`} aria-hidden={hidden || preload ? true : undefined}>
       <div className={styles.shelfGrid}>
@@ -1414,7 +1427,10 @@ const BenefitShelf = memo(function BenefitShelf({
               style={{ "--fx": from.fx, "--fy": from.fy, "--fr": from.fr, "--i": i } as CSSProperties}
               disabled={!shown || hidden}
               aria-label={`${benefit.label} ${benefit.title}`}
-              onClick={() => onPick(i)}
+              onClick={() => {
+                if (fadeHint) setHintGone(true);
+                onPick(i);
+              }}
             >
               <span className={styles.shelfArt} aria-hidden="true">
                 <Image src={benefit.image} alt="" fill sizes={BENEFIT_SIZES} style={{ objectFit: "contain" }} />
@@ -1433,7 +1449,7 @@ const BenefitShelf = memo(function BenefitShelf({
         })}
       </div>
       {revealed >= benefits.length && (
-        <p className={styles.shelfHint}>
+        <p className={`${styles.shelfHint} ${fadeHint && hintGone ? styles.shelfHintGone : ""}`}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M9 11V5.5a1.5 1.5 0 013 0V10m0 0V8.5a1.5 1.5 0 013 0V11m0 0v-.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-.6a6 6 0 01-4.6-2.2L5 15.5a1.5 1.5 0 012.3-1.9L9 15.2V11" />
           </svg>
