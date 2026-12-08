@@ -1,6 +1,6 @@
 # Workspace Backup and Release Policy
 
-この文書は、チームで共有する開発手順と各自の作業環境、Git整理、バックアップ、DB migration、Vercelリリースに関する運用ルールの正本です。事故を避け、変更を機能単位で検証・復元できる状態に保つことを目的とします。
+この文書は、チームで共有する開発手順と各自の作業環境、Git整理、バックアップ、DB migration、本番リリースに関する運用ルールの正本です。事故を避け、変更を機能単位で検証・復元できる状態に保つことを目的とします。
 
 ## 1. 正式な作業環境
 
@@ -27,7 +27,7 @@
 - コミット前後に `git status` を確認し、コミット前には `git diff --cached --check` も実行します。
 - コミットは、レビュー、検証、取り消しができる機能単位に分けます。
 - `git push` は、ユーザーから明示的な許可がある場合だけ実行します。
-- このプロジェクトでは、非`main`ブランチのpushでもVercel Previewが自動起動します。pushを単なるバックアップ操作として扱いません。
+- プルリクエストを作ると、本番と同じ Cloudflare 向けのビルド (`cloudflare-build`) が走ります。`main`へのマージは本番への配置につながるため、pushを単なるバックアップ操作として扱いません。
 
 ## 4. 変更の検証
 
@@ -51,14 +51,14 @@
 
 `.codex_tmp/`、`supabase/.temp/`、`node_modules/`、`.next/`はコミットしません。未使用アセットや検討用アセットを本番コミットへ混ぜません。
 
-`private/`は原則としてVercelデプロイ対象から除外します。例外は、検証済みの自己レポートPDF 32件に一致する `private/self-report-stories/*-vertical-story.pdf`だけです。この例外は `.vercelignore` で明示し、PDF配信Functionへの同梱を検証します。`private/`内のその他のファイルを公開または同梱してよいという意味ではありません。
+`private/`は本番の配置物に含めません。自己レポートPDF 32件 (`private/self-report-stories/*-vertical-story.pdf`) は、本番では非公開の R2 バケット `watashi-private-files` から読みます。PDFを差し替えるときは、リポジトリのファイルと R2 の両方を更新します (手順は [`CLOUDFLARE_WORKERS.md`](CLOUDFLARE_WORKERS.md))。
 
 ## 6. 秘密情報
 
 - `.env.local`、APIキー、アクセストークン、service-roleキーなどの秘密情報をGitへコミットしません。
 - 秘密値をチャット、ログ、スクリーンショット、コミットメッセージ、検証記録へ表示しません。確認時は変数名の有無だけを扱います。
-- Vercel環境変数はProduction、Preview、Developmentで分離して管理します。
-- PreviewへProductionの資格情報を流用しません。Previewには用途を限定したテスト用資格情報を設定します。
+- 本番の秘密の値は Cloudflare の secret に入れます (`npx wrangler secret put <名前> --env production` の対話入力)。公開値は GitHub の Variables で管理します。
+- 開発環境へ本番の資格情報を流用しません。開発には用途を限定したテスト用資格情報を使います。
 - `NEXT_PUBLIC_`で始まる変数はクライアントへ公開されます。秘密値を入れません。
 - Expoのpublic configやbundleにも、service-roleキー、AIキー、その他の秘密値が含まれないことを確認します。
 
@@ -72,23 +72,20 @@
 - DBとアプリの互換性を維持できる順序で、schema追加、アプリ配布、後処理を計画します。
 - `supabase db push`や`supabase migration repair`は、明示的な許可なしに実行しません。
 
-## 8. Vercelリリース
+## 8. 本番リリース (Cloudflare Workers)
 
-- リリース前にVercel CLIのversion、ログイン主体、接続先project ID、team、Git branchを確認します。
-- Productionのソースは、リモート`main`に存在するコミットだけとします。ローカルにしか存在しないコミットや未コミット差分を`vercel --prod`で直接公開しません。
-- 緊急rollbackでは検証済みの既存Deploymentをpromoteできますが、インシデントを閉じる前に正常版のコミットを`main`へ統合し、次回の`main`デプロイで逆戻りしないことを確認します。
-- 日本語Webの完全版は2026-09-21 10:02 JSTから販売・決済価格499円で固定します（通常価格は2026-11-18から1,299円、リリース記念クーポン800円引き）。`npm run verify:commerce`とGitHubの`commerce-catalog`チェックを通過しない変更はProductionへ進めません。
-- 英語WebのComplete Editionは通常価格$12.90、Release offer $7.91引き、販売・決済価格$4.99で固定します。
-- 非`main`ブランチのpushでも、自動でVercel Previewが起動します。
-- Previewで画面、API、認証、課金、アセット、ログを検証してからProductionへ進みます。
+- 本番は Cloudflare Workers です。`main`へのマージで GitHub Actions の `cloudflare-deploy` が自動で配置します。`docs/**`、`README.md`、`AGENTS.md`、`CLAUDE.md`だけの変更では配置しません。
+- Productionのソースは、リモート`main`に存在するコミットだけとします。ローカルにしか存在しないコミットや未コミット差分を手元から直接配置しません。
+- プルリクエストでは `cloudflare-build` (本番と同じビルド)、`commerce-catalog`、`Purchase Conversion Delivery Guard`、`offline-tests` を通してからマージします。
+- 商品・価格は [`COMMERCE_CATALOG.md`](COMMERCE_CATALOG.md) を正とします。`npm run verify:commerce`とGitHubの`commerce-catalog`チェックを通過しない変更はProductionへ進めません。
 - migrationとアプリは、DBとの前方・後方互換性を保つ適用順にします。必要なschemaより先に、それを必須とするアプリを公開しません。
-- Productionデプロイ、既存デプロイのpromote、rollbackは、対象と影響を確認し、明示的な許可がある場合だけ実行します。
-- デプロイ前に、Vercel上で利用可能なrollback手順、直前の正常デプロイ、DB変更を戻せるかどうかを確認します。
-- Production反映後は、Vercelのbuild logで`Branch: main`と対象Commitを確認し、`/legal/commerce`の完全版表示が499円であることを独自ドメインから検証します。
+- `main`へのマージ (＝本番配置)、rollbackは、対象と影響を確認し、明示的な許可がある場合だけ実行します。
+- 戻すときは `npx wrangler deployments list --env production` で直前の正常な版を確かめ、`npx wrangler rollback <版の ID> --env production` で戻し、同じ内容を`main`でも revert して次の配置で逆戻りしないようにします。
+- 本番反映後は、GitHub Actions の `cloudflare-deploy` の成功と対象コミットを確認し、`/legal/commerce`の完全版の表示価格が [`COMMERCE_CATALOG.md`](COMMERCE_CATALOG.md) と一致することを独自ドメインから確かめます。
 
 ## 9. バックアップ
 
-- 大規模変更、push、migration適用、PreviewまたはProductionデプロイの前にバックアップを作成します。
+- 大規模変更、push、migration適用、本番配置の前にバックアップを作成します。
 - Git Bundleは各自のMac本体の `~/Documents/WATASHI_BACKUPS/` に保存します。
 - ファイル名には日付、ブランチ名、現在HEADの短縮SHAを含め、既存ファイルを上書きしません。
 - `git bundle create`後に `git bundle verify`を実行し、現在HEADがbundle内に存在することを確認します。
@@ -103,4 +100,4 @@
 - 意図しないステージがなく、コミット完了後のステージが空であること。
 - 実行した検証、その結果、実行できなかった検証が記録されていること。
 - 未解消事項、残存する変更、未追跡ファイル、次の安全な手順が明示されていること。
-- `git push`、DB適用、外部サービスへの送信、Preview／Productionデプロイを実施したか、していないかが明記されていること。
+- `git push`、DB適用、外部サービスへの送信、本番配置を実施したか、していないかが明記されていること。

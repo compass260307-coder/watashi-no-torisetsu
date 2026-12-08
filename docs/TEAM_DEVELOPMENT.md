@@ -139,7 +139,7 @@ git diff --check
 git diff --cached --check
 ```
 
-途中の変更があれば、上記のブランチ切り替え前に保存方法を判断します。他人の差分を破棄しません。pushはVercel Previewを開始する可能性があるため、[リリース方針](WORKSPACE_RELEASE_POLICY.md)の承認条件を維持します。
+途中の変更があれば、上記のブランチ切り替え前に保存方法を判断します。他人の差分を破棄しません。pushとプルリクエストは本番配置へつながるため、[リリース方針](WORKSPACE_RELEASE_POLICY.md)の承認条件を維持します。
 
 各自のcloneで並行作業できます。同じMacでCodexとClaude Codeを同時に編集させる場合は別worktreeを使います。
 

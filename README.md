@@ -6,7 +6,7 @@
 
 **初めて参加する人は [Mac向け参加手順](docs/TEAM_DEVELOPMENT.md) を読んでください。**
 
-- Node.js: `.nvmrc` のバージョン（Vercelと同じ24系）
+- Node.js: `.nvmrc` のバージョン（本番のビルドと同じ24系）
 - パッケージ管理: npm 11系 / `package-lock.json` / `npm ci`
 - AI: CodexまたはClaude Code。共通ルールは [`AGENTS.md`](AGENTS.md)、Claude Codeは [`CLAUDE.md`](CLAUDE.md) から参照します。
 - 各自のMacに専用cloneと作業ブランチを作ります。外付けSSDと旧Desktopのバックアップコピーは作業に使いません。
