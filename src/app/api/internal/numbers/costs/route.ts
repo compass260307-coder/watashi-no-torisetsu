@@ -53,6 +53,33 @@ async function authorize(request: NextRequest): Promise<boolean> {
   return isInternalDashboardViewer(await getSession(request));
 }
 
+// 1 回の読み出しは最大 1,000 行で切られる (Supabase の上限)。アカウントが増えると
+// 21 日分の時間別は数千行になるので、1,000 行ずつ続きを読む。
+const HOURLY_PAGE = 1000;
+const HOURLY_MAX_PAGES = 20;
+
+async function readHourlySince(since: string): Promise<{
+  data: { day: string; hour: number; account: string; spend_jpy: number }[];
+  error: { code?: string; message: string } | null;
+}> {
+  const data: { day: string; hour: number; account: string; spend_jpy: number }[] = [];
+  for (let page = 0; page < HOURLY_MAX_PAGES; page += 1) {
+    const from = page * HOURLY_PAGE;
+    const { data: rows, error } = await supabaseAdmin
+      .from("ad_spend_hourly")
+      .select("day, hour, account, spend_jpy")
+      .gte("day", since)
+      .order("day", { ascending: false })
+      .order("account")
+      .order("hour")
+      .range(from, from + HOURLY_PAGE - 1);
+    if (error) return { data, error };
+    data.push(...(rows ?? []));
+    if (!rows || rows.length < HOURLY_PAGE) break;
+  }
+  return { data, error: null };
+}
+
 /** 入力画面に出す、今の登録内容。 */
 export async function GET(request: NextRequest) {
   if (!(await authorize(request))) return notFound();
@@ -77,12 +104,7 @@ export async function GET(request: NextRequest) {
       .select("day, medium, locale, spend_jpy, updated_at")
       .gte("day", since)
       .order("day", { ascending: false }),
-    supabaseAdmin
-      .from("ad_spend_hourly")
-      .select("day, hour, account, spend_jpy")
-      .gte("day", since)
-      .order("day", { ascending: false })
-      .limit(24 * 22 * 12),
+    readHourlySince(since),
   ]);
   const error = accounts.error ?? plan.error ?? daily.error ?? hourly.error;
   if (error) {
