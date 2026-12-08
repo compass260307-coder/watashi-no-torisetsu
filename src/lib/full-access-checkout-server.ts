@@ -12,6 +12,9 @@ import {
   FULL_ACCESS_PRICE_TEST_980_END_AT,
   FULL_ACCESS_PRICE_TEST_980_START_AT,
   FULL_ACCESS_PRICE_TEST_980_VERSION,
+  FULL_ACCESS_PRICE_TEST_499_END_AT,
+  FULL_ACCESS_PRICE_TEST_499_START_AT,
+  FULL_ACCESS_PRICE_TEST_499_VERSION,
   FULL_ACCESS_PRICE_TEST_ABC_START_AT,
   FULL_ACCESS_PRICE_TEST_ABC_VERSION,
   FULL_ACCESS_PRICE_TEST_END_AT,
@@ -66,6 +69,7 @@ export type JaFullAccessPriceAssignment = {
    * 対象者のとき、どのテストのどの群か（決済の記録用）。2つの額のテストは control＝安い方、test＝高い方。
    * 3つの額のテストは control＝¥699、test_980＝¥980、test_299＝¥299。
    * クーポンの額のテストは control＝¥1,499 − ¥800、test＝¥1,699 − ¥1,000（請求額はどちらも¥699）。
+   * ¥699 と ¥499 のテスト（FULL_ACCESS_PRICE_TEST_499_VERSION）は control＝今の¥699、test＝¥499。
    */
   test?: { version: string; arm: "control" | "test" | "test_980" | "test_299" };
 };
@@ -143,6 +147,22 @@ function couponTestV2Enabled() {
     now >= COUPON_TEST_V2_START_MS && now < COUPON_TEST_V2_END_MS;
 }
 
+// ===== ¥699 と ¥499 の価格テスト（FULL_ACCESS_PRICE_TEST_499_VERSION） =====
+// ローカル開発だけ、DEV_FULL_ACCESS_PRICE_TEST_499_START_AT で開始時刻を前倒しして両方の群を試せる。本番ビルドでは無視する。
+const devPriceTest499StartAt =
+  process.env.NODE_ENV !== "production" && process.env.VERCEL !== "1"
+    ? process.env.DEV_FULL_ACCESS_PRICE_TEST_499_START_AT?.trim() || null
+    : null;
+const PRICE_TEST_499_START_MS = Date.parse(devPriceTest499StartAt ?? FULL_ACCESS_PRICE_TEST_499_START_AT);
+const PRICE_TEST_499_END_MS = Date.parse(FULL_ACCESS_PRICE_TEST_499_END_AT);
+
+// 開始時刻から終了時刻のあいだだけ動く。環境変数で止められる。全員を¥499に戻しているあいだも動かさない。
+function priceTest499Enabled() {
+  const now = Date.now();
+  return process.env.FULL_ACCESS_PRICE_TEST_499 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&
+    now >= PRICE_TEST_499_START_MS && now < PRICE_TEST_499_END_MS;
+}
+
 function couponTestAssignment(version: string, userId: string): JaFullAccessPriceAssignment {
   const digest = createHash("sha256").update(`${version}:${userId}`).digest();
   return digest[0] % 2 === 0
@@ -189,6 +209,16 @@ export function jaFullAccessPriceAssignmentForUser(
       ? couponTestAssignment(FULL_ACCESS_COUPON_TEST_V2_VERSION, userId)
       : standardAssignment();
   }
+  if (priceTest499Enabled()) {
+    // 期間中に初めて診断した人だけが対象。開始前に診断した人は¥699のまま。
+    const completed499Ms = diagnosisCompletedAt ? Date.parse(diagnosisCompletedAt) : Number.NaN;
+    if (!(completed499Ms >= PRICE_TEST_499_START_MS && completed499Ms < PRICE_TEST_499_END_MS)) return standardAssignment();
+    // 画面と決済の群は、test＝¥699 の見せ方、control＝¥499 の見せ方。記録の群は control＝今の¥699、test＝¥499。
+    const digest499 = createHash("sha256").update(`${FULL_ACCESS_PRICE_TEST_499_VERSION}:${userId}`).digest();
+    return digest499[0] % 2 === 0
+      ? { arm: "test", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_499_VERSION, arm: "control" } }
+      : { arm: "control", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_499_VERSION, arm: "test" } };
+  }
   if (!priceTestEnabled() || !diagnosisCompletedAt) return standardAssignment();
   const completedMs = Date.parse(diagnosisCompletedAt);
   if (!Number.isFinite(completedMs) || completedMs < PRICE_TEST_START_MS) return NOT_ENROLLED;
@@ -203,7 +233,7 @@ export function jaFullAccessPriceAssignmentForUser(
 export async function resolveJaFullAccessPriceAssignment(
   buyer: Pick<FullAccessBuyer, "id"> | null,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled() || couponTestV2Enabled()) || !buyer) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled() || couponTestV2Enabled() || priceTest499Enabled()) || !buyer) return standardAssignment();
   const { data, error } = await supabaseAdmin
     .from("users")
     .select("id, diagnosis_completed_at")
@@ -223,7 +253,7 @@ export async function resolveJaFullAccessPriceAssignmentForRequest(
   request: NextRequest,
   ownerToken: string,
 ): Promise<JaFullAccessPriceAssignment> {
-  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled() || couponTestV2Enabled())) return standardAssignment();
+  if (!(priceTestEnabled() || priceTest980Enabled() || couponTestEnabled() || couponTestV2Enabled() || priceTest499Enabled())) return standardAssignment();
   if (ownerToken) {
     const { data, error } = await supabaseAdmin
       .from("users")

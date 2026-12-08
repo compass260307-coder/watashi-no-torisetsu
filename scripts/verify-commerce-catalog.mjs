@@ -181,6 +181,19 @@ const contractChecks = [
       catalogIncludes("`FULL_ACCESS_COUPON_TEST_V2=off`"),
   },
   {
+    label: "Japanese full access price test (2026-12-09) splits JPY 699 and JPY 499 for two weeks, and can be switched off",
+    valid:
+      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_499_VERSION =\n  "ja_full_access_price_test_499_v1_20261209" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_499_START_AT =\n  "2026-12-09T00:00:00+09:00" as const;') &&
+      accessProducts.includes('export const FULL_ACCESS_PRICE_TEST_499_END_AT =\n  "2026-12-23T00:00:00+09:00" as const;') &&
+      read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_PRICE_TEST_499 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&') &&
+      read("src/lib/full-access-checkout-server.ts").includes("now >= PRICE_TEST_499_START_MS && now < PRICE_TEST_499_END_MS") &&
+      read("src/lib/full-access-checkout-server.ts").includes('{ arm: "control", enrolled: true, test: { version: FULL_ACCESS_PRICE_TEST_499_VERSION, arm: "test" } }') &&
+      catalogIncludes("`ja_full_access_price_test_499_v1_20261209`") &&
+      catalogIncludes("2026-12-09 0:00 JST 〜 2026-12-23 0:00 JST") &&
+      catalogIncludes("`FULL_ACCESS_PRICE_TEST_499=off`"),
+  },
+  {
     label: "Japanese full access price change records its effective time",
     valid: accessProducts.includes(
       '"2026-09-21T10:02:00+09:00" as const',

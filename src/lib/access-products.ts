@@ -368,6 +368,17 @@ export const FULL_ACCESS_COUPON_TEST_V2_START_AT =
   "2026-12-07T12:00:00+09:00" as const;
 export const FULL_ACCESS_COUPON_TEST_V2_END_AT =
   "2026-12-07T23:00:00+09:00" as const;
+// 2026-12-08の明示判断による価格テスト（日本円の完全版だけ。¥699 と ¥499）。開始時刻から終了時刻までに
+// 初めて診断した人を人ごとに半々へ固定で分け、片方は従来の 通常価格 ¥1,299 − ¥800 クーポン = 請求額 ¥499 にする。
+// もう片方と、開始前に診断した人・本人を特定できない人は ¥1,499 − ¥800 = ¥699 のまま。
+// 終了時刻を過ぎたら、¥499の群だった人も含めて全員 ¥699 に戻る（そのあとの額は、結果を見て本人が決める）。
+// 途中で止めるときは環境変数 FULL_ACCESS_PRICE_TEST_499=off（全員 ¥699 に戻る）。
+export const FULL_ACCESS_PRICE_TEST_499_VERSION =
+  "ja_full_access_price_test_499_v1_20261209" as const;
+export const FULL_ACCESS_PRICE_TEST_499_START_AT =
+  "2026-12-09T00:00:00+09:00" as const;
+export const FULL_ACCESS_PRICE_TEST_499_END_AT =
+  "2026-12-23T00:00:00+09:00" as const;
 export const PREMIUM_BUNDLE_LIST_PRICE_JPY = 1980;
 export const PREMIUM_BUNDLE_PRICE_JPY = 1299;
 // 旧完全版からのアップグレード価格。新規完全版の価格テストとは独立させる。
