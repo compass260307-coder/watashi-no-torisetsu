@@ -187,14 +187,15 @@ const PURCHASE_FLOW: FlowStep[] = [
   {
     label: "決済画面",
     value: checkout,
-    unit: "セッション",
+    // 決済画面と購入完了はサーバー側の記録で、訪問ではなく人 (購入者) ごとに数える。
+    unit: "人",
     base: { label: "購入ボタンから", value: cta },
     overall: fromCompleted,
   },
   {
     label: "購入完了",
     value: sessions("purchase_completed"),
-    unit: "セッション",
+    unit: "人",
     base: { label: "決済画面から", value: checkout },
     overall: fromCompleted,
   },
@@ -436,7 +437,7 @@ export function FunnelCard({
   return (
     <Section
       title="課金ファネル"
-      hint={`${FLOW_HINT}。セッション数で集計（同じ訪問は1回）。上の「課金率」は人数で割るため、一致しません`}
+      hint={`${FLOW_HINT}。診断開始〜購入ボタンは訪問ごと（同じ訪問は1回）、決済画面と購入完了は人ごとに数えます。数え方が違うので、決済画面は購入ボタンの100%を少し超える日があります（ボタンを押さずに決済に入った人もいるため）。上の「課金率」は人数で割るため、一致しません`}
       note={partial ? "集計の途中（数え終わるまで少なく出ます）" : null}
       className={className}
     >
