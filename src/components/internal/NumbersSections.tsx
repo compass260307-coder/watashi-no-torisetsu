@@ -329,6 +329,7 @@ function Flow({
         const value = step.value(day);
         const compareValue = step.value(compare);
         const base = step.base ? step.base.value(day) : null;
+        const smallBase = base !== null && base < MIN_BASE_FOR_DELTA;
         const compareBase = step.base ? step.base.value(compare) : null;
         const rate = base === null ? null : ratio(value, base);
         const compareRate =
@@ -350,7 +351,7 @@ function Flow({
               <span className={STEP_LABEL}>{step.label}</span>
               <span className={STEP_BASE}>{step.base?.label ?? ""}</span>
             </p>
-            <p className={STEP_VALUE}>
+            <p className={STEP_VALUE} style={smallBase ? { color: "var(--nb-text-3)" } : undefined}>
               {step.base ? (
                 <AnimatedNumber
                   value={rate}
@@ -397,6 +398,9 @@ function Flow({
                   </span>{" "}
                   {step.unit}
                 </p>
+              )}
+              {smallBase && (
+                <p>少数のため参考（<span className="whitespace-nowrap">{numberFormat.format(base)}件</span>）</p>
               )}
               {step.overall && (
                 <p>
@@ -537,7 +541,7 @@ export function HoursCard({
     { label: "前日", beside: true },
     { label: "買い切り" },
     { label: "課金率" },
-    { label: "アップグレード" },
+    { label: "特典" },
   ];
   // 前日の数字は、すぐ左の数字の続きとして読めるよう左の余白を詰め、今日の数字より
   // 一段控えめにする (主役は今日)。
@@ -650,7 +654,7 @@ export function SourcesCard({
     .filter((s) => s.is_ad)
     .reduce((sum, s) => sum + s.diagnoses, 0);
   const adShare = ratio(ads, total);
-  const TOP = 9;
+  const TOP = 6;
   const shown = day.sources.slice(0, TOP);
   const rest = day.sources.slice(TOP);
   const rows = shown.map((source) => ({
@@ -715,7 +719,7 @@ export function SourcesCard({
                 "構成比",
                 "購入者",
                 "純売上",
-                "診断あたり",
+                "売上/人",
               ].map((label, index) => (
                 <th
                   key={index}

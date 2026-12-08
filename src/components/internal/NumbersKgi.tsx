@@ -19,6 +19,7 @@ import {
   kgiEstimated,
   kgiMet,
   kgiPerDiagnosis,
+  kgiProfitMilestone,
   type KgiDefinition,
   type KgiEstimates,
   type KgiTotals,
@@ -49,6 +50,8 @@ export function KgiCard({
   estimates,
   compare = null,
   volume = null,
+  milestone = null,
+  partial = false,
   note,
   emptyText,
 }: {
@@ -56,6 +59,8 @@ export function KgiCard({
   estimates: KgiEstimates;
   compare?: KgiCompare | null;
   volume?: KgiVolume | null;
+  milestone?: { label: string; target: number } | null;
+  partial?: boolean;
   note?: ReactNode;
   emptyText: string;
 }) {
@@ -63,7 +68,7 @@ export function KgiCard({
   return (
     <Section
       title="KGI"
-      hint="目標は2027年3月末の値。金額は診断1件あたりで、費用は「以内」が目標。"
+      hint="目標は2027年3月末の値（2026年12月6日に決定）。利益は月ごとの目安とも比べます（12月¥1.81・1月¥2.20・2月¥2.60・3月¥3.00）。金額は診断1件あたりで、費用は「以内」が目標です。"
       note={note}
     >
       <div className="grid gap-x-10 gap-y-7 pt-5 xl:grid-cols-[auto_1fr] xl:items-start">
@@ -74,6 +79,8 @@ export function KgiCard({
               value={values[main.key]}
               estimated={kgiEstimated(main.key, estimates)}
               compare={compare ? { label: compare.label, value: compare.values[main.key] } : null}
+              milestone={milestone}
+              partial={partial}
               large
             />
           ) : null}
@@ -87,6 +94,7 @@ export function KgiCard({
                 definition={definition}
                 value={values[definition.key]}
                 estimated={kgiEstimated(definition.key, estimates)}
+                partial={partial}
                 compare={
                   compare
                     ? { label: compare.label, value: compare.values[definition.key] }
@@ -134,9 +142,10 @@ function VolumeTile({ volume }: { volume: KgiVolume }) {
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-[13px] tabular-nums text-[var(--nb-text-3)]">
-          目標 {numberFormat.format(target)}
-          {" ・ "}
+        <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] tabular-nums text-[var(--nb-text-3)]">
+          <span className="whitespace-nowrap">
+            3月 {numberFormat.format(target)}
+          </span>
           <span className="whitespace-nowrap">
             {met
               ? "達成"
@@ -161,18 +170,20 @@ function KgiTile({
   value,
   estimated,
   compare,
+  milestone = null,
+  partial,
   large = false,
 }: {
   definition: KgiDefinition;
   value: number;
   estimated: boolean;
   compare: { label: string; value: number } | null;
+  milestone?: { label: string; target: number } | null;
+  partial: boolean;
   large?: boolean;
 }) {
-  const met = kgiMet(definition, value);
-  const tone = estimated ? "var(--nb-text)" : met ? "var(--nb-up)" : "var(--nb-down)";
-  const gap = Math.abs(definition.target - value);
-  const targetText = `目標 ${unitYen(definition.target)}${definition.better === "lower" ? " 以内" : ""}`;
+  const met = kgiMet({ target: milestone?.target ?? definition.target, better: definition.better }, value);
+  const tone = partial || estimated ? "var(--nb-text)" : met ? "var(--nb-up)" : "var(--nb-down)";
   return (
     <div className="min-w-0">
       <dt className="flex items-center gap-1.5 text-sm text-[var(--nb-text-2)]">
@@ -195,13 +206,14 @@ function KgiTile({
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-[13px] tabular-nums text-[var(--nb-text-3)]">
-          {targetText}
-          {" ・ "}
-          <span className="whitespace-nowrap">
-            {met ? "達成" : `あと ${unitYen(gap)}`}
-          </span>
-        </span>
+        <KgiTargetLine
+          label="3月末"
+          target={definition.target}
+          better={definition.better}
+          value={value}
+          partial={partial}
+        />
+        {milestone && <KgiTargetLine {...milestone} better={definition.better} value={value} partial={partial} />}
         {compare && (
           <span className="block text-[13px] tabular-nums text-[var(--nb-text-3)]">
             {compare.label}{" "}
@@ -210,6 +222,28 @@ function KgiTile({
         )}
       </dd>
     </div>
+  );
+}
+
+function KgiTargetLine({
+  label,
+  target,
+  better,
+  value,
+  partial,
+}: Pick<KgiDefinition, "label" | "target" | "better"> & { value: number; partial: boolean }) {
+  return (
+    <span className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] tabular-nums text-[var(--nb-text-3)]">
+      <span className="whitespace-nowrap">
+        {label} {unitYen(target)}
+        {better === "lower" ? " 以内" : ""}
+      </span>
+      {!partial && (
+        <span className="whitespace-nowrap">
+          {kgiMet({ target, better }, value) ? "達成" : `あと ${unitYen(Math.abs(target - value))}`}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -259,11 +293,13 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
   const compareLabel = `${formatNumbersDay(meta.compare_day)}${meta.is_today ? "の同時刻" : ""}`;
   return (
     <KgiCard
+      milestone={kgiProfitMilestone(meta.day)}
+      partial={meta.is_today}
       volume={{
         label: "診断数（1日）",
         value: payload.day.until_cut.diagnoses,
         partial: meta.is_today,
-        hint: "その日の診断数。目標は月間150万人を30日で割った値。今日は今の時刻までの数なので、目標と色では比べない。",
+        hint: "その日の診断数。目標は2027年3月に月150万人（31日で割った値）。今日は今の時刻までの数なので、目標と色では比べない。",
         compare: meta.compare_pending
           ? null
           : { label: compareLabel, value: payload.compare.until_cut.diagnoses },
@@ -278,7 +314,7 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
             }
           : null
       }
-      note="サーバー費（Cloudflareの月額の日割りか、単価）とAI費（単価）は概算。実額は「月の推移」"
+      note={`サーバー費（Cloudflareの月額の日割りか、単価）とAI費（単価）は概算。実額は「月の推移」${meta.is_today ? "。今日は途中なので、目標との色分けはしません" : ""}`}
       emptyText="この日の広告費がまだ入っていないので、利益と獲得コストが出せません。下の「採算」から広告費を入れてください。"
     />
   );

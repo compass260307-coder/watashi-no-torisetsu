@@ -6,6 +6,7 @@
 // 上の日別実績の「友達診断率」と同じで、あとから回答が届くと過去の日の値は増える
 // (8 日前より古い日は、その時点の控えのまま動かない)。
 
+import { ratio, shiftNumbersDay } from "./internal-numbers";
 import {
   DEMOGRAPHICS_EARLIEST_DAY,
   type DemographicsCell,
@@ -18,8 +19,11 @@ import {
 export const FRIEND_SOURCES_EARLIEST_DAY = DEMOGRAPHICS_EARLIEST_DAY;
 /** 1 回に返す日数の上限 (1 か月分)。 */
 export const FRIEND_SOURCES_MAX_DAYS = 31;
-/** 目標の率。これ以上の日を目立たせ、続いた日数を数える。 */
+/** 目標の率。これ以上の日を目立たせる。 */
 export const FRIEND_RATE_TARGET = 0.1;
+export const FRIEND_RATE_DAILY_FLOOR = 0.093;
+export const FRIEND_RATE_WINDOW_DAYS = 7;
+export const FRIEND_RATE_DEADLINE = "2026-12-31";
 
 /** 流入の分け方。3 つを足すと全体になる。 */
 export type FriendSourceGroup = "ad" | "organic" | "friend";
@@ -99,32 +103,44 @@ export function sumFriendSources(days: FriendSourcesDay[]): FriendSourcesDay {
   return total;
 }
 
-/**
- * 全体の率が目標以上だった日が、いちばん長く続いた日数。今日 (途中) は数えない。
- * 日が抜けているところ (数えられなかった日) では、続きを切る。
- */
-export function longestFriendRateRun(
+/** 今日を除く直近 7 日の合計率と、日別の最低率で判定する。 */
+export function friendRateJudgement(
   days: FriendSourcesDay[],
   today: string,
-  target: number = FRIEND_RATE_TARGET,
-): number {
-  let best = 0;
-  let run = 0;
-  let previous: string | null = null;
-  for (const entry of [...days].sort((a, b) => a.day.localeCompare(b.day))) {
-    if (entry.day >= today) break;
-    const next =
-      previous === null
-        ? null
-        : new Date(Date.parse(`${previous}T00:00:00Z`) + 86_400_000)
-            .toISOString()
-            .slice(0, 10);
-    const reached =
-      entry.all.diagnosers > 0 &&
-      entry.all.friendOwners / entry.all.diagnosers >= target;
-    run = reached ? (next === entry.day ? run + 1 : 1) : 0;
-    best = Math.max(best, run);
-    previous = entry.day;
+): {
+  from: string;
+  to: string;
+  complete: boolean;
+  rate: number | null;
+  friendOwners: number;
+  diagnosers: number;
+  lowest: { day: string; rate: number } | null;
+  passed: boolean;
+} {
+  const from = shiftNumbersDay(today, -FRIEND_RATE_WINDOW_DAYS);
+  const to = shiftNumbersDay(today, -1);
+  const byDay = new Map(days.map((entry) => [entry.day, entry.all]));
+  let complete = true;
+  let friendOwners = 0;
+  let diagnosers = 0;
+  let lowest: { day: string; rate: number } | null = null;
+
+  for (let day = from; day <= to; day = shiftNumbersDay(day, 1)) {
+    const count = byDay.get(day);
+    if (!count) {
+      complete = false;
+      continue;
+    }
+    friendOwners += count.friendOwners;
+    diagnosers += count.diagnosers;
+    const dailyRate = ratio(count.friendOwners, count.diagnosers);
+    if (dailyRate === null) complete = false;
+    else if (lowest === null || dailyRate < lowest.rate) lowest = { day, rate: dailyRate };
   }
-  return best;
+
+  const rate = ratio(friendOwners, diagnosers);
+  const passed =
+    complete && rate !== null && rate >= FRIEND_RATE_TARGET &&
+    lowest !== null && lowest.rate >= FRIEND_RATE_DAILY_FLOOR;
+  return { from, to, complete, rate, friendOwners, diagnosers, lowest, passed };
 }
