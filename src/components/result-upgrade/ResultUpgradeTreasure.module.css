@@ -2020,7 +2020,7 @@
 /* 10個のとき（2026-12-08〜）は3段になる。先頭の横長カードを細くし、すき間を詰めて、そのぶん下の9枚を大きく見せる
    （2026-12-08 本人の指定「特典カードは余白を開けずに詰めていい」）。 */
 .shelfGrid:has(> :nth-child(10)) {
-  gap: 8px;
+  gap: 6px;
 }
 
 .shelfGrid:has(> :nth-child(10)) > .shelfHero {
@@ -2028,9 +2028,21 @@
   height: 9.2dvh;
 }
 
+/* 下の9枚は、絵を9個のとき（4列・絵 約69px）と同じくらいに見せる（2026-12-09 本人の指定）。
+   カードを少し高くし、カードの内側の余白と名前の上の間を詰めたぶんを絵に回す。 */
 .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
-  height: 13vh;
-  height: 13dvh;
+  height: 14.2vh;
+  height: 14.2dvh;
+  padding: 6px 6px 6px;
+}
+
+.shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) .shelfName {
+  margin-top: 2px;
+}
+
+/* 一覧が長くなったぶん、値札の見出しの下の間を詰めて一覧を少し上から始める。 */
+.shelf:has(> .shelfGrid > :nth-child(10)) {
+  top: 25%;
 }
 
 /* 3段ぶん一覧が長いので、「カードを押すと〜」の行を一覧に寄せ、購入ボタンとの間を空ける（2026-12-08 本人の指定）。 */
@@ -2051,8 +2063,8 @@
   }
 
   .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
-    height: 11.6vh;
-    height: 11.6dvh;
+    height: 13.2vh;
+    height: 13.2dvh;
   }
 }
 
