@@ -11,8 +11,8 @@ export function friendHeroStepsJa(name: string) {
   return [
     {
       label: "ステップ1",
-      title: "30問に答える",
-      titleSp: `${name}さんについての30問に答える`,
+      title: `30問で${name}さんを診断`,
+      titleSp: `30問で${name}さんを診断`,
       body: `${name}さんを思い浮かべて、直感で答えてください。`,
     },
     {
