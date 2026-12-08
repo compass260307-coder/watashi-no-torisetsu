@@ -33,7 +33,7 @@ function env({ code = helperSource, local = new Map(), locks, session = new Map(
   const pixel = moduleFrom(code, { "@/lib/x-pixel-config": pixelConfig, "@/lib/verified-conversions": verified }, { window });
   return { calls, window, pixel, local, session };
 }
-const ids = ["rgg36"];
+const ids = ["rgg36", "rj3sa"];
 const purchaseIds = ["tw-rgg36-rgg3b"];
 const params = { conversion_id: "offline-four-pixels", value: 499, currency: "JPY" };
 const sentKey = (id, conversion = params.conversion_id) => "wt_x_sent_v1:" + id + ":" + conversion;
@@ -41,9 +41,9 @@ const groupKey = "wt_x_purchase_sent_v1:" + params.conversion_id;
 function marker(e, at = Date.now()) {
   e.session.set(e.pixel.X_DIAGNOSIS_PENDING_PREFIX + params.conversion_id, String(at));
 }
-async function send(e, diagnosis = false, currency = "JPY", active = () => true) {
-  return e.pixel.trackXEventsOnce(diagnosis ? e.pixel.X_DIAGNOSIS_COMPLETE_EVENT_IDS : e.pixel.xPurchaseEventIds(currency),
-    { ...params, currency }, diagnosis, active);
+async function send(e, diagnosis = false, currency = "JPY", checkoutLocale) {
+  return e.pixel.trackXEventsOnce(diagnosis ? e.pixel.X_DIAGNOSIS_COMPLETE_EVENT_IDS : e.pixel.xPurchaseEventIds(currency, checkoutLocale),
+    { ...params, currency }, diagnosis);
 }
 assert.deepEqual(normalize(config.ACTIVE_X_PIXELS.map((p) => p.id)), ids);
 assert.equal(config.X_PIXEL_SCRIPT, undefined);
@@ -54,20 +54,25 @@ assert.doesNotMatch(source("src/app/layout.tsx"), /id="x-pixel"/);
 for (const locale of ["ja", "ko", "en", "id"]) for (const currency of ["JPY", "USD", "KRW", "IDR", "THB"]) {
   const e = env(); e.pixel.markXDiagnosisSaved(params.conversion_id, locale);
   assert.equal(await send(e, true, currency), true);
-  assert.equal(await send(e, false, currency), currency === "JPY");
+  const expectedIds = [
+    ...(currency === "JPY" ? ["tw-rgg36-rgg3b"] : []),
+    ...(locale === "ko" ? ["tw-rj3sa-rj3sg"] : []),
+  ];
+  assert.deepEqual(Array.from(e.pixel.xPurchaseEventIds(currency, locale)), expectedIds);
+  assert.equal(await send(e, false, currency, locale), expectedIds.length > 0);
   const events = e.window.dataLayer;
-  assert.equal(events.length, currency === "JPY" ? 2 : 1);
+  assert.equal(events.length, expectedIds.length ? 2 : 1);
   assert.equal(events[0].event, "diagnosis_completed");
   assert.equal(events[0].event_id, params.conversion_id);
   assert.equal(events[0].conversion_id, params.conversion_id);
   assert.equal(events[0].x_transport, "gtm");
-  if (currency === "JPY") assert.deepEqual(normalize(events[1]), {
+  if (expectedIds.length) assert.deepEqual(normalize(events[1]), {
     event: "purchase_verified", event_id: params.conversion_id, conversion_id: params.conversion_id,
-    value: 499, currency: "JPY", x_transport: "gtm", measurement_version: 1,
+    value: 499, currency, x_transport: "gtm", measurement_version: 1,
   });
   assert.equal(e.calls.length, 0);
   const reload = env({ local: e.local, session: e.session });
-  marker(reload); await send(reload, true); await send(reload, false, currency);
+  marker(reload); await send(reload, true); await send(reload, false, currency, locale);
   assert.equal(reload.window.dataLayer, undefined, "Reload must not replay hand-offs");
 }
 for (const at of [null, Date.now()-600001, Date.now()+60000]) {
@@ -118,7 +123,6 @@ async function purchaseComponent(claim, alreadySent = false, responseOk = true) 
   const e = env();
   const effects = []; const requests = []; let state = null;
   if (alreadySent) {
-    e.window.localStorage.setItem(meta.metaPurchaseStorageKey("full_access", claim.checkoutSessionId), "1");
     e.window.localStorage.setItem(meta.tiktokPurchaseStorageKey("full_access", claim.checkoutSessionId), "1");
   }
   e.window.ttq = { track() {} };
@@ -144,7 +148,7 @@ async function purchaseComponent(claim, alreadySent = false, responseOk = true) 
 for (const currency of ["JPY", "USD", "KRW", "IDR", "THB"]) {
   const value = currency === "USD" ? 4.99 : 499;
   const e = await purchaseComponent({ checkoutSessionId: "cs_live_offline", value, currency }, true);
-  assert.equal(e.requests[0].action, "prepare", "Meta/TikTok sent flags must not skip X");
+  assert.equal(e.requests[0].action, "prepare", "TikTok sent flags must not skip X");
   assert.deepEqual(normalize(e.element.props.params), { conversion_id: "cs_live_offline", value, currency });
   assert.deepEqual(Array.from(e.element.props.eventIds), Array.from(e.pixel.xPurchaseEventIds(currency)));
   await e.pixel.trackXEventsOnce(e.element.props.eventIds, e.element.props.params);
@@ -179,7 +183,7 @@ for (const claim of [
   assert.equal(e.calls.length, 0);
 }
 
-console.log("Actual purchase component checks passed: verified live settlements only, actual amounts/currencies, GTM after Meta/TikTok ack, invalid/test/failed claims excluded; all fetches stubbed.");
+console.log("Actual purchase component checks passed: verified live settlements only, actual amounts/currencies, GTM after TikTok ack, invalid/test/failed claims excluded; all fetches stubbed.");
 
 // Execute the real signed prepare handler and Stripe session verifier. Only
 // Stripe retrieval, rate limiting and DB are stubbed; no application DB writes.
@@ -215,6 +219,9 @@ for (const locale of ['ko', 'ja', 'en', 'id']) {
   assert.equal(claim.currency, 'KRW'); assert.equal(claim.value, 4900);
   const e = await purchaseComponent(claim, true);
   await e.pixel.trackXEventsOnce(e.element.props.eventIds, e.element.props.params);
+  const destinations = Array.from(e.element.props.eventIds);
+  assert.deepEqual(destinations, locale === 'ko' ? ['tw-rj3sa-rj3sg'] : []);
+  assert.equal((e.window.dataLayer ?? []).length, locale === 'ko' ? 1 : 0);
   assert.equal(e.calls.length, 0, 'KRW must not send michi or any retired destination');
 }
 for (const change of [{ status: 'open' }, { payment_status: 'unpaid' }, { mode: 'subscription' }]) {

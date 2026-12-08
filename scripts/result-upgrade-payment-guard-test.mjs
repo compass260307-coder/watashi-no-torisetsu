@@ -36,6 +36,7 @@ assert.equal(await page({paid:true,ready:true}),'redirect:/result-upgrade/readin
 const launcher=compile('src/components/result-upgrade/ResultUpgradeChatLauncher.tsx',{
  'react/jsx-runtime':jsx,react:{useEffect:()=>{},useState:value=>[value,()=>{}],useRef:value=>({current:value})},
  'react-dom':{createPortal:()=>{throw new Error('Unexpected Web chat');}},'next/dynamic':{default:()=> 'web-chat'},
+ '@/lib/track':{trackViaApi:()=>{}},
  'next/navigation':{usePathname:()=>'/me/owner'},'@/i18n/result-upgrade':{RESULT_UPGRADE_COPY:{ja:{}}},
  '@/components/result-upgrade/LineResultUpgradeLink':{LineResultUpgradeLink:'line-link'},'./LineResultUpgradeLink':{LineResultUpgradeLink:'line-link'},
 });

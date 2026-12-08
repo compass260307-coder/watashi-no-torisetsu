@@ -20,17 +20,18 @@ function loader(globals = {}, mocks = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => {
+      if (name === "server-only") return {};
       if (Object.hasOwn(mocks, name)) return mocks[name];
       if (name.startsWith("@/components/") || name === "next/link") return { default: () => null };
       if (name === "react/jsx-runtime") return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
       const resolved = name.startsWith("@/")
         ? path.join(root, "src", name.slice(2))
         : path.resolve(path.dirname(file), name);
-      return load(`${resolved}.ts`);
+      return load(fs.existsSync(resolved + ".ts") ? resolved + ".ts" : resolved + ".tsx");
     };
     vm.runInNewContext(js, {
       module: loadedModule, exports: loadedModule.exports, require: localRequire,
-      AbortController, Response, URL, console, ...globals,
+      AbortController, Response, URL, URLSearchParams, CustomEvent, console, ...globals,
     }, { filename: file });
     return loadedModule.exports;
   }
@@ -52,8 +53,8 @@ function pollingEnvironment(hidden = false, mocks = {}) {
     clearTimeout(id) { timers.delete(id); },
     fetch(url, options = {}) { calls.push({ url, ...options }); return respond(url, options); },
   };
-  globals.window = { ...globals, location: { href: "http://local.test/aisho?paid=1&a=a&b=b", replace: (url) => locations.push(url) } };
-  const load = loader(globals, mocks);
+  globals.window = Object.assign(new EventTarget(), { ...globals, location: { href: "http://local.test/aisho?paid=1&a=a&b=b", replace: (url) => locations.push(url) } });
+  const load = loader(globals, { "@/lib/error-screen-tracking": { reportErrorScreen() {} }, ...mocks });
   const flush = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
   return {
     load, calls, timers, locations,
@@ -192,19 +193,30 @@ test("401 stops immediately and an unmounted delayed response cannot navigate", 
 function statusEnvironment(users, payments = [], fail = () => false) {
   const queries = [], creditCalls = [];
   const db = { from(table) {
-    const filters = []; let single = false, limit = Infinity, count = false;
+    assert.equal(table, "users");
+    const filters = [], paymentFilters = []; let single = false, limit = Infinity;
     const q = {
-      select(_columns, options) { count = options?.head === true; return q; },
-      eq(key, value) { filters.push((r) => r[key] === value); return q; },
-      in(key, values) { filters.push((r) => values.includes(r[key])); return q; },
+      select(columns) { assert.match(columns, /payment_history\(/); return q; },
+      eq(key, value) {
+        if (key === "payment_history.status") paymentFilters.push(row => row.status === value);
+        else filters.push(row => row[key] === value);
+        return q;
+      },
+      in(key, values) {
+        assert.equal(key, "payment_history.payment_kind");
+        paymentFilters.push(row => values.includes(row.payment_kind));
+        return q;
+      },
       order() { return q; }, limit(n) { limit = n; return q; },
       maybeSingle() { single = true; return q; },
       then(resolve, reject) {
         queries.push(table);
-        const rows = (table === "users" ? users : payments).filter((r) => filters.every((f) => f(r))).slice(0, limit);
+        const rows = users.filter(row => filters.every(f => f(row))).slice(0, limit).map(row => ({
+          ...row, payment_history: payments.filter(p => p.user_id === row.id && paymentFilters.every(f => f(p))),
+          hoshiyomi_credit_balances: null,
+        }));
         return Promise.resolve(fail(table) ? { data: null, error: { message: "unavailable" } } : {
-          data: count ? null : single ? rows[0] ?? null : rows,
-          count: count ? rows.length : null, error: null,
+          data: single ? rows[0] ?? null : rows, error: null,
         }).then(resolve, reject);
       },
     }; return q;
@@ -213,7 +225,7 @@ function statusEnvironment(users, payments = [], fail = () => false) {
     "./supabase-server": { supabaseAdmin: db },
     "@/lib/supabase-server": { supabaseAdmin: db },
     "next/server": { NextResponse: { json: (data, options) => ({ data, ...options }) } },
-    "@/lib/hoshiyomi/store": { ensureHoshiyomiCreditsFromPurchase: async (id) => {
+    "./hoshiyomi/store": { ensureHoshiyomiCreditsFromPurchase: async (id) => {
       creditCalls.push(id); return { available: true, data: { total: 30 } };
     } },
   });
@@ -227,14 +239,14 @@ const payment = (kind, metadata = {}, extra = {}) => ({ id: "p", user_id: "u", s
 const locked = { full: false, selfReport: false, friend: false, premiumBundle: false, astrologer: false, unmei: false, tarot: false };
 const plain = (data) => JSON.parse(JSON.stringify(data));
 
-test("status preserves locked output, uses 9 DB reads, and does no credit restoration for unpaid visitors", async () => {
+test("status preserves locked output, uses one joined DB read, and does no credit restoration for unpaid visitors", async () => {
   const env = statusEnvironment([user()]); const response = await env.get();
   assert.deepEqual(plain(response.data), locked);
-  assert.equal(response.headers["Cache-Control"], "no-store");
-  assert.equal(env.queries.length, 9); assert.equal(env.creditCalls.length, 0);
+  assert.equal(response.headers["Cache-Control"], "private, no-store");
+  assert.equal(env.queries.length, 1); assert.equal(env.creditCalls.length, 0);
   const email = statusEnvironment([user({ email: "same@example.test" }), user({ id: "v", owner_token: "other", email: "same@example.test" })]);
   assert.deepEqual(plain((await email.get()).data), locked);
-  assert.equal(email.queries.length, 16);
+  assert.equal(email.queries.length, 2);
 });
 
 test("a different request sees a completed purchase and a subsequent refund immediately", async () => {
@@ -269,7 +281,9 @@ test("legacy full, standalone friend unlock and self-report purchase policies re
 
 test("missing owner and DB errors stay locked without restoring credits", async () => {
   const env = statusEnvironment([user()], [], () => true);
-  assert.deepEqual(plain((await env.get()).data), locked);
+  const response = await env.get();
+  assert.equal(response.status, 503);
+  assert.deepEqual(plain(response.data), { error: "Access status temporarily unavailable" });
   assert.equal(env.creditCalls.length, 0);
   const missing = statusEnvironment([user()]);
   assert.deepEqual(plain((await missing.get("")).data), locked);
@@ -319,6 +333,84 @@ function findButton(node) {
   return null;
 }
 
+test("quotes follow the current owner and attempt, reuse the cache, and hide disabled or late results", async () => {
+  const hooks = hookHost();
+  const requests = [];
+  const load = loader({ fetch: () => new Promise(resolve => requests.push(resolve)) }, { react: hooks.react });
+  const { prefetchFullAccessQuote, useFullAccessQuote } = load("src/lib/use-full-access-quote.ts");
+  const quote = { market: "ja", amountMinor: 699, jaArm: "test" };
+  const pending = { quote: null, failed: false };
+  const render = (enabled, owner, attempt = 0) =>
+    plain(hooks.render(() => useFullAccessQuote(enabled, "ja", owner, attempt)));
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+
+  prefetchFullAccessQuote("ja", "cached");
+  requests[0](Response.json(quote)); await flush();
+  assert.deepEqual(render(true, "cached"), { quote, failed: false });
+  assert.deepEqual(render(false, "cached"), pending);
+  assert.deepEqual(render(true, "first"), pending);
+  assert.deepEqual(render(true, "second"), pending);
+  requests[1](Response.json(quote)); await flush();
+  assert.deepEqual(render(true, "second"), pending);
+  requests[2](new Response(null, { status: 503 })); await flush();
+  assert.deepEqual(render(true, "second"), { quote: null, failed: true });
+  assert.deepEqual(render(true, "second", 1), pending);
+  requests[3](Response.json(quote)); await flush();
+  assert.deepEqual(render(true, "second", 1), { quote, failed: false });
+  render(true, "cached", 2); await flush();
+  assert.deepEqual(render(true, "cached", 2), { quote, failed: false });
+  assert.equal(requests.length, 4);
+  hooks.unmount();
+});
+
+test("a restored result obtains a quote and opens checkout once with the owner and displayed amount", async () => {
+  const hooks = hookHost();
+  const requests = [], redirects = [];
+  const location = new URL("https://local.test/me/offline?utm_source=x#purchase");
+  location.replace = destination => { location.href = destination; };
+  location.assign = destination => redirects.push(destination);
+  const window = Object.assign(new EventTarget(), { location });
+  const document = {
+    cookie: "offline_owner=offline", readyState: "complete", addEventListener() {},
+    querySelector: () => null, querySelectorAll: () => [],
+  };
+  const { MISSING_STATIC_ASSET_BOOTSTRAP } = await import("../src/lib/static-asset-recovery.mjs");
+  vm.runInNewContext(MISSING_STATIC_ASSET_BOOTSTRAP, {
+    window, document, location, URL, sessionStorage: { getItem: () => null, setItem() {} },
+  });
+  assert.ok(location.searchParams.has("_wt_asset_refresh"));
+  assert.equal(location.hash, "#purchase");
+  assert.equal(location.searchParams.get("utm_source"), "x");
+  const load = loader({
+    window, document, crypto, fetch: async (url, options) => {
+      requests.push({ url, body: JSON.parse(options.body) });
+      if (url === "/api/checkout/full-access-price") return Response.json({ market: "ja", amountMinor: 699 });
+      assert.equal(url, "/api/checkout/create-full-access-session");
+      return Response.json({ url: "/mock-stripe" });
+    },
+  }, {
+    react: hooks.react, "@/i18n/ui/use-ui-copy": { useUiText: () => key => key },
+    "@/lib/track": { track() {} }, "@/lib/scroll-to-paywall": { getLastPaywallSource: () => "direct" },
+  });
+  const { FullAccessCta } = load("src/components/result/FullAccessCta.tsx");
+  const props = { ownerToken: location.pathname.split("/").at(-1), locale: "ja", source: "paywall_direct" };
+  assert.equal(findButton(hooks.render(FullAccessCta, props)).props.disabled, true);
+  await new Promise(resolve => setImmediate(resolve));
+  const button = findButton(hooks.render(FullAccessCta, props));
+  assert.equal(button.props.disabled, false);
+  await button.props.onClick();
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].url, "/api/checkout/full-access-price");
+  const purchase = requests[1].body;
+  assert.equal(purchase.owner_token, "offline");
+  assert.equal(purchase.locale, "ja");
+  assert.equal(purchase.product, "full_access");
+  assert.equal(purchase.displayed_price_minor, 699);
+  assert.ok(purchase.checkout_attempt_id);
+  assert.deepEqual(redirects, ["/mock-stripe"]);
+  hooks.unmount();
+});
+
 test("watcher failure re-render does not kick again; manual click does; server-ready props update the banner", async () => {
   const hooks = hookHost(); let refreshes = 0;
   const router = { refresh: () => refreshes++ };
@@ -328,12 +420,14 @@ test("watcher failure re-render does not kick again; manual click does; server-r
   env.respond(async (url) => Response.json({ state: url.endsWith("generate") ? "pending" : status }));
   hooks.render(Component, { initialState: "generating" }); await env.advance(0);
   const failed = hooks.render(Component, { initialState: "generating" }); await env.advance(60_000);
-  assert.equal(env.calls.length, 2);
+  assert.equal(env.calls.length, 1);
+  assert.ok(env.calls[0].url.endsWith("status"));
   const retry = findButton(failed); assert.ok(retry);
   retry.props.onClick(); hooks.render(Component, { initialState: "generating" });
-  status = "ready"; await env.advance(0);
+  await env.advance(0);
+  status = "ready"; await env.advance(2000);
   assert.equal(refreshes, 1);
-  assert.equal(env.calls.filter((c) => c.method === "POST").length, 2);
+  assert.equal(env.calls.filter((c) => c.method === "POST").length, 1);
   const ready = hooks.render(Component, { initialState: "ready" });
   assert.match(JSON.stringify(ready), /あなた専用の結果が完成/);
   hooks.unmount();
@@ -342,7 +436,7 @@ test("watcher failure re-render does not kick again; manual click does; server-r
 test("paid watcher keeps fast confirmation and requires all original full-access entitlements", async () => {
   const hooks = hookHost(), env = pollingEnvironment(false, { react: hooks.react });
   const { PaidUnlockWatcher: Component } = env.load("src/components/result/PaidUnlockWatcher.tsx");
-  let status = { full: true, astrologer: false, unmei: true, tarot: true };
+  let status = { ...locked, full: true, astrologer: false, unmei: true, tarot: true };
   env.respond(async () => Response.json(status));
   hooks.render(Component, { ownerToken: "owner", returnTo: "aisho", product: "full_access" });
   await env.advance(1199); assert.equal(env.calls.length, 0);
@@ -362,7 +456,7 @@ test("unmounted paid watcher ignores a late unlocked response", async () => {
   env.respond(() => new Promise((r) => { resolve = r; }));
   hooks.render(Component, { ownerToken: "owner", product: "self_report" });
   await env.advance(1200); hooks.unmount();
-  resolve(Response.json({ selfReport: true })); await env.advance(60_000);
+  resolve(Response.json({ ...locked, selfReport: true })); await env.advance(60_000);
   assert.equal(env.locations.length, 0); assert.equal(env.calls.length, 1);
 });
 

@@ -1,3 +1,5 @@
+import { ID_ARTICLES } from "../src/lib/articles-id.ts";
+import { japaneseArticles, isJapaneseOnlyRoute } from "./verify-parity-data.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
@@ -131,8 +133,9 @@ function jsxStructure(
 }
 
 for (const [label, japanesePath, indonesianPath, tags] of [
-  ["terms", "src/app/terms/page.tsx", "src/app/id/terms/page.tsx"],
-  ["privacy", "src/app/privacy/page.tsx", "src/app/id/privacy/page.tsx"],
+  // 残りのタグは verify-indonesian-content-structure.mjs で比較する。
+  ["terms", "src/app/terms/page.tsx", "src/app/id/terms/page.tsx", ["p", "h2", "h3", "ul", "ol", "table"]],
+  ["privacy", "src/app/privacy/page.tsx", "src/app/id/privacy/page.tsx", ["h2", "h3", "ul", "ol", "li", "table"]],
   [
     "commerce disclosure",
     "src/app/legal/commerce/page.tsx",
@@ -155,6 +158,7 @@ for (const [label, japanesePath, indonesianPath, tags] of [
 const japaneseRoutes = new Set(
   walkPages("src/app").filter(
     (route) =>
+      !isJapaneseOnlyRoute(route) &&
       !["/result-upgrade", "/result-upgrade/reading"].includes(route) &&
       !["/api", "/dev", "/en", "/ko", "/id", "/line", "/liff"].some(
         (prefix) => route === prefix || route.startsWith(`${prefix}/`),
@@ -206,94 +210,10 @@ if (
 }
 
 const jaArticleSlugs = new Set(
-  [...read("src/lib/articles.ts").matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map(
-    (match) => match[1],
-  ),
+  japaneseArticles.map((article) => article.slug),
 );
-const idArticleSlugs = new Set(
-  [...read("src/lib/articles-id.ts").matchAll(/\bslug:\s*"([^"]+)"/g)].map(
-    (match) => match[1],
-  ),
-);
+const idArticleSlugs = new Set(ID_ARTICLES.map((article) => article.slug));
 equalSets("article parity", jaArticleSlugs, idArticleSlugs);
-
-function articleStructureSignatures(relativePath, variableName) {
-  const source = read(relativePath);
-  const file = ts.createSourceFile(
-    relativePath,
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TS,
-  );
-  const signatures = new Map();
-
-  const objectProperty = (object, name) =>
-    object.properties.find(
-      (property) =>
-        ts.isPropertyAssignment(property) && property.name.getText(file) === name,
-    )?.initializer;
-  const arrayLength = (node) =>
-    node && ts.isArrayLiteralExpression(node) ? node.elements.length : 0;
-  const addObject = (object, factor = false) => {
-    const slugNode = objectProperty(object, "slug");
-    if (!slugNode || !ts.isStringLiteral(slugNode)) return;
-    if (factor) {
-      signatures.set(slugNode.text, "2:4:1/3,1/3,2/0,1/0");
-      return;
-    }
-    const lead = objectProperty(object, "lead");
-    const sections = objectProperty(object, "sections");
-    if (!sections || !ts.isArrayLiteralExpression(sections)) return;
-    const sectionSignature = sections.elements.map((section) => {
-      if (!ts.isObjectLiteralExpression(section)) return "0/0";
-      return `${arrayLength(objectProperty(section, "paragraphs"))}/${arrayLength(objectProperty(section, "list"))}`;
-    });
-    signatures.set(
-      slugNode.text,
-      `${arrayLength(lead)}:${sections.elements.length}:${sectionSignature.join(",")}`,
-    );
-  };
-
-  for (const statement of file.statements) {
-    if (!ts.isVariableStatement(statement)) continue;
-    for (const declaration of statement.declarationList.declarations) {
-      if (
-        !ts.isIdentifier(declaration.name) ||
-        declaration.name.text !== variableName ||
-        !declaration.initializer ||
-        !ts.isArrayLiteralExpression(declaration.initializer)
-      ) continue;
-      for (const element of declaration.initializer.elements) {
-        if (ts.isObjectLiteralExpression(element)) addObject(element);
-        if (
-          ts.isCallExpression(element) &&
-          ts.isIdentifier(element.expression) &&
-          element.expression.text === "factorArticle" &&
-          element.arguments[0] &&
-          ts.isObjectLiteralExpression(element.arguments[0])
-        ) addObject(element.arguments[0], true);
-      }
-    }
-  }
-  return signatures;
-}
-
-const jaArticleStructures = articleStructureSignatures(
-  "src/lib/articles.ts",
-  "ARTICLES",
-);
-const idArticleStructures = articleStructureSignatures(
-  "src/lib/articles-id.ts",
-  "ID_ARTICLES",
-);
-for (const [slug, signature] of jaArticleStructures) {
-  if (idArticleStructures.get(slug) !== signature) {
-    failures.push(
-      `article structure parity: ${slug} Japanese=${signature}, Indonesian=${idArticleStructures.get(slug) ?? "missing"}`,
-    );
-  }
-}
 
 const idResult = read("src/i18n/id/result.ts");
 const idTypeIds = new Set(
@@ -845,5 +765,5 @@ if (failures.length) {
 }
 
 console.log(
-  `Indonesian parity verified: ${japaneseRoutes.size} routes, 50 scoring-identical questions, 32 result types, ${jaArticleSlugs.size} articles, 12 scoring-identical what-if scenarios, 38 birth regions, localized result/email/PDF/checkout flows.`,
+  `Indonesian application parity verified: ${japaneseRoutes.size} routes, 50 scoring-identical questions, 32 result types, ${jaArticleSlugs.size} articles, 12 scoring-identical what-if scenarios, 38 birth regions, localized result/email/PDF/checkout flows.`,
 );

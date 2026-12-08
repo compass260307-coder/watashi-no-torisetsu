@@ -1,3 +1,4 @@
+import { japaneseArticles, isJapaneseOnlyRoute } from "./verify-parity-data.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -55,6 +56,7 @@ const isComparableRoute = (route) =>
 const japaneseRoutes = new Set(
   walkPages("src/app").filter(
     (route) =>
+      !isJapaneseOnlyRoute(route) &&
       isComparableRoute(route) &&
       !["/api", "/dev", "/en", "/ko", "/id", "/line", "/liff"].some(
         (prefix) => route === prefix || route.startsWith(`${prefix}/`),
@@ -67,9 +69,7 @@ const englishRoutes = new Set(
 equalSets("public route parity", japaneseRoutes, englishRoutes);
 
 const japaneseArticleSlugs = new Set(
-  [...read("src/lib/articles.ts").matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map(
-    (match) => match[1],
-  ),
+  japaneseArticles.map((article) => article.slug),
 );
 const englishArticleSlugs = new Set(
   [...read("src/lib/articles-en.ts").matchAll(/\bslug:\s*"([^"]+)"/g)].map(
@@ -81,7 +81,6 @@ equalSets("article parity", japaneseArticleSlugs, englishArticleSlugs);
 for (const [route, component] of [
   ["about", "AboutPageContent"],
   ["aisho", "AishoPage"],
-  ["login", "LoginPageContent"],
   ["result", "ResultRedirect"],
   ["types", "TypesGalleryPage"],
 ]) {
@@ -228,8 +227,10 @@ for (const [file, locale, label] of [
 }
 
 for (const [file, component, label] of [
-  ["src/app/auth/error/page.tsx", "AuthErrorContent", "Japanese auth error"],
-  ["src/app/en/auth/error/page.tsx", "AuthErrorContent", "English auth error"],
+  ["src/app/login/page.tsx", '<LoginEntry locale="ja" params={await searchParams}', "Japanese login"],
+  ["src/app/en/login/page.tsx", '<LoginEntry locale="en" params={await searchParams}', "English login"],
+  ["src/app/auth/error/page.tsx", 'redirect(`${prefix}/login?login_error=` + encodeURIComponent(reason))', "Japanese auth error"],
+  ["src/app/en/auth/error/page.tsx", 'redirect("/en/login?login_error=" + encodeURIComponent(reason))', "English auth error"],
   [
     "src/app/login/confirm/page.tsx",
     "LoginConfirmPageContent",

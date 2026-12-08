@@ -1,3 +1,4 @@
+import { japaneseArticles } from "./verify-parity-data.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -390,10 +391,6 @@ if (
   );
 }
 
-const japaneseArticles = fs.readFileSync(
-  path.join(ROOT, "src/lib/articles.ts"),
-  "utf8",
-);
 const koreanArticles = fs.readFileSync(
   path.join(ROOT, "src/lib/articles-ko.ts"),
   "utf8",
@@ -404,7 +401,7 @@ const koreanArticlePage = fs.readFileSync(
 );
 const articleSlugs = (source) =>
   [...source.matchAll(/\bslug:\s*"([^"]+)"/g)].map((match) => match[1]);
-const japaneseArticleSlugs = new Set(articleSlugs(japaneseArticles));
+const japaneseArticleSlugs = new Set(japaneseArticles.map((article) => article.slug));
 const koreanArticleSlugs = new Set(articleSlugs(koreanArticles));
 for (const slug of japaneseArticleSlugs) {
   if (!koreanArticleSlugs.has(slug)) {

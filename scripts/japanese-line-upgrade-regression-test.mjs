@@ -87,12 +87,18 @@ console.log('PASS: signed entry issues a restricted HttpOnly cookie, removes tok
 
 async function checkout({ full = true, premium = false, line = true, saved = answers, savedLocale = 'ja', couponMode = 'valid', siteUrl = null, ...body } = {}) {
   const calls = [];
-  const stripe = { checkout: { sessions: { create: async params => { calls.push(params); return { id: 'cs_isolated', url: 'https://checkout.example.test', currency: 'jpy', amount_total: 499 }; } } },
+  const stripe = { checkout: { sessions: { create: async params => {
+    calls.push(params);
+    const coupon = params.discounts?.[0].coupon;
+    const discount = coupon ? Number(coupon.match(/off(\d+)-/)[1]) : 0;
+    return { id: 'cs_isolated', url: 'https://checkout.example.test', currency: 'jpy',
+      amount_total: params.line_items[0].price_data.unit_amount - discount };
+  } } },
     prices: { retrieve: async () => ({ active: true, type: 'one_time', currency: 'jpy', unit_amount: 499, tax_behavior: 'inclusive' }) },
     coupons: {
       retrieve: async id => {
         if (couponMode === 'missing' || couponMode === 'unavailable') throw new Error('missing');
-        return { id, valid: true, currency: couponMode === 'wrong_currency' ? 'usd' : 'jpy', amount_off: id.includes('result-upgrade-off499') ? (couponMode === 'wrong_amount' ? 498 : 499) : 791 };
+        return { id, valid: true, currency: couponMode === 'wrong_currency' ? 'usd' : 'jpy', amount_off: id.includes('result-upgrade-off499') ? (couponMode === 'wrong_amount' ? 498 : 499) : 800 };
       },
       create: async params => { if (couponMode === 'unavailable') throw new Error('unavailable'); return { ...params, valid: true }; },
     },
@@ -102,10 +108,12 @@ async function checkout({ full = true, premium = false, line = true, saved = ans
     insert: async () => ({ error: null }),
   }; } };
   const route = compile('src/app/api/checkout/create-full-access-session/route.ts', {
-    'next/server': { NextResponse }, 'node:crypto': crypto,
+    'next/server': { NextResponse, after: task => task() }, 'node:crypto': crypto,
     '@/lib/full-access-pricing': pricing,
     '@/lib/full-access-checkout-server': compile('src/lib/full-access-checkout-server.ts', {
       'server-only': {}, '@/lib/full-access-pricing': pricing,
+      'node:crypto': crypto, '@/lib/access-products': policy,
+      '@/lib/request-country': compile('src/lib/request-country.ts', { 'server-only': {} }, { process: { env: { VERCEL: '1' } } }),
       '@/lib/session': { getSession: async () => owner },
       '@/lib/supabase-server': { supabaseAdmin: db },
     }, { process: { env: { VERCEL: '1' } } }),
@@ -119,6 +127,7 @@ async function checkout({ full = true, premium = false, line = true, saved = ans
     '@/lib/stripe-server': { getStripe: () => stripe, getFullAccessPriceId: () => 'price_full' },
     '@/lib/origin-check': { checkOrigin: () => ({ ok: true }) }, '@/lib/supabase-server': { supabaseAdmin: db },
     '@/lib/paywall-source': { DIRECT_PAYWALL_SOURCE: 'direct', normalizePaywallSource: value => value ?? 'direct' },
+    '@/lib/checkout-key-copy-test': { checkoutKeyCopyAssignment: () => null },
     '@/lib/checkout-measurement': { normalizeCheckoutAttemptId: value => value },
     '@/lib/checkout-cancel-signature': { signCheckoutCancellation: () => 'test-signature' },
   }, siteUrl ? { process: { env: { NEXT_PUBLIC_SITE_URL: siteUrl, VERCEL: '1' } } } : {});
@@ -192,11 +201,11 @@ for (const couponMode of ['wrong_amount', 'wrong_currency', 'unavailable']) {
 const createdCoupon = await checkout({ couponMode: 'missing' });
 assert.equal(createdCoupon.calls[0].line_items[0].price_data.unit_amount, 1398);
 assert.equal(createdCoupon.calls[0].discounts[0].coupon, 'wt-line-result-upgrade-off499-jpy');
-const complete = await checkout({ full: false, line: false, sales_channel: 'web', product: 'full_access', paywall_source: 'direct', displayed_price_market: 'ja', displayed_price_minor: 499 });
+const complete = await checkout({ full: false, line: false, sales_channel: 'web', product: 'full_access', paywall_source: 'direct', displayed_price_market: 'ja', displayed_price_minor: 699 });
 assert.equal(complete.status, 200);
-assert.equal(complete.body.amount, 499);
+assert.equal(complete.body.amount, 699);
 assert(!complete.calls[0].success_url.includes('/line/'));
-console.log('PASS: Web and LINE JPY 899 one-time upgrade, answers/owner/purchase checks, duplicate prevention, LINE returns; Web JPY 499 preserved.');
+console.log('PASS: Web and LINE JPY 899 one-time upgrade, answers/owner/purchase checks, duplicate prevention, LINE returns; Web JPY 699 preserved.');
 
 async function saveAnswers({ channel = 'line', locale = 'ja', premium = false, full = true, existing = null, session = owner, submitted = answers } = {}) {
   const writes = [];
@@ -235,7 +244,7 @@ const email = compile('src/lib/email.ts', {
   './login-email': compile('src/lib/login-email.ts'), '@/lib/access-products': policy,
   '@/lib/full-access-pricing': pricing,
   './site-url': { resolveSiteUrl: () => 'https://example.test' },
-  resend: { Resend: class { emails = { send: async message => { messages.push(message); return {}; } }; } },
+  '@/lib/email-transport': { sendTransactionalEmail: async message => { messages.push(message); return true; } },
 }, { process: { env: { RESEND_API_KEY: 'isolated-test-key', RESEND_FROM_EMAIL: 'test@example.test' } } });
 await email.sendDetailedReportEmail({ to: 'test@example.test', ownerToken: owner.owner_token, locale: 'ja', product: 'premium_bundle', resultUpgrade: true, salesChannel: 'line', purchaseAmountMinor: 899 });
 assert.match(messages[0].subject, /結果アップグレード/);

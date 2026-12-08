@@ -18,6 +18,8 @@ function quoteKey(locale: AppResultLocale, ownerToken?: string | null) {
 
 function fetchQuote(locale: AppResultLocale, ownerToken?: string | null) {
   const body = quoteKey(locale, ownerToken);
+  const cached = resolved.get(body);
+  if (cached) return Promise.resolve(cached);
   const existing = inFlight.get(body);
   if (existing) return existing;
   const request = fetch("/api/checkout/full-access-price", {
@@ -65,11 +67,6 @@ export function useFullAccessQuote(
   });
   useEffect(() => {
     if (!enabled) return;
-    const cached = resolved.get(quoteKey(locale, ownerToken));
-    if (cached) {
-      setResult({ locale, ownerToken, quote: cached, attempt });
-      return;
-    }
     let active = true;
     fetchQuote(locale, ownerToken).then(
       (quote) => { if (active) setResult({ locale, ownerToken, quote, attempt }); },

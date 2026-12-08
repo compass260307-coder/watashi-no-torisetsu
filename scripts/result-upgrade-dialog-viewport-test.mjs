@@ -6,14 +6,14 @@ const effects = [], focus = [], scrolls = [];
 const windowListeners = new Map(), viewportListeners = new Map();
 const viewport = { height: 844, offsetTop: 0, addEventListener: (n,f) => viewportListeners.set(n,f), removeEventListener: n => viewportListeners.delete(n) };
 const body = { style: { overflow: "auto", position: "", top: "", width: "" } };
-const overlay = { style: { setProperty(name,value) { this[name]=value; } } };
-const panel = { getBoundingClientRect: () => ({bottom:viewport.offsetTop+802}), querySelector: () => null };
+const overlay = { style: {} };
 const trigger = { focus: options => focus.push(options) };
-const refs = [trigger, trigger, overlay, panel];
-const documentMock = {body,activeElement:trigger};
+const refs = [trigger, trigger, overlay];
+const documentMock = {body,activeElement:trigger,documentElement:{dataset:{}}};
 const exports = {};
 const jsx = { jsx: (type,props) => ({type,props}), jsxs: (type,props) => ({type,props}) };
 const imports = {
+  "@/lib/track": { trackViaApi: () => {} },
   "react/jsx-runtime": jsx,
   react: { useEffect: f => effects.push(f), useState: () => [true,()=>{}], useRef: () => ({current:refs.shift()}) },
   "react-dom": { createPortal: value => value }, "next/dynamic": { default: () => "chat" },
@@ -31,14 +31,14 @@ assert.equal(body.style.position,"fixed");assert.equal(body.style.top,"-650px");
 assert.equal(overlay.style.height,"844px");
 documentMock.activeElement={tagName:"TEXTAREA"};
 viewport.height=390;viewport.offsetTop=12;viewportListeners.get("resize")();
-assert.equal(overlay.style.height,"844px","Keyboard must never squeeze the panel");
-assert.equal(overlay.style["--upgrade-keyboard-inset"],"420px");assert.equal(overlay.style.top,"12px");
+assert.equal(overlay.style.height,"390px","Chat fits the visible area above the keyboard");
+assert.equal(documentMock.documentElement.dataset.upgradeChatOpen,"true");assert.equal(overlay.style.top,"12px");
 assert.equal(body.style.top,"-650px","Keyboard must not move the underlying result");
 viewport.height=844;viewport.offsetTop=0;viewportListeners.get("resize")();
-assert.equal(overlay.style.height,"844px");assert.equal(overlay.style["--upgrade-keyboard-inset"],"0px");
+assert.equal(overlay.style.height,"844px");assert.equal(overlay.style.top,"0px");
 documentMock.activeElement=trigger;viewport.height=600;viewportListeners.get("resize")();
 assert.equal(overlay.style.height,"600px","A normal window resize remains responsive");
-cleanup();assert.equal(body.style.position,"");assert.equal(body.style.overflow,"auto");
+cleanup();assert.equal(documentMock.documentElement.dataset.upgradeChatOpen,undefined);assert.equal(body.style.position,"");assert.equal(body.style.overflow,"auto");
 assert.equal(scrolls[0].top,650);assert.equal(viewportListeners.size,0);assert.equal(windowListeners.size,0);
 assert(focus.every(options=>options.preventScroll));
-console.log("PASS: keyboard leaves panel height unchanged and moves only composer; background stays locked, listeners/styles/scroll restore on close.");
+console.log("PASS: chat follows the visible viewport above the keyboard; background stays locked, listeners/styles/scroll restore on close.");
