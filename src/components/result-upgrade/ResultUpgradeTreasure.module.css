@@ -2019,24 +2019,25 @@
 
 /* 10個のとき（2026-12-08〜）は3段になる。先頭の横長カードを細くし、すき間を詰めて、そのぶん下の9枚を大きく見せる
    （2026-12-08 本人の指定「特典カードは余白を開けずに詰めていい」）。 */
-/* カードどうしの間は 11px（2026-12-09 本人「カードの詰まり具合を解消してほしい」。信頼の1行を消して空いたぶんを回す）。 */
+/* カードどうしの間は 9px（2026-12-09 本人「カードの詰まり具合を解消してほしい」で 11px にしたが、
+   信頼の1行を戻すと購入ボタンが「カードを押すと〜」の行に重なったので、9px にしてカードも少し低くした）。 */
 .shelfGrid:has(> :nth-child(10)) {
-  gap: 11px;
+  gap: 9px;
 }
 
 /* 先頭の横長カードも、絵を9個のとき（約84px）に近づける（2026-12-09 本人の指定）。
    カードを高くし、上下の余白を詰めたぶんを絵に回す。 */
 .shelfGrid:has(> :nth-child(10)) > .shelfHero {
-  height: 11.5vh;
-  height: 11.5dvh;
+  height: 11.3vh;
+  height: 11.3dvh;
   padding-block: 5px;
 }
 
 /* 下の9枚は、絵を9個のとき（4列・絵 約69px）と同じくらいに見せる（2026-12-09 本人の指定）。
    カードを少し高くし、カードの内側の余白と名前の上の間を詰めたぶんを絵に回す。 */
 .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
-  height: 14.2vh;
-  height: 14.2dvh;
+  height: 13.6vh;
+  height: 13.6dvh;
   padding: 6px 6px 6px;
 }
 
@@ -2058,12 +2059,12 @@
    10個のときだけカードを少し低くして、下の一言が購入ボタンに隠れないようにする（2026-12-08）。 */
 @media (max-height: 720px) {
   .shelfGrid:has(> :nth-child(10)) {
-    gap: 10px;
+    gap: 8px;
   }
 
   .shelfGrid:has(> :nth-child(10)) > .shelfHero {
-    height: 9.8vh;
-    height: 9.8dvh;
+    height: 9.6vh;
+    height: 9.6dvh;
   }
 
   /* 低い画面では値札の見出しとの間が無くなるので、一覧の始まりを少しだけ下げる。 */
@@ -2072,8 +2073,8 @@
   }
 
   .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
-    height: 13.2vh;
-    height: 13.2dvh;
+    height: 12.6vh;
+    height: 12.6dvh;
   }
 }
 
