@@ -623,9 +623,9 @@ export function FullAccessPromoCard({
         <div id={anchorId} ref={cardRef} className="mx-auto w-full max-w-[460px] scroll-mt-[80px] md:max-w-[1080px]">
           <FullAccessChestCard
             lead={chestLead}
-            // 自己診断結果ページでは、押した先の演出（全員が特典ルーレット、PaywallModal の useFullAccessReveal）と
-            // 同じ盤を置く（2026-12-09 本人の指示）。友達診断ページは宝箱のまま。
-            reveal={surface === "tako" ? "chest" : "roulette"}
+            // 押した先の演出（全員が特典ルーレット、PaywallModal の useFullAccessReveal）と同じ盤を置く
+            // （自己診断結果ページ・友達診断ページとも。2026-12-09 本人の指示）。
+            reveal="roulette"
             onOpen={() => scrollToPaywall(chestSource, anchorId, { opening: true, entry: "promo_chest" })}
           />
         </div>
