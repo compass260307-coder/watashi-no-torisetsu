@@ -77,3 +77,8 @@ scratchpad/
 .open-next/
 .wrangler/
 .dev.vars
+
+# 特典の壁紙・アイコン (128枚・約114MB。本番は非公開の R2 から読む)
+/private/wallpaper-gift/
+# 保存の画面のローカル確認用の見本
+/public/dev-wallpaper-preview/

@@ -65,7 +65,7 @@ function saveCouponReceived() {
 // （2026-11-25。記号的な絵だと、何が手に入るのか想像しにくいため）。
 // 絵の中の文字（見出し・「相性 86%」・「理解度 89%」・チャットの文など）は見本で、その人自身の結果ではない。
 // 特典の中身を変えるときは、絵の中の文字も合わせて作り直す。
-export type FullAccessBenefitKey = "sections" | "bigdata" | "book" | "chat" | "fortune" | "aisho" | "friends" | "rawAnswers" | "report";
+export type FullAccessBenefitKey = "sections" | "bigdata" | "book" | "chat" | "fortune" | "aisho" | "friends" | "rawAnswers" | "report" | "wallpaper";
 
 // 鍵つきの本文で読める量（先頭のカードの2行目）。
 const SECTIONS_VOLUME_BODY = "全9章・7,000字以上が、ぜんぶ読めます";
@@ -151,6 +151,15 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     // 星の錠前が外れて、見出しつきのページ（恋愛・仕事・人間関係・注意点・もしも）が飛び出す絵。全員に同じ絵を出す。
     image: "/result-upgrade/benefit-sample-sections.webp",
   },
+  {
+    // 10個目の特典（2026-12-08 本人の明示的な決定）。自分のタイプのキャラの壁紙3枚とアイコン1枚。
+    key: "wallpaper",
+    short: "キャラの\n壁紙・アイコン",
+    title: "キャラの壁紙とアイコン",
+    body: "あなたのタイプのキャラが、スマホの壁紙3枚とアイコンになります。保存してすぐ使えます",
+    // スマホに入った壁紙と、丸いアイコン2つ、「壁紙3枚＋アイコン」の札。絵の中のキャラは見本で、その人自身のタイプではない。
+    image: "/result-upgrade/benefit-sample-wallpaper.webp",
+  },
 ];
 
 // 鍵つきの本文から来た人には、先頭のカードの見出しを、押した鍵の中身そのものにする（2026-11-30）。
@@ -196,7 +205,7 @@ export type FullAccessTreasureCopy = {
   trust?: boolean;
 };
 
-const BENEFIT_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨"] as const;
+const BENEFIT_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"] as const;
 
 /** 押した入口を先頭に移してから特典に番号を振る（2026-12-04）。 */
 function fullAccessBenefits(

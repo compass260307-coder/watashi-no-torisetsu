@@ -2003,17 +2003,69 @@
   grid-column: span 4;
 }
 
-.shelfGrid:has(> :nth-child(8)) > :nth-child(n + 5),
+/* 10個のとき（2026-12-08〜）は先頭の下に3枚ずつ3段にするので、幅を詰める決まりから外す。 */
+.shelfGrid:has(> :nth-child(8)):not(:has(> :nth-child(10))) > :nth-child(n + 5),
 .shelfGrid:has(> :nth-child(9):last-child) > :nth-child(n + 2) {
   grid-column: span 3;
   padding-inline: 2px;
 }
 
 /* 下段の4枚は幅が狭いので、名前を少し小さくして2行に収める（2026-12-04）。 */
-.shelfGrid:has(> :nth-child(8)) > :nth-child(n + 5) .shelfName,
+.shelfGrid:has(> :nth-child(8)):not(:has(> :nth-child(10))) > :nth-child(n + 5) .shelfName,
 .shelfGrid:has(> :nth-child(9):last-child) > :nth-child(n + 2) .shelfName {
   font-size: min(11px, 3.1vw);
   letter-spacing: -0.03em;
+}
+
+/* 10個のとき（2026-12-08〜）は3段になる。先頭の横長カードを細くし、すき間を詰めて、そのぶん下の9枚を大きく見せる
+   （2026-12-08 本人の指定「特典カードは余白を開けずに詰めていい」）。 */
+.shelfGrid:has(> :nth-child(10)) {
+  gap: 8px;
+}
+
+.shelfGrid:has(> :nth-child(10)) > .shelfHero {
+  height: 9.2vh;
+  height: 9.2dvh;
+}
+
+.shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+  height: 13vh;
+  height: 13dvh;
+}
+
+/* 3段ぶん一覧が長いので、「カードを押すと〜」の行を一覧に寄せ、購入ボタンとの間を空ける（2026-12-08 本人の指定）。 */
+.shelfGrid:has(> :nth-child(10)) + .shelfHint {
+  margin-top: 9px;
+}
+
+/* 高さの低い画面 (iPhone SE など) では、上の値札と下のボタンの高さが変わらないぶん棚がはみ出すので、
+   10個のときだけカードを少し低くして、下の一言が購入ボタンに隠れないようにする（2026-12-08）。 */
+@media (max-height: 720px) {
+  .shelfGrid:has(> :nth-child(10)) {
+    gap: 6px;
+  }
+
+  .shelfGrid:has(> :nth-child(10)) > .shelfHero {
+    height: 8.6vh;
+    height: 8.6dvh;
+  }
+
+  .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+    height: 11.6vh;
+    height: 11.6dvh;
+  }
+}
+
+/* 細くした先頭のカードでは、見出しと説明を上下の中央に寄せる。 */
+.shelfGrid:has(> :nth-child(10)) > .shelfHero .shelfHeroText {
+  gap: 3px;
+}
+
+.shelfGrid:has(> :nth-child(10)) > .shelfHero .shelfHeroTitle,
+.shelfGrid:has(> :nth-child(10)) > .shelfHero .shelfHeroBody {
+  height: auto;
+  flex: none;
+  margin-top: 0;
 }
 
 .shelfHero::before {

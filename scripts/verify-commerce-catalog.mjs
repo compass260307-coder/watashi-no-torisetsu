@@ -103,8 +103,8 @@ const contractChecks = [
       catalogIncludes("2026-11-26 0:00 JST") &&
       read("src/app/api/checkout/full-access-price/route.ts").includes("resolveJaFullAccessPriceAssignmentForRequest(request, ownerToken)") &&
       checkoutRoute.includes("resolveJaFullAccessPriceAssignment(buyer)") &&
-      checkoutRoute.includes('"ja_full_access_checkout_plain_699_v4_20261204"') &&
-      catalogIncludes("`ja_full_access_checkout_plain_699_v4_20261204`") &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_699_v5_20261208"') &&
+      catalogIncludes("`ja_full_access_checkout_plain_699_v5_20261208`") &&
       commercePage.includes("FULL_ACCESS_TEST_PRICE_JPY.toLocaleString"),
   },
   {
@@ -127,10 +127,10 @@ const contractChecks = [
       regionalPricing.includes("listAmount: FULL_ACCESS_TEST_980_LIST_PRICE_JPY,") &&
       read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_PRICE_TEST_980 !== "off" && process.env.FULL_ACCESS_JA_PRICE !== "499" &&') &&
       read("src/lib/full-access-checkout-server.ts").includes("now >= PRICE_TEST_980_START_MS && now < PRICE_TEST_980_END_MS") &&
-      checkoutRoute.includes('"ja_full_access_checkout_plain_980_v3_20261204"') &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_980_v4_20261208"') &&
       checkoutRoute.includes("price_test_version: jaPriceAssignment.test.version, price_test_arm: jaPriceAssignment.test.arm") &&
       catalogIncludes("`ja_full_access_price_test_980_v1_20261129`") &&
-      catalogIncludes("`ja_full_access_checkout_plain_980_v3_20261204`") &&
+      catalogIncludes("`ja_full_access_checkout_plain_980_v4_20261208`") &&
       catalogIncludes("2026-11-30 0:00 JST") &&
       catalogIncludes("`FULL_ACCESS_PRICE_TEST_980=off`") &&
       commercePage.includes("FULL_ACCESS_TEST_980_PRICE_JPY.toLocaleString"),
@@ -145,9 +145,9 @@ const contractChecks = [
       regionalPricing.includes("saleAmount: FULL_ACCESS_TEST_299_PRICE_JPY,") &&
       regionalPricing.includes("listAmount: FULL_ACCESS_TEST_299_LIST_PRICE_JPY,") &&
       read("src/lib/full-access-checkout-server.ts").includes('process.env.FULL_ACCESS_PRICE_TEST_ABC !== "off" && completed980Ms >= PRICE_TEST_ABC_START_MS') &&
-      checkoutRoute.includes('"ja_full_access_checkout_plain_299_v3_20261204"') &&
+      checkoutRoute.includes('"ja_full_access_checkout_plain_299_v4_20261208"') &&
       catalogIncludes("`ja_full_access_price_test_abc_v1_20261129`") &&
-      catalogIncludes("`ja_full_access_checkout_plain_299_v3_20261204`") &&
+      catalogIncludes("`ja_full_access_checkout_plain_299_v4_20261208`") &&
       catalogIncludes("`FULL_ACCESS_PRICE_TEST_ABC=off`") &&
       commercePage.includes("FULL_ACCESS_TEST_299_PRICE_JPY.toLocaleString"),
   },
@@ -258,9 +258,9 @@ const contractChecks = [
       ) &&
       checkoutRoute.includes("!usesPlainJapaneseFullAccessCheckout &&") &&
       checkoutRoute.includes(
-        '"ja_full_access_checkout_plain_499_v4_20261204"',
+        '"ja_full_access_checkout_plain_499_v5_20261208"',
       ) &&
-      catalogIncludes("`ja_full_access_checkout_plain_499_v4_20261204`"),
+      catalogIncludes("`ja_full_access_checkout_plain_499_v5_20261208`"),
   },
   {
     label: "English Stripe Checkout uses the frozen reference price",

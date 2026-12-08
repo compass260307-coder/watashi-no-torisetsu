@@ -50,6 +50,11 @@ import type { AppResultLocale } from "@/i18n/result";
 import { resultActionColorsForGroup } from "@/lib/hero-colors";
 import type { ThirtyTwoGroup } from "@/lib/thirty-two-content/character-32";
 import { copyText } from "@/lib/copy-text";
+import {
+  WALLPAPER_GIFT_NOTE,
+  WallpaperGiftSections,
+  type WallpaperGiftProps,
+} from "@/components/WallpaperGiftParts";
 
 // QR is needed only inside the friend invitation dialog. Keep it out of result
 // generation warmup; share actions remain usable while the optional QR loads.
@@ -90,6 +95,11 @@ interface MeStickyHeaderProps {
     demoHref?: string;
     previewMode?: boolean;
   };
+  /**
+   * 完全版の特典「キャラの壁紙とアイコン」。指定時は上部バーに丸ボタンを出し、押すとその場に
+   * カードで開く (ページは移らない)。完全版を買った本人の /me だけが渡す (2026-12-08)。
+   */
+  wallpaperGift?: WallpaperGiftProps;
   /** アップグレード済み結果で表示するLINE追加導線。指定時はシェア/友達診断を置き換える。 */
   lineAddHref?: string;
   /**
@@ -182,6 +192,29 @@ function ShareGlyph({ size = 20 }: { size?: number }) {
 }
 
 // 下部バー「友達診断」と同じ人物2人のアイコン。上部バー用にだけ縮小する。
+/** 壁紙とアイコン (画像) のアイコン。ほかの丸ボタンと同じ線の太さにそろえる。 */
+function WallpaperGiftGlyph({ size = 22 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" strokeWidth="2" />
+      <circle cx="9" cy="10" r="1.6" fill="currentColor" />
+      <path
+        d="M4.5 17l4.4-4.2 3.2 3 2.6-2.4 4.8 4.4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function FriendDiagnosisGlyph({ size = 24 }: { size?: number }) {
   return (
     <svg
@@ -269,6 +302,7 @@ export function MeStickyHeader({
   reportHref,
   reportLabel,
   reportIcon = "download",
+  wallpaperGift,
   reportOpensPaywall = false,
   reportCta,
   circleTone = "indigo",
@@ -299,6 +333,7 @@ export function MeStickyHeader({
   const [kakaoNote, setKakaoNote] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const [friendInviteOpen, setFriendInviteOpen] = useState(false);
+  const [wallpaperGiftOpen, setWallpaperGiftOpen] = useState(false);
   const closeFriendInvite = useCallback(() => setFriendInviteOpen(false), []);
   const look = useTakoInviteCardLook(friendInvite?.ownerToken);
   useEffect(() => {
@@ -409,16 +444,17 @@ export function MeStickyHeader({
 
   // モーダルは Escape でも閉じられるように。
   useEffect(() => {
-    if (!shareOpen && !sharePickerOpen) return;
+    if (!shareOpen && !sharePickerOpen && !wallpaperGiftOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setShareOpen(false);
         setSharePickerOpen(false);
+        setWallpaperGiftOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [shareOpen, sharePickerOpen]);
+  }, [shareOpen, sharePickerOpen, wallpaperGiftOpen]);
 
   const defaultIsInvite = shareKind === "invite";
   // invite モード (/tako) で、ほかのピル (レポート/解除CTA) が無いときに出す「友達を招待」ボタン。
@@ -871,6 +907,20 @@ export function MeStickyHeader({
                 )
               )}
 
+              {!lineAddHref && wallpaperGift && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={wallpaperGiftOpen}
+                  aria-label="壁紙とアイコンを保存する"
+                  onClick={() => setWallpaperGiftOpen(true)}
+                  className={circleButtonClass}
+                  style={circleButtonStyle}
+                >
+                  <WallpaperGiftGlyph />
+                </button>
+              )}
+
               {/* invite モード (/tako) の「友達を招待」ボタン: 招待カードを開く (openInviteUi)。
                   他のピル (レポート/解除CTA) が出る画面では出さない (そちらは丸ボタンから開く)。
                   2026-11-25: 紫で塗ったピル「友達に診断してもらう」+ 丸ボタンの2つから、
@@ -1161,6 +1211,59 @@ export function MeStickyHeader({
             demoHref={friendInvite.demoHref}
             look={look}
           />,
+          document.body,
+        )}
+
+      {/* 壁紙とアイコンのカード。共有先を選ぶカードと同じ形 (暗幕 + 白いカード + 右上の閉じる)。
+          画像は4枚で約3.5MBあるので、開いたときにだけ読み込む。 */}
+      {wallpaperGiftOpen &&
+        wallpaperGift &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="header-wallpaper-gift-title"
+            className="fixed inset-0 z-[80] flex items-center justify-center px-4"
+          >
+            <button
+              type="button"
+              aria-label="閉じる"
+              onClick={() => setWallpaperGiftOpen(false)}
+              className="absolute inset-0 cursor-default bg-[#2E2E5C]/45"
+            />
+            <div className="relative max-h-[calc(100dvh-32px)] w-full max-w-[420px] overflow-y-auto rounded-2xl bg-white px-5 pb-6 pt-6 shadow-[0_18px_50px_rgba(46,46,92,0.3)]">
+              <button
+                type="button"
+                aria-label="閉じる"
+                onClick={() => setWallpaperGiftOpen(false)}
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-[#2E2E5C]/45 transition-colors hover:bg-[#F4F4FE] hover:text-[#2E2E5C]"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+              <h2
+                id="header-wallpaper-gift-title"
+                className="pr-8 text-[17px] font-black leading-[1.45] text-[#2E2E5C]"
+              >
+                {wallpaperGift.characterName}の壁紙とアイコン
+              </h2>
+              <p className="mt-1.5 text-[12px] font-bold leading-[1.7] text-[#77778F]">
+                {WALLPAPER_GIFT_NOTE}
+              </p>
+              <WallpaperGiftSections {...wallpaperGift} boxed={false} />
+            </div>
+          </div>,
           document.body,
         )}
 

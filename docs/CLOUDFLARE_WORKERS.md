@@ -68,6 +68,7 @@ Cloudflare 向けの処理は `DEPLOY_TARGET=cloudflare` を付けてビルド�
 | Stripe との通信 | `src/lib/stripe-http-client.ts` (SDK の既定 = Node.js の https) | `src/lib/stripe-http-client.cloudflare.ts` (fetch) |
 | LINE 用画像の変換 | `src/lib/line-upgrade-image-render.ts` (sharp) | `src/lib/line-upgrade-image-render.cloudflare.ts` (images binding `IMAGES`) |
 | 自己診断レポートの小説 PDF | `src/lib/self-report-story-pdf.ts` (同梱ファイル) | `src/lib/self-report-story-pdf.cloudflare.ts` (R2 binding `PRIVATE_FILES`) |
+| 特典の壁紙・アイコンの画像 | `src/lib/wallpaper-gift-file.ts` (ローカルの `private/wallpaper-gift/`。git には入れない) | `src/lib/wallpaper-gift-file.cloudflare.ts` (R2 binding `PRIVATE_FILES` の `wallpaper-gift/`) |
 
 処理を足すときは、Vercel 用のファイルと同じ関数を Cloudflare 用にも用意し、`next.config.ts` の対応表に1行足す。
 

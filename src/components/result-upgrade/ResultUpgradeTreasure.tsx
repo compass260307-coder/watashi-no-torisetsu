@@ -933,7 +933,7 @@ export function ResultUpgradeTreasure({
             <s className={styles.priceHeadOld}>¥{listPriceJpy.toLocaleString("ja-JP")}</s>
           </p>
           <p className={styles.priceHeadMain}>
-            <span className={styles.priceHeadLead}>{benefitCount}つ全部で</span>
+            <span className={styles.priceHeadLead}>{countLabel(benefitCount)}全部で</span>
             <span ref={headPriceRef} className={styles.priceHeadNow}>
               <EmbroideredPrice value={priceJpy} />
             </span>
@@ -1311,8 +1311,8 @@ function BenefitStack({
         )}
       </div>
       {step === "total" && (
-        <div className={styles.totalStamp} role="img" aria-label={`${count}つ全部で ${priceJpy.toLocaleString("ja-JP")}円`}>
-          <span className={styles.totalCount}>{count}つ全部で</span>
+        <div className={styles.totalStamp} role="img" aria-label={`${countLabel(count)}全部で ${priceJpy.toLocaleString("ja-JP")}円`}>
+          <span className={styles.totalCount}>{countLabel(count)}全部で</span>
           <span className={styles.totalPrice}>
             <EmbroideredPrice value={priceJpy} />
           </span>
@@ -1320,6 +1320,11 @@ function BenefitStack({
       )}
     </div>
   );
+}
+
+// 特典の数の言い方。9つまでは「◯つ」、10からは「10個」（「10つ」とは言わないため。2026-12-08）。
+function countLabel(count: number): string {
+  return count >= 10 ? `${count}個` : `${count}つ`;
 }
 
 // 一覧の各マスへ、宝箱（一覧の下・中央）から飛んでくるときの出発点。上段から順に並ぶ（2026-12-04）。
@@ -1342,6 +1347,20 @@ const SHELF_FROM_NINE = [
   { fx: "-52%", fy: "20vh", fr: "12deg" },
   { fx: "-160%", fy: "20vh", fr: "22deg" },
   ...SHELF_FROM.slice(4),
+] as const;
+
+// 完全版の特典が10個のとき（2026-12-08〜）: 先頭の横長1枚の下に3枚ずつ3段並ぶので、段ごとに3か所から飛ばす。
+const SHELF_FROM_TEN = [
+  SHELF_FROM[0],
+  { fx: "106%", fy: "34vh", fr: "-22deg" },
+  { fx: "0%", fy: "34vh", fr: "14deg" },
+  { fx: "-106%", fy: "34vh", fr: "22deg" },
+  { fx: "106%", fy: "20vh", fr: "-18deg" },
+  { fx: "0%", fy: "20vh", fr: "-10deg" },
+  { fx: "-106%", fy: "20vh", fr: "18deg" },
+  { fx: "106%", fy: "6vh", fr: "-14deg" },
+  { fx: "0%", fy: "6vh", fr: "10deg" },
+  { fx: "-106%", fy: "6vh", fr: "14deg" },
 ] as const;
 
 // 金の値段のまわりでまたたく星の位置（値段の見出しの枠に対する割合）と大きさ・ずらす時間。
@@ -1384,7 +1403,7 @@ const BenefitShelf = memo(function BenefitShelf({
     <div className={`${styles.shelf} ${hidden ? styles.shelfAway : ""} ${preload ? styles.shelfPreload : ""} ${ambient ? styles.shelfAmbient : ""}`} aria-hidden={hidden || preload ? true : undefined}>
       <div className={styles.shelfGrid}>
         {benefits.map((benefit, i) => {
-          const origins = benefits.length === 9 ? SHELF_FROM_NINE : SHELF_FROM;
+          const origins = benefits.length === 10 ? SHELF_FROM_TEN : benefits.length === 9 ? SHELF_FROM_NINE : SHELF_FROM;
           const from = origins[i % origins.length];
           const shown = i < revealed;
           return (

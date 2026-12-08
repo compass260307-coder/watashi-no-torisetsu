@@ -20,7 +20,7 @@ import { lockSectionName } from "./lock-section-names";
 //   出し分けをしていた間は sha256(`${VERSION}:${ユーザーID}`) の先頭バイトが奇数なら key、偶数なら plain だった。
 //   集計し直すときは、この式で群を再現し、終了の本番反映までに絞る。終了後の記録は全員 checkout_key_copy=key になる。
 export const CHECKOUT_KEY_COPY_TEST_VERSION = "ja_checkout_key_copy_v1_20261202";
-export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v3_20261204";
+export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v4_20261208";
 
 export type CheckoutKeyCopyArm = "plain" | "key";
 
@@ -40,7 +40,7 @@ export function checkoutKeyCopyArm(
 
 export function keyCheckoutCopy(sectionName: string): { productName: string; submitMessage: string } {
   return {
-    productName: `${sectionName}＋9つの特典｜買い切り`,
+    productName: `${sectionName}＋10個の特典｜買い切り`,
     submitMessage: `お支払い後すぐ、${sectionName}が読めます。**自動更新・追加請求はありません。**`,
   };
 }
