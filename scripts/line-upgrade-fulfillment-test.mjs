@@ -106,7 +106,7 @@ now=Date.now();const imageIdentity={userId:'owner',lineUserId:'line-owner',gener
 assert.equal(tokens.verifyLineUpgradeImage(signed+'x'),null);assert.equal(tokens.verifyLineUpgradeImage(readingTokens.signLineResultUpgradeIdentity('line-owner','owner')),null);
 let imagePaid=true,imageLinked='owner';const pixels=await sharp({create:{width:64,height:64,channels:3,background:'#06C755'}}).webp().toBuffer();
 const imageRoute=compile('src/app/api/line/result-upgrade/image/route.ts',{
- 'next/server':{NextResponse},sharp:{default:sharp},'@/lib/entitlements':{hasPremiumBundleAccess:async()=>imagePaid},'@/lib/line-upgrade-image-token':tokens,'@/lib/result-upgrade':result,
+ 'next/server':{NextResponse},'@/lib/line-upgrade-image-render':compile('src/lib/line-upgrade-image-render.ts',{'server-only':{},sharp:{default:sharp}}),'@/lib/entitlements':{hasPremiumBundleAccess:async()=>imagePaid},'@/lib/line-upgrade-image-token':tokens,'@/lib/result-upgrade':result,
  '@/lib/result-upgrade-server':{loadResultUpgradeForUser:async()=>({...readyRow(),generated_at:imageIdentity.generatedAt})},
  '@/lib/supabase-server': {
   supabaseAdmin: {

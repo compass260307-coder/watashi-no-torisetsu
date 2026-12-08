@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server.js';
 
 // Exercise the real route with isolated session, DB and Stripe dependencies. No network or secrets.
@@ -32,7 +32,7 @@ assert(answersLib.normalizeResultUpgradeAnswers(answers));
 assert.equal(answersLib.normalizeResultUpgradeAnswers(answers.slice(0, 4)), null);
 assert.equal(answersLib.normalizeResultUpgradeAnswers(['x'.repeat(501), ...answers.slice(1)]), null);
 
-async function checkout({ full = true, selfReport = false, premium = false, purchaseFull = full, session = true, sessionId = 'owner', saved = answers, savedLocale = 'ko', dbError = false, country = 'KR', stripeMismatch = false, couponValid = true, ...body } = {}) {
+async function checkout({ full = true, selfReport = false, premium = false, purchaseFull = full, session = true, sessionId = 'owner', saved = answers, savedLocale = 'ko', dbError = false, country = 'KR', stripeMismatch = false, couponValid = true, jaPrice, ...body } = {}) {
   const calls = [];
   const buyer = { id: 'owner', owner_token: 'owner-token', email: 'owner@example.test' };
   const stripe = {
@@ -57,13 +57,15 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
   }; } };
   const server = compile('src/lib/full-access-checkout-server.ts', {
     'server-only': {}, '@/lib/full-access-pricing': pricing,
+    'node:crypto': { createHash }, '@/lib/access-products': policy,
+    '@/lib/request-country': compile('src/lib/request-country.ts', { 'server-only': {} }, { VERCEL: '1' }),
     '@/lib/session': { getSession: async () => session ? { ...buyer, id: sessionId } : null },
     '@/lib/supabase-server': { supabaseAdmin: db },
-  }, { VERCEL: '1' });
+  }, { VERCEL: '1', FULL_ACCESS_JA_PRICE: jaPrice });
   const common = {
     '@/lib/full-access-pricing': pricing,
     '@/lib/full-access-checkout-server': server,
-    'next/server': { NextResponse },
+    'next/server': { NextResponse, after: task => task() },
     'node:crypto': { randomUUID },
     '@/lib/api-security': { consumeRateLimit: async () => ({ allowed: true }), isSafeOpaqueToken: () => true,
       readJsonObject: async request => ({ ok: true, value: await request.json() }) },
@@ -79,6 +81,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
     '@/lib/origin-check': { checkOrigin: () => ({ ok: true }) },
     '@/lib/supabase-server': { supabaseAdmin: db },
     '@/lib/paywall-source': { DIRECT_PAYWALL_SOURCE: 'direct', normalizePaywallSource: x => x ?? 'direct' },
+    '@/lib/checkout-key-copy-test': { checkoutKeyCopyAssignment: () => null },
     '@/lib/checkout-measurement': { normalizeCheckoutAttemptId: x => x },
     '@/lib/checkout-cancel-signature': { signCheckoutCancellation: () => 'isolated-signature' },
   };
@@ -150,7 +153,7 @@ assert.match(full.cookie, /wt_checkout_commerce_locale=ko/);
 assert.match(full.calls[0].custom_text.submit.message, /\/ko\/legal\/commerce/);
 // Same language can pay in multiple markets, and changing language does not change the market price.
 for (const [country, market, currency, minor, amount, label] of [
-  ['JP', 'ja', 'jpy', 499, 499, '¥499'],
+  ['JP', 'ja', 'jpy', 699, 699, '¥699'],
   ['KR', 'ko', 'krw', 4900, 4900, '₩4,900'],
   ['ID', 'id', 'idr', 4900000, 49000, 'Rp49.000'],
   ['FR', 'en', 'usd', 499, 4.99, 'US$4.99'],
@@ -160,7 +163,7 @@ for (const [country, market, currency, minor, amount, label] of [
     const result = await checkout({ ...fullPurchase, country, locale,
       displayed_price_market: market, displayed_price_minor: minor,
       paywall_version: policy.accessPaywallVersionForLocale(locale) });
-    assert.deepEqual(result.quote, { market, amountMinor: minor });
+    assert.deepEqual(result.quote, { market, amountMinor: minor, ...(market === 'ja' ? { jaArm: 'test' } : {}) });
     assert.equal(pricing.formatFullAccessAmount(market, minor), label);
     assert.equal(result.status, 200, JSON.stringify(result.data));
     assert.equal(result.data.amount, amount);
@@ -178,8 +181,8 @@ for (const quote of [{}, { displayed_price_market: 'en', displayed_price_minor: 
   assert.equal(result.data.code, 'stale_paywall');
   assert.equal(result.calls.length, 0);
 }
-const japan = { ...stale, displayed_price_market: 'ja', displayed_price_minor: 499 };
-// 日本版完全版のCheckoutはクーポンを使わず、¥499だけを「商品名 → 価格」で表示する。
+const japan = { ...stale, jaPrice: '499', displayed_price_market: 'ja', displayed_price_minor: 499 };
+// ¥499 の群の日本版完全版のCheckoutはクーポンを使わず、¥499だけを「商品名 → 価格」で表示する。
 const japanPlain = await checkout({ ...japan, locale: 'ja', paywall_version: policy.accessPaywallVersionForLocale('ja') });
 assert.equal(japanPlain.status, 200, JSON.stringify(japanPlain.data));
 assert.equal(japanPlain.data.amount, 499);
@@ -226,7 +229,7 @@ const messages = [];
 const email = compile('src/lib/email.ts', {
   './login-email': compile('src/lib/login-email.ts', {}),
   '@/lib/full-access-pricing': pricing,
-  'resend': { Resend: class { emails = { send: async message => { messages.push(message); return {}; } }; } },
+  '@/lib/email-transport': { sendTransactionalEmail: async message => { messages.push(message); return true; } },
   '@/lib/access-products': policy,
   './site-url': { resolveSiteUrl: () => 'https://isolated.example.test' },
 }, { RESEND_API_KEY: 'test-only-not-a-secret', RESEND_FROM_EMAIL: 'sender@example.test' });
@@ -285,6 +288,7 @@ const generation = compile('src/lib/result-upgrade/generate.ts', {
     '@/lib/entitlements': { hasPremiumBundleAccess: async () => true },
   'server-only': {},
   'node:crypto': { randomUUID },
+  '@ai-sdk/google': {}, '@/lib/site-static-fetch': {},
   '@ai-sdk/anthropic': { anthropic: model => model },
   '@/lib/ai-spend-guard': compile('src/lib/ai-spend-guard.ts', {}),
   'ai': { createGateway: () => model => model, jsonSchema: schema => schema, Output: { object: options => options }, generateText: async options => { prompts.push(options); return { output: { personalizedTypeName: 'test' }, response: { id: 'isolated' }, usage: {}, finishReason: 'stop' }; } },

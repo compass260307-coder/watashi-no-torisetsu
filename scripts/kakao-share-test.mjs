@@ -101,7 +101,7 @@ try {
   await check("clipboard rejection returns actionable unavailable feedback", async () => {
     const result = await shareToKakaoTalk({ ...args, fallbackCopy: () => Promise.reject(Error("denied")) });
     assert.equal(result, "unavailable");
-    assert.match(kakaoShareFeedback(result), /QR/);
+    assert.match(kakaoShareFeedback(result), /초대 링크를 복사/);
   });
   await check("unavailable sharing never claims delivery", async () => {
     assert.equal(await shareToKakaoTalk(args), "unavailable");

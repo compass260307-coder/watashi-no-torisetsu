@@ -50,6 +50,7 @@ function setup({ locale = "ja", status = 200, documentReady = true, found = true
   };
   const route = compile("src/app/tako-report/[token]/pdf/route.ts", {
     "next/server": { NextResponse },
+    "@/lib/report-pdf-download": compile("src/lib/report-pdf-download.ts", {}),
     "pdf-lib": { PDFDocument },
     "@/lib/supabase-server": { supabaseAdmin: {
       from(table) {

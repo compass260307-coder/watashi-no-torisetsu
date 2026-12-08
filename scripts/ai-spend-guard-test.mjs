@@ -60,7 +60,8 @@ async function routeCase(row, { force = false, allowed = true, dbError = null, s
   let rateCalls = 0; const tasks = [];
   const db = { from: () => ({ select() { return this; }, eq() { return this; }, maybeSingle: async () => ({ data: row, error: dbError }) }) };
   const route = compile('src/app/api/result-upgrade/generate/route.ts', {
-    'next/server': { NextResponse, after: task => tasks.push(task) },
+    'next/server': { NextResponse },
+    '@/lib/result-upgrade-dispatch': { dispatchResultUpgradeGeneration: async (id, options) => tasks.push({ id, force: options.force }) },
     '@/lib/api-security': { consumeRateLimit: async () => { rateCalls++; return { allowed, retryAfterSeconds: 90 }; }, readJsonObject: async r => ({ ok: true, value: await r.json() }) },
     '@/lib/entitlements': { hasPremiumBundleAccess: async () => purchased },
     '@/lib/origin-check': { checkOrigin: () => ({ ok: true }) },
@@ -79,7 +80,7 @@ assert.equal((await routeCase(blockedRow)).body.state, 'blocked');
 const early = await routeCase({ ...blockedRow, updated_at: new Date().toISOString() }, { force: true });
 assert.equal(early.body.state, 'blocked'); assert.equal(early.rateCalls, 0);
 const recovery = await routeCase(blockedRow, { force: true });
-assert.equal(recovery.body.state, 'pending'); assert.equal(recovery.rateCalls, 1); assert.equal(recovery.tasks.length, 1);
+assert.equal(recovery.body.state, 'pending'); assert.equal(recovery.rateCalls, 1); assert.deepEqual(recovery.tasks, [{ id: 'owner', force: true }]);
 const denied = await routeCase(blockedRow, { force: true, allowed: false });
 assert.equal(denied.status, 429); assert.equal(denied.tasks.length, 0); assert.equal(denied.headers.get('retry-after'), '90');
 assert.equal((await routeCase(null)).status, 409);
@@ -107,7 +108,8 @@ async function workerCase({ purchased = true, force = false, updatedAt = oldDate
   }; }, storage: { from: () => ({ upload: async () => { uploads++; return { error: null }; }, remove: async () => ({ error: null }) }) } };
   const worker = compile('src/lib/result-upgrade/generate.ts', {
     '@/lib/entitlements': { hasPremiumBundleAccess: async () => purchased },
-    'server-only': {}, 'node:crypto': { randomUUID: () => 'generation' }, '@ai-sdk/anthropic': { anthropic: x => x },
+    'server-only': {}, 'node:crypto': { randomUUID: () => 'generation' }, '@ai-sdk/google': { createGoogleGenerativeAI: () => assert.fail('Unexpected direct Google request') },
+    '@ai-sdk/anthropic': { anthropic: x => x },
     'ai': { createGateway: () => model => model, jsonSchema: x => x, Output: { object: x => x }, generateText: async options => {
       aiCalls++; assert(!options.output, 'Saved text must not be regenerated');
       if (failure) throw failure;
@@ -117,7 +119,8 @@ async function workerCase({ purchased = true, force = false, updatedAt = oldDate
     '@/i18n/ko/result': { KO_RESULT_TYPES: {} }, '@/lib/site-url': { resolveSiteUrl: () => 'https://local.test' },
     '@/lib/supabase-server': { supabaseAdmin: db }, '@/lib/thirty-two-types': { allThirtyTwoTypeIds: () => [], thirtyTwoEssence: () => '' },
     '@/lib/sixteen-types': { sixteenTypes: {} }, '@/lib/result-upgrade': { ...compile('src/lib/result-upgrade.ts'), resultUpgradeQuestions: () => ['question'] },
-  }, { fetch: async () => new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/webp' } }) });
+    '@/lib/site-static-fetch': { fetchSiteStaticFile: async () => new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/webp' } }) },
+  });
   const result = await worker.generateResultUpgradeForUser('owner', { force });
   return { result, updates, aiCalls, uploads };
 }
