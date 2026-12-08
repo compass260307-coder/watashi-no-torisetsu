@@ -2353,6 +2353,21 @@
   height: 13px;
 }
 
+/* 完全版の特典が10個のときは、値段の下の星を消して、細い金の線1本だけにする（2026-12-09 本人の判断。要素を減らしてすっきり見せる）。
+   結果アップグレードの5つの特典では今までどおり。 */
+.priceHead:has(~ .shelf > .shelfGrid > :nth-child(10)) .priceHeadRule {
+  gap: 0;
+}
+
+.priceHead:has(~ .shelf > .shelfGrid > :nth-child(10)) .priceHeadRule svg {
+  display: none;
+}
+
+.priceHead:has(~ .shelf > .shelfGrid > :nth-child(10)) .priceHeadRule i {
+  width: 110px;
+  height: 1px;
+}
+
 /* 一覧のすぐ下の案内。 */
 .shelfHint {
   display: flex;
