@@ -12,20 +12,20 @@ export function friendHeroStepsJa(name: string) {
     {
       label: "ステップ1",
       title: "30問に答える",
-      titleSp: `${name}さんについて30問に答える`,
+      titleSp: `${name}さんについての30問に答える`,
       body: `${name}さんを思い浮かべて、直感で答えてください。`,
     },
     {
       label: "ステップ2",
-      title: `結果が${name}さんに届く`,
-      titleSp: `結果が${name}さんに届く`,
+      title: `${name}さんに結果が届く`,
+      titleSp: `${name}さんに結果が届く`,
       body: `あなたから見た${name}さんのキャラと性格が、${name}さんに届きます。`,
     },
     {
       // 答えたあとに自分も診断する流れを先に見せる（2026-12-08 本人の指定）。
       label: "ステップ3",
-      title: "次に自分の性格診断を行う",
-      titleSp: "次に自分の性格診断を行う",
+      title: "次はあなたの性格を診断",
+      titleSp: "次はあなたの性格を診断",
       body: "答え終わったら、あなたの性格タイプも無料で診断できます。",
     },
   ];
