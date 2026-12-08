@@ -35,6 +35,10 @@ export async function GET(request: Request) {
   const args = {
     pdfUrl: `${origin}/report/${token}/pdf?previewType=earnest-elephant__N`,
     meUrl: `${origin}${localePrefix}/me/${token}?previewType=earnest-elephant__N`,
+    wallpaperUrl:
+      locale === "ja" && product === "full_access"
+        ? `${origin}/report/${token}/wallpaper`
+        : undefined,
     unmeiUrl: `${origin}${localePrefix}/unmei`,
     hoshiyomiUrl: `${origin}${localePrefix}/hoshiyomi`,
     greetingName: locale === "ko" ? "와칸" : "わかん",

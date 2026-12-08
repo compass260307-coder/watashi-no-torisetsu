@@ -243,6 +243,11 @@ export async function sendDetailedReportEmail(
       : `${SITE_URL}/report/${token}/pdf${locale === "ko" ? "?locale=ko" : ""}`;
   const unmeiUrl = `${SITE_URL}${prefix}/unmei`;
   const hoshiyomiUrl = `${SITE_URL}${prefix}/hoshiyomi`;
+  // 完全版の10個目の特典。日本語の完全版の購入メールにだけ案内を足す。
+  const wallpaperUrl =
+    locale === "ja" && product === "full_access"
+      ? `${SITE_URL}/report/${token}/wallpaper`
+      : undefined;
   const subject =
     locale === "ko"
       ? product === "self_report"
@@ -351,6 +356,7 @@ export async function sendDetailedReportEmail(
             : renderDetailedReportHtml({
               pdfUrl,
               meUrl,
+              wallpaperUrl,
               unmeiUrl,
               hoshiyomiUrl,
               greetingName,
@@ -415,6 +421,7 @@ export async function sendDetailedReportEmail(
             : renderDetailedReportText({
               pdfUrl,
               meUrl,
+              wallpaperUrl,
               unmeiUrl,
               hoshiyomiUrl,
               greetingName,
@@ -442,6 +449,11 @@ export async function sendDetailedReportEmail(
 interface DetailedReportTemplateArgs {
   pdfUrl: string;
   meUrl: string;
+  /**
+   * 完全版の特典「キャラの壁紙とアイコン」を保存する画面 (/report/[token]/wallpaper)。
+   * 日本語の完全版の購入メールだけが渡す。指定時はボタンと購入内容の1行を足す (2026-12-08)。
+   */
+  wallpaperUrl?: string;
   unmeiUrl?: string;
   hoshiyomiUrl?: string;
   greetingName: string;
@@ -493,6 +505,7 @@ function japaneseReportPurchaseItems(args: DetailedReportTemplateArgs): string[]
     "114万人の診断データと比べる「114万人の中のあなた」",
     friendReport,
     "16ページ以上の専用電子書籍",
+    ...(args.wallpaperUrl ? ["あなたのタイプのキャラの壁紙3枚とアイコン1枚"] : []),
     ...chat,
     ...(fortune.length ? [fortune.join("、")] : []),
     "相性診断",
@@ -591,11 +604,16 @@ export function renderDetailedReportHtml(
                     <td align="center" style="padding:0;">
                       <a class="cta-link" href="${args.pdfUrl}" style="display:block;padding:15px 18px;background:#2E2E5C;color:#FFFFFF;text-align:center;text-decoration:none;font-size:15px;font-weight:800;line-height:1.4;border-radius:999px;box-shadow:0 4px 0 #1B1B3E;">${pdfLabel}をダウンロード&nbsp; &#8594;</a>
                     </td>
-                  </tr>
+                  </tr>${args.wallpaperUrl ? `
+                  <tr>
+                    <td align="center" style="padding:14px 0 0;">
+                      <a class="cta-link" href="${args.wallpaperUrl}" style="display:block;padding:13px 18px;background:#FFFFFF;color:#2E2E5C;text-align:center;text-decoration:none;font-size:15px;font-weight:800;line-height:1.4;border:2px solid #2E2E5C;border-radius:999px;">キャラの壁紙とアイコンを受け取る&nbsp; &#8594;</a>
+                    </td>
+                  </tr>` : ""}
                 </table>
 
                 <p style="margin:0 0 32px;font-size:15px;line-height:1.85;color:#5A5A6E;">
-                  自己診断結果はサイト上で確認でき、${isSelfReport ? "自己分析レポート" : "完全版レポート"}はPDFで保存・印刷できます。どちらのリンクも、いつでも繰り返しご利用いただけます。
+                  自己診断結果はサイト上で確認でき、${isSelfReport ? "自己分析レポート" : "完全版レポート"}はPDFで保存・印刷できます。${args.wallpaperUrl ? "あなたのタイプのキャラの壁紙3枚とアイコン1枚は、スマホに保存してそのまま使えます。どの" : "どちらの"}リンクも、いつでも繰り返しご利用いただけます。
                 </p>
 
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 34px;background:#F3F2FF;border-radius:14px;">
@@ -664,8 +682,14 @@ function renderDetailedReportText(args: DetailedReportTemplateArgs): string {
     `■ ${isSelfReport ? "自己分析PDF" : "完全版PDF"}をダウンロード`,
     args.pdfUrl,
     "",
+    ...(args.wallpaperUrl
+      ? ["■ キャラの壁紙とアイコンを受け取る", args.wallpaperUrl, ""]
+      : []),
     `自己診断結果はサイト上で確認でき、${isSelfReport ? "自己分析レポート" : "完全版レポート"}はPDFで保存・印刷できます。`,
-    "どちらのリンクも、いつでも繰り返しご利用いただけます。",
+    ...(args.wallpaperUrl
+      ? ["あなたのタイプのキャラの壁紙3枚とアイコン1枚は、スマホに保存してそのまま使えます。"]
+      : []),
+    `${args.wallpaperUrl ? "どの" : "どちらの"}リンクも、いつでも繰り返しご利用いただけます。`,
     "",
     "【ご購入内容】",
     reportName,

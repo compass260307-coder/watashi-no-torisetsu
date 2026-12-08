@@ -35,6 +35,8 @@ const BENEFITS: { src: string; x: number; y: number; order: number; tilt: number
   { src: "/result-upgrade/benefit-sample-friends.webp", x: -0.67, y: -2.13, order: 6, tilt: -4 },
   { src: "/result-upgrade/benefit-sample-report.webp", x: 0.67, y: -2.13, order: 7, tilt: 4 },
   { src: "/result-upgrade/benefit-sample-raw-answers.webp", x: 0, y: -2.13, order: 8, tilt: 0 },
+  // 10個目（2026-12-08〜）は3段の上の真ん中に、最後に飛び出す。
+  { src: "/result-upgrade/benefit-sample-wallpaper.webp", x: 0, y: -2.72, order: 9, tilt: 0 },
 ];
 export const PURCHASE_REVEAL_IMAGES = [
   CHEST_CLOSED_SRC,
@@ -285,7 +287,7 @@ export function PurchaseUnlockedReveal({
               : null}
           </p>
           <p className={styles.sub}>
-            <b>{BENEFITS.length}つの特典</b>が、ぜんぶ使えるよ
+            <b>{BENEFITS.length >= 10 ? `${BENEFITS.length}個` : `${BENEFITS.length}つ`}の特典</b>が、ぜんぶ使えるよ
           </p>
         </div>
       </div>

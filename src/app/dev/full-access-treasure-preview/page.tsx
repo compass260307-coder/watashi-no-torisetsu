@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { FullAccessBenefitKey, FullAccessTreasureCopy } from "@/components/result/FullAccessTreasure";
 
-const BENEFIT_KEYS = ["sections", "bigdata", "book", "chat", "fortune", "aisho", "friends", "rawAnswers", "report"] as const;
+const BENEFIT_KEYS = ["sections", "bigdata", "book", "chat", "fortune", "aisho", "friends", "rawAnswers", "report", "wallpaper"] as const;
 import { FullAccessTreasurePreviewClient } from "./FullAccessTreasurePreviewClient";
 
 // ローカル専用: 結果ページの「アンロック」CTAで開く、完全版の宝箱クーポン演出を繰り返し確認する。

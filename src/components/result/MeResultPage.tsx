@@ -1,3 +1,4 @@
+import { wallpaperGiftPropsFor } from "@/lib/wallpaper-gift";
 import { XTrack } from "@/components/XTrack";
 import { X_DIAGNOSIS_COMPLETE_EVENT_IDS } from "@/lib/xPixel";
 // プレミアム化 v3 Day 9: 個人の永続アクセス点 (/me/[token])
@@ -877,6 +878,11 @@ async function MeResultPageContent({
   // 解釈B: フラグ on で本文・型名・essence・画像を32化。off=従来16 (完全に従来表示)。
   const flag32 = previewType ? true : isThirtyTwoEnabled();
   const t32 = classifyThirtyTwoType(stored);
+  // 完全版の特典「キャラの壁紙とアイコン」。完全版を買った人の日本語の /me にだけ、上のバーに入口を出す。
+  const wallpaperGift =
+    locale === "ja" && fullAccessPaid && !previewType && !acquisition && !publicPreview
+      ? wallpaperGiftPropsFor(token, t32)
+      : undefined;
   // 第二部本文 (強み/あれっ?/取扱い方/ギャップ予告)。未解放時は本文なし (フェイルクローズ)。
   const partTwoRaw = isEnglish
     ? buildEnPartTwo(t32, stored, partTwoUnlocked)
@@ -1348,6 +1354,8 @@ async function MeResultPageContent({
       diagnosisCtaTrackSource={acquisition ? "sticky_bar" : undefined}
       diagnosisCtaEvent="share_to_diagnosis_clicked"
       previewMode={previewType !== null}
+      // 完全版の特典「キャラの壁紙とアイコン」の入口。完全版を買った人の日本語の /me にだけ出す。
+      wallpaperGift={wallpaperGift}
       essence={displayEssence}
       code={dispCode}
       reportHref={

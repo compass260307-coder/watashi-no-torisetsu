@@ -71,6 +71,7 @@ const nextConfig: NextConfig = {
             "@/lib/request-client-address": "./src/lib/request-client-address.cloudflare.ts",
             "@/lib/line-upgrade-image-render": "./src/lib/line-upgrade-image-render.cloudflare.ts",
             "@/lib/self-report-story-pdf": "./src/lib/self-report-story-pdf.cloudflare.ts",
+            "@/lib/wallpaper-gift-file": "./src/lib/wallpaper-gift-file.cloudflare.ts",
             "@/lib/stripe-http-client": "./src/lib/stripe-http-client.cloudflare.ts",
             "@/lib/site-static-fetch": "./src/lib/site-static-fetch.cloudflare.ts",
             "@/lib/email-transport": "./src/lib/email-transport.cloudflare.ts",

@@ -193,19 +193,19 @@ const JA_COURSE_COUPON_NAME = "リリース記念";
 // 日本版完全版のStripe Checkoutは、2026-11-16の明示判断により二重価格（クーポン）を
 // 表示せず、実売価格だけを「商品名 → 価格」の2段で見せる。請求額は変えない。
 // 表示変更の前後を比較できるよう、Checkoutの表示バージョンとして記録する。
-// 特典の変更に合わせ、決済画面の表示版を更新した（2026-12-04）。
+// 特典の変更に合わせ、決済画面の表示版を更新した（2026-12-04。10個目の特典で 2026-12-08 にも更新）。
 const JA_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION =
-  "ja_full_access_checkout_plain_499_v4_20261204";
+  "ja_full_access_checkout_plain_499_v5_20261208";
 // 価格テスト（FULL_ACCESS_PRICE_TEST_VERSION）で¥699の群に入った人の決済画面。¥499の画面と同じ作りで、
 // ¥699だけを直接表示・課金する。
 const JA_FULL_ACCESS_TEST_CHECKOUT_DISPLAY_VERSION =
-  "ja_full_access_checkout_plain_699_v4_20261204";
+  "ja_full_access_checkout_plain_699_v5_20261208";
 // 次の価格テスト（FULL_ACCESS_PRICE_TEST_980_VERSION）で¥980の群に入った人の決済画面。作りは同じで、¥980だけを直接表示・課金する。
 const JA_FULL_ACCESS_TEST_980_CHECKOUT_DISPLAY_VERSION =
-  "ja_full_access_checkout_plain_980_v3_20261204";
+  "ja_full_access_checkout_plain_980_v4_20261208";
 // 3つの額のテスト（FULL_ACCESS_PRICE_TEST_ABC_VERSION）で¥299の群に入った人の決済画面。作りは同じで、¥299だけを直接表示・課金する。
 const JA_FULL_ACCESS_TEST_299_CHECKOUT_DISPLAY_VERSION =
-  "ja_full_access_checkout_plain_299_v3_20261204";
+  "ja_full_access_checkout_plain_299_v4_20261208";
 // 韓国版完全版も、2026-11-17の明示判断により日本版と同じ表示にする。通常価格₩12,900と
 // 「출시 기념」クーポンを出さず、実売価格₩4,900だけを表示・課金する。請求額は変えない。
 const KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION =
@@ -264,10 +264,10 @@ const CHECKOUT_COPY: Record<
 
 const CURRENT_FULL_ACCESS_COPY = {
   ja: {
-    productName: "9つの特典すべて｜買い切り・30日返金保証",
+    productName: "10個の特典すべて｜買い切り・30日返金保証",
     productDescription: null,
     submitMessage:
-      "お支払い後、9つの特典がすべて利用可能になります。**自動更新・追加請求はありません。**",
+      "お支払い後、10個の特典がすべて利用可能になります。**自動更新・追加請求はありません。**",
   },
   ko: {
     // 日本語版と同じ構成。店舗名「앨리스 진단」がCheckout左上に出るため、商品名は安心材料に使い、

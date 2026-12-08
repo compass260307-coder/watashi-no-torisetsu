@@ -4,11 +4,12 @@
    reduced-motion では揺れや回転を止め、開いた状態を静かに見せる (末尾の指定)。 */
 
 .stage {
-  /* 幅: 3つ並ぶ段が画面に収まる大きさ。高さ: 舞台 (3.05w) + 言葉が画面に収まる大きさ。 */
+  /* 幅: 3つ並ぶ段が画面に収まる大きさ。高さ: 舞台 (3.64w) + 言葉が画面に収まる大きさ。
+     10個目の特典で段が4つになったので、舞台を 3.05w から 3.64w に伸ばした (2026-12-08)。 */
   /* 宝箱の真ん中の高さ: じらすあいだ (--cy-tease) と、開いたあと (--cy-open)。光の中心を合わせるのに使う。 */
-  --cy-tease: calc(50% - 54px + var(--w) * 0.19);
-  --cy-open: calc(50% - 54px + var(--w) * 0.97);
-  --w: min(48vw, calc((100vh - 150px) / 3.25), 230px);
+  --cy-tease: calc(50% - 54px + var(--w) * 0.485);
+  --cy-open: calc(50% - 54px + var(--w) * 1.265);
+  --w: min(48vw, calc((100vh - 150px) / 3.84), 230px);
   position: fixed;
   inset: 0;
   z-index: 70;
@@ -169,11 +170,11 @@
 @keyframes column-out {
   to { transform: scale(1.05); }
 }
-/* 舞台: 下に宝箱、その上に特典が3段 (3つずつ) に並ぶ。 */
+/* 舞台: 下に宝箱、その上に特典が3段 (3つずつ) と、いちばん上に1つ並ぶ。 */
 .scene {
   position: relative;
   width: 100%;
-  height: calc(var(--w) * 3.05);
+  height: calc(var(--w) * 3.64);
 }
 .lead {
   position: absolute;

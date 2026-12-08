@@ -93,7 +93,7 @@ export function FullAccessChestCard({
           )}
         </span>
       </span>
-      <span className={`${styles.hint} ${waiting ? styles.waiting : ""} ${lively ? styles.hintIn : styles.hintBob}`}>{received ? "タップして9つの特典を見る" : "宝箱をタップして開けてね"}</span>
+      <span className={`${styles.hint} ${waiting ? styles.waiting : ""} ${lively ? styles.hintIn : styles.hintBob}`}>{received ? "タップして10個の特典を見る" : "宝箱をタップして開けてね"}</span>
     </button>
   );
 }
