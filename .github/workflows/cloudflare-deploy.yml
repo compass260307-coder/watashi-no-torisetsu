@@ -22,7 +22,6 @@ on:
       - "README.md"
       - "AGENTS.md"
       - "CLAUDE.md"
-      - "HANDOFF.md"
   workflow_dispatch:
 
 permissions:
