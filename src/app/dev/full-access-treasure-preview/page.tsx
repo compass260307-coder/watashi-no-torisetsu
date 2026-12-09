@@ -43,6 +43,7 @@ export default async function FullAccessTreasurePreviewPage({
       startAtOffer={sp.offer === "1"}
       autoOpen={sp.open === "1"}
       initialCtaLabel={typeof sp.cta === "string" ? sp.cta : ""}
+      initialEntry={typeof sp.entry === "string" ? sp.entry : ""}
       copy={copy}
     />
   );

@@ -31,6 +31,7 @@ export function FullAccessTreasurePreviewClient({
   startAtOffer = false,
   autoOpen = false,
   initialCtaLabel = "",
+  initialEntry = "",
   copy,
 }: {
   /** 宝箱の画面から自動で開く（見比べ用）。 */
@@ -40,12 +41,16 @@ export function FullAccessTreasurePreviewClient({
   /** ¥699 の値札の画面を最初から開く（横並びの見比べ用）。 */
   startAtOffer?: boolean;
   initialCtaLabel?: string;
+  // 比較ページから入口を選ぶため（URLの ?entry=）。選択肢にない値は無視する。
+  initialEntry?: string;
 }) {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(false);
   // 価格テスト（2026-11-22〜）のどちらの群の値札を見るか。
   const [arm, setArm] = useState<"control" | "test" | "test980" | "test299" | "test1000">(startAtOffer ? "test" : "control");
-  const [entry, setEntry] = useState<string>(ENTRIES[0][0]);
+  const [entry, setEntry] = useState<string>(
+    ENTRIES.some(([value]) => value === initialEntry) ? initialEntry : ENTRIES[0][0],
+  );
   // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から特典が飛び出す）、stack は従来。
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
   // 並び終わったあとの動き。off が本番（2026-11-28〜）。on は出し分けで試した動きで、見比べるためだけに残している。
