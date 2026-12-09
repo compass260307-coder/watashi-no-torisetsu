@@ -85,7 +85,7 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     key: "friends",
     // 1人目の結果は無料なので、有料になる範囲を名前で示す（2026-12-01 本人の指定。それまでは「友達診断の結果」）。
     short: "2人目以降の\n友達診断",
-    title: "2人目以降の友達診断結果",
+    title: "2人目以降の友達診断結果を解放",
     body: "友達から見たキャラ・性格のギャップ・恋愛傾向まで、友達ごとの結果をすべて読めます",
     // 友達ごとの結果カード3枚（「友達から見たあなた」「理解度 89%」）。
     image: "/result-upgrade/benefit-sample-friends.webp",
@@ -120,7 +120,7 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     key: "chat",
     // 何ができるかが分かる名前に言い換え（2026-12-01 本人の指定。それまでは「Aliceとチャット」）。
     short: "占い師Aliceに\n悩み相談",
-    title: "専属占い師Aliceとのチャット",
+    title: "専属占い師Aliceとのチャットを解放",
     body: "あなたの性格や星を理解したAliceが、恋愛・仕事・人間関係の悩みに答えます",
     // Aliceと、相談と返事のやりとりが映ったスマホ。
     image: "/result-upgrade/benefit-sample-chat.webp",
@@ -130,8 +130,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     // 何を占えるかが分かる名前にする（2026-12-09 本人が見比べて選択。それまでは「Aliceの占い」）。
     // 一覧の名前は、絵の「運命の設計図」の札とつながる言い方。
     short: "運命の設計図と\nタロット占い",
-    // 見出しは「〜を解放」を付けると2行になるので付けない（「専属占い師Aliceとのチャット」と同じ形）。
-    title: "運命の設計図とタロット占い",
+    // 題は、ほかの特典と同じく「〜を解放」で終える（2026-12-09 本人の指定。友達診断・Aliceとのチャットも同時に変更）。
+    title: "運命の設計図とタロット占いを解放",
     body: "西洋占星術の「運命の設計図」と、恋愛・仕事・人間関係を占うタロット",
     // 「運命の設計図」の星図と、タロット3枚（恋愛・仕事・友人）。
     image: "/result-upgrade/benefit-sample-fortune.webp",
