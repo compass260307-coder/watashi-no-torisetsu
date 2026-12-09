@@ -85,7 +85,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   {
     key: "friends",
     // 1人目の結果は無料なので、有料になる範囲を名前で示す（2026-12-01 本人の指定。それまでは「友達診断の結果」）。
-    short: "2人目以降の\n友達診断",
+    // 2026-12-09 本人の指定で「の結果」まで言う（それまでは「2人目以降の友達診断」）。
+    short: "2人目以降の\n友達診断の結果",
     title: "2人目以降の友達診断結果を解放",
     body: "友達から見たキャラ・性格のギャップ・恋愛傾向まで、友達ごとの結果をすべて読めます",
     // 友達ごとの結果カード3枚（「友達から見たあなた」「理解度 89%」）。
@@ -93,7 +94,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   },
   {
     key: "rawAnswers",
-    short: "友達の\n生の回答",
+    // 何が手に入るかまで言う名前にする（2026-12-09 本人の指定。それまでは「友達の生の回答」）。
+    short: "友達が答えた\n30問の回答",
     title: "友達の生の回答を解放",
     body: "友達があなたについて答えた30問を、1問ずつ確認できます",
     image: "/result-upgrade/benefit-sample-raw-answers.webp",
@@ -101,7 +103,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   {
     key: "report",
     // 名前を「分析レポート」「みんなから見た分析レポート」から言い換え（2026-12-01 本人が見比べて選択）。
-    short: "他己分析\nレポート",
+    // 2026-12-09 本人の指定で、届く形（PDF）まで言う（それまでは「他己分析レポート」）。
+    short: "他己分析の\nPDFレポート",
     title: "他己分析レポート",
     body: "友達の回答をまとめた他己分析PDF。回答が増えるたびに何度でも更新できます",
     // 「みんなから見たあなた」のグラフのページ（自分と友達の比較）。
