@@ -71,9 +71,16 @@ export async function GET(request: NextRequest) {
     .from("users")
     .select("display_name, type_id, scores")
     .eq("invite_code", inviteCode)
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    // 読み取りの失敗 (一時的な不調など) は、存在しないコードと区別する。404 にすると、
+    // 正しい招待リンクでも画面が「無効なリンク」と表示して、友達が回答できなくなる。
+    // 画面は 404 以外の失敗を「名前が出ないだけで回答はできる」として扱う。
+    console.error("[api/friend-info] lookup error:", error.message);
+    return NextResponse.json({ error: "lookup_failed" }, { status: 503 });
+  }
+  if (!data) {
     // 存在しない invite_code は 404 で明示する。従来は 200 + {displayName: null} で
     // 有効コードと区別できず、友達が30問答え終わった後の送信で初めて失敗していた。
     // 消費者は /friend/[inviteCode] のみで、404 を無効リンク画面の表示に使う。
