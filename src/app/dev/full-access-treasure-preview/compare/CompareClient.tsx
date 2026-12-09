@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 // ローカル専用: 値札の画面の購入ボタンの文言を、スマホの大きさで横に並べて見比べる（2026-11-30）。
 // それぞれの枠は見本ページ（?offer=1&cta=文言）をそのまま読み込んでいる。計測と決済は行わない。
 const CANDIDATES: readonly { label: string; cta: string }[] = [
-  { label: "以前", cta: "全ての機能をアンロック" },
-  { label: "本番（採用）", cta: "完全版を購入する" },
+  { label: "11/30〜12/9", cta: "完全版を購入する" },
+  { label: "本番（12/9 から）", cta: "全ての機能をアンロック" },
   { label: "候補", cta: "クーポンで購入に進む" },
   { label: "候補", cta: "クーポンで購入する" },
 ];

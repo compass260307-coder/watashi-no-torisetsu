@@ -291,9 +291,10 @@ function fullAccessOffer(
 type TreasureStep = "chest_opened" | "coupon_received" | "closed";
 type TreasureStage = "chest" | "coupon" | "pricing" | "offer";
 
-// 値札の画面の購入ボタンの文言。押した先が購入の手続きだと分かる言葉にする（額は入れない。2026-11-30 本人が見比べて選択）。
-// それまでは「全ての機能をアンロック」。
-const FULL_ACCESS_TREASURE_CTA_LABEL = "完全版を購入する";
+// 値札の画面の購入ボタンの文言（額は入れない）。2026-11-30〜12-09 は「完全版を購入する」だったが、
+// 2026-12-09 本人の判断で「全ての機能をアンロック」に戻す（押す人が約半分になり、値札を見て買った割合も
+// 少し下がっていたため。差は偶然の幅の内）。
+const FULL_ACCESS_TREASURE_CTA_LABEL = "全ての機能をアンロック";
 
 type Props = {
   ownerToken?: string;

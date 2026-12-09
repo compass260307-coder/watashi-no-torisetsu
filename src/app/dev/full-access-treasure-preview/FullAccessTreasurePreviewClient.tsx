@@ -54,7 +54,7 @@ export function FullAccessTreasurePreviewClient({
   const [receive, setReceive] = useState<"tap" | "auto">("tap");
   // 本番と同じ特典ルーレットから始め、宝箱も確認できるようにする。
   const [reveal, setReveal] = useState<"treasure" | "roulette">("roulette");
-  // 購入ボタンの文言の見比べ（2026-11-30）。空は本番と同じ文言（完全版を購入する）。
+  // 購入ボタンの文言の見比べ（2026-11-30）。空は本番と同じ文言（全ての機能をアンロック。2026-12-09 から）。
   const [ctaLabel, setCtaLabel] = useState<string>(initialCtaLabel);
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
   useEffect(() => {
@@ -164,7 +164,7 @@ export function FullAccessTreasurePreviewClient({
           ))}
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="購入ボタンの文言">
-          {([["", "本番: 完全版を購入する"], ["全ての機能をアンロック", "以前: 全ての機能をアンロック"], ["クーポンで購入に進む", "クーポンで購入に進む"], ["クーポンで購入する", "クーポンで購入する"]] as const).map(([value, label]) => (
+          {([["", "本番: 全ての機能をアンロック"], ["完全版を購入する", "以前: 完全版を購入する"], ["クーポンで購入に進む", "クーポンで購入に進む"], ["クーポンで購入する", "クーポンで購入する"]] as const).map(([value, label]) => (
             <button
               key={label}
               type="button"
