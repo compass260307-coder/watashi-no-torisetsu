@@ -125,8 +125,9 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   },
   {
     key: "fortune",
-    short: "Aliceの\n占い",
-    title: "Aliceの占いをすべて解放",
+    // 「Aliceの占い」から「Aliceの占い機能」にする（2026-12-09 本人の指定）。
+    short: "Aliceの\n占い機能",
+    title: "Aliceの占い機能をすべて解放",
     body: "西洋占星術の「運命の設計図」と、恋愛・仕事・人間関係を占うタロット",
     // 「運命の設計図」の星図と、タロット3枚（恋愛・仕事・友人）。
     image: "/result-upgrade/benefit-sample-fortune.webp",
