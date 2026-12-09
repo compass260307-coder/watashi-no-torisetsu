@@ -13,7 +13,7 @@ export const LOCK_SECTION_NAMES: Readonly<Record<string, string>> = {
   friend_dislike_card: "誤解されやすい点",
   relations_card: "周りの人の本音",
   caution_lock_card: "残りの注意点と対処法",
-  bigdata_lock_card: "114万人の中のあなた",
+  bigdata_lock_card: "116万人の中のあなた",
 };
 
 export function lockSectionName(source: string | null | undefined): string | null {
