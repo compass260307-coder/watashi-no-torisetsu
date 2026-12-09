@@ -75,9 +75,9 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   {
     key: "bigdata",
     // 何が分かるかまで言う名前にする（2026-12-09 本人の指定。それまでは「114万人の中のあなた」）。
-    short: "114万人中の\nあなたの性格傾向",
-    title: "114万人中のあなたの性格傾向",
-    body: "好相性の人は何人？ 友達の目にはどう映ってる？ 114万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します",
+    short: "116万人中の\nあなたの性格傾向",
+    title: "116万人中のあなたの性格傾向",
+    body: "好相性の人は何人？ 友達の目にはどう映ってる？ 116万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します",
     // 結果ページの章⑦（BigDataReport）の見本の絵。絵の中の数字（「上位3%」など）は見本で、その人自身の結果ではない。
     image: "/result-upgrade/benefit-sample-bigdata-c.webp",
   },

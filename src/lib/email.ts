@@ -502,7 +502,7 @@ function japaneseReportPurchaseItems(args: DetailedReportTemplateArgs): string[]
     sections,
     friendResults,
     "1人目を含む友達ごとの生の回答（各30問）",
-    "114万人の診断データと比べる「114万人の中のあなた」",
+    "116万人の診断データと比べる「116万人の中のあなた」",
     friendReport,
     "16ページ以上の専用電子書籍",
     ...(args.wallpaperUrl ? ["あなたのタイプのキャラの壁紙3枚とアイコン1枚"] : []),
