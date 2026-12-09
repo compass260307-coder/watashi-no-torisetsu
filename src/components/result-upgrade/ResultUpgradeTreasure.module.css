@@ -2357,18 +2357,18 @@
 }
 
 /* 完全版の特典が10個のときの値段の見出し（2026-12-09 本人の判断）。
-   「10個全部が クーポン適用で」の1行、その下に大きな ¥699、下に細い金の線。
+   「10個の特典がクーポン適用で」の1行、その下に大きな ¥699、下に細い金の線。
+   3つの間には少しだけ余白を入れる（本人の指定）。
    上の1行と ¥699 の幅をそろえる（本人の指定）。どちらも画面の高さに比べて大きさを決め、
    文字の大きさと値段の高さの比を固定して、画面の高さが変わっても幅がそろったままにする。
    見出しが高くなるので、全体を少し上から始める。 */
 .priceHeadArrowLayout {
-  top: calc(7.6% + env(safe-area-inset-top));
+  top: calc(6.6% + env(safe-area-inset-top));
 }
 
 .priceHeadIntro {
-  gap: 0.3em;
-  font-size: 2vh;
-  font-size: 2dvh;
+  font-size: 1.86vh;
+  font-size: 1.86dvh;
   font-weight: 900;
   letter-spacing: 0.08em;
   line-height: 1.2;
@@ -2382,8 +2382,8 @@
 }
 
 .priceHeadMainArrow {
-  margin-top: 0.5vh;
-  margin-top: 0.5dvh;
+  margin-top: 1.2vh;
+  margin-top: 1.2dvh;
 }
 
 .priceHeadArrowLayout .priceHeadNow {
@@ -2392,8 +2392,8 @@
 }
 
 .priceHeadArrowLayout .priceHeadRuleThin {
-  margin-top: 0.9vh;
-  margin-top: 0.9dvh;
+  margin-top: 1.4vh;
+  margin-top: 1.4dvh;
 }
 
 /* 線の長さも、上の1行・¥699 と同じ幅にそろえる（左右の2本で 27dvh）。 */

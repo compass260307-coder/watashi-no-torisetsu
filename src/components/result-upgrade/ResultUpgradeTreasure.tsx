@@ -930,14 +930,13 @@ export function ResultUpgradeTreasure({
       {/* spill では、値下げが終わったら値札の絵は上へ移りながら消え、暗い背景に金の数字だけの値段に替わる。 */}
       {spillStyle && offerPhase && (
         <div className={`${styles.priceHead} ${arrowHead ? styles.priceHeadArrowLayout : ""} ${startAt === "offer" || reducedMotion ? styles.priceHeadInstant : ""}`} aria-hidden="true">
-          {/* 完全版の特典が10個のときは「10個全部が クーポン適用で」の1行の下に大きな ¥699 を置き、
+          {/* 完全版の特典が10個のときは「10個の特典がクーポン適用で」の1行の下に大きな ¥699 を置き、
               下は細い金の線1本にする。上の1行と ¥699 の幅をそろえる（2026-12-09 本人の判断）。 */}
           {arrowHead ? (
             <>
               <p className={`${styles.priceHeadTop} ${styles.priceHeadIntro}`}>
-                <span>{countLabel(benefitCount)}全部が</span>
                 <span>
-                  <em>クーポン適用</em>で
+                  {countLabel(benefitCount)}の特典が<em>クーポン適用</em>で
                 </span>
               </p>
               <p className={`${styles.priceHeadMain} ${styles.priceHeadMainArrow}`}>
