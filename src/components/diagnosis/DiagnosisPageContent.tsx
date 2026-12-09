@@ -82,6 +82,9 @@ function takeAnswerMs(lastAtRef: { current: number | null }): number | null {
   return Math.min(Math.max(Math.round(now - last), 0), ANSWER_MS_MAX);
 }
 const DEFAULT_MIN_LOADING_MS = 20000;
+// 保存の返事を待つ上限。解析待ちの層の上限 (AnalyzingVeilHost の 90 秒) より短くして、
+// 層が消える前に通常の「送信に失敗しました」へ戻す。
+const SUBMIT_TIMEOUT_MS = 45000;
 const DIAGNOSIS_COMPLETE_DATA_LAYER_STORAGE_PREFIX =
   "wt_diagnosis_complete_sent_v1:";
 
@@ -677,10 +680,16 @@ export default function DiagnosisPageContent({
     // 招待コードの形でない値 (?source=line など) は送らない。
     const sourceInviteCode = resolveSourceInviteCode(source);
 
+    // 返事が返らないまま待ち続けない。打ち切ると下の catch に入り、回答を残したまま
+    // 質問ページに戻して、同じボタンで送り直せる (待ち続けると、解析待ちの層だけが
+    // 消えて空の画面で止まる)。
+    const submitAbort = new AbortController();
+    const submitTimer = setTimeout(() => submitAbort.abort(), SUBMIT_TIMEOUT_MS);
     try {
       const res = await fetch("/api/diagnosis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: submitAbort.signal,
         body: JSON.stringify({
           // API側で診断結果を再計算し、typeId / scores の改ざんを防ぐための原回答。
           answers,
@@ -711,8 +720,14 @@ export default function DiagnosisPageContent({
         }),
       });
       const data = await res.json();
+      clearTimeout(submitTimer);
+      // 端末に保存できなくても、結果ページへは進める (URL はサーバーの返事から作る)。
       if (data.inviteCode) {
-        localStorage.setItem("torisetsu_invite_code", data.inviteCode);
+        try {
+          localStorage.setItem("torisetsu_invite_code", data.inviteCode);
+        } catch {
+          // 無視
+        }
       }
       if (data.ownerToken) {
         if (res.ok && typeof data.userId === "string") {
@@ -738,7 +753,11 @@ export default function DiagnosisPageContent({
           dedupeId: data.ownerToken,
           email: data.email ?? null,
         });
-        localStorage.setItem("torisetsu_owner_token", data.ownerToken);
+        try {
+          localStorage.setItem("torisetsu_owner_token", data.ownerToken);
+        } catch {
+          // 無視
+        }
         // 完全版価格の先読み。解析待ちの残り時間で市場判定(IP由来)を済ませ、
         // 結果ページ到着時から課金カード・モーダルに価格を表示する。
         // 失敗しても結果ページ側の通常取得にフォールバックする。
@@ -767,7 +786,8 @@ export default function DiagnosisPageContent({
         return;
       }
     } catch {
-      // 送信失敗 (ネットワークエラー・非JSONレスポンス等) では途中保存を消さない。
+      clearTimeout(submitTimer);
+      // 送信失敗 (ネットワークエラー・非JSONレスポンス・時間切れ等) では途中保存を消さない。
       // 進捗を残したまま質問ページに戻し、エラー表示 + 同じボタンで再送信できるようにする。
       hideAnalyzingVeil();
       setSubmitting(false);
