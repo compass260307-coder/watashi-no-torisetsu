@@ -61,31 +61,38 @@ export const JA_QUESTION_SET_REVISION = QUESTIONS_V2_REVISION;
  * サーバー側の採点用。信頼できない入力 (リクエスト body) からセットを解決する。
  * 日本語版・韓国語版で既知の id が指定されたときだけそのセット、それ以外は従来の v1。
  *
- * v2 は、日本語版の今の版 (revision が QUESTIONS_V2_REVISION と一致) のときだけ今の向きで
- * 採点する。版 2・版 3 を送る回答 (あとの版の反映時点で開いていた画面) はその版の向き、版を送らない回答
- * (版 2 より前の画面・韓国語版) は、答えた人が見た文に合わせて最初の向きで採点する。
+ * 日本語版の v2 は、画面が送る版 (revision) の向きで採点する。今の版 (QUESTIONS_V2_REVISION) は
+ * 今の向き、版 2・版 3 (あとの版の反映時点で開いていた画面) はその版の向き、版を送らない回答
+ * (版 2 より前の画面) は最初の向き。韓国語版は版を送らず、最初の向きで採点する。
+ *
+ * 日本語版の v2 で知らない版が届いたときは null を返す (呼び出し側はエラーにする)。
+ * 別の版の向きで採点すると、向きを変えた質問が黙って逆に採点されるため。
  */
 export function resolveQuestionSet(
   value: unknown,
   locale: string,
   revision?: unknown,
-): { id: QuestionSetId; questions: Question[] } {
+): { id: QuestionSetId; questions: Question[] } | null {
   if (
     (locale === "ja" || locale === "ko") &&
     (value === "v1" || value === "v2")
   ) {
     if (value === "v2") {
-      let questionsForRevision = questionsV2Original;
-      if (locale === "ja" && revision === QUESTIONS_V2_REVISION) {
-        questionsForRevision = questionsV2;
-      } else if (locale === "ja" && revision === 2) {
-        // 版 3 (2026-12-07) の反映時点で開いていた画面。版 2 の文と向きで答えている。
-        questionsForRevision = questionsV2Revision2;
-      } else if (locale === "ja" && revision === 3) {
-        // 版 4 (2026-12-08) の反映時点で開いていた画面。版 3 の文と向きで答えている。
-        questionsForRevision = questionsV2Revision3;
+      if (locale !== "ja" || revision === undefined || revision === null || revision === 1) {
+        return { id: value, questions: questionsV2Original };
       }
-      return { id: value, questions: questionsForRevision };
+      if (revision === QUESTIONS_V2_REVISION) {
+        return { id: value, questions: questionsV2 };
+      }
+      if (revision === 2) {
+        // 版 3 (2026-12-07) の反映時点で開いていた画面。版 2 の文と向きで答えている。
+        return { id: value, questions: questionsV2Revision2 };
+      }
+      if (revision === 3) {
+        // 版 4 (2026-12-08) の反映時点で開いていた画面。版 3 の文と向きで答えている。
+        return { id: value, questions: questionsV2Revision3 };
+      }
+      return null;
     }
     return { id: value, questions: JA_QUESTION_SETS[value] };
   }

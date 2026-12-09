@@ -156,6 +156,13 @@ export async function POST(request: NextRequest) {
     locale,
     body.questionSetRevision,
   );
+  if (!questionSet) {
+    // サーバーが知らない版の回答。別の版の向きで採点すると結果がずれるので、保存しない。
+    return NextResponse.json(
+      { error: "Unknown question set revision" },
+      { status: 400 },
+    );
+  }
   const result = diagnose(answers, questionSet.questions);
   const {
     typeId,
