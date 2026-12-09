@@ -107,6 +107,7 @@ import { PaidUnlockWatcher } from "@/components/result/PaidUnlockWatcher";
 import { PurchaseLoadingScreen } from "@/components/result/PurchaseLoadingScreen";
 import { TakoAnswerWatchOnResult } from "@/components/result/TakoAnswerWatchOnResult";
 import { InviteReturnEmailPrompt } from "@/components/result/InviteReturnEmailPrompt";
+import { inviteReturnEmailPromptProps } from "@/lib/invite-return-email-test";
 import { TakoAttentionOnResult } from "@/components/result/TakoAttentionOnResult";
 import { TakoBubbleReplayTrigger } from "@/components/result/TakoBubbleReplayTrigger";
 import { ResultInviteCard } from "@/components/result/ResultInviteCard";
@@ -1125,6 +1126,9 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
+  const inviteReturnEmail = isOwnedResult && locale === "ja" && !fullAccessPaid && !premiumBundlePaid
+    ? await inviteReturnEmailPromptProps(token)
+    : null;
   const headerFriendInvite =
     locale === "ja" &&
     Boolean(inviteCode) &&
@@ -1291,8 +1295,8 @@ async function MeResultPageContent({
         />
       )}
       {/* 招待を送って戻ってきた人に、友達の回答のお知らせメールの登録を勧める (2026-12-09)。 */}
-      {isOwnedResult && locale === "ja" && !fullAccessPaid && !premiumBundlePaid && (
-        <InviteReturnEmailPrompt ownerToken={token} />
+      {inviteReturnEmail && (
+        <InviteReturnEmailPrompt ownerToken={token} inviteCode={inviteCode || undefined} {...inviteReturnEmail} />
       )}
       {isOwnedResult && showUnmeiPromo && <PaidMeChatPreload />}
       {/* 運命(占星術)の赤バッジは 2026-11-19 に廃止 (赤バッジは友達診断だけ)。 */}
