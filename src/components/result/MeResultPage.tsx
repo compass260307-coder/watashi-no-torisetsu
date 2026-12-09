@@ -91,10 +91,9 @@ import { BigFiveDivergingBars } from "@/components/result/BigFiveDivergingBars";
 import { computeJob, JOB_FRIEND_THRESHOLD, JOBS } from "@/lib/job";
 import { classifyType } from "@/lib/diagnosis";
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
-import { LOCK_GIFT_CTA, UNLOCK_GIFT_BAR, UNLOCK_GIFT_CTA, lockCtaStyleFromParam } from "@/lib/lock-cta-style";
-import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LOCK_GIFT_CTA, lockCtaStyleFromParam } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle } from "@/components/result/LockGiftText";
 import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
-import { selfLockCtaArm } from "@/lib/self-lock-cta-test";
 import { ResultReadMarker } from "@/components/result/ResultReadMarker";
 import { MeUnmeiChatLauncher, PaidMeChatPreload } from "@/components/result/MeUnmeiChatLauncher";
 import { PaywallModal } from "@/components/result/PaywallModal";
@@ -107,6 +106,8 @@ import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaidUnlockWatcher } from "@/components/result/PaidUnlockWatcher";
 import { PurchaseLoadingScreen } from "@/components/result/PurchaseLoadingScreen";
 import { TakoAnswerWatchOnResult } from "@/components/result/TakoAnswerWatchOnResult";
+import { InviteReturnEmailPrompt } from "@/components/result/InviteReturnEmailPrompt";
+import { inviteReturnEmailPromptProps } from "@/lib/invite-return-email-test";
 import { TakoAttentionOnResult } from "@/components/result/TakoAttentionOnResult";
 import { TakoBubbleReplayTrigger } from "@/components/result/TakoBubbleReplayTrigger";
 import { ResultInviteCard } from "@/components/result/ResultInviteCard";
@@ -171,7 +172,6 @@ import {
 } from "@/lib/result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { BigDataReport } from "@/components/result/BigDataReport";
-import { bigDataLockArm } from "@/lib/bigdata-lock-test";
 import { headerFriendInviteArm } from "@/lib/header-friend-invite-test";
 import { buildBigDataReport } from "@/lib/bigdata-report";
 import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
@@ -321,8 +321,8 @@ async function MeResultPageContent({
     process.env.NODE_ENV === "development" &&
     previewType !== null &&
     sp.previewUpgrade === "1";
-  // 7問を答え終えたあとの見せ方: 宝箱と特典ルーレットの半々 (lib/result-upgrade-reveal-test.ts、2026-12-03〜)。
-  // ローカル専用: ?upsellReveal=roulette / ?upsellReveal=treasure で群を決めて見られる (本番では無視する)。
+  // 7問を答え終えたあとの見せ方: 宝箱と特典ルーレットの半々 (lib/result-upgrade-reveal-test.ts、2026-12-09〜)。
+  // ローカルでは ?upsellReveal=roulette / ?upsellReveal=treasure で演出を指定できる (本番では無視する)。
   const devUpsellReveal =
     process.env.NODE_ENV === "development" && (sp.upsellReveal === "roulette" || sp.upsellReveal === "treasure")
       ? sp.upsellReveal
@@ -1127,6 +1127,9 @@ async function MeResultPageContent({
   // /share と公開プレビューは /me の表示コンポーネントを再利用するが、本人結果ではない。
   // result_viewed や本人向けバッジを疑似 token (`share-*`) で発火させない。
   const isOwnedResult = !previewType && !acquisition && !publicPreview;
+  const inviteReturnEmail = isOwnedResult && locale === "ja" && !fullAccessPaid && !premiumBundlePaid
+    ? await inviteReturnEmailPromptProps(token)
+    : null;
   const headerFriendInvite =
     locale === "ja" &&
     Boolean(inviteCode) &&
@@ -1187,11 +1190,8 @@ async function MeResultPageContent({
     !partTwoUnlocked &&
     !acquisition &&
     !publicPreview &&
-    ((isOwnedResult && (await bigDataLockArm(token)) === "show") ||
-      (process.env.NODE_ENV === "development" &&
-        previewType !== null &&
-        previewLocked &&
-        sp.bigdataLock !== "hide"))
+    (isOwnedResult ||
+      (process.env.NODE_ENV === "development" && previewType !== null && previewLocked))
       ? (() => {
           try {
             if (previewType) {
@@ -1207,16 +1207,12 @@ async function MeResultPageContent({
           }
         })()
       : null;
-  // 鍵のカードと上部バーの見せ方（lib/lock-cta-style.ts）。日本語・本人・未課金の出し分け（lib/self-lock-cta-test.ts）は
-  // 2026-12-04 に終了し、全員 lock（従来）。開発環境の見本は ?ctaStyle=lock / unlock / gift で指定できる。
+  // 本番では鍵を表示する。ローカルの見本は ?ctaStyle=gift で贈り物に切り替えられる。
   const lockStyle =
     process.env.NODE_ENV !== "production" && typeof sp.ctaStyle === "string"
       ? lockCtaStyleFromParam(sp.ctaStyle)
-      : locale === "ja" && isOwnedResult && !partTwoUnlocked
-        ? selfLockCtaArm(user.id as string)
-        : "lock";
+      : "lock";
   const lockGift = lockStyle === "gift" && locale === "ja";
-  const lockHybrid = lockStyle === "unlock" && locale === "ja";
   // 章ごとの読み進みの記録 (ResultReadMarker、2026-12-01)。日本語・未課金の本人の結果ページだけ。
   // ローカルの課金導線QA (?previewType&previewLock=1) では目印の動きを確かめられるよう出す (token は送らない)。
   const trackReadProgress =
@@ -1299,6 +1295,10 @@ async function MeResultPageContent({
           enabled={!fullAccessPaid && !premiumBundlePaid}
         />
       )}
+      {/* 招待を送って戻ってきた人に、友達の回答のお知らせメールの登録を勧める (2026-12-09)。 */}
+      {inviteReturnEmail && (
+        <InviteReturnEmailPrompt ownerToken={token} inviteCode={inviteCode || undefined} {...inviteReturnEmail} />
+      )}
       {isOwnedResult && showUnmeiPromo && <PaidMeChatPreload />}
       {/* 運命(占星術)の赤バッジは 2026-11-19 に廃止 (赤バッジは友達診断だけ)。 */}
 
@@ -1317,9 +1317,7 @@ async function MeResultPageContent({
       // 贈り物の見せ方（見本）では、友達診断ページと同じ「特典を受け取る」（プレゼントの箱）にする。
       {...(lockGift
         ? { unlockCtaLabel: LOCK_GIFT_CTA, unlockCtaIcon: "gift" as const }
-        : lockHybrid
-          ? { unlockCtaLabel: UNLOCK_GIFT_BAR, unlockCtaIcon: "gift" as const }
-          : {})}
+        : {})}
       shareUrl={resultShareUrl}
       friendShareUrl={
         (isOwnedResult ||
@@ -1869,7 +1867,7 @@ async function MeResultPageContent({
                   <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
                 </span>
                 <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
-                  {isEnglish ? "Unlock now" : isKorean ? KO_ME_COPY.unlockNow : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
+                  {isEnglish ? "Unlock now" : isKorean ? KO_ME_COPY.unlockNow : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : "今すぐロックを解除"}
                 </p>
                 <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
                   {isEnglish ? (
@@ -1890,7 +1888,7 @@ async function MeResultPageContent({
                   source="friend_dislike_card"
                   className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
                 >
-                  {isEnglish ? "See the complete result" : isKorean ? KO_ME_COPY.accessNow : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
+                  {isEnglish ? "See the complete result" : isKorean ? KO_ME_COPY.accessNow : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : "今すぐアクセス"}
                 </PaywallScrollButton>
               </div>
             );
@@ -2100,7 +2098,7 @@ async function MeResultPageContent({
                           <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
                         </span>
                         <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
-                          {isEnglish ? "Unlock now" : isKorean ? "지금 잠금 해제" : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
+                          {isEnglish ? "Unlock now" : isKorean ? "지금 잠금 해제" : isIndonesian ? "Buka sekarang" : lockGift ? <LockGiftTitle /> : "今すぐロックを解除"}
                         </p>
                         <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
                           {lockGift ? (
@@ -2117,7 +2115,7 @@ async function MeResultPageContent({
                           source="caution_lock_card"
                           className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
                         >
-                          {isEnglish ? "See the complete result" : isKorean ? "지금 확인하기" : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
+                          {isEnglish ? "See the complete result" : isKorean ? "지금 확인하기" : isIndonesian ? "Lihat hasil lengkap" : lockGift ? LOCK_GIFT_CTA : "今すぐアクセス"}
                         </PaywallScrollButton>
                       </div>
                     </div>
@@ -2128,7 +2126,7 @@ async function MeResultPageContent({
             );
           })()}
 
-        {/* ===== ⑦ 114万人の中のあなた。購入者は全文、未購入の人は出し分けで冒頭と鍵 (lib/bigdata-lock-test.ts) ===== */}
+        {/* ===== ⑦ 114万人の中のあなた。購入者は全文、未購入の本人は冒頭と鍵 ===== */}
         {bigDataReport && (
           <section className="mb-14 mt-16">
             <BigDataReport report={bigDataReport} chapterNumber={7 - chapterOffset} />
@@ -2163,7 +2161,7 @@ async function MeResultPageContent({
                           <LockBadgeGlyph style={lockGift ? "gift" : "lock"} size={14} />
                         </span>
                         <p className="mb-2 text-[16px] font-black text-[#2E2E5C] md:text-[19px]">
-                          {lockGift ? <LockGiftTitle /> : lockHybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
+                          {lockGift ? <LockGiftTitle /> : "今すぐロックを解除"}
                         </p>
                         <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
                           {lockGift ? (
@@ -2180,7 +2178,7 @@ async function MeResultPageContent({
                           source="bigdata_lock_card"
                           className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-4 py-2.5 text-[12px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4] md:px-6 md:py-3 md:text-[13px]"
                         >
-                          {lockGift ? LOCK_GIFT_CTA : lockHybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
+                          {lockGift ? LOCK_GIFT_CTA : "今すぐアクセス"}
                         </PaywallScrollButton>
                       </div>
                     </div>
@@ -2324,8 +2322,6 @@ async function MeResultPageContent({
             benefitsBeforePrice
             opensTreasure
             previewMode={devTreasurePreview}
-            // ローカルの見本表示: ?promoChest=card で従来のカード、未指定は宝箱（出し分けの両方を見る用）。
-            previewChestArm={sp.promoChest === "card" ? "card" : "chest"}
           />
         </div>
         )}

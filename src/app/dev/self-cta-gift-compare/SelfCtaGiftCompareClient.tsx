@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 // ローカル専用: 自己診断結果ページ（未課金の見本）を2つ並べ、同じ鍵のカードの位置まで一緒に送って見比べる（2026-12-01）。
-// 左から 今の見せ方（鍵・「今すぐアクセス」）、折衷型（?ctaStyle=unlock）、プレゼント型（?ctaStyle=gift）。lib/lock-cta-style.ts。計測と決済は行わない。
+// 左から 今の見せ方（鍵・「今すぐアクセス」）、プレゼント型（?ctaStyle=gift）。lib/lock-cta-style.ts。計測と決済は行わない。
 const STYLES = [
   { key: "lock", label: "いま（鍵）" },
-  { key: "unlock", label: "折衷型（特典で解除）" },
   { key: "gift", label: "プレゼント型" },
 ] as const;
 
@@ -67,7 +66,7 @@ export function SelfCtaGiftCompareClient() {
 
   return (
     <main className="min-h-screen bg-[#F5F4FB] px-4 py-4">
-      <h1 className="text-center text-[16px] font-black text-[#2E2E5C]">鍵のカードの見比べ（いま／折衷型／プレゼント型）</h1>
+      <h1 className="text-center text-[16px] font-black text-[#2E2E5C]">鍵のカードの見比べ（いま／プレゼント型）</h1>
       <div className="mx-auto mt-3 flex max-w-[900px] flex-wrap justify-center gap-2">
         {SPOTS.map(({ index, label }) => (
           <button

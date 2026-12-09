@@ -55,10 +55,6 @@ import { useFullAccessQuote } from "@/lib/use-full-access-quote";
 import { getLastPaywallSource, scrollToPaywall } from "@/lib/scroll-to-paywall";
 import { FullAccessChestCard } from "@/components/result/FullAccessChestCard";
 import { fullAccessTreasureLead } from "@/lib/full-access-treasure-lead";
-import {
-  FULL_ACCESS_PROMO_CHEST_ARM,
-  type FullAccessPromoChestArm,
-} from "@/lib/full-access-promo-chest-test";
 import { SelfAccessPlanCarousel } from "./SelfAccessPlanCarousel";
 
 // 値引き表記に使うロケール別価格。実課金額はサーバ側のStripe Priceで検証する。
@@ -227,7 +223,6 @@ export function FullAccessPromoCard({
   ctaSource,
   products,
   previewMode = false,
-  previewChestArm,
   previewJapaneseThreeCourse = false,
   previewEntitlements,
   legacyPlanStyle = false,
@@ -255,8 +250,6 @@ export function FullAccessPromoCard({
   products?: readonly AccessProduct[];
   /** ローカルUI確認用。計測・権利確認・Checkoutを実行しない。 */
   previewMode?: boolean;
-  /** 見本表示専用: ページ末尾の出し分け（lib/full-access-promo-chest-test.ts）のどちらを見せるか。未指定は chest。 */
-  previewChestArm?: FullAccessPromoChestArm;
   /** ローカルプレビューでだけ、日本版の旧松竹梅を3コースで表示する。 */
   previewJapaneseThreeCourse?: boolean;
   /** ローカルプレビューでだけ、購入済み権利を模擬して差額表示を確認する。 */
@@ -449,15 +442,8 @@ export function FullAccessPromoCard({
     (previewMode
       ? true
       : !!ownerToken && !priceState.failed && (!quote || jaFullAccessOfferForQuote(quote) !== null));
-  // ページ末尾: 宝箱を開くカードの人は宝箱の小窓（自己診断結果ページは 2026-11-29 から全員、
-  // 友達診断ページは 2026-12-02 から全員。lib/full-access-promo-chest-test.ts）。
-  // 見本表示だけ ?promoChest=card で従来のカードを見比べられる。
-  const chestTestEligible = usesTreasureCta && !onClose;
-  const chestArm: FullAccessPromoChestArm | null = !chestTestEligible
-    ? null
-    : previewMode
-      ? (previewChestArm ?? FULL_ACCESS_PROMO_CHEST_ARM)
-      : FULL_ACCESS_PROMO_CHEST_ARM;
+  // ページ末尾で宝箱を開く場合は、宝箱の小窓を表示する。
+  const chestArm = usesTreasureCta && !onClose ? "chest" : null;
   const salePrice = previewMode ? copy.price.sale
     : quote ? formatFullAccessAmount(quote.market, quote.amountMinor)
     : "—";
@@ -637,6 +623,9 @@ export function FullAccessPromoCard({
         <div id={anchorId} ref={cardRef} className="mx-auto w-full max-w-[460px] scroll-mt-[80px] md:max-w-[1080px]">
           <FullAccessChestCard
             lead={chestLead}
+            // 押した先の演出（全員が特典ルーレット、PaywallModal の useFullAccessReveal）と同じ盤を置く
+            // （自己診断結果ページ・友達診断ページとも。2026-12-09 本人の指示）。
+            reveal="roulette"
             onOpen={() => scrollToPaywall(chestSource, anchorId, { opening: true, entry: "promo_chest" })}
           />
         </div>
@@ -814,8 +803,6 @@ export function FullAccessPromoCard({
                     scrollToPaywall(
                       surface === "tako" ? "tako_promo_card" : getLastPaywallSource(),
                       anchorId,
-                      // 自己診断ページの末尾を見本で card にしたとき: 押した回数を数えられるよう、入口の名前を残す。
-                      chestArm === "card" ? { entry: "promo_card" } : {},
                     )
                   }
                   style={{

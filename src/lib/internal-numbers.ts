@@ -266,7 +266,7 @@ export const HEADLINES: HeadlineDefinition[] = [
   },
   {
     key: "net_per_diagnosis",
-    label: "診断あたり売上",
+    label: "1人あたり売上",
     hint: "純売上 ÷ 診断数",
     kind: "yen_decimal",
     numerator: (x) => x.net,

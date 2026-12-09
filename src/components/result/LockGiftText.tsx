@@ -20,13 +20,3 @@ export function LockGiftBody({ source }: { source: string }) {
     </>
   );
 }
-
-/** 折衷（unlock）の見出し。 */
-export function LockUnlockTitle() {
-  return (
-    <>
-      <span className="inline-block">特典で</span>
-      <span className="inline-block">ロックを解除できます</span>
-    </>
-  );
-}

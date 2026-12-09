@@ -15,6 +15,8 @@ import {
   costUntil,
   dailyAmounts,
   formatNumbersDay,
+  ratio,
+  shiftNumbersDay,
   shiftNumbersMonth,
   sumDailyRows,
   todayInJst,
@@ -34,14 +36,18 @@ import {
   kgiFromDailyRows,
   kgiMet,
   kgiPerDiagnosis,
+  kgiProfitMilestone,
   type KgiDefinition,
   type KgiKey,
 } from "@/lib/internal-numbers-kgi";
 import {
+  FRIEND_RATE_DAILY_FLOOR,
+  FRIEND_RATE_DEADLINE,
   FRIEND_RATE_TARGET,
+  FRIEND_RATE_WINDOW_DAYS,
   FRIEND_SOURCES_EARLIEST_DAY,
   FRIEND_SOURCE_GROUPS,
-  longestFriendRateRun,
+  friendRateJudgement,
   sumFriendSources,
   type FriendSourceCount,
   type FriendSourcesPayload,
@@ -461,7 +467,7 @@ export function NumbersDaily() {
                 }}
               />
             )}
-            <MonthKgi rows={rows} today={data.today} />
+            <MonthKgi rows={rows} today={data.today} month={shownMonth} />
             <MonthSummary
               rows={rows}
               today={data.today}
@@ -506,6 +512,7 @@ export function NumbersDaily() {
             <FriendSourcesTable
               days={data.days.map((entry) => entry.day)}
               today={data.today}
+              month={shownMonth}
             />
             <AdAccountsTable
               data={data.ad_accounts ?? null}
@@ -722,20 +729,29 @@ function CouponEditor({
 }
 
 /** 月の KGI。広告費が分かる日だけを足して、診断 1 件あたりにする。 */
-function MonthKgi({ rows, today }: { rows: NumbersDailyRow[]; today: string }) {
+function MonthKgi({
+  rows,
+  today,
+  month,
+}: {
+  rows: NumbersDailyRow[];
+  today: string;
+  month: string;
+}) {
   const kgi = kgiFromDailyRows(rows);
   const values = kgi ? kgiPerDiagnosis(kgi.totals) : null;
   const includesToday = rows.some((row) => row.day === today && row.economics);
   const daily = kgiDailyDiagnoses(rows, today);
   return (
     <KgiCard
+      milestone={kgiProfitMilestone(month)}
       volume={
         daily
           ? {
               label: "診断数（1日平均）",
               value: daily.average,
               partial: false,
-              hint: `終わった ${daily.days} 日の1日平均（今日は入れない）。目標は月間150万人を30日で割った値。`,
+              hint: `終わった ${daily.days} 日の1日平均（今日は入れない）。目標は2027年3月に月150万人（31日で割った値）。`,
               compare: null,
             }
           : null
@@ -769,6 +785,14 @@ function MonthSummary({
   const total = sumDailyRows(rows);
   const includesToday = rows.some((row) => row.day === today && row.amounts);
   const hasCost = total.costDays > 0;
+  const amount = coupon?.amount ?? null;
+  const afterCoupon = total.profit + (amount ?? 0);
+  const afterCouponTone =
+    hasCost && total.costPlan <= 0
+      ? afterCoupon < 0
+        ? "var(--nb-down)"
+        : undefined
+      : undefined;
   const tiles = [
     {
       label: "診断数",
@@ -803,12 +827,11 @@ function MonthSummary({
     {
       label: "利益",
       value: hasCost ? signedYen(total.profit) : "–",
-      // 広告費が推定を含むときは色を付けない (推定の利益を確かな黒字・赤字に見せない)。
+      // 赤字だけ色で知らせる (黒字の緑は、目標との比べ方と混ざるので使わない)。
+      // 広告費が推定を含むときは色を付けない (推定の利益を確かな赤字に見せない)。
       tone:
-        hasCost && total.costPlan <= 0
-          ? total.profit < 0
-            ? "var(--nb-down)"
-            : "var(--nb-up)"
+        hasCost && total.costPlan <= 0 && total.profit < 0
+          ? "var(--nb-down)"
           : undefined,
       note: !hasCost
         ? ""
@@ -827,43 +850,13 @@ function MonthSummary({
     tone?: string;
     note: React.ReactNode;
   }[];
-  // クーポン (手入力、月ごと)。利益には足し戻した「控除後」も出す。
-  if (coupon) {
-    const amount = coupon.amount;
-    const afterCoupon = total.profit + (amount ?? 0);
-    tiles.push(
-      {
-        label: "クーポン",
-        value: amount === null ? "未入力" : signedYen(amount),
-        tone: amount === null ? "var(--nb-text-2)" : undefined,
-        note: (
-          <CouponEditor month={month} amount={amount} onSaved={onCouponSaved} />
-        ),
-      },
-      {
-        label: "利益（クーポン込み）",
-        value: hasCost && amount !== null ? signedYen(afterCoupon) : "–",
-        tone:
-          hasCost && amount !== null && total.costPlan <= 0
-            ? afterCoupon < 0
-              ? "var(--nb-down)"
-              : "var(--nb-up)"
-            : undefined,
-        note: amount === null ? "クーポンを入れると出ます" : "利益 ＋ クーポン",
-      },
-    );
-  }
   return (
     <Section
       title="月の合計"
       note={`${total.days} 日分${includesToday ? "（今日の途中までを含む）" : ""}`}
     >
       {/* 枠や区切り線は使わず、余白だけで並べる。 */}
-      <dl
-        className={`grid grid-cols-2 gap-x-8 gap-y-8 pt-6 ${
-          tiles.length > 6 ? "md:grid-cols-4" : "md:grid-cols-3 xl:grid-cols-6"
-        }`}
-      >
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-8 pt-6 md:grid-cols-3 xl:grid-cols-6">
         {tiles.map((tile) => (
           <div key={tile.label} className="min-w-0">
             <dt className="text-sm text-[var(--nb-text-2)]">{tile.label}</dt>
@@ -881,6 +874,22 @@ function MonthSummary({
           </div>
         ))}
       </dl>
+      {coupon && (
+        <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-[var(--nb-text-3)] tabular-nums">
+          <span>
+            クーポン {amount === null ? "未入力" : signedYen(amount)}
+            {amount !== null && (
+              <>
+                {" ・ 利益（クーポン込み） "}
+                <span style={{ color: afterCouponTone ?? "var(--nb-text)" }}>
+                  {hasCost ? signedYen(afterCoupon) : "–"}
+                </span>
+              </>
+            )}
+          </span>
+          <CouponEditor month={month} amount={amount} onSaved={onCouponSaved} />
+        </div>
+      )}
     </Section>
   );
 }
@@ -930,13 +939,31 @@ function DailyChart({
   const values = points
     .map((point) => point.value)
     .filter((value): value is number => value !== null);
+  const target =
+    metric.key === "rate"
+      ? KGI_DAILY_KPI_TARGETS.rate.target
+      : metric.key === "cpa"
+        ? KGI_DAILY_KPI_TARGETS.cpaAd.target
+        : null;
+  const completeValues =
+    metric.shape === "bar"
+      ? points.flatMap(({ row, value }) =>
+          row && row.day < today && value !== null ? [value] : [],
+        )
+      : [];
+  const average =
+    completeValues.length >= 2
+      ? completeValues.reduce((sum, value) => sum + value, 0) /
+        completeValues.length
+      : null;
+  const reference = target ?? average;
 
   const narrow = width > 0 && width < 640;
   const height = narrow ? 240 : 320;
   const pad = { top: 16, right: 4, bottom: 30, left: narrow ? 52 : 72 };
   const plotW = Math.max(0, width - pad.left - pad.right);
   const plotH = height - pad.top - pad.bottom;
-  const top = niceCeil(Math.max(0, ...values));
+  const top = niceCeil(Math.max(0, target ?? 0, ...values));
   const low = Math.min(0, ...values);
   const bottom = low < 0 ? -niceCeil(-low) : 0;
   const y = (value: number) =>
@@ -971,17 +998,20 @@ function DailyChart({
         >
           {ticks.map((tick) => (
             <g key={tick}>
-              <line
-                x1={pad.left}
-                x2={width - pad.right}
-                y1={y(tick)}
-                y2={y(tick)}
-                stroke={
-                  tick === 0 ? "var(--nb-border-strong)" : "var(--nb-border)"
-                }
-                strokeWidth={1}
-                strokeDasharray={tick === 0 ? undefined : "2 4"}
-              />
+              {/* 目標の線と重なる目盛りの線は引かない (目標の線だけを見せる)。 */}
+              {tick !== target && (
+                <line
+                  x1={pad.left}
+                  x2={width - pad.right}
+                  y1={y(tick)}
+                  y2={y(tick)}
+                  stroke={
+                    tick === 0 ? "var(--nb-border-strong)" : "var(--nb-border)"
+                  }
+                  strokeWidth={1}
+                  strokeDasharray={tick === 0 ? undefined : "2 4"}
+                />
+              )}
               <text
                 x={pad.left - (narrow ? 8 : 12)}
                 y={y(tick) + 4.5}
@@ -1047,10 +1077,35 @@ function DailyChart({
               )}
             </>
           )}
+          {reference !== null && (
+            <g>
+              <line
+                x1={pad.left}
+                x2={width - pad.right}
+                y1={y(reference)}
+                y2={y(reference)}
+                stroke={
+                  target === null
+                    ? "var(--nb-border-strong)"
+                    : "var(--nb-text-3)"
+                }
+                strokeDasharray="4 4"
+              />
+              <text
+                x={width - pad.right}
+                y={y(reference) - 5}
+                textAnchor="end"
+                fontSize={12}
+                fill="var(--nb-text-3)"
+              >
+                {target === null ? "平均" : "目標"} {metric.format(reference)}
+                {metric.key === "cpa" ? "以内" : ""}
+              </text>
+            </g>
+          )}
           {points.map((point, index) =>
-            point.date === 1 ||
-            point.date % labelEvery === 0 ||
-            point.date === daysInMonth ? (
+            // 月末の日付を別に足すと、すぐ前の目盛りと重なる (5日おきの 30 と 31 など) ので足さない。
+            point.date === 1 || point.date % labelEvery === 0 ? (
               <text
                 key={point.date}
                 x={x(index)}
@@ -1120,9 +1175,13 @@ const TABLE_HEAD =
 
 type DailyRowWithAmounts = NumbersDailyRow & { amounts: NumbersDailyAmounts };
 
-interface DailyTargetColumn
-  extends Pick<KgiDefinition, "label" | "target" | "better"> {
+interface DailyTargetColumn extends Pick<
+  KgiDefinition,
+  "label" | "target" | "better"
+> {
   targetLabel: string;
+  /** 見出しの目標の書き方。無ければ「目標 {targetLabel}」。 */
+  targetText?: string;
   value: (row: DailyRowWithAmounts) => number | null;
   format: (value: number) => string;
   strong?: boolean;
@@ -1151,8 +1210,10 @@ const DAILY_TARGET_COLUMNS: readonly DailyTargetColumn[] = [
         if (!economics) return null;
         const { key } = definition;
         const total =
-          key === "net" ? amounts.net : economics[key === "acquisition" ? "cost" : key];
-        return total / amounts.diagnoses;
+          key === "net"
+            ? amounts.net
+            : economics[key === "acquisition" ? "cost" : key];
+        return ratio(total, amounts.diagnoses);
       },
       format: signedUnitYen,
       strong: definition.key === "profit",
@@ -1178,10 +1239,19 @@ const DAILY_TARGET_COLUMNS: readonly DailyTargetColumn[] = [
     format: (value) => percent(value, 2),
   },
   {
+    ...KGI_DAILY_KPI_TARGETS.upsell,
+    label: "特典率",
+    targetLabel: percent(KGI_DAILY_KPI_TARGETS.upsell.target, 0),
+    value: ({ amounts }) =>
+      ratio(amounts.purchases_upgrade, amounts.purchases_full),
+    format: (value) => percent(value, 1),
+  },
+  {
     ...KGI_DAILY_KPI_TARGETS.cpaAd,
     label: "CPA",
     targetLabel: `${unitYen(KGI_DAILY_KPI_TARGETS.cpaAd.target)}以内`,
-    value: (row) => row.economics?.cpaAd ?? null,
+    value: ({ amounts, economics }) =>
+      amounts.diagnoses > 0 ? (economics?.cpaAd ?? null) : null,
     format: unitYen,
     estimate: (row) => (row.costPlan > 0 ? "推定" : undefined),
   },
@@ -1189,7 +1259,7 @@ const DAILY_TARGET_COLUMNS: readonly DailyTargetColumn[] = [
     ...KGI_DAILY_KPI_TARGETS.adShare,
     label: "広告比率",
     targetLabel: `${percent(KGI_DAILY_KPI_TARGETS.adShare.target, 0)}以下`,
-    value: ({ amounts }) => amounts.ad_diagnoses / amounts.diagnoses,
+    value: ({ amounts }) => ratio(amounts.ad_diagnoses, amounts.diagnoses),
     format: percent,
   },
   {
@@ -1197,7 +1267,8 @@ const DAILY_TARGET_COLUMNS: readonly DailyTargetColumn[] = [
     target: FRIEND_RATE_TARGET,
     better: "higher",
     targetLabel: percent(FRIEND_RATE_TARGET, 0),
-    value: (row) => row.friendRate,
+    value: ({ amounts, friendRate }) =>
+      amounts.diagnoses > 0 ? friendRate : null,
     format: percent,
   },
 ];
@@ -1215,15 +1286,26 @@ function DailyTable({
   failed: Record<string, true>;
   todayLoaded: boolean;
 }) {
-  const [view, setView] = useState<"total" | "per">("total");
+  const [view, setView] = useState<"total" | "per">("per");
   const perPerson = view === "per";
+  // 利益/人 は、上の KGI と同じく、その月の目安と比べる (目安が無い月は3月末の目標)。
+  const milestone = rows[0] ? kgiProfitMilestone(rows[0].day) : null;
+  const columns = DAILY_TARGET_COLUMNS.map((column) =>
+    column.strong && milestone
+      ? {
+          ...column,
+          target: milestone.target,
+          targetText: `${milestone.label} ${unitYen(milestone.target)}`,
+        }
+      : column,
+  );
   const totalHead = [
     "日付",
     "診断数",
     "純売上",
     "買い切り",
     "課金率",
-    "診断あたり",
+    "売上/人",
     "広告費",
     "サーバー費",
     "AI費",
@@ -1234,10 +1316,7 @@ function DailyTable({
     "シェア率",
   ];
   const head = perPerson
-    ? [
-        ...totalHead.slice(0, 2),
-        ...DAILY_TARGET_COLUMNS.map((column) => column.label),
-      ]
+    ? [...totalHead.slice(0, 2), ...columns.map((column) => column.label)]
     : totalHead;
   const cell = TABLE_CELL;
   const first = TABLE_FIRST;
@@ -1260,7 +1339,7 @@ function DailyTable({
       }
       hint={
         perPerson
-          ? "「/人」の金額は、その日の金額をその日の診断数で割った値です。利益は、純売上 − 決済手数料 − 広告費 − サーバー費 − AI費です。目標は「1人あたり利益を¥5にする」のゴールツリーの2027年3月末の値です。「推定」「概算」が付く値は色を付けません。CPAは広告費 ÷ 広告から来た診断数、広告比率は広告から来た診断数 ÷ 診断数です。直近7日ほどの友達診断率は、回答が後から届くため今後も伸びます。"
+          ? "「/人」の金額は、その日の金額をその日の診断数で割った値です。利益は、純売上 − 決済手数料 − 広告費 − サーバー費 − AI費です。目標は「1人あたり利益を¥3にする」のゴールツリーの2027年3月末の値です。利益/人だけは、その月の目安（12月¥1.81・1月¥2.20・2月¥2.60・3月¥3.00）と比べます。「推定」「概算」が付く値は色を付けません。特典率は結果のアップグレード購入数 ÷ 買い切り購入数です。CPAは広告費 ÷ 広告から来た診断数、広告比率は広告から来た診断数 ÷ 診断数です。直近7日ほどの友達診断率は、回答が後から届くため今後も伸びます。"
           : "日付を押すと、その日の詳しい数字に移ります。広告費の「推定」は、配信計画の金額で補った分を含む日です。サーバー費は、11月29日からはCloudflareの利用料と月額の日割り、12月1日まではVercelの請求額を円に直した実額で、利益から引いています。1ドル160円で換算しています。Vercelは1日（日本時間17時始まり）を時間の比で日本時間の1日に分け直し、同じチームのほかのプロジェクトとプランの定額も含みます（12月2日からは本番に使っていないので入れていません）。Supabaseなどは入りません。実額は2日ほど遅れて入るので、それまでは「概算」です（12月2日からはCloudflareの月額の日割り、それより前は診断1件あたりの単価）。AI費も利益から引いています。印が無い日はClaude Consoleの費用を円に直した実額、「計算」はAIの利用の記録に単価を掛けた金額（終わった日の分が翌朝に入ります）、「概算」は購入1件あたりの単価で出した金額です"
       }
     >
@@ -1269,7 +1348,7 @@ function DailyTable({
           <thead>
             <tr>
               {head.map((label, index) => {
-                const column = perPerson ? DAILY_TARGET_COLUMNS[index - 2] : undefined;
+                const column = perPerson ? columns[index - 2] : undefined;
                 return (
                   <th
                     key={label}
@@ -1283,7 +1362,7 @@ function DailyTable({
                     {label}
                     {column && (
                       <span className="block text-[11px] font-normal text-[var(--nb-text-3)]">
-                        目標 {column.targetLabel}
+                        {column.targetText ?? `目標 ${column.targetLabel}`}
                       </span>
                     )}
                   </th>
@@ -1346,11 +1425,13 @@ function DailyTable({
                     <td className={`${cell} font-semibold`}>
                       {numberFormat.format(amounts.diagnoses)}
                     </td>
-                    {DAILY_TARGET_COLUMNS.map((column) => {
-                      const value = amounts.diagnoses > 0 ? column.value(dailyRow) : null;
-                      const estimate = value === null ? undefined : column.estimate?.(row);
+                    {columns.map((column) => {
+                      const value = column.value(dailyRow);
+                      const estimate =
+                        value === null ? undefined : column.estimate?.(row);
+                      // 今日は途中なので、目標と色で比べない (1日の数字の KGI とそろえる)。
                       const color =
-                        value === null || estimate
+                        value === null || estimate || isToday
                           ? undefined
                           : kgiMet(column, value)
                             ? "var(--nb-up)"
@@ -1358,7 +1439,9 @@ function DailyTable({
                       return (
                         <td
                           key={column.label}
-                          className={column.strong ? `${cell} font-semibold` : cell}
+                          className={
+                            column.strong ? `${cell} font-semibold` : cell
+                          }
                           style={{ color }}
                         >
                           {estimate && (
@@ -1450,13 +1533,15 @@ function DailyTable({
                   <td
                     className={`${cell} font-semibold`}
                     style={{
-                      // 広告費が推定を含む日は色を付けない (推定の利益を確かな黒字・赤字に見せない)。
+                      // 赤字だけ色で知らせる。目標と比べた色は「1人あたり」の表で見る。
+                      // 広告費が推定を含む日と、途中の今日は色を付けない (確かな赤字に見せない)。
                       color:
-                        profit === null || row.costPlan > 0
-                          ? undefined
-                          : profit < 0
-                            ? "var(--nb-down)"
-                            : "var(--nb-up)",
+                        profit !== null &&
+                        !isToday &&
+                        row.costPlan <= 0 &&
+                        profit < 0
+                          ? "var(--nb-down)"
+                          : undefined,
                     }}
                   >
                     {profit === null ? (
@@ -1496,6 +1581,9 @@ function DailyTable({
 
 type FriendSourcesState = FriendSourcesPayload | "not_installed" | "error";
 
+const formatFriendRateDay = (day: string) =>
+  formatNumbersDay(day).split("(", 1)[0];
+
 /** 率を大きく、その元の人数 (もらった人 / 診断した人) を小さく添える。 */
 function FriendRateCell({
   count,
@@ -1507,9 +1595,10 @@ function FriendRateCell({
   /** 目標以上なら色をつける (全体の列だけ)。 */
   mark?: boolean;
 }) {
+  const cell = `${TABLE_CELL} pl-10`;
   if (!count || count.diagnosers === 0) {
     return (
-      <td className={TABLE_CELL}>
+      <td className={cell}>
         <span className="text-[var(--nb-faint)]">–</span>
       </td>
     );
@@ -1517,13 +1606,13 @@ function FriendRateCell({
   const rate = count.friendOwners / count.diagnosers;
   const reached = mark && rate >= FRIEND_RATE_TARGET;
   return (
-    <td className={TABLE_CELL}>
+    <td className={cell}>
       <span
         className={`${strong ? "font-semibold" : ""} ${reached ? "text-[var(--nb-up)]" : ""}`}
       >
         {percent(rate, 2)}
       </span>
-      <span className="ml-2 inline-block min-w-[6.5em] text-[13px] text-[var(--nb-text-3)]">
+      <span className="ml-1.5 text-[13px] text-[var(--nb-text-3)]">
         {numberFormat.format(count.friendOwners)} /{" "}
         {numberFormat.format(count.diagnosers)}
       </span>
@@ -1535,11 +1624,26 @@ function FriendRateCell({
  * 友達診断率を、日付 × 流入 (広告・検索や直接・友達の招待) で並べる。
  * 月の数字とは別に読む (今日〜7 日前を数え直すので、数秒かかる)。
  */
-function FriendSourcesTable({ days, today }: { days: string[]; today: string }) {
+function FriendSourcesTable({
+  days,
+  today,
+  month,
+}: {
+  days: string[];
+  today: string;
+  month: string;
+}) {
+  const includesToday = month === today.slice(0, 7);
   const shown = days
     .filter((day) => day >= FRIEND_SOURCES_EARLIEST_DAY && day <= today)
     .sort();
-  const from = shown[0] ?? null;
+  const first = shown[0] ?? null;
+  const windowStart = shiftNumbersDay(today, -FRIEND_RATE_WINDOW_DAYS);
+  const earliest =
+    windowStart < FRIEND_SOURCES_EARLIEST_DAY
+      ? FRIEND_SOURCES_EARLIEST_DAY
+      : windowStart;
+  const from = includesToday && first && earliest < first ? earliest : first;
   const to = shown[shown.length - 1] ?? null;
   const key = `${from} ${to}`;
   const [loaded, setLoaded] = useState<{
@@ -1563,20 +1667,41 @@ function FriendSourcesTable({ days, today }: { days: string[]; today: string }) 
   }, [from, to]);
   const state = loaded?.key === key ? loaded.state : null;
   const payload = state && typeof state === "object" ? state : null;
-  const byDay = new Map((payload?.days ?? []).map((entry) => [entry.day, entry]));
-  const total = payload ? sumFriendSources(payload.days) : null;
-  const run = payload ? longestFriendRateRun(payload.days, payload.today) : 0;
+  const byDay = new Map(
+    (payload?.days ?? []).map((entry) => [entry.day, entry]),
+  );
+  const total = payload
+    ? sumFriendSources(
+        payload.days.filter((entry) => shown.includes(entry.day)),
+      )
+    : null;
+  const judgement =
+    includesToday && state
+      ? friendRateJudgement(payload?.days ?? [], today)
+      : null;
   const target = percent(FRIEND_RATE_TARGET, 0);
+  const floor = percent(FRIEND_RATE_DAILY_FLOOR, 1);
+  const deadline = formatFriendRateDay(FRIEND_RATE_DEADLINE);
   const message = "py-12 text-center text-base text-[var(--nb-text-2)]";
   return (
     <Section
       title="友達診断率（流入別）"
       plain
-      hint={`その日に診断した人のうち、友達の回答を1件以上もらった人の割合です（日別実績の「友達診断率」と同じ数え方）。流入は、広告（X・TikTok）、友達の招待リンクから来た人、それ以外（検索・直接ほか）の3つに分けています。回答はあとから届くので、直近7日ほどの値はこれから増えます。全体が${target}以上の日は色をつけています。${formatNumbersDay(FRIEND_SOURCES_EARLIEST_DAY)}より前の日は出せません`}
+      hint={`その日に診断した人のうち、友達の回答を1件以上もらった人の割合です（日別実績の「友達診断率」と同じ数え方）。流入は、広告（X・TikTok）、友達の招待リンクから来た人、それ以外（検索・直接ほか）の3つに分けています。回答はあとから届くので、直近7日ほどの値はこれから増えます。全体が${target}以上の日は色をつけています。${deadline}までの判定は「直近${FRIEND_RATE_WINDOW_DAYS}日の合計が${target}以上、かつ日別がすべて${floor}以上」です。${formatNumbersDay(FRIEND_SOURCES_EARLIEST_DAY)}より前の日は出せません`}
       note={
-        payload
-          ? `全体が${target}以上の日が続いた最長：${run}日（今日を除く）`
-          : undefined
+        judgement &&
+        (judgement.complete && judgement.lowest ? (
+          <>
+            {`${deadline}の判定（直近${FRIEND_RATE_WINDOW_DAYS}日 ${formatFriendRateDay(judgement.from)}〜${formatFriendRateDay(judgement.to)}）：合計 ${percent(judgement.rate, 2)}（${target}以上）・日別の最低 ${formatFriendRateDay(judgement.lowest.day)} ${percent(judgement.lowest.rate, 2)}（${floor}以上）・`}
+            {judgement.passed ? (
+              <span className="text-[var(--nb-up)]">達成</span>
+            ) : (
+              "未達"
+            )}
+          </>
+        ) : (
+          `${deadline}の判定：直近${FRIEND_RATE_WINDOW_DAYS}日の数字がそろっていません`
+        ))
       }
     >
       {shown.length === 0 ? (
@@ -1598,7 +1723,7 @@ function FriendSourcesTable({ days, today }: { days: string[]; today: string }) 
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max border-separate border-spacing-0 text-base">
+          <table className="w-max min-w-max border-separate border-spacing-0 text-base">
             <thead>
               <tr>
                 <th
@@ -1607,14 +1732,14 @@ function FriendSourcesTable({ days, today }: { days: string[]; today: string }) 
                 >
                   日付
                 </th>
-                <th scope="col" className={`${TABLE_HEAD} text-right`}>
+                <th scope="col" className={`${TABLE_HEAD} pl-10 text-right`}>
                   全体
                 </th>
                 {FRIEND_SOURCE_GROUPS.map((group) => (
                   <th
                     key={group.key}
                     scope="col"
-                    className={`${TABLE_HEAD} text-right`}
+                    className={`${TABLE_HEAD} pl-10 text-right`}
                   >
                     {group.label}
                   </th>
@@ -1650,7 +1775,12 @@ function FriendSourcesTable({ days, today }: { days: string[]; today: string }) 
                         </span>
                       )}
                     </th>
-                    <FriendRateCell count={entry?.all} strong mark />
+                    {/* 途中の今日は、目標との色を付けない。 */}
+                    <FriendRateCell
+                      count={entry?.all}
+                      strong
+                      mark={day !== payload.today}
+                    />
                     {FRIEND_SOURCE_GROUPS.map((group) => (
                       <FriendRateCell
                         key={group.key}
@@ -1686,7 +1816,7 @@ interface BreakdownDay {
 
 /**
  * 日付を縦、内訳 (アカウントやプロジェクト) を横に並べる表。いちばん上に月の合計、
- * 左に全体の合計を置く。金額が無いところは「–」。
+ * 左に全体の合計を置く。
  */
 function BreakdownTable({
   title,
@@ -1695,6 +1825,7 @@ function BreakdownTable({
   rows,
   days,
   partialDay,
+  pendingFrom,
   format,
   failedText,
   emptyText,
@@ -1708,18 +1839,25 @@ function BreakdownTable({
   days: string[];
   /** 「途中」と添える日 (無ければ添えない)。 */
   partialDay?: string;
+  /** この日以降は、記録が無ければ「保存前」と出す。 */
+  pendingFrom?: string;
   format: (value: number) => string;
   failedText: string;
   emptyText: string;
 }) {
   const none = <span className="text-[var(--nb-faint)]">–</span>;
   const byDay = new Map(rows.map((entry) => [entry.day, entry]));
+  const visibleColumns = (columns ?? []).filter((column) => column.total !== 0);
+  const hiddenCount = (columns?.length ?? 0) - visibleColumns.length;
   const monthTotal = (columns ?? []).reduce(
     (sum, column) => sum + column.total,
     0,
   );
   // 新しい日を上に。
   const ordered = [...days].sort().reverse();
+  const hasPending =
+    pendingFrom !== undefined &&
+    ordered.some((day) => day >= pendingFrom && !byDay.has(day));
   const total = `${TABLE_CELL} font-semibold`;
   return (
     <Section title={title} plain hint={hint}>
@@ -1727,7 +1865,7 @@ function BreakdownTable({
         <p role="alert" className="py-8 text-base text-[var(--nb-text-2)]">
           {failedText}
         </p>
-      ) : columns.length === 0 ? (
+      ) : columns.length === 0 && !hasPending ? (
         <p className="py-12 text-center text-base text-[var(--nb-text-2)]">
           {emptyText}
         </p>
@@ -1745,7 +1883,7 @@ function BreakdownTable({
                 <th scope="col" className={`${TABLE_HEAD} text-right`}>
                   合計
                 </th>
-                {columns.map((column) => (
+                {visibleColumns.map((column) => (
                   <th
                     key={column.key}
                     scope="col"
@@ -1763,7 +1901,7 @@ function BreakdownTable({
                   月の合計
                 </th>
                 <td className={total}>{format(monthTotal)}</td>
-                {columns.map((column) => (
+                {visibleColumns.map((column) => (
                   <td key={column.key} className={total}>
                     {format(column.total)}
                   </td>
@@ -1771,6 +1909,8 @@ function BreakdownTable({
               </tr>
               {ordered.map((day) => {
                 const entry = byDay.get(day);
+                const pending =
+                  !entry && pendingFrom !== undefined && day >= pendingFrom;
                 return (
                   <tr
                     key={day}
@@ -1785,9 +1925,15 @@ function BreakdownTable({
                       )}
                     </th>
                     <td className={`${total} ${quiet(entry?.total)}`}>
-                      {entry ? format(entry.total) : none}
+                      {entry ? (
+                        format(entry.total)
+                      ) : pending ? (
+                        <span className="text-[var(--nb-faint)]">保存前</span>
+                      ) : (
+                        none
+                      )}
                     </td>
-                    {columns.map((column) => {
+                    {visibleColumns.map((column) => {
                       const value = entry?.values[column.key];
                       return (
                         <td
@@ -1803,6 +1949,11 @@ function BreakdownTable({
               })}
             </tbody>
           </table>
+          {hiddenCount > 0 && (
+            <p className="pt-2 text-[13px] text-[var(--nb-text-3)]">
+              この月が¥0の{hiddenCount}列は省いています
+            </p>
+          )}
         </div>
       )}
     </Section>
@@ -1857,10 +2008,15 @@ function AiCostsTable({
   data: NumbersAiCostsDaily | null;
   days: string[];
 }) {
+  const latestDay = data?.days.reduce(
+    (latest, { day }) => (day > latest ? day : latest),
+    "",
+  );
+  const pendingFrom = latestDay ? shiftNumbersDay(latestDay, 1) : days[0];
   return (
     <BreakdownTable
       title="AI費（機能別）"
-      hint={`AI費の機能ごとの内訳です。AIを1回呼ぶごとに残している利用量（トークン数）に、Anthropicの単価を掛けた金額を、1ドル${data?.usd_jpy ?? SERVER_COST_USD_JPY}円で円に直しています。毎朝4:50に、終わった日の分を保存します。機能ごとに分けられるのはこの金額だけなので、日別実績の「AI費」（Claude Consoleの実額がある日）とは少しずれます。専用キャラの絵の生成（Vercel経由）は入りません`}
+      hint={`AI費の機能ごとの内訳です。AIを1回呼ぶごとに残している利用量（トークン数）に、Anthropicの単価を掛けた金額を、1ドル${data?.usd_jpy ?? SERVER_COST_USD_JPY}円で円に直しています。終わった日の分を翌朝に保存します。毎朝4:50の保存前の日は「保存前」と出ます。機能ごとに分けられるのはこの金額だけなので、日別実績の「AI費」（Claude Consoleの実額がある日）とは少しずれます。専用キャラの絵の生成（Vercel経由）は入りません`}
       columns={
         data
           ? data.features.map((feature) => ({
@@ -1876,6 +2032,7 @@ function AiCostsTable({
         values: entry.cost,
       }))}
       days={days}
+      pendingFrom={pendingFrom}
       format={signedYen}
       failedText="AI費を取得できませんでした。"
       emptyText="この月のAI費は、まだ保存されていません"

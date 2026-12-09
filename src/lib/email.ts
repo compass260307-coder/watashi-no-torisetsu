@@ -58,6 +58,38 @@ export async function sendLoginCodeEmail(args: { to: string; url: string; code?:
   } catch { return false; }
 }
 
+export async function sendFriendNotifyConfirmEmail(args: { to: string; confirmUrl: string }): Promise<boolean> {
+  const from = getFromAddress();
+  if (!from) return false;
+  const lead = "友達があなたのことを答えたら、このアドレスにお知らせします。";
+  const instruction = "下のボタンを押して、登録を終えてください。";
+  const button = "登録を終える";
+  const expiry = "このリンクの有効期限は24時間です。";
+  const safety = "心当たりがない場合は、このメールを無視してください。";
+  return sendTransactionalEmail({
+    from,
+    to: args.to,
+    subject: "メールアドレスの確認｜ワタシのトリセツ",
+    html: `<!DOCTYPE html>
+<html lang="ja"><body style="margin:0;background:#F5F5F7;font-family:'Hiragino Sans','Yu Gothic',Meiryo,sans-serif;color:#51516B">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F5F5F7">
+    <tr><td align="center" style="padding:24px 16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px;border-radius:10px">
+        <tr><td align="center" style="padding:32px 24px;color:#2E2E5C;font-size:22px;font-weight:700">${SITE_NAME}</td></tr>
+        <tr><td style="padding:0 28px 32px;font-size:15px;line-height:1.9">
+          <p>${lead}<br />${instruction}</p>
+          <a href="${escapeHtml(args.confirmUrl)}" style="display:inline-block;background:#5B5BEF;border-radius:999px;padding:13px 24px;color:#FFFFFF;text-decoration:none;font-weight:700">${button}</a>
+          <p style="color:#77778A;font-size:12px">${expiry}</p>
+          <p>${safety}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`,
+    text: [lead, instruction, `${button}\n${args.confirmUrl}`, expiry, safety].join("\n\n"),
+  });
+}
+
 interface SendFriendPerceptionArgs {
   to: string;
   perceiverName: string;

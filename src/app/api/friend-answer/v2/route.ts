@@ -420,7 +420,7 @@ export async function POST(request: NextRequest) {
 
   // owner への友達評価到着通知 (fire-and-forget、メール + LINE 並列)
   //
-  // Phase 1 (Web ファースト主動線): owner.email がある場合のみ Resend メール送信。
+  // メールは購入時のアドレスか、確認済みの通知専用アドレスへ送信する。
   // Phase 2 復活時 (LINE_NOTIFICATIONS_ENABLED=true) は LINE 手紙通知も並列発火。
   // 両者は独立、片方の失敗は他方に影響しない。
   // LINE は「小出し3段階」(line_letter_notifications_v1)。届いた通数で 1/2/3 を出し分け、
@@ -462,13 +462,24 @@ export async function POST(request: NextRequest) {
         }
         if (!ownerRow) return;
 
-        const ownerEmail = (ownerRow.email as string | null) ?? null;
+        let ownerEmail = (ownerRow.email as string | null) ?? null;
+        // 購入時の宛先がなければ、持ち主が最後に確認した通知専用アドレスを使う。
+        if (!ownerEmail) {
+          const { data, error } = await supabaseAdmin.from("friend_notify_emails")
+            .select("email")
+            .eq("user_id", ownerUserId)
+            .not("verified_at", "is", null)
+            .order("verified_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (error) console.error("[friend-answer/v2] notification address lookup failed", error.code);
+          ownerEmail = data?.email ?? null;
+        }
         const ownerDisplayName =
           ((ownerRow.display_name as string | null) ?? "").trim() || null;
         const ownerToken = (ownerRow.owner_token as string | null) ?? null;
 
         // 2-A. メール通知 (Day 11、Phase 1 主動線)
-        //   owner.email がある場合のみ送信。LINE と並列・独立。
         if (ownerEmail && ownerToken) {
           try {
             await sendFriendPerceptionEmail({

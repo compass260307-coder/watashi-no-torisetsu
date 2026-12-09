@@ -10,7 +10,7 @@ export type UnmeiUpgradeOffer = {
   preview?: boolean;
   existingAnswers?: string[];
   initialState?: string | null;
-  /** 7問のあとの見せ方（宝箱と特典ルーレットの出し分けの群。lib/result-upgrade-reveal-test.ts）。 */
+  /** 7問のあとのクーポンを渡す演出。日本語Webでは特典ルーレットを指定する。 */
   revealStyle?: ResultUpgradeRevealStyle;
 };
 

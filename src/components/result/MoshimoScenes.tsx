@@ -7,8 +7,8 @@
 //
 // サーバコンポーネント (状態なし)。CTA は PaywallScrollButton (client) に委譲。
 import { PaywallScrollButton } from "@/components/result/PaywallScrollButton";
-import { LOCK_GIFT_CTA, UNLOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
-import { LockGiftBody, LockGiftTitle, LockUnlockTitle } from "@/components/result/LockGiftText";
+import { LOCK_GIFT_CTA, type LockCtaStyle } from "@/lib/lock-cta-style";
+import { LockGiftBody, LockGiftTitle } from "@/components/result/LockGiftText";
 import { LockBadgeGlyph } from "@/components/result/LockBadgeGlyph";
 import type { AppResultLocale } from "@/i18n/result";
 import type { MoshimoScene } from "@/lib/moshimo-resolve";
@@ -63,7 +63,6 @@ export function MoshimoScenes({
   lockStyle?: LockCtaStyle;
 }) {
   const gift = lockStyle === "gift" && locale === "ja";
-  const hybrid = lockStyle === "unlock" && locale === "ja";
   const isKorean = locale === "ko";
   const isIndonesian = locale === "id";
   const open = scenes.filter((s) => !s.locked);
@@ -121,7 +120,7 @@ export function MoshimoScenes({
               <LockBadgeGlyph style={gift ? "gift" : "lock"} size={14} />
             </span>
             <p className="mb-1.5 text-[19px] font-black text-[#2E2E5C]">
-              {locale === "en" ? "Unlock now" : isIndonesian ? "Buka sekarang" : isKorean ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : hybrid ? <LockUnlockTitle /> : "今すぐロックを解除"}
+              {locale === "en" ? "Unlock now" : isIndonesian ? "Buka sekarang" : isKorean ? "지금 잠금 해제" : gift ? <LockGiftTitle /> : "今すぐロックを解除"}
             </p>
             {gift ? (
               <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">{<LockGiftBody source={"moshimo_card"} />}</p>
@@ -148,7 +147,7 @@ export function MoshimoScenes({
               source="moshimo_card"
               className="result-themed-cta flex w-full items-center justify-center rounded-full bg-[#5B5BEF] px-6 py-3 text-[13px] font-black text-white shadow-[0_4px_0_#3d3dc4] transition-all hover:translate-y-0.5 hover:shadow-[0_2px_0_#3d3dc4]"
             >
-              {locale === "en" ? "See the complete result" : isIndonesian ? "Lihat hasil lengkap" : isKorean ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : hybrid ? UNLOCK_GIFT_CTA : "今すぐアクセス"}
+              {locale === "en" ? "See the complete result" : isIndonesian ? "Lihat hasil lengkap" : isKorean ? "지금 확인하기" : gift ? LOCK_GIFT_CTA : "今すぐアクセス"}
             </PaywallScrollButton>
           </div>
         </div>
