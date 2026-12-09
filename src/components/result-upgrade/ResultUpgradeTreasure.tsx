@@ -929,12 +929,17 @@ export function ResultUpgradeTreasure({
       )}
       {/* spill では、値下げが終わったら値札の絵は上へ移りながら消え、暗い背景に金の数字だけの値段に替わる。 */}
       {spillStyle && offerPhase && (
-        <div className={`${styles.priceHead} ${startAt === "offer" || reducedMotion ? styles.priceHeadInstant : ""}`} aria-hidden="true">
-          {/* 完全版の特典が10個のときは「¥1,499 → ¥699」を1行で見せ、下は細い金の線1本だけにする
-              （2026-12-09 本人の判断。見出しの部品を減らし、元の値段から今の値段へ目が流れるようにする。
-              「10個全部・クーポンで ¥800 OFF」の1行も置いてみたが、本人の判断で線に替えた）。 */}
+        <div className={`${styles.priceHead} ${arrowHead ? styles.priceHeadArrowLayout : ""} ${startAt === "offer" || reducedMotion ? styles.priceHeadInstant : ""}`} aria-hidden="true">
+          {/* 完全版の特典が10個のときは「10個全部が クーポン適用で」の1行の下に「¥1,499 → ¥699」を置き、
+              下は細い金の線1本にする（2026-12-09 本人の判断。元の値段から今の値段へ目が流れるようにする）。 */}
           {arrowHead ? (
             <>
+              <p className={`${styles.priceHeadTop} ${styles.priceHeadIntro}`}>
+                <span>{countLabel(benefitCount)}全部が</span>
+                <span>
+                  <em>クーポン適用</em>で
+                </span>
+              </p>
               <p className={`${styles.priceHeadMain} ${styles.priceHeadMainArrow}`}>
                 <span className={`${styles.priceHeadLead} ${styles.priceHeadLeadOld}`}>
                   <s className={styles.priceHeadOldInline}>¥{listPriceJpy.toLocaleString("ja-JP")}</s>

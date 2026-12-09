@@ -2356,35 +2356,67 @@
   height: 13px;
 }
 
-/* 完全版の特典が10個のときの値段の見出し：「¥1,499 → ¥699」を1行で見せ、
-   下に細い金の線1本を引く（2026-12-09 本人の判断）。
-   上のクーポンの行がないぶん、値段の行を少し下げて、一覧との位置を今までと同じに保つ。 */
+/* 完全版の特典が10個のときの値段の見出し（2026-12-09 本人の判断）。
+   「10個全部が クーポン適用で」の1行、その下に大きな ¥699、下に細い金の線。
+   ¥699 を画面の中心に置き、取り消し線の ¥1,499 と矢印はその左にぶら下げて、上の1行・下の線と中心をそろえる。
+   見出しが1行ぶん高くなるので、全体を少し上から始める。 */
+.priceHeadArrowLayout {
+  top: calc(9% + env(safe-area-inset-top));
+}
+
+.priceHeadIntro {
+  gap: 0.3em;
+  font-size: clamp(14px, 2vh, 16.5px);
+  font-size: clamp(14px, 2dvh, 16.5px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: #fff7e6;
+  text-shadow: 0 2px 10px rgba(8, 15, 32, 0.9);
+}
+
+.priceHeadIntro em {
+  font-style: normal;
+  color: #ffd36b;
+}
+
 .priceHeadMainArrow {
-  margin-top: 2.4vh;
-  margin-top: 2.4dvh;
+  position: relative;
+  margin-top: 0.5vh;
+  margin-top: 0.5dvh;
 }
 
 .priceHeadLeadOld {
+  position: absolute;
+  right: calc(100% + 1px);
+  bottom: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-bottom: 1.4vh;
-  padding-bottom: 1.4dvh;
+  gap: 3px;
+  white-space: nowrap;
+  padding-bottom: 1.35vh;
+  padding-bottom: 1.35dvh;
 }
 
 .priceHeadOldInline {
-  font-size: clamp(16px, 2.35vh, 20px);
-  font-size: clamp(16px, 2.35dvh, 20px);
+  font-size: clamp(13.5px, 1.85vh, 15px);
+  font-size: clamp(13.5px, 1.85dvh, 15px);
   font-weight: 800;
-  color: rgba(255, 243, 214, 0.75);
+  letter-spacing: 0.02em;
+  color: rgba(255, 243, 214, 0.72);
   text-decoration-color: rgba(242, 193, 78, 0.9);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1.5px;
 }
 
 .priceHeadArrow {
-  font-size: clamp(15px, 2.2vh, 19px);
-  font-size: clamp(15px, 2.2dvh, 19px);
+  font-size: clamp(13px, 1.75vh, 14px);
+  font-size: clamp(13px, 1.75dvh, 14px);
   color: #f2c14e;
+}
+
+.priceHeadArrowLayout .priceHeadRuleThin {
+  margin-top: 0.9vh;
+  margin-top: 0.9dvh;
 }
 
 /* 値段の下の細い金の線（星なし）。 */
