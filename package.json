@@ -15,6 +15,7 @@
     "start": "next start",
     "lint": "eslint",
     "verify:offline": "node scripts/verify-offline.mjs",
+    "verify:kuse-app-api": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-kuse-app-api.mjs",
     "verify:ja:line": "node scripts/japanese-line-upgrade-regression-test.mjs && node scripts/line-upgrade-native-chat-test.mjs && node scripts/line-upgrade-purchase-card-test.mjs && node scripts/line-upgrade-fulfillment-test.mjs",
     "verify:commerce": "node scripts/verify-commerce-catalog.mjs",
     "verify:conversions": "node scripts/purchase-conversion-delivery-test.mjs",

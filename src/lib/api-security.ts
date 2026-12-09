@@ -2,7 +2,6 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 
-import { supabaseAdmin } from "@/lib/supabase-server";
 import { platformClientAddress } from "@/lib/request-client-address";
 
 export type JsonObject = Record<string, unknown>;
@@ -136,6 +135,7 @@ export async function consumeIdentifierRateLimit(
 ): Promise<RateLimitResult> {
   const identifierHash = hmac(`${options.scope}\0${rawIdentifier}`);
 
+  const { supabaseAdmin } = await import("@/lib/supabase-server");
   const { data, error } = await supabaseAdmin.rpc("consume_api_rate_limit", {
     p_scope: options.scope,
     p_identifier_hash: identifierHash,
