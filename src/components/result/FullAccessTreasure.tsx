@@ -125,7 +125,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     // 占い師の要素を外し、AIメンターと呼ぶ（2026-12-09 本人の指定。それまでは「占い師Aliceに悩み相談」）。
     short: "AIメンター\nAliceに相談",
     // 先頭のカードで題と説明が1行ずつに収まる長さにする（低い画面ではみ出さないため）。
-    title: "AIメンターAliceに相談",
+    // 題は「AIメンターAliceとの相談機能」（2026-12-09 本人の指定）。一覧の小さいカードでは3行になるため、一覧は上の short のまま。
+    title: "AIメンターAliceとの相談機能",
     body: "あなたの性格を理解したAliceが、恋愛・仕事・人間関係の悩みに答えます",
     shortBody: "恋愛・仕事・人間関係の悩みに答えます",
     // Aliceと、相談と返事のやりとりが映ったスマホ。
