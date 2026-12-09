@@ -80,7 +80,8 @@ const labels: Record<string, Record<string, string>> = {
     "Pinterestに保存": "Simpan ke Pinterest",
     "リンクをコピー": "Salin tautan",
     "その他の方法でシェア": "Bagikan dengan cara lain",
-    "リンクをコピーしました ✓": "Tautan disalin ✓"
+    "リンクをコピーしました ✓": "Tautan disalin ✓",
+    "リンクをコピーできませんでした": "Tautan gagal disalin"
   },
   "BottomNav": {
     "グローバルナビゲーション": "Navigasi utama",

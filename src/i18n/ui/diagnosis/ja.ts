@@ -8,7 +8,8 @@ const labels: Record<string, Record<string, string>> = {
     "Pinterestに保存": "Pinterestに保存",
     "リンクをコピー": "リンクをコピー",
     "その他の方法でシェア": "その他の方法でシェア",
-    "リンクをコピーしました ✓": "リンクをコピーしました ✓"
+    "リンクをコピーしました ✓": "リンクをコピーしました ✓",
+    "リンクをコピーできませんでした": "リンクをコピーできませんでした"
   }
 };
 export default labels;

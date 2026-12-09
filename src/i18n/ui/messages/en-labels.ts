@@ -80,7 +80,8 @@ const labels: Record<string, Record<string, string>> = {
     "Pinterestに保存": "Save to Pinterest",
     "リンクをコピー": "Copy link",
     "その他の方法でシェア": "Share another way",
-    "リンクをコピーしました ✓": "Link copied ✓"
+    "リンクをコピーしました ✓": "Link copied ✓",
+    "リンクをコピーできませんでした": "Couldn’t copy the link"
   },
   "BottomNav": {
     "グローバルナビゲーション": "Global navigation",
