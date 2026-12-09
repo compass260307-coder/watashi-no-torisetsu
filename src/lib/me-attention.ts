@@ -19,7 +19,17 @@ export const ME_ATTENTION_GRANTED_EVENT = "wt_me_attention_granted_v1";
 export const ME_PENDING_SOURCE_KEY = "wt_me_pending_source_v1";
 const PENDING_SOURCE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
+/**
+ * 招待コードの形か (8〜128 文字の英数字・_・-)。サーバーの isSafeOpaqueToken と同じ判定。
+ * ?source= には招待コード以外の値 (LINE のメニューが付ける "line" など) も来るので、
+ * 保存する前・送る前に必ずこれを通す。
+ */
+export function isSourceInviteCodeShaped(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{8,128}$/.test(value);
+}
+
 export function savePendingSourceCode(code: string) {
+  if (!isSourceInviteCodeShaped(code)) return;
   try {
     localStorage.setItem(
       ME_PENDING_SOURCE_KEY,
@@ -35,9 +45,9 @@ export function readPendingSourceCode(): string | null {
     const raw = localStorage.getItem(ME_PENDING_SOURCE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { code?: unknown; at?: unknown };
+    // 形の合わない値 (以前の画面が保存したもの) は、期限切れと同じく捨てる。
     if (
-      typeof parsed.code === "string" &&
-      parsed.code &&
+      isSourceInviteCodeShaped(parsed.code) &&
       typeof parsed.at === "number" &&
       Date.now() - parsed.at <= PENDING_SOURCE_TTL_MS
     ) {
@@ -48,6 +58,14 @@ export function readPendingSourceCode(): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * 診断の保存時に送る招待元。URL の ?source= が招待コードの形ならそれが最優先。
+ * 無い・形が合わないときは、保存してある招待コード (無ければ null)。
+ */
+export function resolveSourceInviteCode(urlSource: string | null): string | null {
+  return isSourceInviteCodeShaped(urlSource) ? urlSource : readPendingSourceCode();
 }
 
 export function clearPendingSourceCode() {

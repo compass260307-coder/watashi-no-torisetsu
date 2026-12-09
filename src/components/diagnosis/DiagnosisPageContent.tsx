@@ -28,7 +28,7 @@ import {
 } from "@/lib/question-sets";
 import {
   clearPendingSourceCode,
-  readPendingSourceCode,
+  resolveSourceInviteCode,
   savePendingSourceCode,
 } from "@/lib/me-attention";
 import { isPreviewMode, track } from "@/lib/track";
@@ -260,10 +260,8 @@ export default function DiagnosisPageContent({
     setSource(sourceParam);
     // バイラル帰属の invite_code は URL 一発だと 50問の中断→素の /diagnosis 復帰で
     // 失われるため、localStorage にも保存して完了時のフォールバックにする。
-    // "line" は LINE 流入マーカー (D-4) で invite_code ではないため保存しない。
-    if (sourceParam && sourceParam !== "line") {
-      savePendingSourceCode(sourceParam);
-    }
+    // "line" (LINE 流入マーカー, D-4) など招待コードの形でない値は、保存側で弾く。
+    if (sourceParam) savePendingSourceCode(sourceParam);
 
     try {
       // 日本語版・英語版は、サーバー側の診断状態と端末保存の食い違いを
@@ -676,7 +674,8 @@ export default function DiagnosisPageContent({
 
     // バイラル帰属: URL の ?source= が最優先。無ければ評価送信後ページ等で
     // 保存した invite_code (下部ナビ赤バッジ経由・中断復帰はこちらに落ちる)。
-    const sourceInviteCode = source || readPendingSourceCode();
+    // 招待コードの形でない値 (?source=line など) は送らない。
+    const sourceInviteCode = resolveSourceInviteCode(source);
 
     try {
       const res = await fetch("/api/diagnosis", {
