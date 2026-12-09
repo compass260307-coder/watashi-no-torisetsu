@@ -177,16 +177,6 @@ export const JOB_INTEGRATION: Record<JobId, string> = {
     "自分では「{animal}」だと思っていたあなた。でも友達から見たあなたは「船長」——いつも通りの落ち着きが、外からは何があっても動じない頼もしさに見えている。その自覚とのズレこそ、あなたの魅力です。",
 };
 
-/** 職業単体の説明を返す (仮・JOB_DESCRIPTION から)。 */
-export function getJobDescription(job: Job): string {
-  return JOB_DESCRIPTION[job.id as JobId];
-}
-
-/** 動物 × 職業の統合解説を返す。テンプレートの {animal} を動物名で置換 (仮・JOB_INTEGRATION から)。 */
-export function formatJobIntegration(job: Job, animal: string): string {
-  return JOB_INTEGRATION[job.id as JobId].replaceAll("{animal}", animal);
-}
-
 // タイブレーク順 (偏差が同値のとき先頭の軸を採用)。
 const AXIS_PRIORITY: BigFiveDimension[] = ["E", "A", "O", "C", "N"];
 

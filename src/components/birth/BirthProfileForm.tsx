@@ -224,4 +224,3 @@ export function BirthProfileForm({
   );
 }
 
-export default BirthProfileForm;

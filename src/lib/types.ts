@@ -115,8 +115,3 @@ export interface TorisetsuType {
 
 // 7 段階リッカートスケール
 export type AnswerValue = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-export interface FriendAnswerData {
-  respondentName: string;
-  answers: Record<number, AnswerValue | string>;
-}

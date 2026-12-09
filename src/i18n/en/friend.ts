@@ -33,10 +33,6 @@ export const EN_FRIEND_QUESTIONS = [
   "{name} does not show much emotion on the surface.",
 ] as const;
 
-export function enFriendQuestion(index: number, name: string): string {
-  return (EN_FRIEND_QUESTIONS[index] ?? "").replaceAll("{name}", name);
-}
-
 export const EN_DIMENSIONS: Record<
   BigFiveDimension,
   { label: string; low: string; high: string }
@@ -47,5 +43,3 @@ export const EN_DIMENSIONS: Record<
   C: { label: "Conscientiousness", low: "Flexible", high: "Organized" },
   N: { label: "Emotional sensitivity", low: "Steady", high: "Sensitive" },
 };
-
-export const EN_DIMENSION_ORDER: BigFiveDimension[] = ["E", "A", "O", "C", "N"];
