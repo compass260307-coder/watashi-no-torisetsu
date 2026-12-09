@@ -50,6 +50,8 @@ import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaywallModal } from "@/components/result/PaywallModal";
 import { TakoSecondFriendInvite } from "@/components/result/TakoSecondFriendInvite";
 import { PaidUnlockWatcher } from "@/components/result/PaidUnlockWatcher";
+import { InviteReturnEmailPrompt } from "@/components/result/InviteReturnEmailPrompt";
+import { inviteReturnEmailPromptProps } from "@/lib/invite-return-email-test";
 import { MetaPurchaseDataLayer } from "@/components/MetaPurchaseDataLayer";
 import {
   createMetaPurchaseClaimToken,
@@ -561,6 +563,9 @@ export async function TakoResultPage({
   // なので先頭) のシートは未購入でも全セクション公開し、価値のデモにする。
   // 2人目以降のシートだけ完全版ゲート (シート別の sheetLocked をパネル内で使う)。
   const takoLocked = !takoUnlocked;
+  const inviteReturnEmail = !previewMode && locale === "ja" && !takoUnlocked
+    ? await inviteReturnEmailPromptProps(token)
+    : null;
   // 生の回答の入口は足しの部分なので、読み込みに失敗してもページ全体は止めない (入口を出さないだけ)。
   const rawAnswerPreviews = locale === "ja" && !previewMode && data.friends.length > 0
     ? await readFriendAnswerPreviews(
@@ -694,6 +699,10 @@ export async function TakoResultPage({
         locale={locale}
         enabled={!previewMode}
       />
+      {/* 招待を送って戻ってきた人に、友達の回答のお知らせメールの登録を勧める (2026-12-09)。 */}
+      {inviteReturnEmail && (
+        <InviteReturnEmailPrompt ownerToken={token} inviteCode={data.inviteCode} {...inviteReturnEmail} />
+      )}
       {/* 決済直後は Stripe webhook の plan='full' 反映が数秒遅れることがある。
           /me と同じく、払った直後に再ロック表示になるのを防ぐ。 */}
       {!previewMode && sp.paid === "1" && !takoUnlocked && (
