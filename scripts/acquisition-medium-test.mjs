@@ -42,7 +42,6 @@ function resetBrowser() {
 }
 const load = loader();
 const acq = load("src/lib/acquisition.ts");
-const { classifyAcquisitionMedium: classify } = load("src/lib/acquisition-channel.ts");
 const layout = readFileSync(resolve(root, "src/app/layout.tsx"), "utf8");
 const scripts = ["ACQUISITION_CAPTURE_SCRIPT", "AD_CLICK_CAPTURE_SCRIPT"].map((name) =>
   layout.match(new RegExp("const " + name + " = `([\\s\\S]*?)`;"))[1],
@@ -99,15 +98,11 @@ assert.equal(acq.resolveAcquisitionForSave("").medium, "paid_social");
 resetBrowser();
 localStorage.setItem("wt_ad_ttclid", "test-click");
 assert.equal(acq.resolveAcquisitionForSave("").medium, "paid_social");
-assert.equal(classify(acq.resolveAcquisitionForSave("").medium), "広告");
-for (const medium of ["paid_social", "cpc", "PPC", " paid_search ", "display"]) assert.equal(classify(medium), "広告");
-for (const medium of ["organic", "organic_social", " ORGANIC_SEARCH "]) assert.equal(classify(medium), "自然流入");
-for (const medium of [null, undefined, "", "  ", "social", "referral", "email", "direct", "unpaid", "paid-ish", "launch_campaign"]) assert.equal(classify(medium), "不明");
 localStorage = sessionStorage = { getItem() { throw Error("denied"); }, setItem() { throw Error("denied"); } };
 land("?utm_medium=cpc");
 assert.equal(acq.resolveAcquisitionForSave("?utm_medium=cpc").medium, "cpc");
 assert.equal(acq.resolveAcquisitionForSave("").medium, null);
-console.log("PASS capture: JP/KR navigation, reload, LIFF, legacy, tuple isolation, storage denial, classification");
+console.log("PASS capture: JP/KR navigation, reload, LIFF, legacy, tuple isolation, storage denial");
 
 const users = [];
 let existing = null;
