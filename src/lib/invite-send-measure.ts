@@ -83,6 +83,12 @@ export function inviteBrowserDetails(): InviteBrowserDetails {
   }
 }
 
+/**
+ * 送るボタンを押してページを離れ、戻ってきたときに window へ投げるイベント名。
+ * 戻ってきた人へのメール登録の案内 (InviteReturnEmailPrompt) が受け取る。
+ */
+export const INVITE_RETURNED_EVENT = "torisetsu:invite-returned";
+
 // 同時に見張るのは、最後に押した1回分だけ。
 let stopWatching: (() => void) | null = null;
 
@@ -128,6 +134,11 @@ export function watchInviteReturn(params: {
         return;
       }
       if (leftAt !== null) {
+        try {
+          window.dispatchEvent(new CustomEvent(INVITE_RETURNED_EVENT));
+        } catch {
+          // 案内が出せなくても、計測は続ける。
+        }
         record({
           step: "returned",
           left_after_ms: leftAt - pressedAt,

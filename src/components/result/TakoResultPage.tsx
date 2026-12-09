@@ -50,6 +50,7 @@ import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaywallModal } from "@/components/result/PaywallModal";
 import { TakoSecondFriendInvite } from "@/components/result/TakoSecondFriendInvite";
 import { PaidUnlockWatcher } from "@/components/result/PaidUnlockWatcher";
+import { InviteReturnEmailPrompt } from "@/components/result/InviteReturnEmailPrompt";
 import { MetaPurchaseDataLayer } from "@/components/MetaPurchaseDataLayer";
 import {
   createMetaPurchaseClaimToken,
@@ -694,6 +695,10 @@ export async function TakoResultPage({
         locale={locale}
         enabled={!previewMode}
       />
+      {/* 招待を送って戻ってきた人に、友達の回答のお知らせメールの登録を勧める (2026-12-09)。 */}
+      {!previewMode && locale === "ja" && !takoUnlocked && (
+        <InviteReturnEmailPrompt ownerToken={token} />
+      )}
       {/* 決済直後は Stripe webhook の plan='full' 反映が数秒遅れることがある。
           /me と同じく、払った直後に再ロック表示になるのを防ぐ。 */}
       {!previewMode && sp.paid === "1" && !takoUnlocked && (

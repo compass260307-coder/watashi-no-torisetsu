@@ -106,6 +106,7 @@ import { FullAccessPromoCard } from "@/components/result/FullAccessPromoCard";
 import { PaidUnlockWatcher } from "@/components/result/PaidUnlockWatcher";
 import { PurchaseLoadingScreen } from "@/components/result/PurchaseLoadingScreen";
 import { TakoAnswerWatchOnResult } from "@/components/result/TakoAnswerWatchOnResult";
+import { InviteReturnEmailPrompt } from "@/components/result/InviteReturnEmailPrompt";
 import { TakoAttentionOnResult } from "@/components/result/TakoAttentionOnResult";
 import { TakoBubbleReplayTrigger } from "@/components/result/TakoBubbleReplayTrigger";
 import { ResultInviteCard } from "@/components/result/ResultInviteCard";
@@ -1288,6 +1289,10 @@ async function MeResultPageContent({
           initialCount={friendEvalCount}
           enabled={!fullAccessPaid && !premiumBundlePaid}
         />
+      )}
+      {/* 招待を送って戻ってきた人に、友達の回答のお知らせメールの登録を勧める (2026-12-09)。 */}
+      {isOwnedResult && locale === "ja" && !fullAccessPaid && !premiumBundlePaid && (
+        <InviteReturnEmailPrompt ownerToken={token} />
       )}
       {isOwnedResult && showUnmeiPromo && <PaidMeChatPreload />}
       {/* 運命(占星術)の赤バッジは 2026-11-19 に廃止 (赤バッジは友達診断だけ)。 */}
