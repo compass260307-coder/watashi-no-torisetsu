@@ -122,11 +122,11 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   },
   {
     key: "chat",
-    // 何ができるかが分かる名前に言い換え（2026-12-01 本人の指定。それまでは「Aliceとチャット」）。
-    short: "占い師Aliceに\n悩み相談",
-    // 先頭のカードで題と説明が1行ずつに収まる長さにする（低い画面ではみ出さないため。2026-12-09 本人が見比べて選択）。
-    title: "占い師Aliceとのチャットを解放",
-    body: "あなたの性格や星を理解したAliceが、恋愛・仕事・人間関係の悩みに答えます",
+    // 占い師の要素を外し、AIメンターと呼ぶ（2026-12-09 本人の指定。それまでは「占い師Aliceに悩み相談」）。
+    short: "AIメンター\nAliceに相談",
+    // 先頭のカードで題と説明が1行ずつに収まる長さにする（低い画面ではみ出さないため）。
+    title: "AIメンターAliceに相談",
+    body: "あなたの性格を理解したAliceが、恋愛・仕事・人間関係の悩みに答えます",
     shortBody: "恋愛・仕事・人間関係の悩みに答えます",
     // Aliceと、相談と返事のやりとりが映ったスマホ。
     image: "/result-upgrade/benefit-sample-chat.webp",
