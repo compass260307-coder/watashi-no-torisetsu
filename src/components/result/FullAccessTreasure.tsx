@@ -210,7 +210,7 @@ const BENEFIT_NUMBERS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧",
 /** 押した入口を先頭に移してから特典に番号を振る（2026-12-04）。 */
 // 自己診断結果ページから開いたときの、2枚目以降の並び（左上から右へ。2026-12-09 本人の指定）。
 // 先頭のカード（ふつうは「あなたの恋愛の続き」）はこの並びの前に置く。下部ナビの鍵から開いて先頭が別の特典になったときは、
-// その特典をここから抜き、ここに無い「本文」（sections）を最後に付ける。友達診断ページは、もとの並びのまま。
+// その特典をここから抜き、「本文」（sections）を2枚目に置く（2026-12-09 本人の指定）。友達診断ページは、もとの並びのまま。
 const SELF_SURFACE_ORDER: readonly FullAccessBenefitKey[] = [
   "wallpaper",
   "chat",
@@ -241,7 +241,8 @@ function fullAccessBenefits(
     heroShown = { ...hero, title: sectionTitle, body: copy?.heroBody ?? SECTION_HERO_REST_BODY };
   }
   const restDefault = FULL_ACCESS_BENEFITS.filter((benefit) => benefit !== hero);
-  const order = copy?.order ?? (surface === "tako" ? undefined : SELF_SURFACE_ORDER);
+  const order = copy?.order
+    ?? (surface === "tako" ? undefined : heroKey === "sections" ? SELF_SURFACE_ORDER : ["sections", ...SELF_SURFACE_ORDER]);
   const rank = (key: FullAccessBenefitKey) => {
     const index = order?.indexOf(key) ?? -1;
     return index === -1 ? 100 + restDefault.findIndex((benefit) => benefit.key === key) : index;
