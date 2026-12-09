@@ -161,8 +161,8 @@ export function InviteReturnEmailPrompt({ ownerToken, inviteCode, arm, eligible 
 
         {status === "sent" ? (
           <div className="mt-5">
-            <p role="status" className="text-[15px] leading-relaxed text-[#5E5E7A]">
-              確認のメールを送りました。メールのボタンを押すと、登録が終わります。
+            <p role="status" className="text-[15px] leading-relaxed text-[#5E5E7A] [word-break:keep-all] [overflow-wrap:anywhere]">
+              {phraseWrapJa("確認のメールを送りました。メールのボタンを押すと、登録が終わります。")}
             </p>
             <button type="button" onClick={() => setOpen(false)} className={PRIMARY_BUTTON}>閉じる</button>
           </div>
