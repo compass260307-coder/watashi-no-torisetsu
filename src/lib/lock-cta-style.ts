@@ -23,7 +23,7 @@ const LOCK_GIFT_CONTENT: Readonly<Record<string, string>> = {
   relations_card: "周りの人が言えずにいること",
   scene_caution_card: "シーン別のつまずきポイント",
   caution_lock_card: "残りの注意点と対処法",
-  bigdata_lock_card: "114万人の中のあなた",
+  bigdata_lock_card: "116万人の中のあなた",
 };
 
 /** 鍵の入口ごとの中身の言葉。 */

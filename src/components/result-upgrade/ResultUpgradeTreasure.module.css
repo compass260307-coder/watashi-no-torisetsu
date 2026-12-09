@@ -2056,6 +2056,67 @@
   }
 }
 
+/* カードどうしの間は 9px（2026-12-09 本人「カードの詰まり具合を解消してほしい」で 11px にしたが、
+   信頼の1行を戻すと購入ボタンが「カードを押すと〜」の行に重なったので、9px にしてカードも少し低くした）。 */
+.shelfRefined .shelfGrid:has(> :nth-child(10)) {
+  gap: 9px;
+}
+
+/* 先頭の横長カードも、絵を9個のとき（約84px）に近づける（2026-12-09 本人の指定）。
+   カードを高くし、上下の余白を詰めたぶんを絵に回す。 */
+.shelfRefined .shelfGrid:has(> :nth-child(10)) > .shelfHero {
+  height: 11.3vh;
+  height: 11.3dvh;
+  padding-block: 5px;
+}
+
+/* 下の9枚は、絵を9個のとき（4列・絵 約69px）と同じくらいに見せる（2026-12-09 本人の指定）。
+   カードを少し高くし、カードの内側の余白と名前の上の間を詰めたぶんを絵に回す。 */
+.shelfRefined .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+  height: 14.1vh;
+  height: 14.1dvh;
+  padding: 6px 6px 6px;
+}
+
+.shelfRefined .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) .shelfName {
+  margin-top: 2px;
+}
+
+/* 一覧が長くなったぶん、値札の見出しの下の間を詰めて一覧を少し上から始める。
+   値段の見出しを「¥1,499 → ¥699」と細い線だけにした（2026-12-09）ので、線との間を詰めてさらに上から始め、
+   空いたぶんは下の9枚の高さに回す（本人「詰めてみて」）。 */
+.shelf.shelfRefined:has(> .shelfGrid > :nth-child(10)) {
+  top: 21.8%;
+}
+
+/* 3段ぶん一覧が長いので、「カードを押すと〜」の行を一覧に寄せ、購入ボタンとの間を空ける（2026-12-08 本人の指定）。 */
+.shelfRefined .shelfGrid:has(> :nth-child(10)) + .shelfHint {
+  margin-top: 5px;
+}
+
+/* 高さの低い画面 (iPhone SE など) では、上の値札と下のボタンの高さが変わらないぶん棚がはみ出すので、
+   10個のときだけカードを少し低くして、下の一言が購入ボタンに隠れないようにする（2026-12-08）。 */
+@media (max-height: 720px) {
+  .shelfRefined .shelfGrid:has(> :nth-child(10)) {
+    gap: 8px;
+  }
+
+  .shelfRefined .shelfGrid:has(> :nth-child(10)) > .shelfHero {
+    height: 9.6vh;
+    height: 9.6dvh;
+  }
+
+  /* 低い画面では値札の見出しとの間が無くなるので、一覧の始まりを少しだけ下げる。 */
+  .shelf.shelfRefined:has(> .shelfGrid > :nth-child(10)) {
+    top: 22%;
+  }
+
+  .shelfRefined .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+    height: 13.3vh;
+    height: 13.3dvh;
+  }
+}
+
 /* 細くした先頭のカードでは、見出しと説明を上下の中央に寄せる。 */
 .shelfGrid:has(> :nth-child(10)) > .shelfHero .shelfHeroText {
   gap: 3px;
@@ -2141,6 +2202,12 @@
   line-height: 1;
   color: #fff3d6;
   box-shadow: 0 0 0 1.5px #e2b54e, 0 3px 6px rgba(4, 8, 20, 0.4);
+}
+
+/* 完全版の特典が10個のときは、番号の丸を出さない（2026-12-09 本人の判断。値札の画面の要素を減らすため）。
+   数は見出しの「10個全部で」で伝わる。結果アップグレードの5つの特典は今までどおり出す。 */
+.shelfRefined .shelfGrid:has(> :nth-child(10)) .shelfNumber {
+  display: none;
 }
 
 .shelfName {
@@ -2326,6 +2393,62 @@
   height: 13px;
 }
 
+/* 完全版の特典が10個のときの値段の見出し（2026-12-09 本人の判断）。
+   「クーポン適用で10個の特典が」の1行、その下に大きな ¥699、下に細い金の線。
+   3つの間には少しだけ余白を入れる（本人の指定）。
+   上の1行と ¥699 の幅をそろえる（本人の指定）。どちらも画面の高さに比べて大きさを決め、
+   文字の大きさと値段の高さの比を固定して、画面の高さが変わっても幅がそろったままにする。
+   見出しが高くなるので、全体を少し上から始める。 */
+.priceHeadArrowLayout {
+  top: calc(6.6% + env(safe-area-inset-top));
+}
+
+.priceHeadIntro {
+  font-size: 1.86vh;
+  font-size: 1.86dvh;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: #fff7e6;
+  text-shadow: 0 2px 10px rgba(8, 15, 32, 0.9);
+}
+
+.priceHeadIntro em {
+  font-style: normal;
+  color: #ffd36b;
+}
+
+.priceHeadMainArrow {
+  margin-top: 1.2vh;
+  margin-top: 1.2dvh;
+}
+
+.priceHeadArrowLayout .priceHeadNow {
+  height: 8.6vh;
+  height: 8.6dvh;
+}
+
+.priceHeadArrowLayout .priceHeadRuleThin {
+  margin-top: 1.4vh;
+  margin-top: 1.4dvh;
+}
+
+/* 線の長さも、上の1行・¥699 と同じ幅にそろえる（左右の2本で 27dvh）。 */
+.priceHeadArrowLayout .priceHeadRuleThin i {
+  width: 13.5vh;
+  width: 13.5dvh;
+}
+
+/* 値段の下の細い金の線（星なし）。 */
+.priceHeadRuleThin {
+  gap: 0;
+}
+
+.priceHeadRuleThin i {
+  width: 110px;
+  height: 1px;
+}
+
 /* 一覧のすぐ下の案内。 */
 .shelfHint {
   display: flex;
@@ -2337,6 +2460,18 @@
   font-weight: 800;
   color: rgba(255, 243, 214, 0.86);
   animation: fade-in-quick 0.5s ease-out 0.5s both;
+}
+
+/* 完全版の特典が10個のとき、5秒たつかカードを押したら、案内の文字だけふわっと消す。行の高さは残す（2026-12-09 本人の判断）。 */
+.shelfHint.shelfHintGone {
+  opacity: 0;
+  pointer-events: none;
+  animation: shelf-hint-out 0.6s ease-out both;
+}
+
+@keyframes shelf-hint-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .shelfHint svg {

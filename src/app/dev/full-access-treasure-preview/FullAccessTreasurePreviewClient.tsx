@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { FullAccessTreasureCopy } from "@/components/result/FullAccessTreasure";
+import type { FullAccessPerkScreen } from "@/lib/full-access-perk-screen-test";
 import { PaywallOverlay } from "@/components/result/PaywallModal";
 
 const CHARACTER_SRC = "/characters/cut/jellyfish_N.webp";
@@ -31,6 +32,8 @@ export function FullAccessTreasurePreviewClient({
   startAtOffer = false,
   autoOpen = false,
   initialCtaLabel = "",
+  initialPerkScreen = "refined",
+  initialEntry = "",
   copy,
 }: {
   /** 宝箱の画面から自動で開く（見比べ用）。 */
@@ -40,12 +43,17 @@ export function FullAccessTreasurePreviewClient({
   /** ¥699 の値札の画面を最初から開く（横並びの見比べ用）。 */
   startAtOffer?: boolean;
   initialCtaLabel?: string;
+  initialPerkScreen?: FullAccessPerkScreen;
+  // 比較ページから入口を選ぶため（URLの ?entry=）。選択肢にない値は無視する。
+  initialEntry?: string;
 }) {
   const [run, setRun] = useState(0);
   const [open, setOpen] = useState(false);
   // 価格テスト（2026-11-22〜）のどちらの群の値札を見るか。
   const [arm, setArm] = useState<"control" | "test" | "test980" | "test299" | "test1000">(startAtOffer ? "test" : "control");
-  const [entry, setEntry] = useState<string>(ENTRIES[0][0]);
+  const [entry, setEntry] = useState<string>(
+    ENTRIES.some(([value]) => value === initialEntry) ? initialEntry : ENTRIES[0][0],
+  );
   // 特典の見せ方。spill は新しい見せ方（値札のあと宝箱から特典が飛び出す）、stack は従来。
   const [layout, setLayout] = useState<"spill" | "stack">("spill");
   // 並び終わったあとの動き。off が本番（2026-11-28〜）。on は出し分けで試した動きで、見比べるためだけに残している。
@@ -54,7 +62,8 @@ export function FullAccessTreasurePreviewClient({
   const [receive, setReceive] = useState<"tap" | "auto">("tap");
   // 本番と同じ特典ルーレットから始め、宝箱も確認できるようにする。
   const [reveal, setReveal] = useState<"treasure" | "roulette">("roulette");
-  // 購入ボタンの文言の見比べ（2026-11-30）。空は本番と同じ文言（完全版を購入する）。
+  const [perkScreen, setPerkScreen] = useState(initialPerkScreen);
+  // 購入ボタンの文言が空のときは、選んだ値札の画面に合わせる。
   const [ctaLabel, setCtaLabel] = useState<string>(initialCtaLabel);
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
   useEffect(() => {
@@ -163,8 +172,23 @@ export function FullAccessTreasurePreviewClient({
             </button>
           ))}
         </div>
+        <div className="flex gap-2" role="group" aria-label="値札の画面（ABテスト）">
+          {([["current", "今の画面（current）"], ["refined", "直した画面（refined）"]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={perkScreen === value}
+              onClick={() => setPerkScreen(value)}
+              className={`flex-1 rounded-full border-2 border-[#2E2E5C] px-3 py-2 text-[12px] font-black ${
+                perkScreen === value ? "bg-[#2E2E5C] text-white" : "text-[#2E2E5C]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="購入ボタンの文言">
-          {([["", "本番: 完全版を購入する"], ["全ての機能をアンロック", "以前: 全ての機能をアンロック"], ["クーポンで購入に進む", "クーポンで購入に進む"], ["クーポンで購入する", "クーポンで購入する"]] as const).map(([value, label]) => (
+          {([["", "選んだ画面の文言"], ["完全版を購入する", "完全版を購入する"], ["クーポンで購入に進む", "クーポンで購入に進む"], ["クーポンで購入する", "クーポンで購入する"]] as const).map(([value, label]) => (
             <button
               key={label}
               type="button"
@@ -268,6 +292,7 @@ export function FullAccessTreasurePreviewClient({
           treasurePreviewMotion={motion}
           treasurePreviewReceive={receive}
           treasurePreviewReveal={reveal}
+          treasurePreviewPerkScreen={perkScreen}
           treasurePreviewCtaLabel={ctaLabel || undefined}
           treasurePreviewCopy={copy}
           onClose={() => setOpen(false)}

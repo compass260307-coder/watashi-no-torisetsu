@@ -7,6 +7,7 @@ import { FullAccessTreasurePreviewClient } from "./FullAccessTreasurePreviewClie
 // ローカル専用: 結果ページの「アンロック」CTAで開く、完全版の宝箱クーポン演出を繰り返し確認する。
 // ?offer=1 を付けると、¥699 の値札の画面を最初から開く（横並びの見比べページ compare が使う）。
 // ?cta=文言 で購入ボタンの文言を指定できる。
+// ?screen=current で本番の値札、refined（既定）で直した値札を開く。
 // 値札の画面の文言の見比べ（2026-12-01、見比べページ copy が使う）:
 //   ?hero=先頭のカードの2行目 &book=電子書籍の短い名前 &friends=友達診断の短い名前（改行は \n）
 //   &report=分析レポートの短い名前 &chat=Aliceとチャットの短い名前 &order=2枚目以降の並び（book,chat,fortune,aisho,friends,rawAnswers,report をカンマで）
@@ -43,6 +44,8 @@ export default async function FullAccessTreasurePreviewPage({
       startAtOffer={sp.offer === "1"}
       autoOpen={sp.open === "1"}
       initialCtaLabel={typeof sp.cta === "string" ? sp.cta : ""}
+      initialPerkScreen={sp.screen === "current" ? "current" : "refined"}
+      initialEntry={typeof sp.entry === "string" ? sp.entry : ""}
       copy={copy}
     />
   );

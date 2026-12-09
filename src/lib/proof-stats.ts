@@ -5,9 +5,9 @@
 //           FullAccessPromoCard (課金カードの信頼行)。
 
 /**
- * 日本語の無料診断の累計完了数（2026-12-04 16:10 JST 時点、本人の指示で更新）。
+ * 日本語の無料診断の累計完了数（2026-12-09 14:22 JST 時点、本人の指示で更新。それまでは 2026-12-04 16:10 時点の 1,140,875）。
  * 数え方: users の diagnosis_completed_at が入っている行（今ある診断済みの結果）のうち、
- * acquisition_locale が ko / en / id でないもの。「114万人の中のあなた」（lib/bigdata-report-stats.json の
+ * acquisition_locale が ko / en / id でないもの。特典「116万人中のあなたの性格傾向」（lib/bigdata-report-stats.json の
  * populationLabel）と同じ数から出しているので、更新するときは両方そろえる。
  */
-export const DIAGNOSIS_COUNT_SNAPSHOT = "1,140,875";
+export const DIAGNOSIS_COUNT_SNAPSHOT = "1,162,806";

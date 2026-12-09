@@ -170,7 +170,7 @@ export function BigDataReport({
               <div className="space-y-3">
                 {report.strengths.map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 1} />)}
               </div>
-              <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が114万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
+              <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
             </Block>
 
             {individuality && (
