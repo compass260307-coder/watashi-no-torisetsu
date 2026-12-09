@@ -19,7 +19,6 @@ import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/li
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
-import { LOCK_SECTION_NAMES } from "@/lib/lock-section-names";
 import { fullAccessTreasureLead } from "@/lib/full-access-treasure-lead";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import type { FullAccessTrustNote } from "@/lib/full-access-trust-note";
@@ -148,7 +147,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     // 読める量を数字で見せる（2026-12-01 本人が見比べて選択）。7,000字は、全32タイプの鍵の後ろの本文を数えた値
     // （7,412〜8,181字、2026-12-01）から、どのタイプでも言える値にしたもの。鍵つきの本文を足し引きしたら数え直す。
     shortBody: SECTIONS_VOLUME_BODY,
-    title: "自己診断結果のすべてを解放",
+    // どの鍵から開いても、見出しはこれ1つにする（2026-12-09 本人の指定。一覧での名前と同じ言葉）。
+    title: "診断結果のロックを全解放",
     body: "恋愛・キャリアの深掘りから、周りから見た印象まで、ロック中の9セクション・7,000字以上をすべて読めます",
     // 星の錠前が外れて、見出しつきのページ（恋愛・仕事・人間関係・注意点・もしも）が飛び出す絵。全員に同じ絵を出す。
     image: "/result-upgrade/benefit-sample-sections.webp",
@@ -164,19 +164,8 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
   },
 ];
 
-// 鍵つきの本文から来た人には、先頭のカードの見出しを、押した鍵の中身そのものにする（2026-11-30）。
-// それまでは見出しが全員「自己診断結果のすべてを解放」で、押した鍵の中身は小さな2行目にしか出ていなかった。
-// 言葉は、それぞれの鍵のカードの「ここから先には、〜が書かれています。」に合わせる。
-// ほかのカード（〜をすべて解放）と形をそろえて「〜を解放」にする（2026-11-30 本人の指定）。
-// スマホの幅で1行に収まる長さ（13文字まで）にする。
-// 中身の名前は lib/lock-section-names.ts（鍵から来た人の決済画面の出し分けと同じ言葉）。
-const SECTION_HERO_TITLES: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(LOCK_SECTION_NAMES).map(([source, name]) => [source, `${name}を解放`]),
-);
-// 見出しを押した鍵の中身にしたときの2行目。ほかの鍵つきの本文も一緒に開くことを伝える。
-// 鍵つきの本文は全部で9つ（先頭のカードのふだんの説明「ロック中の9セクション」と同じ数）。
-// 2026-12-01 から、読める量を数字で見せる形（本人が見比べて選択。それまでは「ほかの8セクションも、ぜんぶ読めます」）。
-const SECTION_HERO_REST_BODY = SECTIONS_VOLUME_BODY;
+// 2026-11-30〜12-09 は、鍵つきの本文から来た人の先頭のカードの見出しを、押した鍵の中身（「あなたの恋愛の続きを解放」など）に
+// していた。2026-12-09 本人の指定で、どの鍵から来ても「診断結果のロックを全解放」1つにそろえた。
 
 // 入口に対応する特典を先頭にする（2026-12-04）。
 const ENTRY_HERO_KEYS: Readonly<Record<string, FullAccessBenefitKey>> = {
@@ -193,7 +182,7 @@ const ENTRY_HERO_KEYS: Readonly<Record<string, FullAccessBenefitKey>> = {
  * 本番の呼び出しでは渡さない。未指定の項目は本番と同じ文言になる。
  */
 export type FullAccessTreasureCopy = {
-  /** 鍵つきの本文から開いたときの、先頭のカードの2行目。 */
+  /** 自己診断結果のカードが先頭のときの2行目。 */
   heroBody?: string;
   /** 特典カードの短い名前（一覧に出る2行）。 */
   shorts?: Partial<Record<FullAccessBenefitKey, string>>;
@@ -233,14 +222,12 @@ function fullAccessBenefits(
 ): TreasureBenefit[] {
   const heroKey = (ctaSource && ENTRY_HERO_KEYS[ctaSource]) || (surface === "tako" ? "friends" : "sections");
   // 鍵つきの友達タブから来た人には、押した友達の名前で説明する。
-  // 鍵つきの本文から来た人には、押した鍵の中身を見出しにする（下部ナビの鍵から来た人は、押した機能が先頭のまま）。
-  const sectionTitle = heroKey === "sections" && ctaSource ? SECTION_HERO_TITLES[ctaSource] : undefined;
   const hero = FULL_ACCESS_BENEFITS.find((benefit) => benefit.key === heroKey)!;
   let heroShown = hero;
   if (heroKey === "friends" && friendName) {
     heroShown = { ...hero, body: `${friendName}から見たあなたも、ぜんぶ読めます` };
-  } else if (sectionTitle) {
-    heroShown = { ...hero, title: sectionTitle, body: copy?.heroBody ?? SECTION_HERO_REST_BODY };
+  } else if (heroKey === "sections" && copy?.heroBody) {
+    heroShown = { ...hero, body: copy.heroBody };
   }
   const restDefault = FULL_ACCESS_BENEFITS.filter((benefit) => benefit !== hero);
   const order = copy?.order
