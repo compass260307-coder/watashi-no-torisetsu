@@ -128,6 +128,7 @@ import { MeStickyHeader } from "@/components/result/MeStickyHeader";
 import { ResultUpgradeGenerationWatcher } from "@/components/result-upgrade/ResultUpgradeGenerationWatcher";
 import { ResultUpgradeLineCta } from "@/components/result-upgrade/ResultUpgradeLineCta";
 import { ResultUpgradeChatLauncher } from "@/components/result-upgrade/ResultUpgradeChatLauncher";
+import { resultUpgradeRevealArm } from "@/lib/result-upgrade-reveal-test";
 import { ShareModalOpenButton } from "@/components/result/ShareModalOpenButton";
 import { ShareDiagnosisLink } from "@/components/share/ShareDiagnosisLink";
 import type {
@@ -318,8 +319,8 @@ async function MeResultPageContent({
     process.env.NODE_ENV === "development" &&
     previewType !== null &&
     sp.previewUpgrade === "1";
-  // 7問を答え終えたあとは特典ルーレットを表示する。
-  // ローカルでは ?upsellReveal=roulette / ?upsellReveal=treasure で演出を指定できる。
+  // 7問を答え終えたあとの見せ方: 宝箱と特典ルーレットの半々 (lib/result-upgrade-reveal-test.ts、2026-12-09〜)。
+  // ローカルでは ?upsellReveal=roulette / ?upsellReveal=treasure で演出を指定できる (本番では無視する)。
   const devUpsellReveal =
     process.env.NODE_ENV === "development" && (sp.upsellReveal === "roulette" || sp.upsellReveal === "treasure")
       ? sp.upsellReveal
@@ -378,7 +379,7 @@ async function MeResultPageContent({
   if (!user) {
     notFound();
   }
-  const upsellRevealStyle = devUpsellReveal ?? "roulette";
+  const upsellRevealStyle = devUpsellReveal ?? resultUpgradeRevealArm(user.id as string);
   const currentSession = previewType ? null : await getSession();
   const ownsResultSession = currentSession?.id === user.id;
   if (!previewType && isUndiagnosedPlaceholderUser(user)) {

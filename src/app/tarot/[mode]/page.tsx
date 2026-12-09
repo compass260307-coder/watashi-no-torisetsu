@@ -13,6 +13,7 @@ import { getSession } from "@/lib/session";
 import { hasFullAccess, hasPremiumBundleAccess } from "@/lib/entitlements";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import type { UnmeiUpgradeOffer } from "@/components/uranai/UnmeiUpgradeInvite";
+import { resultUpgradeRevealArm } from "@/lib/result-upgrade-reveal-test";
 
 // 完全版を買っていて、結果アップグレードをまだ買っていない人にだけ、占い結果のあとに
 // Alice の誘い (結果をアップグレード) を出す。条件は運命の設計図 (/unmei) と同じ (2026-12-03)。
@@ -29,7 +30,7 @@ async function loadUpgradeOffer(): Promise<UnmeiUpgradeOffer | undefined> {
     ownerToken: session.owner_token,
     existingAnswers: upgrade?.answers ?? [],
     initialState: upgrade?.state,
-    revealStyle: "roulette",
+    revealStyle: resultUpgradeRevealArm(session.id),
   };
 }
 

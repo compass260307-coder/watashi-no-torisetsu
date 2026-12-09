@@ -25,6 +25,7 @@
 - ``sha256(`${VERSION}:${ユーザーID}`)`` の先頭バイトが奇数なら `roulette`、偶数なら `treasure`。ユーザーIDがないときは `treasure`。
 - テスト固有のイベントや metadata は追加せず、ユーザーIDから群を再計算した。
 - 本番反映後に完全版を買った人のうち ¥899 の結果アップグレードを買った人は `roulette` 5/21、`treasure` 1/22（2026-12-05 17:12 JST時点）。差は偶然の範囲を出きっていないが、ルーレットが上回ったため、2026-12-05の本人判断で全員を `roulette` にした。
+- 2026-12-09の本人判断で、版 `ja_result_upgrade_reveal_roulette_v2_20261209` として半々の出し分けを再開した（`src/lib/result-upgrade-reveal-test.ts`、[商品・価格カタログ](COMMERCE_CATALOG.md)）。v1 と v2 は群を作り直しているので分けて集計する。
 
 ## friend-after-slides
 

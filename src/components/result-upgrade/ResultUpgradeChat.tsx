@@ -40,7 +40,7 @@ import { clearResultUpgradeDraft, loadResultUpgradeDraft, saveResultUpgradeDraft
  * - treasure: 全画面の宝箱を開けてクーポンを受け取る (既定)。
  * - roulette: 宝箱と同じ全画面の場面で「特典ルーレット」を回し、大当たり (¥499 OFF) に止まる。完全版を購入した人は
  *   全員が大当たりなので、盤の下に注釈で書き、運よく当たったように見せない。
- *   当たったあとの値札と特典は宝箱と同じ。日本語Webの入口では特典ルーレットを指定する。
+ *   当たったあとの値札と特典は宝箱と同じ。2026-12-09〜 日本語Webの入口は宝箱と半々 (lib/result-upgrade-reveal-test.ts)。
  */
 export type ResultUpgradeRevealStyle = "treasure" | "roulette";
 
