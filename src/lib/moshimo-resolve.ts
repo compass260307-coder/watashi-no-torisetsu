@@ -11,6 +11,8 @@
 // 載せない (フェイルクローズ。表示側は鍵円 + 解除カードのティザー)。
 //
 import type { ResultLocale } from "@/i18n/result";
+import { MOSHIMO_BY_TYPE_32, MOSHIMO_SCENE_COUNT } from "./moshimo-by-type-32";
+import { classifyThirtyTwoType } from "./thirty-two-types";
 import type { BigFiveDimension } from "./types";
 
 export interface MoshimoScene {
@@ -434,6 +436,9 @@ export function buildMoshimoScenes(
     (typeof scores[d] === "number" ? (scores[d] as number) : 5) >= 5
       ? "H"
       : "L";
+  // 日本語は、タイプごとに書き下ろした本文があればそれを出す（2026-12-10〜、moshimo-by-type-32.ts）。
+  const typeBodies = locale === "ja" ? MOSHIMO_BY_TYPE_32[classifyThirtyTwoType(scores)] : undefined;
+  const byType = typeBodies && typeBodies.length === MOSHIMO_SCENE_COUNT ? typeBodies : undefined;
   return SCENES.map((scene, index) => {
     const koCopy = locale === "ko" ? KO_SCENE_COPY[index] : undefined;
     const gatedAndLocked = scene.gated && !unlocked;
@@ -450,7 +455,7 @@ export function buildMoshimoScenes(
         ? ""
         : koCopy
           ? `${koCopy.main[hl(scene.main.dim)]} ${koCopy.spice[hl(scene.spice.dim)]}`
-          : `${scene.main.prose[hl(scene.main.dim)]}${scene.spice.prose[hl(scene.spice.dim)]}`,
+          : (byType?.[index] ?? `${scene.main.prose[hl(scene.main.dim)]}${scene.spice.prose[hl(scene.spice.dim)]}`),
       locked: gatedAndLocked,
     };
   });
