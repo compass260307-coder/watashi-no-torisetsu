@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase-server";
 import { createSession, getSession } from "@/lib/session";
 import { checkOrigin } from "@/lib/origin-check";
 import { consumeRateLimit, readJsonObject } from "@/lib/api-security";
+import { parseBirthProfileInput } from "@/lib/birth-profile-input";
 import { classifyType } from "@/lib/diagnosis";
 import { PLACEHOLDER_SCORES } from "@/lib/placeholder-user";
 
@@ -43,10 +44,39 @@ export async function POST(request: NextRequest) {
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   const body = parsed.value;
 
-  // basic validation
-  const birth_date =
-    typeof body.birth_date === "string" ? body.birth_date : null;
-  if (!birth_date) return NextResponse.json({ error: "birth_date required" }, { status: 400 });
+  // 形の合わない値 (暦にない日付・長すぎる文字列など) は保存しない。ゲストの行を作る前に確かめる。
+  const input = parseBirthProfileInput(body);
+  if (!input.ok) return NextResponse.json({ error: input.error }, { status: 400 });
+  const {
+    birth_date,
+    birth_time,
+    time_unknown,
+    prefecture,
+    city,
+    latitude,
+    longitude,
+    place_unknown,
+  } = input.value;
+
+  if (session) {
+    // ログイン済みの保存は 1 人あたりで数える (保存のたびに出生図を計算し直すため)。
+    // 入力の直しを数回くり返す分には当たらない。
+    const userLimit = await consumeRateLimit(request, {
+      scope: "birth-profile-user",
+      identifier: session.id,
+      limit: 10,
+      windowSeconds: 600,
+    });
+    if (!userLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many attempts" },
+        {
+          status: 429,
+          headers: { "Retry-After": String(userLimit.retryAfterSeconds ?? 60) },
+        },
+      );
+    }
+  }
 
   // 未セッション = 未診断ゲストのチャット決済 (2026-08-10)。保存先がないので、
   // 匿名ユーザー+セッションを発行してから保存する。users の NOT NULL 制約は
@@ -82,17 +112,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const time_unknown = body.time_unknown === true;
-  const place_unknown = body.place_unknown === true;
-  const birth_time =
-    time_unknown || typeof body.birth_time !== "string"
-      ? null
-      : body.birth_time;
-  const prefecture =
-    typeof body.prefecture === "string" ? body.prefecture : null;
-  const city = typeof body.city === "string" ? body.city : null;
-  const latitude = typeof body.latitude === "number" ? body.latitude : null;
-  const longitude = typeof body.longitude === "number" ? body.longitude : null;
   const analyticsPage = body.analytics_page === "unmei" ? "unmei" : null;
 
   try {
