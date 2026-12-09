@@ -110,6 +110,8 @@ export type TreasureOffer = {
    * spill: クーポンで値段が下がったあと、宝箱から特典が1つずつ飛び出して値札の下の一覧に並ぶ。押すと1枚ずつ大きく見られる。
    */
   benefitStyle?: "deck" | "stack" | "spill";
+  /** 完全版の値札で、見出しと10個の特典を直した画面にする。既定は従来の画面。 */
+  refinedShelf?: boolean;
   /**
    * spill で特典が並び終わったあとの動き（購入ボタンが一度光る・カードが順に光る・浮く・値段の星）を出すか。
    * false にすると、並んだらそのまま止まる。既定は true。
@@ -431,8 +433,8 @@ export function ResultUpgradeTreasure({
   const settledMotion = offer.settledMotion ?? true;
   const autoReceive = offer.autoReceive ?? false;
   const benefitCount = offer.benefits.length;
-  // 完全版の特典が10個のときの値段の見出し（「¥1,499 → ¥699」の1行）。
-  const arrowHead = benefitCount === 10;
+  const refinedShelf = offer.refinedShelf ?? false;
+  const arrowHead = refinedShelf && benefitCount === 10;
   // 一覧に並んだ特典の数（spill）。
   const [spilled, setSpilled] = useState(startAt === "offer" ? benefitCount : 0);
   // 一覧から押して大きく見ている特典（何番目か）。見ていないときは null。
@@ -1062,6 +1064,7 @@ export function ResultUpgradeTreasure({
       {spillStyle && (
         <BenefitShelf
           benefits={offer.benefits}
+          refinedShelf={refinedShelf}
           revealed={spilled}
           instant={reducedMotion || startAt === "offer"}
           hidden={detail !== null}
@@ -1410,6 +1413,7 @@ const HINT_FADE_AFTER_MS = 5000;
  */
 const BenefitShelf = memo(function BenefitShelf({
   benefits,
+  refinedShelf,
   revealed,
   instant,
   hidden,
@@ -1418,6 +1422,7 @@ const BenefitShelf = memo(function BenefitShelf({
   onPick,
 }: {
   benefits: readonly TreasureBenefit[];
+  refinedShelf: boolean;
   revealed: number;
   instant: boolean;
   hidden: boolean;
@@ -1429,7 +1434,7 @@ const BenefitShelf = memo(function BenefitShelf({
 }) {
   // 完全版の特典が10個のときは、「カードを押すと〜」の案内を、見えてから5秒たつか、カードを1枚押したら消す（2026-12-09 本人の判断）。
   // 行の場所は残して文字だけ消すので、下の購入ボタンは動かない。結果アップグレードの5つの特典では今までどおり出したままにする。
-  const fadeHint = benefits.length === 10;
+  const fadeHint = refinedShelf && benefits.length === 10;
   const hintVisible = revealed >= benefits.length && !preload && !hidden;
   const [hintGone, setHintGone] = useState(false);
   useEffect(() => {
@@ -1438,7 +1443,7 @@ const BenefitShelf = memo(function BenefitShelf({
     return () => window.clearTimeout(timer);
   }, [fadeHint, hintVisible, hintGone]);
   return (
-    <div className={`${styles.shelf} ${hidden ? styles.shelfAway : ""} ${preload ? styles.shelfPreload : ""} ${ambient ? styles.shelfAmbient : ""}`} aria-hidden={hidden || preload ? true : undefined}>
+    <div className={`${styles.shelf} ${refinedShelf ? styles.shelfRefined : ""} ${hidden ? styles.shelfAway : ""} ${preload ? styles.shelfPreload : ""} ${ambient ? styles.shelfAmbient : ""}`} aria-hidden={hidden || preload ? true : undefined}>
       <div className={styles.shelfGrid}>
         {benefits.map((benefit, i) => {
           const origins = benefits.length === 10 ? SHELF_FROM_TEN : benefits.length === 9 ? SHELF_FROM_NINE : SHELF_FROM;

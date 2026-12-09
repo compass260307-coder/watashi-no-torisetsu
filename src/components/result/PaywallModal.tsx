@@ -28,6 +28,7 @@ import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/li
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { fullAccessTrustNoteFor, type FullAccessTrustNote } from "@/lib/full-access-trust-note";
+import { fullAccessPerkScreenFor, type FullAccessPerkScreen } from "@/lib/full-access-perk-screen-test";
 import {
   preloadRouletteScene,
   ROULETTE_WHEEL_800_SRC,
@@ -57,6 +58,8 @@ interface PaywallModalProps {
   products?: readonly AccessProduct[];
   /** ローカルUI確認用。計測・権利確認・Checkoutを実行しない。 */
   previewMode?: boolean;
+  /** 見本表示で開く値札の画面。未指定なら直した画面を出す。 */
+  treasurePreviewPerkScreen?: FullAccessPerkScreen;
   /** 3コース化以前のコンパクトな単一課金カード表示。 */
   legacyPlanStyle?: boolean;
   /** 3コース比較で最初に表示するコース。 */
@@ -87,6 +90,7 @@ export function PaywallOverlay({
   treasurePreviewMotion,
   treasurePreviewReceive,
   treasurePreviewReveal,
+  treasurePreviewPerkScreen,
   treasurePreviewCtaLabel,
   treasurePreviewCopy,
   treasureStartOpening = false,
@@ -117,10 +121,14 @@ export function PaywallOverlay({
   const presentation = useFullAccessTreasurePresentation(cardProps, ctaSource, treasureEntry);
   // 信頼の1行の出し分け（lib/full-access-trust-note.ts、2026-12-02 に終了し全員 show）。見本表示では常に出す（消すのは ?trust=0）。
   const assignedTrustNote = useFullAccessTrustNote(cardProps.previewMode ? undefined : cardProps.ownerToken);
+  const perkScreen = useFullAccessPerkScreen(
+    cardProps.ownerToken,
+    cardProps.previewMode ? treasurePreviewPerkScreen ?? "refined" : undefined,
+  );
   const assignedReveal = useFullAccessReveal(
     cardProps.previewMode ? treasurePreviewReveal ?? "treasure" : undefined,
   );
-  if (presentation.mode === "pending" || (presentation.mode === "treasure" && assignedTrustNote === null)) {
+  if (presentation.mode === "pending" || (presentation.mode === "treasure" && (assignedTrustNote === null || perkScreen === null))) {
     return createPortal(
       <div
         aria-hidden="true"
@@ -130,7 +138,7 @@ export function PaywallOverlay({
       document.body,
     );
   }
-  if (presentation.mode === "treasure") {
+  if (presentation.mode === "treasure" && perkScreen !== null) {
     return (
       <FullAccessTreasure
         ownerToken={cardProps.ownerToken}
@@ -140,6 +148,7 @@ export function PaywallOverlay({
         variant={cardProps.variant}
         previewMode={cardProps.previewMode}
         previewArm={treasurePreviewArm}
+        perkScreen={perkScreen}
         layout={treasurePreviewLayout ?? FULL_ACCESS_TREASURE_LAYOUT}
         motion={treasurePreviewMotion ?? FULL_ACCESS_TREASURE_MOTION}
         receive={treasurePreviewReceive ?? FULL_ACCESS_TREASURE_RECEIVE}
@@ -214,6 +223,25 @@ function useFullAccessTrustNote(ownerToken: string | undefined): FullAccessTrust
     };
   }, [ownerToken]);
   return trustNote;
+}
+
+// 本人が変わったときも、前の群の値札を一瞬出さずに計算を待つ。
+function useFullAccessPerkScreen(
+  ownerToken: string | undefined,
+  previewScreen: FullAccessPerkScreen | undefined,
+): FullAccessPerkScreen | null {
+  const [assignment, setAssignment] = useState<{ ownerToken?: string; screen: FullAccessPerkScreen } | null>(null);
+  useEffect(() => {
+    if (previewScreen !== undefined) return;
+    let cancelled = false;
+    void fullAccessPerkScreenFor(ownerToken).then((screen) => {
+      if (!cancelled) setAssignment({ ownerToken, screen });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerToken, previewScreen]);
+  return previewScreen ?? (assignment && assignment.ownerToken === ownerToken ? assignment.screen : null);
 }
 
 // クーポンを渡す演出。見本表示では指定された演出を優先する。

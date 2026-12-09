@@ -2019,15 +2019,52 @@
 
 /* 10個のとき（2026-12-08〜）は3段になる。先頭の横長カードを細くし、すき間を詰めて、そのぶん下の9枚を大きく見せる
    （2026-12-08 本人の指定「特典カードは余白を開けずに詰めていい」）。 */
+.shelfGrid:has(> :nth-child(10)) {
+  gap: 8px;
+}
+
+.shelfGrid:has(> :nth-child(10)) > .shelfHero {
+  height: 9.2vh;
+  height: 9.2dvh;
+}
+
+.shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+  height: 13vh;
+  height: 13dvh;
+}
+
+/* 3段ぶん一覧が長いので、「カードを押すと〜」の行を一覧に寄せ、購入ボタンとの間を空ける（2026-12-08 本人の指定）。 */
+.shelfGrid:has(> :nth-child(10)) + .shelfHint {
+  margin-top: 9px;
+}
+
+/* 高さの低い画面 (iPhone SE など) では、上の値札と下のボタンの高さが変わらないぶん棚がはみ出すので、
+   10個のときだけカードを少し低くして、下の一言が購入ボタンに隠れないようにする（2026-12-08）。 */
+@media (max-height: 720px) {
+  .shelfGrid:has(> :nth-child(10)) {
+    gap: 6px;
+  }
+
+  .shelfGrid:has(> :nth-child(10)) > .shelfHero {
+    height: 8.6vh;
+    height: 8.6dvh;
+  }
+
+  .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+    height: 11.6vh;
+    height: 11.6dvh;
+  }
+}
+
 /* カードどうしの間は 9px（2026-12-09 本人「カードの詰まり具合を解消してほしい」で 11px にしたが、
    信頼の1行を戻すと購入ボタンが「カードを押すと〜」の行に重なったので、9px にしてカードも少し低くした）。 */
-.shelfGrid:has(> :nth-child(10)) {
+.shelfRefined .shelfGrid:has(> :nth-child(10)) {
   gap: 9px;
 }
 
 /* 先頭の横長カードも、絵を9個のとき（約84px）に近づける（2026-12-09 本人の指定）。
    カードを高くし、上下の余白を詰めたぶんを絵に回す。 */
-.shelfGrid:has(> :nth-child(10)) > .shelfHero {
+.shelfRefined .shelfGrid:has(> :nth-child(10)) > .shelfHero {
   height: 11.3vh;
   height: 11.3dvh;
   padding-block: 5px;
@@ -2035,46 +2072,46 @@
 
 /* 下の9枚は、絵を9個のとき（4列・絵 約69px）と同じくらいに見せる（2026-12-09 本人の指定）。
    カードを少し高くし、カードの内側の余白と名前の上の間を詰めたぶんを絵に回す。 */
-.shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+.shelfRefined .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
   height: 14.1vh;
   height: 14.1dvh;
   padding: 6px 6px 6px;
 }
 
-.shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) .shelfName {
+.shelfRefined .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) .shelfName {
   margin-top: 2px;
 }
 
 /* 一覧が長くなったぶん、値札の見出しの下の間を詰めて一覧を少し上から始める。
    値段の見出しを「¥1,499 → ¥699」と細い線だけにした（2026-12-09）ので、線との間を詰めてさらに上から始め、
    空いたぶんは下の9枚の高さに回す（本人「詰めてみて」）。 */
-.shelf:has(> .shelfGrid > :nth-child(10)) {
+.shelf.shelfRefined:has(> .shelfGrid > :nth-child(10)) {
   top: 21.8%;
 }
 
 /* 3段ぶん一覧が長いので、「カードを押すと〜」の行を一覧に寄せ、購入ボタンとの間を空ける（2026-12-08 本人の指定）。 */
-.shelfGrid:has(> :nth-child(10)) + .shelfHint {
+.shelfRefined .shelfGrid:has(> :nth-child(10)) + .shelfHint {
   margin-top: 5px;
 }
 
 /* 高さの低い画面 (iPhone SE など) では、上の値札と下のボタンの高さが変わらないぶん棚がはみ出すので、
    10個のときだけカードを少し低くして、下の一言が購入ボタンに隠れないようにする（2026-12-08）。 */
 @media (max-height: 720px) {
-  .shelfGrid:has(> :nth-child(10)) {
+  .shelfRefined .shelfGrid:has(> :nth-child(10)) {
     gap: 8px;
   }
 
-  .shelfGrid:has(> :nth-child(10)) > .shelfHero {
+  .shelfRefined .shelfGrid:has(> :nth-child(10)) > .shelfHero {
     height: 9.6vh;
     height: 9.6dvh;
   }
 
   /* 低い画面では値札の見出しとの間が無くなるので、一覧の始まりを少しだけ下げる。 */
-  .shelf:has(> .shelfGrid > :nth-child(10)) {
+  .shelf.shelfRefined:has(> .shelfGrid > :nth-child(10)) {
     top: 22%;
   }
 
-  .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
+  .shelfRefined .shelfGrid:has(> :nth-child(10)) > :nth-child(n + 2) {
     height: 13.3vh;
     height: 13.3dvh;
   }
@@ -2169,7 +2206,7 @@
 
 /* 完全版の特典が10個のときは、番号の丸を出さない（2026-12-09 本人の判断。値札の画面の要素を減らすため）。
    数は見出しの「10個全部で」で伝わる。結果アップグレードの5つの特典は今までどおり出す。 */
-.shelfGrid:has(> :nth-child(10)) .shelfNumber {
+.shelfRefined .shelfGrid:has(> :nth-child(10)) .shelfNumber {
   display: none;
 }
 

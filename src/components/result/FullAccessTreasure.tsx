@@ -18,6 +18,8 @@ import { FULL_ACCESS_TREASURE_LAYOUT, type FullAccessTreasureLayout } from "@/li
 import { FULL_ACCESS_TREASURE_MOTION, type FullAccessTreasureMotion } from "@/lib/full-access-treasure-motion";
 import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/lib/full-access-treasure-receive";
 import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
+import { LOCK_SECTION_NAMES } from "@/lib/lock-section-names";
+import type { FullAccessPerkScreen } from "@/lib/full-access-perk-screen-test";
 import { fullAccessTreasureLead } from "@/lib/full-access-treasure-lead";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import type { FullAccessTrustNote } from "@/lib/full-access-trust-note";
@@ -67,13 +69,115 @@ function saveCouponReceived() {
 // 特典の中身を変えるときは、絵の中の文字も合わせて作り直す。
 export type FullAccessBenefitKey = "sections" | "bigdata" | "book" | "chat" | "fortune" | "aisho" | "friends" | "rawAnswers" | "report" | "wallpaper";
 
+type FullAccessBenefit = Omit<TreasureBenefit, "label"> & { key: FullAccessBenefitKey };
+
+// current 群で使う本番の文言・並び。診断人数は両群で同じ数字にする。
+const SECTIONS_VOLUME_BODY = "全9章・7,000字以上が、ぜんぶ読めます";
+
+// 押した入口の特典を先頭にし、残りはこの順に表示する（2026-12-04）。
+// 9つ目の「116万人の中のあなた」は目玉の特典として、どの入口から開いても2番目に出す（2026-12-04 本人の明示的な決定）。
+const FULL_ACCESS_BENEFITS_CURRENT: readonly FullAccessBenefit[] = [
+  {
+    key: "bigdata",
+    short: "116万人の\n中のあなた",
+    title: "116万人の中のあなた",
+    body: "好相性の人は何人？ 友達の目にはどう映ってる？ 116万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します",
+    // 結果ページの章⑦（BigDataReport）の見本の絵。絵の中の数字（「上位3%」など）は見本で、その人自身の結果ではない。
+    image: "/result-upgrade/benefit-sample-bigdata-c.webp",
+  },
+  {
+    key: "friends",
+    // 1人目の結果は無料なので、有料になる範囲を名前で示す（2026-12-01 本人の指定。それまでは「友達診断の結果」）。
+    short: "2人目以降の\n友達診断",
+    title: "2人目以降の友達診断結果",
+    body: "友達から見たキャラ・性格のギャップ・恋愛傾向まで、友達ごとの結果をすべて読めます",
+    // 友達ごとの結果カード3枚（「友達から見たあなた」「理解度 89%」）。
+    image: "/result-upgrade/benefit-sample-friends.webp",
+  },
+  {
+    key: "rawAnswers",
+    short: "友達の\n生の回答",
+    title: "友達の生の回答を解放",
+    body: "友達があなたについて答えた30問を、1問ずつ確認できます",
+    image: "/result-upgrade/benefit-sample-raw-answers.webp",
+  },
+  {
+    key: "report",
+    // 名前を「分析レポート」「みんなから見た分析レポート」から言い換え（2026-12-01 本人が見比べて選択）。
+    short: "他己分析\nレポート",
+    title: "他己分析レポート",
+    body: "友達の回答をまとめた他己分析PDF。回答が増えるたびに何度でも更新できます",
+    // 「みんなから見たあなた」のグラフのページ（自分と友達の比較）。
+    image: "/result-upgrade/benefit-sample-report.webp",
+  },
+  {
+    key: "book",
+    // 「専用の」から言い換え（2026-12-01 本人の指定）。
+    short: "あなた専用の\n電子書籍",
+    title: "16ページ以上の専用電子書籍",
+    body: "あなたの性格や特徴を一冊に。保存・印刷して、いつでも読み返せます",
+    // 表紙「ワタシのトリセツ」と中の見開き、「16ページ以上」の札。
+    image: "/result-upgrade/benefit-sample-book.webp",
+  },
+  {
+    key: "chat",
+    // 何ができるかが分かる名前に言い換え（2026-12-01 本人の指定。それまでは「Aliceとチャット」）。
+    short: "占い師Aliceに\n悩み相談",
+    title: "専属占い師Aliceとのチャット",
+    body: "あなたの性格や星を理解したAliceが、恋愛・仕事・人間関係の悩みに答えます",
+    // Aliceと、相談と返事のやりとりが映ったスマホ。
+    image: "/result-upgrade/benefit-sample-chat.webp",
+  },
+  {
+    key: "fortune",
+    short: "Aliceの\n占い",
+    title: "Aliceの占いをすべて解放",
+    body: "西洋占星術の「運命の設計図」と、恋愛・仕事・人間関係を占うタロット",
+    // 「運命の設計図」の星図と、タロット3枚（恋愛・仕事・友人）。
+    image: "/result-upgrade/benefit-sample-fortune.webp",
+  },
+  {
+    key: "aisho",
+    short: "相性診断",
+    title: "相性診断をすべて解放",
+    body: "恋愛・友情・仕事での相性から、すれ違いやすいポイントまで読み解けます",
+    // 2体のキャラクターと「相性 86%」、4場面（恋愛・友情・仕事・すれ違い）の札。
+    image: "/result-upgrade/benefit-sample-aisho.webp",
+  },
+  {
+    key: "sections",
+    short: "診断結果\nぜんぶ",
+    // 読める量を数字で見せる（2026-12-01 本人が見比べて選択）。7,000字は、全32タイプの鍵の後ろの本文を数えた値
+    // （7,412〜8,181字、2026-12-01）から、どのタイプでも言える値にしたもの。鍵つきの本文を足し引きしたら数え直す。
+    shortBody: SECTIONS_VOLUME_BODY,
+    title: "自己診断結果のすべてを解放",
+    body: "恋愛・キャリアの深掘りから、周りから見た印象まで、ロック中の9セクション・7,000字以上をすべて読めます",
+    // 星の錠前が外れて、見出しつきのページ（恋愛・仕事・人間関係・注意点・もしも）が飛び出す絵。全員に同じ絵を出す。
+    image: "/result-upgrade/benefit-sample-sections.webp",
+  },
+  {
+    // 10個目の特典（2026-12-08 本人の明示的な決定）。自分のタイプのキャラの壁紙3枚とアイコン1枚。
+    key: "wallpaper",
+    short: "キャラの\n壁紙・アイコン",
+    title: "キャラの壁紙とアイコン",
+    body: "あなたのタイプのキャラが、スマホの壁紙3枚とアイコンになります。保存してすぐ使えます",
+    // スマホに入った壁紙と、丸いアイコン2つ、「壁紙3枚＋アイコン」の札。絵の中のキャラは見本で、その人自身のタイプではない。
+    image: "/result-upgrade/benefit-sample-wallpaper.webp",
+  },
+];
+
+// current 群では、鍵つきの本文から開いたとき、押した鍵の中身を先頭のカードの見出しにする。
+const SECTION_HERO_TITLES: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(LOCK_SECTION_NAMES).map(([source, name]) => [source, `${name}を解放`]),
+);
+
 // 鍵つきの本文で読める量（先頭のカードの2行目）。本人が見比べて選択（2026-12-09。それまでは「全9章・7,000字以上が、ぜんぶ読めます」）。
 // 2行になり、375×667 では枠に約1pxかかるが、本人が実物を見てこの文に決めた。
-const SECTIONS_VOLUME_BODY = "7,000文字以上のロックされた自己診断結果が解放されます";
+const SECTIONS_VOLUME_BODY_REFINED = "7,000文字以上のロックされた自己診断結果が解放されます";
 
 // 押した入口の特典を先頭にし、残りはこの順に表示する（2026-12-04）。
 // 9つ目の「114万人の中のあなた」は目玉の特典として、どの入口から開いても2番目に出す（2026-12-04 本人の明示的な決定）。
-const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: FullAccessBenefitKey })[] = [
+const FULL_ACCESS_BENEFITS: readonly FullAccessBenefit[] = [
   {
     key: "bigdata",
     // 何が分かるかまで言う名前にする（2026-12-09 本人の指定。それまでは「114万人の中のあなた」）。
@@ -163,7 +267,7 @@ const FULL_ACCESS_BENEFITS: readonly (Omit<TreasureBenefit, "label"> & { key: Fu
     short: "診断結果の\nロックを全解放",
     // 読める量を数字で見せる（2026-12-01 本人が見比べて選択）。7,000字は、全32タイプの鍵の後ろの本文を数えた値
     // （7,412〜8,181字、2026-12-01）から、どのタイプでも言える値にしたもの。鍵つきの本文を足し引きしたら数え直す。
-    shortBody: SECTIONS_VOLUME_BODY,
+    shortBody: SECTIONS_VOLUME_BODY_REFINED,
     // どの鍵から開いても、見出しはこれ1つにする（2026-12-09 本人の指定。一覧での名前と同じ言葉）。
     title: "診断結果のロックを全解放",
     body: "恋愛・キャリアの深掘りから、周りから見た印象まで、ロック中の9セクション・7,000字以上をすべて読めます",
@@ -232,6 +336,7 @@ const SELF_SURFACE_ORDER: readonly FullAccessBenefitKey[] = [
 ];
 
 function fullAccessBenefits(
+  perkScreen: FullAccessPerkScreen,
   ctaSource: string | undefined,
   surface: "self" | "tako" | undefined,
   friendName: string | undefined,
@@ -239,16 +344,20 @@ function fullAccessBenefits(
 ): TreasureBenefit[] {
   const heroKey = (ctaSource && ENTRY_HERO_KEYS[ctaSource]) || (surface === "tako" ? "friends" : "sections");
   // 鍵つきの友達タブから来た人には、押した友達の名前で説明する。
-  const hero = FULL_ACCESS_BENEFITS.find((benefit) => benefit.key === heroKey)!;
+  const benefits = perkScreen === "current" ? FULL_ACCESS_BENEFITS_CURRENT : FULL_ACCESS_BENEFITS;
+  const hero = benefits.find((benefit) => benefit.key === heroKey)!;
+  const sectionTitle = perkScreen === "current" && heroKey === "sections" && ctaSource ? SECTION_HERO_TITLES[ctaSource] : undefined;
   let heroShown = hero;
   if (heroKey === "friends" && friendName) {
     heroShown = { ...hero, body: `${friendName}から見たあなたも、ぜんぶ読めます` };
-  } else if (heroKey === "sections" && copy?.heroBody) {
+  } else if (sectionTitle) {
+    heroShown = { ...hero, title: sectionTitle, body: copy?.heroBody ?? SECTIONS_VOLUME_BODY };
+  } else if (perkScreen === "refined" && heroKey === "sections" && copy?.heroBody) {
     heroShown = { ...hero, body: copy.heroBody };
   }
-  const restDefault = FULL_ACCESS_BENEFITS.filter((benefit) => benefit !== hero);
+  const restDefault = benefits.filter((benefit) => benefit !== hero);
   const order = copy?.order
-    ?? (surface === "tako" ? undefined : heroKey === "sections" ? SELF_SURFACE_ORDER : ["sections", ...SELF_SURFACE_ORDER]);
+    ?? (perkScreen === "current" || surface === "tako" ? undefined : heroKey === "sections" ? SELF_SURFACE_ORDER : ["sections", ...SELF_SURFACE_ORDER]);
   const rank = (key: FullAccessBenefitKey) => {
     const index = order?.indexOf(key) ?? -1;
     return index === -1 ? 100 + restDefault.findIndex((benefit) => benefit.key === key) : index;
@@ -266,6 +375,7 @@ function fullAccessBenefits(
 }
 
 function fullAccessOffer(
+  perkScreen: FullAccessPerkScreen,
   ctaSource: string | undefined,
   layout: FullAccessTreasureLayout,
   motion: FullAccessTreasureMotion,
@@ -287,7 +397,8 @@ function fullAccessOffer(
     couponLabel: (couponJpy) => `リリース記念 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン（完全版に使えます）`,
     offerSummary: (priceJpy, count) =>
       `クーポンを使うと、完全版が ${priceJpy.toLocaleString("ja-JP")}円。次の${count}つがすべて解放されます。`,
-    benefits: fullAccessBenefits(ctaSource, surface, friendName, copy),
+    benefits: fullAccessBenefits(perkScreen, ctaSource, surface, friendName, copy),
+    refinedShelf: perkScreen === "refined",
     benefitStyle: layout,
     settledMotion: motion === "on",
     autoReceive: receive === "auto",
@@ -308,7 +419,10 @@ type TreasureStage = "chest" | "coupon" | "pricing" | "offer";
 // 値札の画面の購入ボタンの文言（額は入れない）。2026-11-30〜12-09 は「完全版を購入する」だったが、
 // 2026-12-09 本人の判断で「全ての機能をアンロック」に戻す（押す人が約半分になり、値札を見て買った割合も
 // 少し下がっていたため。差は偶然の幅の内）。
-const FULL_ACCESS_TREASURE_CTA_LABEL = "全ての機能をアンロック";
+const FULL_ACCESS_TREASURE_CTA_LABEL = {
+  current: "完全版を購入する",
+  refined: "全ての機能をアンロック",
+} as const;
 
 type Props = {
   ownerToken?: string;
@@ -319,6 +433,7 @@ type Props = {
   previewMode?: boolean;
   /** プレビュー用: 価格テストのどちらの群の値札を見せるか（未指定は従来の¥499）。 */
   previewArm?: JaFullAccessPriceArm;
+  perkScreen?: FullAccessPerkScreen;
   /** 特典の見せ方（lib/full-access-treasure-layout.ts）。未指定は本番と同じ spill。stack は確認ページ用。 */
   layout?: FullAccessTreasureLayout;
   /** 特典が並び終わったあとの動き（lib/full-access-treasure-motion.ts）。未指定は本番と同じ off。on は確認ページ用。 */
@@ -353,13 +468,14 @@ export function FullAccessTreasure({
   variant,
   previewMode = false,
   previewArm = "control",
+  perkScreen = "refined",
   layout = FULL_ACCESS_TREASURE_LAYOUT,
   motion = FULL_ACCESS_TREASURE_MOTION,
   receive = FULL_ACCESS_TREASURE_RECEIVE,
   friendName,
   startOpening = false,
   priceState,
-  ctaLabel = FULL_ACCESS_TREASURE_CTA_LABEL,
+  ctaLabel = FULL_ACCESS_TREASURE_CTA_LABEL[perkScreen],
   copy,
   trustNote = "show",
   reveal = "treasure",
@@ -379,7 +495,7 @@ export function FullAccessTreasure({
   const [startAt] = useState<"chest" | "opening" | "offer">(() =>
     (fullAccessCouponReceived() ? "offer" : startOpening && effectiveReveal === "treasure" ? "opening" : "chest"));
   const [offer] = useState(() =>
-    fullAccessOffer(ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount, effectiveReveal, copy));
+    fullAccessOffer(perkScreen, ctaSource, layout, motion, receive, surface, friendName, priceOffer.couponAmount, effectiveReveal, copy));
   const shownAt = useRef<number | null>(null);
   const offerShownAt = useRef<number | null>(null);
   const stage = useRef<TreasureStage>(startAt === "offer" ? "offer" : "chest");
@@ -418,7 +534,9 @@ export function FullAccessTreasure({
         treasure_motion: motion,
         treasure_receive: receive,
         treasure_reveal: effectiveReveal,
-        trust_note: trustNote,
+        // closed は track が足す locale を含めて最大20項目。終了済みの信頼行テストの群はほかの場面に残す。
+        ...(step === "closed" ? {} : { trust_note: trustNote }),
+        perk_screen: perkScreen,
         step,
         start: startAt,
         displayed_price_minor: priceOffer.saleAmount,
@@ -469,6 +587,7 @@ export function FullAccessTreasure({
         treasure_receive: receive,
         treasure_reveal: effectiveReveal,
         trust_note: trustNote,
+        perk_screen: perkScreen,
         displayed_price_minor: priceOffer.saleAmount,
         displayed_coupon_minor: priceOffer.couponAmount,
       },
@@ -478,7 +597,7 @@ export function FullAccessTreasure({
     } catch {
       /* noop */
     }
-  }, [effectiveReveal, layout, motion, ownerToken, previewMode, priceOffer, receive, startAt, surface, trustNote, variant]);
+  }, [effectiveReveal, layout, motion, ownerToken, perkScreen, previewMode, priceOffer, receive, startAt, surface, trustNote, variant]);
 
   return (
     <ResultUpgradeTreasure
