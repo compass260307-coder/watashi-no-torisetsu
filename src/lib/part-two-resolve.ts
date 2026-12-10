@@ -30,6 +30,10 @@ import {
   RELATIONS_BY_TYPE_32,
   RELATIONS_BY_TYPE_LABELS,
 } from "./relations-by-type-32";
+import {
+  SCENE_CAUTIONS_BY_TYPE_32,
+  SCENE_CAUTIONS_BY_TYPE_LABELS,
+} from "./scene-cautions-by-type-32";
 
 export type RelationView = {
   /** 関係ラベル (友達/恋人/家族/上司・先輩)。 */
@@ -247,8 +251,17 @@ const SCENE_FAMILY: Record<Quad, string> = {
 };
 
 function buildSceneCautions(
+  thirtyTwoId: ThirtyTwoTypeId,
   scores: Partial<Record<BigFiveDimension, number>>,
 ): SceneCaution[] {
+  // タイプ別に書いた文 (scene-cautions-by-type-32) を優先。未登録のタイプだけ従来の 4 通りへ。
+  const byType = SCENE_CAUTIONS_BY_TYPE_32[thirtyTwoId];
+  if (byType && byType.length === SCENE_CAUTIONS_BY_TYPE_LABELS.length) {
+    return SCENE_CAUTIONS_BY_TYPE_LABELS.map((scene, i) => ({
+      scene,
+      body: byType[i],
+    }));
+  }
   const hi = (d: BigFiveDimension) =>
     (typeof scores[d] === "number" ? (scores[d] as number) : 5) >= 5;
   const quad = (a: BigFiveDimension, b: BigFiveDimension): Quad =>
@@ -336,7 +349,9 @@ export function resolvePartTwo(
         (perceived ? varyDislikable(perceived.surprises) : null))
       : null,
     relations: opts.unlocked ? buildRelations(thirtyTwoId, scores) : null,
-    sceneCautions: opts.unlocked ? buildSceneCautions(scores) : null,
+    sceneCautions: opts.unlocked
+      ? buildSceneCautions(thirtyTwoId, scores)
+      : null,
     gapTeaser,
     locked: !opts.unlocked,
   };
