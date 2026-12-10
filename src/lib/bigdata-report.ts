@@ -162,7 +162,9 @@ function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
     ratio: `${stats.populationLabel}の${percent(share)}`,
     // 人数は100人単位まで出す (2026-12-10 本人「もう少し詳しく載せよう」)。
     // 割合は約5万人の回答から出した目安なので、1人単位までは出さない。
-    people: `約${(Math.round(people / 100) * 100).toLocaleString("ja-JP")}人`,
+    // カードの大きい数字には「約」を付けない (2026-12-10 本人「主張が強い」)。100人単位に丸めた目安で、
+    // 目安であることは章の最後の注記 (sampleNote) と「ここまでのポイント」の文で伝える。
+    people: `${(Math.round(people / 100) * 100).toLocaleString("ja-JP")}人`,
     partner: {
       type: best.type, name: thirtyTwoEssence(best.type), rank: best.rank,
       image: thirtyTwoImagePath(best.type), pairImage: BEST_MATCH_PAIR_IMAGES[type] ?? null,
@@ -244,7 +246,7 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
       ...(individuality ? [`あなたは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
-      ...(love ? [`相性の一番良い人は${love.people}`] : []),
+      ...(love ? [`相性の一番良い人は約${love.people}`] : []),
       ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
     ],
   };
