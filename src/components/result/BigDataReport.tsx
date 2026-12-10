@@ -227,9 +227,12 @@ export function BigDataReport({
             (2026-12-10 本人「あなたの珍しい強みにして、まとめよう」)。 */}
         {locked ? (
           <>
-            <section className={whiteCard}>
-              <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
-              <p className={metric}>{report.hero.top}</p>
+            {/* PC では買った後の 1 位と同じく「文字 | 点の図」の 2 列にする (2026-12-10)。 */}
+            <section className={`${whiteCard} md:grid md:grid-cols-[1fr_minmax(0,460px)] md:items-center md:gap-8`}>
+              <div>
+                <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
+                <p className={metric}>{report.hero.top}</p>
+              </div>
               <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
             </section>
             {lockSlot}
