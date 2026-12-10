@@ -2,6 +2,7 @@ import type {
   LineAliceClientEventName,
   LineAliceTrackingMetadata,
 } from "@/lib/line-alice-analytics";
+import { maskOwnerTokenInPath } from "@/lib/third-party-measurement";
 
 let sessionId: string | null = null;
 
@@ -299,15 +300,23 @@ export function track(
 
   // GA4 へ同じイベントを転送 (gtag.js が読めている本番のみ)。Supabase 集計と二重化するが、
   // GA 側でもコンバージョン計測できるようにする。gtag が無い環境 (dev/未設定) では無害にスキップ。
+  // 本人用 URL の合言葉 (owner_token) は秘密の値なので、GA には送らない (2026-12-10)。
+  // 項目としては渡さず、metadata に本人用 URL が入っているときは合言葉の部分を伏せる。
+  // 自前の記録 (下の buffer) には今までどおり残す。
   try {
     const w = window as unknown as {
       gtag?: (command: string, name: string, params?: Record<string, unknown>) => void;
     };
     if (typeof w.gtag === "function") {
+      const gaMetadata = Object.fromEntries(
+        Object.entries(localizedMetadata).map(([key, value]) => [
+          key,
+          typeof value === "string" ? maskOwnerTokenInPath(value) : value,
+        ]),
+      );
       w.gtag("event", eventName, {
         invite_code: params?.inviteCode ?? undefined,
-        owner_token: params?.ownerToken ?? undefined,
-        ...localizedMetadata,
+        ...gaMetadata,
       });
     }
   } catch {
