@@ -188,10 +188,11 @@ export function BigDataReport({
 
             {love && (
               <Block title="あなたと相性の一番良い人は何人？">
-                {/* キャラの発表なので、このカードだけ中央ぞろえ。文は減らし、名前・絵・人数だけにする
-                    (2026-12-10 本人「文章が多い気がする」)。問いは上の見出しが言っている。 */}
+                {/* キャラの発表なので、このカードだけ中央ぞろえ。文は短い前置き 2 つだけにする
+                    (2026-12-10 本人: 説明文つきは「文章が多い」、名前と数字だけは「少なくなりすぎ」)。 */}
                 <div className={`${whiteCard} text-center`}>
-                  <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+                  <p className="text-[15px] font-bold leading-snug text-[#66657B]"><Phrase>あなたと相性がいちばん良いのは</Phrase></p>
+                  <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
                     <strong className="text-[30px] font-black leading-tight md:text-[36px]">{love.partner.name}</strong>
                     <span className="rounded-full bg-[#2E2E5C] px-2.5 py-0.5 text-[13px] font-bold text-white">相性{love.partner.rank}</span>
                   </p>
@@ -203,7 +204,8 @@ export function BigDataReport({
                     <Image src={love.partner.image} alt="" width={240} height={240}
                       className="mx-auto mt-3 h-40 w-40 rounded-2xl object-cover" />
                   )}
-                  <p className={`mt-2 ${metric}`}>{love.people}</p>
+                  <p className="mt-2 text-[15px] font-bold leading-snug text-[#66657B]"><Phrase>{`${report.populationLabel}の中に、${love.partner.name}は`}</Phrase></p>
+                  <p className={metric}>{love.people}</p>
                   <p className={caption}>{love.oneIn ?? love.ratio}</p>
                 </div>
               </Block>
