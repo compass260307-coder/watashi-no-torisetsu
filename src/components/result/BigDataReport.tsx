@@ -158,27 +158,41 @@ export function BigDataReport({
         className="mx-auto mb-6 h-auto w-full max-w-[560px] md:max-w-[760px]" />
 
       <div className="space-y-8">
-        {/* いちばんめずらしい強み。見出しは付けず、カードだけで見せる（2026-12-06 本人の指定）。 */}
-        <section className={whiteCard}>
-          <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
-          <p className={metric}>{report.hero.top}</p>
-          <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
-          {/* 完全版では、1 位の説明をこのカードに入れる。下の一覧で同じ 1 位をもう一度出さない
-              (2026-12-10 本人「カードのコンテンツが重複している」)。 */}
-          {!locked && report.strengths[0] && (
-            <>
-              <div className="mt-4"><Body>{report.strengths[0].body}</Body></div>
-              <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
-                <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{report.strengths[0].scene}</Phrase></dd></div>
-              </dl>
-            </>
-          )}
-        </section>
-
-        {locked ? lockSlot : (
+        {/* いちばんめずらしい強みのカード。未課金ではこれだけを見出しなしで見せる (2026-12-06 本人の指定)。
+            完全版では「あなたのめずらしい強み」の 1 位としてまとめ、同じ 1 位を一覧でもう一度出さない
+            (2026-12-10 本人「あなたの珍しい強みにして、まとめよう」)。 */}
+        {locked ? (
           <>
-            <Block title="あなたのめずらしい強み 2位・3位">
+            <section className={whiteCard}>
+              <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
+              <p className={metric}>{report.hero.top}</p>
+              <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
+            </section>
+            {lockSlot}
+          </>
+        ) : (
+          <>
+            <Block title="あなたのめずらしい強み">
               <div className="space-y-3">
+                <div className={whiteCard}>
+                  <div className="flex items-start gap-2">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">1</span>
+                    <h5 className="text-[18px] font-black leading-snug"><Phrase>{report.hero.label}</Phrase></h5>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                    <strong className={metric}>{report.hero.top}</strong>
+                    {report.strengths[0]?.oneIn && <span className={caption}>{report.strengths[0].oneIn}</span>}
+                  </div>
+                  <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
+                  {report.strengths[0] && (
+                    <>
+                      <div className="mt-4"><Body>{report.strengths[0].body}</Body></div>
+                      <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
+                        <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{report.strengths[0].scene}</Phrase></dd></div>
+                      </dl>
+                    </>
+                  )}
+                </div>
                 {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
               </div>
               <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
