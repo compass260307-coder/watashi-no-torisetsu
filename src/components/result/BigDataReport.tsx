@@ -224,39 +224,32 @@ export function BigDataReport({
               </Block>
             )}
 
-            {friendView && (
-              // 見出しを問いにし、カードは上から読めば答えになる流れにする (2026-12-10 本人「コピーも含めて分かりにくい」)。
-              // 「友達」はあなたの友達ではなく、同じタイプの人の友達。誤解されないよう最後に書く。
-              <Block title="友達からは、どのタイプに見える？">
-                <div className={whiteCard}>
-                  <p className="text-[15px] font-bold leading-snug text-[#66657B]"><Phrase>{`${typeName}の人を、友達が診断すると`}</Phrase></p>
-                  <ul className="mt-3 space-y-3">
-                    {friendView.perceived.map((p, i) => (
-                      <li key={p.type} className="flex items-center gap-3">
-                        <Image src={p.image} width={56} height={56} alt="" className="shrink-0 rounded-xl" />
-                        <div className="min-w-0 flex-1">
-                          <p className="flex items-baseline justify-between gap-2">
-                            <span className="text-[15px] font-black">{p.name}{p.isSame && <span className="ml-2 rounded-full bg-[#FFF8EC] px-2 text-[12px] font-bold">あなたと同じ</span>}</span>
-                            <strong className={`text-[18px] font-black ${i === 0 ? "text-[#EC6F9B]" : ""}`}>{p.percent}</strong>
-                          </p>
-                          <div className="mt-1 h-2.5 rounded-full bg-[#2E2E5C]/[0.08]">
-                            <div className="h-full rounded-full" style={{ width: `${(Number.parseInt(p.percent, 10) / Math.max(1, Number.parseInt(friendView.perceived[0]?.percent ?? "1", 10))) * 100}%`, background: i === 0 ? pink : lavender }} />
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 rounded-xl bg-[#FFF8EC] px-3 py-3">
-                    <p className="flex items-baseline justify-between gap-2">
-                      <span className="text-[15px] font-black"><Phrase>{`友達からも「${typeName}」に見えた人は`}</Phrase></span>
-                      <strong className="shrink-0 text-[26px] font-black leading-none text-[#EC6F9B]">{friendView.matchPercent}%</strong>
+            {friendView?.perceived[0] && (() => {
+              // いちばん多く見られるタイプだけを、キャラの発表として見せる (2026-12-10 本人: 情報は1つにしぼる、地味・ワクワクしない)。
+              const top = friendView.perceived[0];
+              return (
+                <Block title="友達からは、どのタイプに見える？">
+                  <div className="relative overflow-hidden rounded-2xl border border-[#2E2E5C]/10 px-4 pb-4 pt-5 text-center shadow-[0_2px_10px_rgba(42,58,92,0.08)]"
+                    style={{ background: `linear-gradient(180deg, ${top.color}55 0%, #ffffff 70%)` }}>
+                    <p className="text-[15px] font-bold text-[#2E2E5C]/75"><Phrase>{`${typeName}の人は、友達からいちばん`}</Phrase></p>
+                    <div className="relative mx-auto mt-3 w-fit">
+                      <span aria-hidden className="absolute -left-14 top-3 rotate-[-8deg] rounded-2xl rounded-br-none bg-white px-3 py-1.5 text-[13px] font-black shadow-[0_2px_6px_rgba(42,58,92,0.15)]">{`${top.name}っぽい！`}</span>
+                      <span aria-hidden className="absolute -right-12 bottom-8 rotate-[7deg] rounded-2xl rounded-bl-none bg-white px-3 py-1.5 text-[13px] font-black shadow-[0_2px_6px_rgba(42,58,92,0.15)]">分かる〜</span>
+                      <Image src={top.image} width={400} height={400} alt="" className="size-[180px] rounded-3xl border-4 border-white object-cover shadow-[0_4px_14px_rgba(42,58,92,0.18)] md:size-[210px]" />
+                    </div>
+                    <p className="mt-3 text-[34px] font-black leading-tight md:text-[40px]">{top.name}</p>
+                    <p className="text-[15px] font-bold">
+                      <Phrase>に見られています</Phrase>
                     </p>
-                    <div className="mt-1.5"><Body>{friendView.tail}</Body></div>
+                    <p className="mt-3 inline-flex items-baseline gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_1px_6px_rgba(42,58,92,0.12)]">
+                      <span className="text-[13px] font-bold text-[#66657B]">友達の回答の</span>
+                      <strong className="text-[24px] font-black leading-none text-[#EC6F9B]">{top.percent}</strong>
+                    </p>
+                    <p className={`mt-3 ${caption}`}><Phrase>{`${typeName}の人の友達の回答、${friendView.nLabel}から`}</Phrase></p>
                   </div>
-                  <p className={`mt-3 ${caption}`}><Phrase>{`${typeName}の人の友達の回答、${friendView.nLabel}から。あなたの友達の回答ではありません。`}</Phrase></p>
-                </div>
-              </Block>
-            )}
+                </Block>
+              );
+            })()}
 
             <Block title="32タイプの中のあなたのタイプ">
               <div className={whiteCard}>

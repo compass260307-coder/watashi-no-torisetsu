@@ -5,7 +5,7 @@ import { POLE_COPY } from "./bigdata-report-copy";
 import stats from "./bigdata-report-stats.json";
 import { DEMOGRAPHICS_AGES } from "./internal-numbers-demographics";
 import {
-  allThirtyTwoTypeIds, classifyThirtyTwoType, thirtyTwoImagePath, thirtyTwoEssence, type ThirtyTwoTypeId,
+  allThirtyTwoTypeIds, classifyThirtyTwoType, thirtyTwoImagePath, thirtyTwoEssence, type ThirtyTwoTypeId, thirtyTwoColor,
 } from "./thirty-two-types";
 import type { BigFiveDimension, FacetId } from "./types";
 
@@ -240,7 +240,7 @@ function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
       if (!perceived || typeof share !== "number") return [];
       return [{
         type: perceived, name: thirtyTwoEssence(perceived), percent: `${Math.round(share * 100)}%`,
-        image: thirtyTwoImagePath(perceived), isSame: perceived === type,
+        image: thirtyTwoImagePath(perceived), color: thirtyTwoColor(perceived), isSame: perceived === type,
       }];
     }),
     gaps: gaps.map((facet) => {
