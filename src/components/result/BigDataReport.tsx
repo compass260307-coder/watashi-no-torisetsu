@@ -163,13 +163,23 @@ export function BigDataReport({
           <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
           <p className={metric}>{report.hero.top}</p>
           <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
+          {/* 完全版では、1 位の説明をこのカードに入れる。下の一覧で同じ 1 位をもう一度出さない
+              (2026-12-10 本人「カードのコンテンツが重複している」)。 */}
+          {!locked && report.strengths[0] && (
+            <>
+              <div className="mt-4"><Body>{report.strengths[0].body}</Body></div>
+              <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
+                <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{report.strengths[0].scene}</Phrase></dd></div>
+              </dl>
+            </>
+          )}
         </section>
 
         {locked ? lockSlot : (
           <>
-            <Block title="あなたのめずらしい強み TOP3">
+            <Block title="あなたのめずらしい強み 2位・3位">
               <div className="space-y-3">
-                {report.strengths.map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 1} />)}
+                {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
               </div>
               <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
             </Block>
