@@ -104,6 +104,29 @@ function BarsChart({ bars, description, image }: { bars: Bars; description: stri
   );
 }
 
+/** 32 タイプの割合を多い順に並べた棒。あなたの棒だけピンクで、上に「あなた」の札。点線は 32 タイプが同じ人数のときの高さ。 */
+function RarityBars({ bars, description }: { bars: Bars; description: string }) {
+  const max = Math.max(...bars.map(({ share }) => share));
+  const index = bars.findIndex(({ isYou }) => isYou);
+  const H = 96;
+  const h = (share: number) => Math.max(3, (share / max) * H);
+  const x = `${((index + 0.5) / bars.length) * 100}%`;
+  return (
+    <div role="img" aria-label={description} className="relative mt-2 h-[132px]">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-[96px] items-end gap-[3px] border-b-2 border-[#2E2E5C]/10">
+        {bars.map(({ share, isYou }, i) => (
+          <span key={i} className="flex-1 rounded-t-[4px]"
+            style={{ height: h(share), background: isYou ? `linear-gradient(180deg, ${pink}, #F49BBB)` : "#DCD6F5" }} />
+        ))}
+      </div>
+      <span aria-hidden className="absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-[#EC6F9B] px-2 py-0.5 text-[12px] font-black leading-none text-white shadow-[0_2px_0_rgba(0,0,0,0.12)]"
+        style={{ left: `clamp(24px, ${x}, calc(100% - 24px))`, bottom: h(bars[index].share) + 10 }}>あなた</span>
+      <span aria-hidden className="absolute -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent border-t-[#EC6F9B]"
+        style={{ left: x, bottom: h(bars[index].share) + 4 }} />
+    </div>
+  );
+}
+
 function PoleLabels({ left, right }: { left: string; right: string }) {
   return (
     <div className={`mt-1.5 grid grid-cols-2 gap-3 ${caption}`}>
@@ -126,10 +149,51 @@ function StrengthCard({ strength, rank }: { strength: BigDataReportData["strengt
       </div>
       <BarsChart bars={strength.histogram} description={`${strength.label}の分布。あなたは${strength.top}`} />
       <PoleLabels left={strength.leftLabel} right={strength.rightLabel} />
-      <div className="mt-4"><Body>{strength.body}</Body></div>
-      <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
-        <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{strength.scene}</Phrase></dd></div>
-      </dl>
+      {/* 説明と「こんな場面で光る」は置かない。数字と図だけで見せる (2026-12-10 本人の指定)。 */}
+    </div>
+  );
+}
+
+/**
+ * 買う前の鍵の後ろに敷く見本。買った後に出るカードと同じ形（強みの 2・3 位、めくる前の夜空のカード 3 枚）を、
+ * どのタイプにも同じ中身で見せる。数字・タイプ名・キャラの影は出さない (2026-12-10 本人「背景が実際のコンテンツと異なっている」)。
+ */
+const DECOY_BARS: Bars = [2, 3, 5, 8, 12, 17, 22, 27, 31, 33, 32, 29, 25, 20, 15, 11, 7, 5, 3, 2].map((share, i) => ({ share, isYou: i === 17 }));
+const DECOY_RARITY = [10, 7, 6, 5.6, 5.2, 4.8, 4.5, 4.3, 4.1, 3.9, 3.7, 3.5, 3.3, 3.1, 3, 2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.3, 2.2, 2.1, 2, 1.9, 1.8, 1.6, 1.4, 1.2, 1, 0.8];
+
+export function BigDataLockedPreview() {
+  const night = (badge: string, shadow?: ReactNode) => (
+    <BestMatchFlipCard badge={badge} shadow={shadow ?? <span />}>
+      <span />
+    </BestMatchFlipCard>
+  );
+  return (
+    <div className="space-y-8">
+      <Block title="あなたのめずらしい強み">
+        <div className="grid gap-3 md:grid-cols-2">
+          {[2, 3].map((rank) => (
+            // スマホでは 3 位を省き、限られた高さで夜空のカードまで見えるようにする。
+            <div key={rank} className={`${whiteCard} ${rank === 3 ? "hidden md:block" : ""}`}>
+              <div className="flex items-start gap-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">{rank}</span>
+                <span className="mt-1 h-3.5 w-40 rounded-full bg-[#2E2E5C]/20" />
+              </div>
+              <span className="mt-3 block h-8 w-32 rounded-lg bg-[#EC6F9B]/35" />
+              <BarsChart bars={DECOY_BARS} description="" />
+            </div>
+          ))}
+        </div>
+      </Block>
+      <div className="grid gap-8 md:grid-cols-2 md:gap-6">
+        <Block title="あなたと相性の一番良い人は...">{night("相性 No.1")}</Block>
+        <Block title="友達からは、どのタイプに見える？">{night("友達の診断 No.1")}</Block>
+      </div>
+      <Block title="あなたのタイプは、どれくらいめずらしい？">
+        {night("めずらしさ ランキング",
+          <div className="pointer-events-none absolute inset-x-[12%] bottom-[22%] flex h-[46%] items-end gap-[3px] opacity-30">
+            {DECOY_RARITY.map((share, i) => <span key={i} className="flex-1 rounded-t-[3px] bg-white" style={{ height: `${share * 10}%` }} />)}
+          </div>)}
+      </Block>
     </div>
   );
 }
@@ -145,7 +209,7 @@ export function BigDataReport({
   locked?: boolean;
   lockSlot?: ReactNode;
 }) {
-  const { typeName, individuality, rarity, cohort, love, friendView } = report;
+  const { typeName, rarity, cohort, love, friendView } = report;
   return (
     <section className="min-w-0 break-words text-[#2E2E5C]">
       <div className="mb-4 flex items-center gap-3">
@@ -158,49 +222,68 @@ export function BigDataReport({
         className="mx-auto mb-6 h-auto w-full max-w-[560px] md:max-w-[760px]" />
 
       <div className="space-y-8">
-        {/* いちばんめずらしい強み。見出しは付けず、カードだけで見せる（2026-12-06 本人の指定）。 */}
-        <section className={whiteCard}>
-          <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
-          <p className={metric}>{report.hero.top}</p>
-          <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
-        </section>
-
-        {locked ? lockSlot : (
+        {/* いちばんめずらしい強みのカード。未課金ではこれだけを見出しなしで見せる (2026-12-06 本人の指定)。
+            完全版では「あなたのめずらしい強み」の 1 位としてまとめ、同じ 1 位を一覧でもう一度出さない
+            (2026-12-10 本人「あなたの珍しい強みにして、まとめよう」)。 */}
+        {locked ? (
           <>
-            <Block title="あなたのめずらしい強み TOP3">
+            {/* PC では買った後の 1 位と同じく「文字 | 点の図」の 2 列にする (2026-12-10)。 */}
+            <section className={`${whiteCard} md:grid md:grid-cols-[1fr_minmax(0,460px)] md:items-center md:gap-8`}>
+              <div>
+                <p className="text-[20px] font-black leading-snug md:text-[24px]"><Phrase>{`あなたの『${report.hero.label}』らしさは`}</Phrase></p>
+                <p className={metric}>{report.hero.top}</p>
+              </div>
+              <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
+            </section>
+            {lockSlot}
+          </>
+        ) : (
+          <>
+            <Block title="あなたのめずらしい強み">
               <div className="space-y-3">
-                {report.strengths.map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 1} />)}
+                {/* PC では 1 位を「文字 | 点の図」の 2 列にし、点の図が横いっぱいに伸びて縦に長くならないようにする (2026-12-10 本人: 77)。 */}
+                <div className={`${whiteCard} md:grid md:grid-cols-[1fr_minmax(0,460px)] md:items-center md:gap-8`}>
+                  <div>
+                    <div className="flex items-start gap-2">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">1</span>
+                      <h5 className="text-[18px] font-black leading-snug"><Phrase>{report.hero.label}</Phrase></h5>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                      <strong className={metric}>{report.hero.top}</strong>
+                      {report.strengths[0]?.oneIn && <span className={caption}>{report.strengths[0].oneIn}</span>}
+                    </div>
+                  </div>
+                  <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
+                  {/* 1 位は数字と点の図だけで見せる。説明と「こんな場面で光る」は置かない (2026-12-10 本人の指定)。 */}
+                </div>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
+                </div>
               </div>
               <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
             </Block>
 
-            {individuality && (
-              <Block title="あなたの個性の強さ">
-                <div className={whiteCard}>
-                  <Body>{`10の項目で、あなたの答えがどれだけ平均から離れているかを、${report.populationLabel}と比べました。`}</Body>
-                  <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
-                    <span className="text-[22px] font-black leading-tight md:text-[26px]"><Phrase>{individuality.label}</Phrase></span>
-                    {individuality.top && <strong className="text-[24px] font-black text-[#EC6F9B]">{individuality.top}</strong>}
-                  </p>
-                  <div className="mt-2"><Body>{individuality.body}</Body></div>
-                </div>
-              </Block>
-            )}
+            {/* 「あなたの個性の強さ」は一旦出さない (2026-12-10 本人の指定)。計算 (report.individuality) は残してある。 */}
 
+            {/* PC では相性と友達のカードを横に 2 枚並べる (2026-12-10 本人: 77)。 */}
+            <div className="grid gap-8 md:grid-cols-2 md:gap-6">
             {love && (
               <Block title="あなたと相性の一番良い人は...">
                 {/* 上の段: 左に相手のキャラの名前、右に相性の%と星。まん中に 2 人の絵。下の濃い帯に人数。
                     (2026-12-10 本人が見比べて選んだ形) */}
                 <BestMatchFlipCard silhouette={love.partner.pairImage ?? love.partner.image}>
                 <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
-                  <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
-                    <strong className="text-[30px] font-black leading-tight md:text-[36px]">{love.partner.name}</strong>
-                    <p className="shrink-0 text-right leading-none">
-                      <span className="block text-[12px] font-bold text-[#66657B]">相性</span>
-                      <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{love.partner.percent}<span className="text-[20px]">%</span></span>
-                      <span className="block text-[14px] tracking-[0.1em] text-[#E2A92B]" aria-label={`星${love.partner.stars}つ`}>
-                        {"★".repeat(love.partner.stars)}<span className="text-[#2E2E5C]/15">{"★".repeat(Math.max(0, 5 - love.partner.stars))}</span>
-                      </span>
+                  {/* 文字組みは「どれくらいめずらしい？」のカードにそろえる: 名前と数字を同じベースラインに (2026-12-10)。 */}
+                  <div className="px-5 pt-5 md:px-7 md:pt-6">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <strong className="text-[32px] font-black leading-none tracking-[0.02em] text-[#2E2E5C] md:text-[38px]">{love.partner.name}</strong>
+                      <p className="flex shrink-0 items-baseline gap-1.5 leading-none">
+                        <span className="text-[13px] font-bold text-[#8A8999]">相性</span>
+                        <span className="text-[44px] font-black leading-none tracking-[-0.02em] text-[#EC6F9B] md:text-[52px]">{love.partner.percent}<span className="ml-0.5 text-[20px] tracking-normal">%</span></span>
+                      </p>
+                    </div>
+                    <p className="mt-1.5 text-right text-[14px] leading-none tracking-[0.1em] text-[#E2A92B]" aria-label={`星${love.partner.stars}つ`}>
+                      {"★".repeat(love.partner.stars)}<span className="text-[#2E2E5C]/15">{"★".repeat(Math.max(0, 5 - love.partner.stars))}</span>
                     </p>
                   </div>
                   {love.partner.pairImage ? (
@@ -221,63 +304,68 @@ export function BigDataReport({
               </Block>
             )}
 
-            {friendView && (
-              <Block title="友達の目に映るあなた">
-                <div className={whiteCard}>
-                  <Body>{`あなたと同じ${typeName}の人について、友達が答えた${friendView.nLabel}の回答から`}</Body>
-                  <p className="mt-3 text-[24px] font-black leading-tight text-[#EC6F9B] md:text-[30px]"><Phrase>{friendView.headline}</Phrase></p>
-                  <div className="mt-2"><Body>{friendView.note}</Body></div>
-                  <h5 className="mt-5 font-black">友達から見られやすいタイプ</h5>
-                  <p className={caption}><Phrase>友達の回答で多かったタイプと、その割合</Phrase></p>
-                  <ul className="divide-y divide-[#2E2E5C]/10">
-                    {friendView.perceived.map((p) => (
-                      <li key={p.type} className="flex items-center gap-2 py-2">
-                        <Image src={p.image} width={40} height={40} alt="" className="shrink-0" />
-                        <div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="whitespace-nowrap text-[14px] font-bold">{p.name}</span>
-                          {p.isSame && <span className="rounded-full bg-[#FFF8EC] px-2 text-[12px] font-bold">あなたと同じ</span>}
+            {friendView?.perceived[0] && (() => {
+              // いちばん多く見られるタイプ 1 つだけ。相性のカードと同じ作りで、めくって見せる
+              // (2026-12-10 本人: 情報は1つにしぼる、相性と同じ背景透過とめくる形、何を示しているか分かりやすく)。
+              const top = friendView.perceived[0];
+              return (
+                <Block title="友達からは、どのタイプに見える？">
+                  <BestMatchFlipCard silhouette={top.cutout ?? top.image} badge="友達の診断 No.1">
+                    <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
+                      <div className="px-5 pt-5 md:px-7 md:pt-6">
+                        <p className="text-[13px] font-bold tracking-[0.04em] text-[#8A8999]"><Phrase>{`${typeName}の人を友達が診断すると、いちばん多いのは`}</Phrase></p>
+                        <div className="mt-2 flex items-baseline justify-between gap-3">
+                          <strong className="text-[32px] font-black leading-none tracking-[0.02em] text-[#2E2E5C] md:text-[38px]">{top.name}</strong>
+                          <p className="flex shrink-0 items-baseline gap-1.5 leading-none">
+                            <span className="text-[13px] font-bold text-[#8A8999]">友達の回答の</span>
+                            <span className="text-[44px] font-black leading-none tracking-[-0.02em] text-[#EC6F9B] md:text-[52px]">{Number.parseInt(top.percent, 10)}<span className="ml-0.5 text-[20px] tracking-normal">%</span></span>
+                          </p>
                         </div>
-                        <strong>{p.percent}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                  {friendView.gaps.length > 0 && <h5 className="mt-4 border-t border-[#2E2E5C]/10 pt-4 font-black">同じタイプによくある見られ方</h5>}
-                  {friendView.gaps.length > 0 && <ul className="mt-2 space-y-2">
-                    {friendView.gaps.map(({ facet, line }) => <li key={facet} className="flex gap-2"><span aria-hidden="true" className="text-[#E2A92B]">✦</span><Body>{line}</Body></li>)}
-                  </ul>}
-                </div>
-              </Block>
-            )}
-
-            <Block title="32タイプの中のあなたのタイプ">
-              <div className={whiteCard}>
-                <p className="mb-1 flex flex-wrap items-baseline gap-x-2">
-                  <strong className={metric}>{rarity.percent}</strong>
-                  {rarity.oneIn && <span className="font-bold">{rarity.oneIn}</span>}
-                </p>
-                <Body>{`${typeName}は、${rarity.rank}です。`}</Body>
-                <BarsChart bars={rarity.chart} image={report.typeImage} description={`${typeName}は${rarity.percent}。${rarity.rank}`} />
-                <PoleLabels left="多い" right="めずらしい" />
-                <p className={`mt-2 ${caption}`}><Phrase>32タイプがすべて同じ人数なら、1タイプあたり約3.1%です。</Phrase></p>
-              </div>
-            </Block>
-
-            <Block title="10の項目で見るあなた">
-              <div className={whiteCard}>
-                <ul className="divide-y divide-[#2E2E5C]/10">
-                  {report.map.map(({ highLabel, lowLabel, position, text }) => (
-                    <li key={highLabel} className="py-3 first:pt-0 last:pb-0">
-                      <PoleLabels left={lowLabel} right={highLabel} />
-                      <div className="relative my-2.5 h-1.5 rounded-full bg-[#BDB4EA]/50">
-                        <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#EC6F9B]"
-                          style={{ left: `clamp(6px, ${position * 100}%, calc(100% - 6px))` }} />
                       </div>
-                      <p className="text-center text-[14px] font-bold"><Phrase>{text}</Phrase></p>
-                    </li>
+                      <Image src={top.cutout ?? top.image} width={600} height={600} alt="" sizes="240px"
+                        className={`mx-auto my-2 h-auto w-[220px] md:w-[260px] ${top.cutout ? "" : "rounded-3xl"}`} />
+                      <p className="mt-1 bg-[#2E2E5C] px-4 py-3 text-center text-[14px] font-bold text-white">
+                        <Phrase>{`${typeName}の人の友達、${friendView.nLabel}の回答から`}</Phrase>
+                      </p>
+                    </div>
+                  </BestMatchFlipCard>
+                </Block>
+              );
+            })()}
+            </div>
+
+            {/* 相性・友達のカードと同じ作りで、めくって見せる (2026-12-10 本人「同じようにタップしてめくる形式に、デザインも最高品質に」)。 */}
+            <Block title="あなたのタイプは、どれくらいめずらしい？">
+              <BestMatchFlipCard badge="めずらしさ ランキング" shadow={
+                <div aria-hidden className="pointer-events-none absolute inset-x-[12%] bottom-[22%] flex h-[46%] items-end gap-[3px] opacity-30">
+                  {rarity.chart.map(({ share }, i) => (
+                    <span key={i} className="flex-1 rounded-t-[3px] bg-white" style={{ height: `${(share / rarity.chart[0].share) * 100}%` }} />
                   ))}
-                </ul>
-              </div>
+                </div>
+              }>
+                <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
+                  <div className="px-5 pt-5 md:px-7 md:pt-6">
+                    {/* 上の文字組み: 前置き → タイプ名と割合を同じベースラインにそろえる (2026-12-10 本人「文字組みを整えて」)。 */}
+                    <p className="text-[13px] font-bold tracking-[0.04em] text-[#8A8999]"><Phrase>{`${report.populationLabel}の中で、あなたのタイプは`}</Phrase></p>
+                    <div className="mt-2 flex items-baseline justify-between gap-3 border-b border-[#2E2E5C]/10 pb-4">
+                      <strong className="text-[32px] font-black leading-none tracking-[0.02em] text-[#2E2E5C] md:text-[38px]">{typeName}</strong>
+                      <p className="flex shrink-0 items-baseline gap-1.5 leading-none">
+                        <span className="text-[13px] font-bold text-[#8A8999]">全体の</span>
+                        <span className="text-[44px] font-black leading-none tracking-[-0.02em] text-[#EC6F9B] md:text-[52px]">{rarity.percent.replace(/^約/, "").replace("%", "")}<span className="ml-0.5 text-[20px] tracking-normal">%</span></span>
+                      </p>
+                    </div>
+                    <RarityBars bars={rarity.chart} description={`${typeName}は${rarity.percent}。${rarity.rank}`} />
+                    <div className={`mt-1.5 mb-3 flex justify-between ${caption}`}><span>← 多い</span><span>めずらしい →</span></div>
+                  </div>
+                  <div className="bg-[#2E2E5C] px-4 py-3 text-center text-white">
+                    {rarity.oneIn && <p className="text-[22px] font-black leading-tight">{rarity.oneIn}</p>}
+                    <p className="mt-0.5 text-[13px] font-bold opacity-85"><Phrase>{rarity.rank}</Phrase></p>
+                  </div>
+                </div>
+              </BestMatchFlipCard>
             </Block>
+
+            {/* 「10の項目で見るあなた」は外した。上位%の項目が「あなたのめずらしい強み」と重なるため (2026-12-10 本人)。 */}
 
             {cohort && (
               <Block title={cohort.title}>

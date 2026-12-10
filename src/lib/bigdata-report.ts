@@ -5,7 +5,7 @@ import { POLE_COPY } from "./bigdata-report-copy";
 import stats from "./bigdata-report-stats.json";
 import { DEMOGRAPHICS_AGES } from "./internal-numbers-demographics";
 import {
-  allThirtyTwoTypeIds, classifyThirtyTwoType, thirtyTwoImagePath, thirtyTwoEssence, type ThirtyTwoTypeId,
+  allThirtyTwoTypeIds, classifyThirtyTwoType, thirtyTwoImagePath, thirtyTwoEssence, type ThirtyTwoTypeId, thirtyTwoColor,
 } from "./thirty-two-types";
 import type { BigFiveDimension, FacetId } from "./types";
 
@@ -205,6 +205,13 @@ function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
   };
 }
 
+// 友達からいちばん多く見られるタイプのキャラを、背景を透明にした絵 (public/result-upgrade/friend-view/)。
+// 1 位に出てくるのは 9 タイプだけ。データを入れ替えて別のタイプが 1 位になったら、ここに絵を足す。
+const FRIEND_VIEW_CUTOUTS = new Set<ThirtyTwoTypeId>([
+  "sparkle-dolphin__N", "caretaker-dog__N", "idea-monkey__N", "sparkle-dolphin__R", "idea-monkey__R",
+  "caretaker-dog__R", "brisk-tiger__N", "ambition-lion__R", "whim-fox__R",
+]);
+
 function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
   const views: Partial<Record<ThirtyTwoTypeId, (typeof stats.friendView)[keyof typeof stats.friendView]>> = stats.friendView;
   const view = views[type];
@@ -226,6 +233,10 @@ function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
     // 一致率が低くても「欠点」にしない。低い・中くらい・高いの3つとも、良さとして言い切る見出しにする。
     headline: view.match < 0.10 ? "まだ見せていない一面を持つタイプ"
       : view.match >= 0.20 ? "中身がまっすぐ伝わるタイプ" : "知るほど味が出るタイプ",
+    // 「友達からも『◯◯』に見えた人は ◯%」の下に添える一文 (2026-12-10 書き直し案)。
+    tail: view.match < 0.10 ? "友達がまだ知らない一面が、たくさんありそうです。"
+      : view.match >= 0.20 ? "あなたの中身が、そのまま伝わりやすいタイプです。"
+      : "付き合うほど、本当のあなたが伝わっていきます。",
     note: view.match < 0.10
       ? `友達の回答で「${name}」だったのは${matchPercent}%。友達もまだ知らない一面が、たくさんありそうです。`
       : view.match >= 0.20
@@ -236,7 +247,8 @@ function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
       if (!perceived || typeof share !== "number") return [];
       return [{
         type: perceived, name: thirtyTwoEssence(perceived), percent: `${Math.round(share * 100)}%`,
-        image: thirtyTwoImagePath(perceived), isSame: perceived === type,
+        image: thirtyTwoImagePath(perceived), cutout: FRIEND_VIEW_CUTOUTS.has(perceived) ? `/result-upgrade/friend-view/${perceived}.webp` : null,
+        color: thirtyTwoColor(perceived), isSame: perceived === type,
       }];
     }),
     gaps: gaps.map((facet) => {
@@ -269,18 +281,21 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
   // 相性の一番良い人の人数は、相手側の分布なので、本人の質問の時期に関係なく今のタイプの割合で数える。
   const love = loveResult(type, stats.typeShare);
   const friendView = friendResult(type, metrics);
+  const rarity = typeRarity(type, table.typeShare);
   return {
     type, typeName: thirtyTwoEssence(type), typeImage: thirtyTwoImagePath(type), isLegacy,
     populationLabel: stats.populationLabel, sampleNote: isLegacy ? stats.legacySampleNote : stats.sampleNote,
     basisNote: isLegacy ? "※割合は、あなたと同じ時期の質問で診断した約98万人の回答から出した目安です。" : "※割合は、最近診断した約5万人の回答をもとに出した目安です。", friendN: stats.friendN,
-    hero, individuality, rarity: typeRarity(type, table.typeShare), strengths, map, love,
+    hero, individuality, rarity, strengths, map, love,
     cohort: isLegacy ? null : cohortResult(scores.facetScores, type, demographics),
     friendView,
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
-      ...(individuality ? [`あなたは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
-      ...(love ? [`相性の一番良い人は約${love.people}`] : []),
-      ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
+      // 「個性の強さ」のかたまりを出していない間は、まとめにも出さない (2026-12-10)。
+      // まとめは今出しているカードの中身とそろえる (2026-12-10: 「約」を外す、友達は1位のタイプ、めずらしさを足す)。
+      ...(love ? [`相性の一番良い人は${love.people}`] : []),
+      ...(friendView?.perceived[0] ? [`友達からいちばん多く見られるのは『${friendView.perceived[0].name}』`] : []),
+      ...(rarity.oneIn ? [`あなたのタイプは${rarity.oneIn}`] : []),
     ],
   };
 }
