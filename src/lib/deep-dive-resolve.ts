@@ -26,7 +26,6 @@ import { CAREER_BY_TYPE_32 } from "./career-by-type-32";
 import { careerFitItemsFor } from "./career-fit-items-32";
 import { careerRelationsItemsFor } from "./career-relations-items-32";
 import { loveEndureItemsFor } from "./love-endure-items-32";
-import { LOVE_ENDURE_INTRO_32 } from "./love-endure-intro-32";
 import { lovePayoffItemsFor } from "./love-payoff-items-32";
 import type { ResultItem } from "./result-items";
 import { selfTraitPercent } from "@/lib/trait-display-percent";
@@ -290,31 +289,6 @@ function buildCareerRelations(
 
 // タイプ別の項目が登録されているタイプは「従来の文 → つなぎ → 項目 → 締め」を出し、
 // 未登録タイプは従来のルールベースの文だけを出す。どちらも解放済みのときだけ呼ぶ。
-// 「恋人が密かに我慢していること」の解放済みブロック。タイプ別の冒頭 (love-endure-intro-32) が
-// あるタイプはそれを使い、ないタイプは従来の軸ベースの冒頭にする。
-function loveEndureBlock(
-  thirtyTwoId: ThirtyTwoTypeId,
-  scores: Partial<Record<BigFiveDimension, number>>,
-): NonNullable<ResolvedDeepDiveSection["blocks"]>[number] {
-  const items = loveEndureItemsFor(thirtyTwoId);
-  const intro = LOVE_ENDURE_INTRO_32[thirtyTwoId];
-  if (items && intro) {
-    return {
-      heading: LOVE_ENDURE_HEADING,
-      items,
-      body: [...intro.paras, intro.bridge].join("\n\n"),
-      after: LOVE_ENDURE_AFTER,
-    };
-  }
-  return proseWithItems(
-    LOVE_ENDURE_HEADING,
-    items,
-    buildLoveEndure(scores),
-    LOVE_ENDURE_BRIDGE,
-    LOVE_ENDURE_AFTER,
-  );
-}
-
 function proseWithItems(
   heading: string,
   items: ResultItem[] | undefined,
@@ -445,7 +419,13 @@ export function resolveDeepDiveSections(
       if (blocks) {
         blocks.push(
           opts.hasFullAccess
-            ? loveEndureBlock(thirtyTwoId, scores)
+            ? proseWithItems(
+                LOVE_ENDURE_HEADING,
+                loveEndureItemsFor(thirtyTwoId),
+                buildLoveEndure(scores),
+                LOVE_ENDURE_BRIDGE,
+                LOVE_ENDURE_AFTER,
+              )
             : { heading: LOVE_ENDURE_HEADING, body: "", locked: true },
         );
       }
