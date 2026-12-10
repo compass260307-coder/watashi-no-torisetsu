@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 // ローカル専用: 「あなたと相性の一番良い人は...」のめくる前の面 (「？」の面) を、今の形と案で横に並べて見比べる (2026-12-10)。
-const PAIR = "/result-upgrade/best-match/quiet-owl__R.webp";
+const PAIR = "/result-upgrade/best-match/sparkle-dolphin__R.webp";
 const navy = "#2E2E5C";
 const gold = "#F6C445";
 const pink = "#EC6F9B";

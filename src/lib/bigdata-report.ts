@@ -146,8 +146,40 @@ const POPULATION = Number.parseInt(stats.populationLabel, 10) * 10_000;
 
 // 本人のキャラと相手のキャラが並んだ絵 (public/result-upgrade/best-match/<本人のタイプ>.webp)。
 // 絵があるタイプだけここに足す。無いタイプは相手のキャラの絵を出す。
-const BEST_MATCH_PAIR_IMAGES: Partial<Record<ThirtyTwoTypeId, string>> = {
-  "quiet-owl__R": "/result-upgrade/best-match/quiet-owl__R.webp",
+// どのタイプがどの絵のファイルを使うか。お互いが一番同士の 4 組は 1 枚を共用する (全 28 枚)。
+const BEST_MATCH_PAIR_FILES: Record<ThirtyTwoTypeId, ThirtyTwoTypeId> = {
+  "sparkle-dolphin__N": "sparkle-dolphin__N",
+  "sparkle-dolphin__R": "sparkle-dolphin__R",
+  "ambition-lion__N": "ambition-lion__N",
+  "ambition-lion__R": "ambition-lion__R",
+  "quiet-owl__N": "quiet-owl__N",
+  "quiet-owl__R": "sparkle-dolphin__R",
+  "seeker-wolf__N": "seeker-wolf__N",
+  "seeker-wolf__R": "seeker-wolf__R",
+  "idea-monkey__N": "idea-monkey__N",
+  "idea-monkey__R": "idea-monkey__R",
+  "whim-fox__N": "whim-fox__N",
+  "whim-fox__R": "whim-fox__R",
+  "dreamer-rabbit__N": "dreamer-rabbit__N",
+  "dreamer-rabbit__R": "idea-monkey__R",
+  "fantasy-cat__N": "fantasy-cat__N",
+  "fantasy-cat__R": "fantasy-cat__R",
+  "caretaker-dog__N": "caretaker-dog__N",
+  "caretaker-dog__R": "caretaker-dog__R",
+  "brisk-tiger__N": "brisk-tiger__N",
+  "brisk-tiger__R": "brisk-tiger__R",
+  "earnest-elephant__N": "earnest-elephant__N",
+  "earnest-elephant__R": "caretaker-dog__R",
+  "steady-turtle__N": "steady-turtle__N",
+  "steady-turtle__R": "steady-turtle__R",
+  "smiley-panda__N": "smiley-panda__N",
+  "smiley-panda__R": "smiley-panda__R",
+  "playful-raccoon__N": "playful-raccoon__N",
+  "playful-raccoon__R": "playful-raccoon__R",
+  "gentle-koala__N": "gentle-koala__N",
+  "gentle-koala__R": "smiley-panda__R",
+  "solo-hedgehog__N": "solo-hedgehog__N",
+  "solo-hedgehog__R": "solo-hedgehog__R",
 };
 
 function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
@@ -168,7 +200,7 @@ function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
     partner: {
       type: best.type, name: thirtyTwoEssence(best.type), rank: best.rank,
       percent: best.percent, stars: best.stars,
-      image: thirtyTwoImagePath(best.type), pairImage: BEST_MATCH_PAIR_IMAGES[type] ?? null,
+      image: thirtyTwoImagePath(best.type), pairImage: `/result-upgrade/best-match/${BEST_MATCH_PAIR_FILES[type]}.webp`,
     },
   };
 }
