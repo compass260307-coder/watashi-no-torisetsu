@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 
 /**
- * 「あなたと相性の一番良い人は...」のめくるカード (2026-12-10 本人の案)。
+ * 「あなたと相性の一番良い人は...」「友達からは、どのタイプに見える？」のめくるカード (2026-12-10 本人の案)。
  * 最初は夜空の「？」の面。タップすると 1 回だけひっくり返り、相手のカード (children) が出る。
  * 2 つの面を同じマスに重ねるので、めくる前と後でカードの高さは変わらない。
  */
@@ -27,7 +27,7 @@ const css = `
 // 星の位置 (左%, 上%, 大きさpx, 遅れ秒)
 const STARS: [number, number, number, number][] = [[8, 12, 18, 0], [86, 10, 14, 0.5], [14, 78, 12, 0.9], [90, 72, 20, 0.3], [48, 6, 10, 1.2], [72, 88, 12, 0.7], [30, 90, 9, 1.5], [4, 46, 11, 1.1], [95, 40, 10, 0.2]];
 
-export function BestMatchFlipCard({ silhouette, children }: { silhouette: string; children: ReactNode }) {
+export function BestMatchFlipCard({ silhouette, badge = "相性 No.1", children }: { silhouette: string; badge?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const face = "col-start-1 row-start-1 [backface-visibility:hidden]";
   return (
@@ -48,7 +48,7 @@ export function BestMatchFlipCard({ silhouette, children }: { silhouette: string
           <Image src={silhouette} alt="" width={600} height={400} aria-hidden
             className="pointer-events-none absolute inset-0 m-auto h-auto w-[78%] max-w-[380px] opacity-30 [filter:brightness(0)_invert(1)]" />
           <span aria-hidden className="bm-shine absolute inset-y-[-20%] left-0 w-[24%] bg-gradient-to-r from-transparent via-white/35 to-transparent" />
-          <span className="relative rounded-full px-3 py-0.5 text-[12px] font-black tracking-[0.2em]" style={{ background: gold, color: navy }}>相性 No.1</span>
+          <span className="relative rounded-full px-3 py-0.5 text-[12px] font-black tracking-[0.2em]" style={{ background: gold, color: navy }}>{badge}</span>
           <span className="bm-float relative mt-1 text-[104px] font-black leading-none"
             style={{ color: gold, textShadow: `0 0 24px ${gold}AA, 0 4px 0 rgba(0,0,0,.25)` }}>?</span>
           <span className="bm-pop relative mt-3 rounded-full bg-white px-5 py-2 text-[15px] font-black shadow-[0_3px_0_rgba(0,0,0,.25)]" style={{ color: navy }}>タップしてめくる</span>

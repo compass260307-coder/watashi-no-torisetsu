@@ -205,6 +205,13 @@ function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
   };
 }
 
+// 友達からいちばん多く見られるタイプのキャラを、背景を透明にした絵 (public/result-upgrade/friend-view/)。
+// 1 位に出てくるのは 9 タイプだけ。データを入れ替えて別のタイプが 1 位になったら、ここに絵を足す。
+const FRIEND_VIEW_CUTOUTS = new Set<ThirtyTwoTypeId>([
+  "sparkle-dolphin__N", "caretaker-dog__N", "idea-monkey__N", "sparkle-dolphin__R", "idea-monkey__R",
+  "caretaker-dog__R", "brisk-tiger__N", "ambition-lion__R", "whim-fox__R",
+]);
+
 function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
   const views: Partial<Record<ThirtyTwoTypeId, (typeof stats.friendView)[keyof typeof stats.friendView]>> = stats.friendView;
   const view = views[type];
@@ -240,7 +247,8 @@ function friendResult(type: ThirtyTwoTypeId, metrics: FacetMetric[]) {
       if (!perceived || typeof share !== "number") return [];
       return [{
         type: perceived, name: thirtyTwoEssence(perceived), percent: `${Math.round(share * 100)}%`,
-        image: thirtyTwoImagePath(perceived), color: thirtyTwoColor(perceived), isSame: perceived === type,
+        image: thirtyTwoImagePath(perceived), cutout: FRIEND_VIEW_CUTOUTS.has(perceived) ? `/result-upgrade/friend-view/${perceived}.webp` : null,
+        color: thirtyTwoColor(perceived), isSame: perceived === type,
       }];
     }),
     gaps: gaps.map((facet) => {

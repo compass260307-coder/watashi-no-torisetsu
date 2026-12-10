@@ -225,25 +225,28 @@ export function BigDataReport({
             )}
 
             {friendView?.perceived[0] && (() => {
-              // いちばん多く見られるタイプ 1 つだけ。作りは相性のカードにそろえる
-              // (2026-12-10 本人: 情報は1つにしぼる、「相性のカードの方がかなり良い」)。
+              // いちばん多く見られるタイプ 1 つだけ。相性のカードと同じ作りで、めくって見せる
+              // (2026-12-10 本人: 情報は1つにしぼる、相性と同じ背景透過とめくる形、何を示しているか分かりやすく)。
               const top = friendView.perceived[0];
               return (
                 <Block title="友達からは、どのタイプに見える？">
-                  <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
-                    <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
-                      <strong className="text-[30px] font-black leading-tight md:text-[36px]">{top.name}</strong>
-                      <p className="shrink-0 text-right leading-none">
-                        <span className="block text-[12px] font-bold text-[#66657B]">友達の回答</span>
-                        <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{Number.parseInt(top.percent, 10)}<span className="text-[20px]">%</span></span>
+                  <BestMatchFlipCard silhouette={top.cutout ?? top.image} badge="友達の診断 No.1">
+                    <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
+                      <p className="px-4 pt-4 text-[14px] font-bold leading-snug text-[#66657B] md:px-6 md:pt-5"><Phrase>{`${typeName}の人を友達が診断すると、いちばん多いのは`}</Phrase></p>
+                      <div className="flex items-center justify-between gap-3 px-4 pt-1 md:px-6">
+                        <strong className="text-[30px] font-black leading-tight md:text-[36px]">{top.name}</strong>
+                        <p className="shrink-0 text-right leading-none">
+                          <span className="block text-[12px] font-bold text-[#66657B]">友達の回答の</span>
+                          <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{Number.parseInt(top.percent, 10)}<span className="text-[20px]">%</span></span>
+                        </p>
+                      </div>
+                      <Image src={top.cutout ?? top.image} width={600} height={600} alt="" sizes="240px"
+                        className={`mx-auto my-2 h-auto w-[220px] md:w-[260px] ${top.cutout ? "" : "rounded-3xl"}`} />
+                      <p className="mt-1 bg-[#2E2E5C] px-4 py-3 text-center text-[14px] font-bold text-white">
+                        <Phrase>{`${typeName}の人の友達、${friendView.nLabel}の回答から`}</Phrase>
                       </p>
                     </div>
-                    <Image src={top.image} width={400} height={400} alt="" className="mx-auto my-3 size-[200px] rounded-3xl object-cover md:size-[240px]" />
-                    <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 bg-[#2E2E5C] px-4 py-3 text-white">
-                      <span className="text-[13px] font-bold opacity-80"><Phrase>{`${typeName}の人の友達、${friendView.nLabel}の回答で`}</Phrase></span>
-                      <strong className="text-[18px] font-black leading-none">いちばん多い</strong>
-                    </p>
-                  </div>
+                  </BestMatchFlipCard>
                 </Block>
               );
             })()}
