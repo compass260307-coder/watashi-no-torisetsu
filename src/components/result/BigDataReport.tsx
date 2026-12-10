@@ -110,7 +110,6 @@ function RarityBars({ bars, description }: { bars: Bars; description: string }) 
   const index = bars.findIndex(({ isYou }) => isYou);
   const H = 96;
   const h = (share: number) => Math.max(3, (share / max) * H);
-  const even = 1 / bars.length;
   const x = `${((index + 0.5) / bars.length) * 100}%`;
   return (
     <div role="img" aria-label={description} className="relative mt-2 h-[132px]">
@@ -120,8 +119,6 @@ function RarityBars({ bars, description }: { bars: Bars; description: string }) 
             style={{ height: h(share), background: isYou ? `linear-gradient(180deg, ${pink}, #F49BBB)` : "#DCD6F5" }} />
         ))}
       </div>
-      <span aria-hidden className="absolute inset-x-0 border-t-2 border-dashed border-[#2E2E5C]/25" style={{ bottom: h(even) }} />
-      <span aria-hidden className="absolute left-0 rounded bg-white/90 px-1 text-[11px] font-bold text-[#66657B]" style={{ bottom: h(even) + 3 }}>同じ人数なら 3.1%</span>
       <span aria-hidden className="absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-[#EC6F9B] px-2 py-0.5 text-[12px] font-black leading-none text-white shadow-[0_2px_0_rgba(0,0,0,0.12)]"
         style={{ left: `clamp(24px, ${x}, calc(100% - 24px))`, bottom: h(bars[index].share) + 10 }}>あなた</span>
       <span aria-hidden className="absolute -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent border-t-[#EC6F9B]"
@@ -287,13 +284,14 @@ export function BigDataReport({
                 </div>
               }>
                 <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
-                  <div className="px-4 pt-4 md:px-6 md:pt-5">
-                    <p className="text-[14px] font-bold leading-snug text-[#66657B]"><Phrase>{`${report.populationLabel}の中で、あなたのタイプは`}</Phrase></p>
-                    <div className="mt-1 flex items-center justify-between gap-3">
-                      <strong className="text-[30px] font-black leading-tight md:text-[36px]">{typeName}</strong>
-                      <p className="shrink-0 text-right leading-none">
-                        <span className="block text-[12px] font-bold text-[#66657B]">全体の</span>
-                        <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{rarity.percent.replace(/^約/, "").replace("%", "")}<span className="text-[20px]">%</span></span>
+                  <div className="px-5 pt-5 md:px-7 md:pt-6">
+                    {/* 上の文字組み: 前置き → タイプ名と割合を同じベースラインにそろえる (2026-12-10 本人「文字組みを整えて」)。 */}
+                    <p className="text-[13px] font-bold tracking-[0.04em] text-[#8A8999]"><Phrase>{`${report.populationLabel}の中で、あなたのタイプは`}</Phrase></p>
+                    <div className="mt-2 flex items-baseline justify-between gap-3 border-b border-[#2E2E5C]/10 pb-4">
+                      <strong className="text-[32px] font-black leading-none tracking-[0.02em] text-[#2E2E5C] md:text-[38px]">{typeName}</strong>
+                      <p className="flex shrink-0 items-baseline gap-1.5 leading-none">
+                        <span className="text-[13px] font-bold text-[#8A8999]">全体の</span>
+                        <span className="text-[44px] font-black leading-none tracking-[-0.02em] text-[#EC6F9B] md:text-[52px]">{rarity.percent.replace(/^約/, "").replace("%", "")}<span className="ml-0.5 text-[20px] tracking-normal">%</span></span>
                       </p>
                     </div>
                     <RarityBars bars={rarity.chart} description={`${typeName}は${rarity.percent}。${rarity.rank}`} />
