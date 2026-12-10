@@ -53,7 +53,7 @@ const SELF_UNLOCKS: UnlockItem[] = [
 // 9つ目の特典（2026-12-04 本人の明示的な決定）。結果ページの章⑦（BigDataReport）。
 const U_BIGDATA: UnlockItem = {
   title: "116万人の中のあなた",
-  desc: "好相性の人は何人？ 友達の目にはどう映ってる？ 116万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します。",
+  desc: "相性の一番良い人は何人？ 友達の目にはどう映ってる？ 116万人のデータと比べて、あなたの個性とめずらしい強みを数字で出します。",
 };
 const FULL_ACCESS_SELF_UNLOCKS: UnlockItem[] = [
   SELF_UNLOCKS[0],
