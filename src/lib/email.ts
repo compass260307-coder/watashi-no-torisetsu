@@ -555,10 +555,10 @@ export function renderDetailedReportHtml(
   const isPremiumBundle = args.product === "premium_bundle";
   const heroImageUrl = `${SITE_URL}${
     isPremiumBundle
-      ? "/mascot/unmei-hero.png"
+      ? "/mascot/unmei-hero-email.jpg"
       : isSelfReport
         ? "/checkout-fullaccess.png"
-        : "/mascot/hoshiyomi-alice-writing-transparent.png"
+        : "/mascot/hoshiyomi-alice-writing-email.png"
   }`;
   const heroImageAlt = isSelfReport
     ? "自己分析レポート"
@@ -757,10 +757,10 @@ export function renderDetailedReportHtmlKo(
   const hasFriendFeatures = args.friendFeaturesIncluded ?? false;
   const heroImageUrl = `${SITE_URL}${
     isPremiumBundle
-      ? "/mascot/unmei-hero.png"
+      ? "/mascot/unmei-hero-email.jpg"
       : isSelfReport
         ? "/checkout-fullaccess.png"
-        : "/mascot/hoshiyomi-alice-writing-transparent.png"
+        : "/mascot/hoshiyomi-alice-writing-email.png"
   }`;
   const heroImageAlt = isSelfReport
     ? "자기 분석 리포트"

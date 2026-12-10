@@ -121,27 +121,73 @@ const internal = runInit({ pathname: "/internal/numbers" });
 assert.equal(internal.calls.length, 0);
 assert.equal(internal.appended.length, 0);
 
-// 3. ページ内の移動のときに呼ぶ config (GoogleAnalyticsTracker)
-function runTracker(pathname, query) {
+// 3. ページ内の移動 (GoogleAnalyticsTracker)。
+//    最初の表示では今までどおり config だけを呼び、移動のたびに伏せた値で page_view を送る。
+//    (GA の「ブラウザの履歴イベントに基づくページの変更」を切って使う。切らないと自動の分と二重になる)
+function createTracker(initialPathname, initialQuery = "") {
   const calls = [];
+  const state = { pathname: initialPathname, query: initialQuery };
+  const refs = [];
+  let refIndex = 0;
   const window = { gtag: (...args) => calls.push(args), location: { origin: ORIGIN } };
   const tracker = moduleFrom(source("src/components/GoogleAnalyticsTracker.tsx"), {
-    react: { useEffect: (effect) => { effect(); } },
+    react: {
+      useEffect: (effect) => { effect(); },
+      useRef: (initial) => (refs[refIndex++] ??= { current: initial }),
+    },
     "next/navigation": {
-      usePathname: () => pathname,
-      useSearchParams: () => ({ toString: () => query }),
+      usePathname: () => state.pathname,
+      useSearchParams: () => ({ toString: () => state.query }),
     },
     "@/lib/third-party-measurement": measurement,
   }, { process: { env: productionEnv }, window });
-  tracker.default();
-  return calls;
+  const render = () => { refIndex = 0; tracker.default(); };
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+  render();
+  return {
+    calls,
+    initial: plain(calls),
+    navigate(pathname, query = "") {
+      const from = calls.length;
+      state.pathname = pathname;
+      state.query = query;
+      render();
+      return plain(calls.slice(from));
+    },
+  };
 }
-const trackerCalls = runTracker(`/me/${TOKEN}`, "paid=1");
-assert.equal(trackerCalls.length, 1);
-noToken(trackerCalls, "tracker");
-assert.equal(trackerCalls[0][2].page_path, "/me/masked?paid=1");
-assert.equal(JSON.stringify(runTracker("/types", "")[0]), JSON.stringify(["config", GA_ID, { page_path: "/types" }]), "合言葉の無いページは今までと同じ");
-assert.equal(runTracker("/internal/numbers", "").length, 0);
+const spa = createTracker(`/me/${TOKEN}`, "paid=1");
+assert.deepEqual(spa.initial, [["config", GA_ID, { page_path: "/me/masked?paid=1" }]], "最初の表示は今までと同じ config だけ");
+
+assert.deepEqual(spa.navigate("/types"), [
+  ["set", { page_referrer: `${ORIGIN}/me/masked?paid=1` }],
+  ["event", "page_view", {
+    page_path: "/types",
+    page_location: `${ORIGIN}/types`,
+    page_referrer: `${ORIGIN}/me/masked?paid=1`,
+  }],
+], "合言葉のあるページから出るとき、前のページの値を伏せる");
+
+assert.deepEqual(spa.navigate(`/ko/tako/${TOKEN}`, "from=nav"), [
+  ["set", { page_referrer: `${ORIGIN}/types` }],
+  ["event", "page_view", {
+    page_path: "/ko/tako/masked?from=nav",
+    page_location: `${ORIGIN}/ko/tako/masked?from=nav`,
+    page_referrer: `${ORIGIN}/types`,
+  }],
+], "合言葉のあるページへ入るとき、ページの値を伏せる");
+
+assert.deepEqual(spa.navigate(`/ko/tako/${TOKEN}`, "from=nav"), [], "URL が変わらない再描画では送らない");
+assert.deepEqual(spa.navigate("/internal/numbers"), [], "社内向けページでは送らない");
+assert.deepEqual(spa.navigate("/"), [
+  ["set", { page_referrer: `${ORIGIN}/internal/numbers` }],
+  ["event", "page_view", { page_path: "/", page_location: `${ORIGIN}/`, page_referrer: `${ORIGIN}/internal/numbers` }],
+]);
+noToken(spa.calls, "tracker");
+assert.ok(!spa.calls.slice(1).some((call) => call[0] === "config"), "移動のときは config を呼ばない");
+
+assert.deepEqual(createTracker("/types").initial, [["config", GA_ID, { page_path: "/types" }]], "合言葉の無いページは今までと同じ");
+assert.equal(createTracker("/internal/numbers").calls.length, 0);
 
 // 4. track(): GA へ渡すイベントには合言葉を入れない。自前の記録 (Supabase / /api/event) には今までどおり残す。
 function runTrack() {

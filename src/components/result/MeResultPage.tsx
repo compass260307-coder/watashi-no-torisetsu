@@ -71,12 +71,7 @@ import { ResultItemGrid } from "@/components/result/ResultItemGrid";
 import { CAUTION_COPING_DECOY_ITEMS } from "@/lib/result-item-decoys";
 import { buildMoshimoScenes } from "@/lib/moshimo-resolve";
 import { MoshimoScenes } from "@/components/result/MoshimoScenes";
-import {
-  hasFullAccess,
-  hasPremiumBundleAccess,
-  hasSelfReportAccess,
-  hasUnmeiAccess,
-} from "@/lib/entitlements";
+import { getResultPageAccess } from "@/lib/full-access-status-server";
 import { hasPartTwoAccess } from "@/lib/friend-stairs";
 import { resolvePartTwo } from "@/lib/part-two-resolve";
 import { PartTwoSections } from "@/components/result/PartTwoSections";
@@ -450,11 +445,11 @@ async function MeResultPageContent({
     ? previewProduct === "full_access"
       ? [true, true, previewUpgrade, true]
       : [false, false, false, false]
-    : await Promise.all([
-        hasSelfReportAccess(user.id as string),
-        hasFullAccess(user.id as string),
-        hasPremiumBundleAccess(user.id as string),
-        hasUnmeiAccess(user.id as string),
+    : await getResultPageAccess(user.id as string).then((access) => [
+        access.selfReport,
+        access.full,
+        access.premiumBundle,
+        access.unmei,
       ]);
   // 自由回答には私的な内容が含まれるため、専用結果は owner_token を知るだけの閲覧者には
   // 出さず、本人セッションで開いた /me にだけ反映する。
