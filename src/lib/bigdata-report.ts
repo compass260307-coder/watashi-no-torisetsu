@@ -160,9 +160,9 @@ function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
   return {
     goodShare: share, oneIn: oneIn(share, 1),
     ratio: `${stats.populationLabel}の${percent(share)}`,
-    people: people >= 100_000 ? `約${Math.round(people / 10_000)}万人`
-      : people >= 10_000 ? `約${(people / 10_000).toFixed(1)}万人`
-      : `約${Math.round(people / 1000).toLocaleString("ja-JP")}千人`,
+    // 人数は100人単位まで出す (2026-12-10 本人「もう少し詳しく載せよう」)。
+    // 割合は約5万人の回答から出した目安なので、1人単位までは出さない。
+    people: `約${(Math.round(people / 100) * 100).toLocaleString("ja-JP")}人`,
     partner: {
       type: best.type, name: thirtyTwoEssence(best.type), rank: best.rank,
       image: thirtyTwoImagePath(best.type), pairImage: BEST_MATCH_PAIR_IMAGES[type] ?? null,
