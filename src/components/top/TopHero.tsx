@@ -13,7 +13,6 @@
 import { TopDiagnosisCta, TopHeroImage } from "@/components/top/TopAnalytics";
 import { KO_TOP_CONTENT } from "@/i18n/ko/top";
 import { TOP_HERO_BACKGROUNDS } from "@/lib/top-hero-background";
-import { isTopCtaTestEnabled, TOP_CTA_TEST_INIT_SCRIPT } from "@/lib/top-cta-test";
 
 // H1・本文ともゴシック (Noto Sans JP)。H1 は 800(極太) で塊感を出す。
 const FONT_STACK =
@@ -135,18 +134,10 @@ export default function TopHero({
 
         {/* CTA: どっしり横長 / 全幅(SP)。「無料」でハードル除去 */}
         <div className="top-hero-cta-wrap">
-          {/* 日本語はボタン文言の A/B（src/lib/top-cta-test.ts）。両方の文言を置き、
-              ボタンより前で走るこのスクリプトが <html data-top-cta> を決めて、CSS で片方だけ見せる。 */}
-          {locale === "ja" && isTopCtaTestEnabled() ? (
-            <script dangerouslySetInnerHTML={{ __html: TOP_CTA_TEST_INIT_SCRIPT }} />
-          ) : null}
           <TopDiagnosisCta locale={locale}>
             {isKorean ? KO_TOP_CONTENT.hero.cta : isEnglish ? "Start the free test →" : isIndonesian ? "Mulai tes gratis →" : (
               // 「→」だけが次の行に落ちないよう、矢印の前は改行しない空白にする。
-              <>
-                <span className="top-cta-label-a">無料で診断をはじめる{"\u00a0"}→</span>
-                <span className="top-cta-label-b">テストを受ける{"\u00a0"}→</span>
-              </>
+              <>無料で診断をはじめる{"\u00a0"}→</>
             )}
           </TopDiagnosisCta>
         </div>

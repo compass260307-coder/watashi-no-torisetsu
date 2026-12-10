@@ -5,7 +5,6 @@ import Link from "next/link";
 import { SmoothImage } from "@/components/ui/SmoothImage";
 import type { ResultLocale } from "@/i18n/result";
 import { track } from "@/lib/track";
-import { topCtaTestMetadata } from "@/lib/top-cta-test";
 
 type TopLocale = ResultLocale | "en" | "id";
 
@@ -15,9 +14,7 @@ export function TopViewTracker({ locale }: { locale: TopLocale }) {
   useEffect(() => {
     if (tracked.current) return;
     tracked.current = true;
-    // 日本語トップはボタン文言の A/B の群を付ける（src/lib/top-cta-test.ts）。
-    const testMeta = locale === "ja" ? topCtaTestMetadata() : {};
-    track("top_viewed", { metadata: { locale, page: "top", ...testMeta } });
+    track("top_viewed", { metadata: { locale, page: "top" } });
   }, [locale]);
 
   return null;
@@ -29,7 +26,6 @@ export function trackTopCta(locale: TopLocale) {
       locale,
       page: "top",
       destination: "diagnosis",
-      ...(locale === "ja" ? topCtaTestMetadata() : {}),
     },
   });
 }
