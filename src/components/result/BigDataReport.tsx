@@ -225,29 +225,35 @@ export function BigDataReport({
             )}
 
             {friendView && (
-              <Block title="友達の目に映るあなた">
+              // 見出しを問いにし、カードは上から読めば答えになる流れにする (2026-12-10 本人「コピーも含めて分かりにくい」)。
+              // 「友達」はあなたの友達ではなく、同じタイプの人の友達。誤解されないよう最後に書く。
+              <Block title="友達からは、どのタイプに見える？">
                 <div className={whiteCard}>
-                  <Body>{`あなたと同じ${typeName}の人について、友達が答えた${friendView.nLabel}の回答から`}</Body>
-                  <p className="mt-3 text-[24px] font-black leading-tight text-[#EC6F9B] md:text-[30px]"><Phrase>{friendView.headline}</Phrase></p>
-                  <div className="mt-2"><Body>{friendView.note}</Body></div>
-                  <h5 className="mt-5 font-black">友達から見られやすいタイプ</h5>
-                  <p className={caption}><Phrase>友達の回答で多かったタイプと、その割合</Phrase></p>
-                  <ul className="divide-y divide-[#2E2E5C]/10">
-                    {friendView.perceived.map((p) => (
-                      <li key={p.type} className="flex items-center gap-2 py-2">
-                        <Image src={p.image} width={40} height={40} alt="" className="shrink-0" />
-                        <div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="whitespace-nowrap text-[14px] font-bold">{p.name}</span>
-                          {p.isSame && <span className="rounded-full bg-[#FFF8EC] px-2 text-[12px] font-bold">あなたと同じ</span>}
+                  <p className="text-[15px] font-bold leading-snug text-[#66657B]"><Phrase>{`${typeName}の人を、友達が診断すると`}</Phrase></p>
+                  <ul className="mt-3 space-y-3">
+                    {friendView.perceived.map((p, i) => (
+                      <li key={p.type} className="flex items-center gap-3">
+                        <Image src={p.image} width={56} height={56} alt="" className="shrink-0 rounded-xl" />
+                        <div className="min-w-0 flex-1">
+                          <p className="flex items-baseline justify-between gap-2">
+                            <span className="text-[15px] font-black">{p.name}{p.isSame && <span className="ml-2 rounded-full bg-[#FFF8EC] px-2 text-[12px] font-bold">あなたと同じ</span>}</span>
+                            <strong className={`text-[18px] font-black ${i === 0 ? "text-[#EC6F9B]" : ""}`}>{p.percent}</strong>
+                          </p>
+                          <div className="mt-1 h-2.5 rounded-full bg-[#2E2E5C]/[0.08]">
+                            <div className="h-full rounded-full" style={{ width: `${(Number.parseInt(p.percent, 10) / Math.max(1, Number.parseInt(friendView.perceived[0]?.percent ?? "1", 10))) * 100}%`, background: i === 0 ? pink : lavender }} />
+                          </div>
                         </div>
-                        <strong>{p.percent}</strong>
                       </li>
                     ))}
                   </ul>
-                  {friendView.gaps.length > 0 && <h5 className="mt-4 border-t border-[#2E2E5C]/10 pt-4 font-black">同じタイプによくある見られ方</h5>}
-                  {friendView.gaps.length > 0 && <ul className="mt-2 space-y-2">
-                    {friendView.gaps.map(({ facet, line }) => <li key={facet} className="flex gap-2"><span aria-hidden="true" className="text-[#E2A92B]">✦</span><Body>{line}</Body></li>)}
-                  </ul>}
+                  <div className="mt-4 rounded-xl bg-[#FFF8EC] px-3 py-3">
+                    <p className="flex items-baseline justify-between gap-2">
+                      <span className="text-[15px] font-black"><Phrase>{`友達からも「${typeName}」に見えた人は`}</Phrase></span>
+                      <strong className="shrink-0 text-[26px] font-black leading-none text-[#EC6F9B]">{friendView.matchPercent}%</strong>
+                    </p>
+                    <div className="mt-1.5"><Body>{friendView.tail}</Body></div>
+                  </div>
+                  <p className={`mt-3 ${caption}`}><Phrase>{`${typeName}の人の友達の回答、${friendView.nLabel}から。あなたの友達の回答ではありません。`}</Phrase></p>
                 </div>
               </Block>
             )}
