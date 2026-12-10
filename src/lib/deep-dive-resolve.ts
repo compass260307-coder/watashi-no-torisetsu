@@ -24,6 +24,7 @@ import {
 import { LOVE_BY_TYPE_32 } from "./love-by-type-32";
 import { CAREER_BY_TYPE_32 } from "./career-by-type-32";
 import { careerFitItemsFor } from "./career-fit-items-32";
+import { CAREER_RELATIONS_INTRO_32 } from "./career-relations-intro-32";
 import { careerRelationsItemsFor } from "./career-relations-items-32";
 import { loveEndureItemsFor } from "./love-endure-items-32";
 import { LOVE_ENDURE_INTRO_32 } from "./love-endure-intro-32";
@@ -315,6 +316,31 @@ function loveEndureBlock(
   );
 }
 
+// 「職場の人間関係」の解放済みブロック。タイプ別の冒頭 (career-relations-intro-32) が
+// あるタイプはそれを使い、ないタイプは従来の軸ベースの冒頭にする。
+function careerRelationsBlock(
+  thirtyTwoId: ThirtyTwoTypeId,
+  scores: Partial<Record<BigFiveDimension, number>>,
+): NonNullable<ResolvedDeepDiveSection["blocks"]>[number] {
+  const items = careerRelationsItemsFor(thirtyTwoId);
+  const intro = CAREER_RELATIONS_INTRO_32[thirtyTwoId];
+  if (items && intro) {
+    return {
+      heading: CAREER_RELATIONS_HEADING,
+      items,
+      body: [...intro.paras, intro.bridge].join("\n\n"),
+      after: CAREER_RELATIONS_CLOSING,
+    };
+  }
+  return proseWithItems(
+    CAREER_RELATIONS_HEADING,
+    items,
+    buildCareerRelations(scores),
+    CAREER_RELATIONS_BRIDGE,
+    CAREER_RELATIONS_CLOSING,
+  );
+}
+
 function proseWithItems(
   heading: string,
   items: ResultItem[] | undefined,
@@ -358,13 +384,7 @@ function buildCareerBlocks(
       : lockedBlock(CAREER_HEADINGS[1]),
     // 「職場の人間関係」は、従来の文 (傾向の全体像) のあとに、見本と同じ4項目 (タイプ別) を並べる。
     unlocked
-      ? proseWithItems(
-          CAREER_RELATIONS_HEADING,
-          careerRelationsItemsFor(typeId),
-          buildCareerRelations(scores),
-          CAREER_RELATIONS_BRIDGE,
-          CAREER_RELATIONS_CLOSING,
-        )
+      ? careerRelationsBlock(typeId, scores)
       : lockedBlock(CAREER_RELATIONS_HEADING),
   ];
 }
