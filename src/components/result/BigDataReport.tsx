@@ -260,7 +260,6 @@ export function BigDataReport({
                   {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
                 </div>
               </div>
-              <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
             </Block>
 
             {/* 「あなたの個性の強さ」は一旦出さない (2026-12-10 本人の指定)。計算 (report.individuality) は残してある。 */}
@@ -383,17 +382,10 @@ export function BigDataReport({
               </Block>
             )}
 
-            <Block title="ここまでのポイント">
-              <ul className={`${card} space-y-2.5 bg-[#FFF8EC] font-bold`}>
-                {report.summary.map((line) => (
-                  <li key={line} className="flex gap-2"><span aria-hidden="true" className="text-[#E2A92B]">✓</span><Phrase>{line}</Phrase></li>
-                ))}
-              </ul>
-            </Block>
+            {/* 「ここまでのポイント」と下の注記は出さない (2026-12-10 本人の指定)。report.summary は残してある。 */}
           </>
         )}
       </div>
-      {!locked && <p className={`body-gothic mt-4 ${caption}`}><Phrase>{report.sampleNote}</Phrase></p>}
     </section>
   );
 }
