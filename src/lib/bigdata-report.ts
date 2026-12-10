@@ -167,6 +167,7 @@ function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
     people: `${(Math.round(people / 100) * 100).toLocaleString("ja-JP")}人`,
     partner: {
       type: best.type, name: thirtyTwoEssence(best.type), rank: best.rank,
+      percent: best.percent, stars: best.stars,
       image: thirtyTwoImagePath(best.type), pairImage: BEST_MATCH_PAIR_IMAGES[type] ?? null,
     },
   };
