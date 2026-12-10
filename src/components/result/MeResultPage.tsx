@@ -172,7 +172,6 @@ import {
 } from "@/lib/result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { BigDataReport } from "@/components/result/BigDataReport";
-import { headerFriendInviteArm } from "@/lib/header-friend-invite-test";
 import { buildBigDataReport } from "@/lib/bigdata-report";
 import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
 import { normalizeProfileAgeGroup, normalizeProfileGender } from "@/lib/diagnosis-profile";
@@ -1130,14 +1129,6 @@ async function MeResultPageContent({
   const inviteReturnEmail = isOwnedResult && locale === "ja" && !fullAccessPaid && !premiumBundlePaid
     ? await inviteReturnEmailPromptProps(token)
     : null;
-  const headerFriendInvite =
-    locale === "ja" &&
-    Boolean(inviteCode) &&
-    friendEvalCount === 0 &&
-    !acquisition &&
-    !publicPreview &&
-    ((isOwnedResult && (await headerFriendInviteArm(token)) === "invite") ||
-      (process.env.NODE_ENV === "development" && previewType !== null && sp.headerInvite === "1"));
   const resultInviteUrl = `${SITE_URL}/friend/${encodeURIComponent(inviteCode || "preview")}`;
   // 友達診断ページの招待カードと同じ見本 (本人のタイプで作る・友達1人分)。
   const resultInviteDemoHref = `/tako/preview?previewType=${encodeURIComponent(t32)}&friends=1&fromPreview=1&demo=1${
@@ -1330,17 +1321,6 @@ async function MeResultPageContent({
         (isOwnedResult ||
           (process.env.NODE_ENV === "development" && previewType !== null))
           ? withTakoEntry(`${localePrefix}/tako/${encodeURIComponent(token)}`, "me_sticky_header")
-          : undefined
-      }
-      friendInvite={
-        headerFriendInvite
-          ? {
-              ownerToken: token,
-              inviteCode: inviteCode || "preview",
-              inviteUrl: resultInviteUrl,
-              demoHref: resultInviteDemoHref,
-              previewMode: !isOwnedResult,
-            }
           : undefined
       }
       ownerToken={acquisition || publicPreview ? undefined : token}
