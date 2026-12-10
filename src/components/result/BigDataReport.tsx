@@ -194,25 +194,32 @@ export function BigDataReport({
           <>
             <Block title="あなたのめずらしい強み">
               <div className="space-y-3">
-                <div className={whiteCard}>
-                  <div className="flex items-start gap-2">
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">1</span>
-                    <h5 className="text-[18px] font-black leading-snug"><Phrase>{report.hero.label}</Phrase></h5>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-                    <strong className={metric}>{report.hero.top}</strong>
-                    {report.strengths[0]?.oneIn && <span className={caption}>{report.strengths[0].oneIn}</span>}
+                {/* PC では 1 位を「文字 | 点の図」の 2 列にし、点の図が横いっぱいに伸びて縦に長くならないようにする (2026-12-10 本人: 77)。 */}
+                <div className={`${whiteCard} md:grid md:grid-cols-[1fr_minmax(0,460px)] md:items-center md:gap-8`}>
+                  <div>
+                    <div className="flex items-start gap-2">
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">1</span>
+                      <h5 className="text-[18px] font-black leading-snug"><Phrase>{report.hero.label}</Phrase></h5>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                      <strong className={metric}>{report.hero.top}</strong>
+                      {report.strengths[0]?.oneIn && <span className={caption}>{report.strengths[0].oneIn}</span>}
+                    </div>
                   </div>
                   <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
                   {/* 1 位は数字と点の図だけで見せる。説明と「こんな場面で光る」は置かない (2026-12-10 本人の指定)。 */}
                 </div>
-                {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
+                <div className="grid gap-3 md:grid-cols-2">
+                  {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
+                </div>
               </div>
               <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
             </Block>
 
             {/* 「あなたの個性の強さ」は一旦出さない (2026-12-10 本人の指定)。計算 (report.individuality) は残してある。 */}
 
+            {/* PC では相性と友達のカードを横に 2 枚並べる (2026-12-10 本人: 77)。 */}
+            <div className="grid gap-8 md:grid-cols-2 md:gap-6">
             {love && (
               <Block title="あなたと相性の一番良い人は...">
                 {/* 上の段: 左に相手のキャラの名前、右に相性の%と星。まん中に 2 人の絵。下の濃い帯に人数。
@@ -278,6 +285,7 @@ export function BigDataReport({
                 </Block>
               );
             })()}
+            </div>
 
             {/* 相性・友達のカードと同じ作りで、めくって見せる (2026-12-10 本人「同じようにタップしてめくる形式に、デザインも最高品質に」)。 */}
             <Block title="あなたのタイプは、どれくらいめずらしい？">
