@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   isMeasurementExcludedPath,
   isThirdPartyMeasurementEnabled,
+  maskOwnerTokenInPath,
 } from "@/lib/third-party-measurement";
 
 declare global {
@@ -36,7 +37,8 @@ export default function GoogleAnalyticsTracker() {
     const queryString = searchParams.toString();
     const url = queryString ? `${pathname}?${queryString}` : pathname;
 
-    window.gtag("config", gaId, { page_path: url });
+    // 本人用 URL の合言葉は伏せてから渡す。
+    window.gtag("config", gaId, { page_path: maskOwnerTokenInPath(url) });
   }, [pathname, searchParams, gaId, isProduction]);
 
   return null;
