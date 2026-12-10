@@ -1,24 +1,3 @@
-export type CoreKpiUserFact = {
-  id: string;
-  diagnosisCompletedAt: string | null;
-  fullAccessAt: string | null;
-  sourceUserId: string | null;
-};
-
-export type CoreKpiFriendFact = {
-  targetUserId: string;
-  createdAt: string;
-};
-
-export type CoreKpiPaymentFact = {
-  stripeSessionId: string;
-  userId: string;
-  paidAt: string;
-  currency: string;
-  amountMinor: number;
-  refundedAmountMinor: number;
-};
-
 type DatabaseErrorLike = {
   code?: string | null;
   details?: string | null;
@@ -63,13 +42,3 @@ export function isCoreKpiPaymentSchemaPending(
         text.includes("payment_kind")))
   );
 }
-
-export type CoreKpiCurrency = {
-  currency: string;
-  grossRevenueMinor: number;
-  refundedMinor: number;
-  netRevenueMinor: number;
-  arpuMinor: number;
-  purchases: number;
-  payers: number;
-};

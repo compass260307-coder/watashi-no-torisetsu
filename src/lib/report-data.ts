@@ -1,36 +1,13 @@
-import type {
-  BigFiveDimension,
-  CModifier,
-  FacetId,
-  NModifier,
-  TorisetsuTypeId,
-} from "./types";
-import {
-  type FacetGapItem,
-  type GapItem,
-} from "./gap-analysis";
+import type { TorisetsuTypeId } from "./types";
 
 // 友達1人の回答で /tako の結果を解放する (2026-07-18 変更、旧: 3人)。
 export const REPORT_FRIEND_THRESHOLD = 1;
-
-export type FriendAnswerRecord = {
-  answers: Record<string, string | number>;
-  created_at?: string;
-};
-
-export type ShortBigFive = Partial<Record<BigFiveDimension, number>>;
 
 export type BestPartnerContent = {
   partnerTypeId: TorisetsuTypeId;
   whyCompatible: string;
   whatHappens: string[];
   warning: string;
-};
-
-export type FriendChoiceCount = {
-  questionId: number;
-  questionLabel: string;
-  choices: { label: string; count: number }[];
 };
 
 export type DeepDiveSection = {
@@ -628,39 +605,6 @@ export const TYPE_DEEP_DIVE: Record<TorisetsuTypeId, TypeDeepDive> = {
     },
   },
 };
-
-export interface ReportData {
-  ownerToken: string;
-  typeId: TorisetsuTypeId;
-  typeName: string;
-  typeColor: string;
-  typeEmoji: string;
-  typeImageUrl: string | null;
-  typeSubtitle: string;
-  typeCatchCopy: string;
-  selfBigFive: ShortBigFive;
-  friendBigFive: ShortBigFive;
-  gaps: GapItem[];
-  topGaps: GapItem[];
-  friendCount: number;
-  meetsThreshold: boolean;
-  bestPartner: BestPartnerContent;
-  friendChoices: FriendChoiceCount[];
-
-  // Phase 2F: ファセット粒度の評価
-  selfFacetScores?: Partial<Record<FacetId, number>>;
-  friendFacetScores?: Partial<Record<FacetId, number>>;
-  facetGaps?: FacetGapItem[];
-
-  // Phase 2F: フルコード + モディファイア (5 文字コード表示用)
-  fullCode?: string;
-  cModifier?: CModifier;
-  nModifier?: NModifier;
-  modifierLabel?: string;
-
-  isDev?: boolean;
-  isSample?: boolean;
-}
 
 export const TYPE_CATCH_COPY: Record<TorisetsuTypeId, string> = {
   "festival-sun": "みんなを巻き込む、明るい主役",
