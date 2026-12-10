@@ -29,7 +29,7 @@
 - `node scripts/x-pixel-browser-test.mjs`
   - 空のChromeプロファイルで、韓国語から共通結果URLへの移動、診断／購入、reload／複数タブの重複防止と単一ローダーを検証。広告への外部送信は遮断。
 - StripeテストAPI: `pm_card_visa`を使ったKRW 4,900のPaymentIntentが`succeeded`、`livemode=false`、`amount_received=4900`となることを再取得して確認。
-  - PaymentIntent: `pi_3USo9UF7XNJ6QTia1pwcdEMC`
+  - PaymentIntent の ID は非掲載（Stripe のテストモードの履歴で確認できる）。
   - テストWebhookの配信先に本番ドメインがあるため、本番DBへテスト購入を作るCheckout完了は実行していない。実決済確認と、検証済みCheckoutレスポンスを使う発火テストは分離した。
   - テスト決済をXの本番購入コンバージョンへ送らない既存制約を維持。
 - `npm run verify:commerce`: 44チェック成功。
