@@ -381,10 +381,12 @@ export function PartTwoSections({
         </div>
       </div>
 
-      {/* ── 2. 嫌われやすい性格 (🔒)。hideLocked (獲得モード) では見出しごと出さない ── */}
+      {/* ── 2. 友達がちょっと気にしているクセ (🔒、旧「嫌われやすい性格」)。hideLocked (獲得モード) では見出しごと出さない ──
+          2026-12-10 本人が案を見比べて選択。性格を欠点として書かない決まりに合わせ、
+          中身（「友達は〜を見ています」で始まる8項目）とそろえた。 */}
       {!(hideLocked && !data.dislikable) && (
       <div className="mb-10">
-        <SectionHeading title={isEnglish ? "What people may misunderstand" : isIndonesian ? "Hal yang mungkin disalahpahami orang" : isKorean ? "오해받기 쉬운 성격" : "嫌われやすい性格"} />
+        <SectionHeading title={isEnglish ? "What people may misunderstand" : isIndonesian ? "Hal yang mungkin disalahpahami orang" : isKorean ? "오해받기 쉬운 성격" : "友達がちょっと気にしているクセ"} />
         {data.dislikable ? (
           <WarnList items={data.dislikable} />
         ) : (
