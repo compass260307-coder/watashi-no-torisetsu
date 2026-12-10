@@ -278,7 +278,7 @@ export function BigDataReport({
             })()}
 
             {/* 相性・友達のカードと同じ作りで、めくって見せる (2026-12-10 本人「同じようにタップしてめくる形式に、デザインも最高品質に」)。 */}
-            <Block title="32タイプの中のあなたのタイプ">
+            <Block title="あなたのタイプは、どれくらいめずらしい？">
               <BestMatchFlipCard badge="めずらしさ ランキング" shadow={
                 <div aria-hidden className="pointer-events-none absolute inset-x-[12%] bottom-[22%] flex h-[46%] items-end gap-[3px] opacity-30">
                   {rarity.chart.map(({ share }, i) => (
