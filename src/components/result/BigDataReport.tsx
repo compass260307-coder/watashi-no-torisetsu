@@ -187,12 +187,12 @@ export function BigDataReport({
             )}
 
             {love && (
-              <Block title="あなたと好相性の人は何人？">
+              <Block title="あなたと相性の一番良い人は何人？">
                 <div className={whiteCard}>
-                  <Body>{"ワタシのトリセツの相性診断で、あなたと相性がS\u2060・\u2060Aランクになる人は"}</Body>
+                  <Body>{`ワタシのトリセツの相性診断で、あなたと相性がいちばん良い${love.bestRank}ランクになる人は`}</Body>
                   <p className={`mt-2 ${metric}`}>{love.people}</p>
-                  <p className={caption}>{love.ratio}</p>
-                  <h5 className="mb-3 mt-5 border-t border-[#2E2E5C]/10 pt-4 font-black">出会いやすい好相性タイプ</h5>
+                  <p className={caption}>{love.oneIn ? `${love.oneIn}（${love.ratio}）` : love.ratio}</p>
+                  <h5 className="mb-3 mt-5 border-t border-[#2E2E5C]/10 pt-4 font-black">相性の一番良いタイプ</h5>
                   <ul className="divide-y divide-[#2E2E5C]/10">
                     {love.partners.map((p) => (
                       <li key={p.type} className="flex items-center gap-3 py-2">

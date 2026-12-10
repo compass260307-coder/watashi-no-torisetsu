@@ -137,17 +137,24 @@ function cohortResult(scores: FacetScores, type: ThirtyTwoTypeId, { ageGroup, ge
   };
 }
 
+// 「あなたと相性の一番良い人は何人？」(2026-12-10 本人の案)。
+// そのタイプにとっていちばん上のランクの相手だけを数える (S の相手がいれば S、いなければ A)。
+// S・A をまとめて数えると 8%〜85% になり、半分以上が「好相性」になるタイプが 10 あった。
+// 人数は表示している母数 (populationLabel) から出し、文の「116万人」と食い違わないようにする。
+const POPULATION = Number.parseInt(stats.populationLabel, 10) * 10_000;
+
 function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
-  const good = types.flatMap((id) => {
-    const { rank } = compat(type, id);
-    return rank === "S" || rank === "A" ? [{ type: id, rank, share: shares[id] }] : [];
-  }).sort((a, b) => b.share - a.share);
+  const ranked = types.map((id) => ({ type: id, rank: compat(type, id).rank, share: shares[id] }));
+  const bestRank = ranked.some((row) => row.rank === "S") ? "S" : "A";
+  const good = ranked.filter((row) => row.rank === bestRank).sort((a, b) => b.share - a.share);
   if (!good.length) return null;
   const goodShare = good.reduce((total, row) => total + row.share, 0);
-  const people = goodShare * 1_140_000;
+  const people = goodShare * POPULATION;
   return {
-    goodShare, ratio: `${stats.populationLabel}の約${Math.round(goodShare * 100)}%`,
-    people: people >= 10_000 ? `約${Math.round(people / 10_000)}万人`
+    goodShare, bestRank, oneIn: oneIn(goodShare, 1),
+    ratio: `${stats.populationLabel}の約${goodShare < 0.1 ? (goodShare * 100).toFixed(1) : Math.round(goodShare * 100)}%`,
+    people: people >= 100_000 ? `約${Math.round(people / 10_000)}万人`
+      : people >= 10_000 ? `約${(people / 10_000).toFixed(1)}万人`
       : `約${Math.round(people / 1000).toLocaleString("ja-JP")}千人`,
     partners: good.slice(0, 3).map(({ type, rank, share }) => ({
       type, name: thirtyTwoEssence(type), rank, sharePercent: percent(share), image: thirtyTwoImagePath(type),
@@ -216,7 +223,7 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     seed: `${type}:${best.facet}`, label: best.label, top: best.top, count,
     caption: `1,000人のうち、あなたほど『${best.label}』に寄っている人は約${count}人。ピンクの点がその人たちです。`,
   };
-  // 好相性の人数は、相手側の分布なので、本人の質問の時期に関係なく今のタイプの割合で数える。
+  // 相性の一番良い人の人数は、相手側の分布なので、本人の質問の時期に関係なく今のタイプの割合で数える。
   const love = loveResult(type, stats.typeShare);
   const friendView = friendResult(type, metrics);
   return {
@@ -229,7 +236,7 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
       ...(individuality ? [`あなたは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
-      ...(love ? [`好相性の人は${love.people}`] : []),
+      ...(love ? [`相性の一番良い人は${love.people}`] : []),
       ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
     ],
   };
