@@ -1,6 +1,8 @@
 # 診断完了の流入medium・日報連携
 
-> 2026-11-24 追記: 日報 (スプレッドシート) への取り込みは止め、取り込み用の API と Apps Script (`scripts/google-sheets-*`) は削除した。流入 medium の取得・保存 (`users.acquisition_medium`) と分類ルール (`src/lib/acquisition-channel.ts`) は今も有効。シート側の記述は当時の記録。
+> 2026-11-24 追記: 日報 (スプレッドシート) への取り込みは止め、取り込み用の API と Apps Script (`scripts/google-sheets-*`) は削除した。流入 medium の取得・保存 (`users.acquisition_medium`) は今も有効。シート側の記述は当時の記録。
+>
+> 2026-12-10 追記: 分類ルール v1 のコード (`src/lib/acquisition-channel.ts`) は、日報への取り込みを止めてからどこからも呼ばれていなかったため削除した。下の「分類ルール v1」は当時の記録として残す。今の数字の画面 (`/internal/numbers`) の広告・非広告は別の決まりで分けている: 流入元 (`acquisition_source`) が x / tiktok なら広告、それ以外 (空欄を含む) は非広告 (`supabase/migrations/20261122140000_internal_numbers_dashboard.sql`)。
 
 2026-09-12実装・本番反映済み。DB、Web、Apps Script、JP/KRのraw構造・参照式を更新。日報の表示追加は対象外。
 
@@ -36,7 +38,7 @@ A:H (`completed_at,date_jst,hour_jst,diagnosis_ref,type_id,locale,acq_source,acq
 - sourceがtiktok/google/meta等でも、それだけで広告・自然流入を判定しない。
 - campaignがあっても広告と推定しない。`fbclid`、`ttclid`、referrerだけからmediumを生成しない。既存のttclidによるsource=tiktok補完は維持するが、クリックID自体をDB・rawへ保存しないため、この仕様ではmediumがなければ分類は不明。
 - UTMはリンクに付けた申告値であり、広告媒体の請求・クリック実績と照合した確定値ではない。
-- 分類の正本は `src/lib/acquisition-channel.ts`。リスト変更時は既に同期されたJ列の再分類方針も別途決める（通常同期は過去行を書き換えない）。
+- 分類の正本は `src/lib/acquisition-channel.ts` だった (2026-12-10 に削除。冒頭の追記を参照)。リスト変更時は既に同期されたJ列の再分類方針も別途決める（通常同期は過去行を書き換えない）。
 
 ## 取得・保持・保存
 
