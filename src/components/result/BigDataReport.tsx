@@ -126,10 +126,7 @@ function StrengthCard({ strength, rank }: { strength: BigDataReportData["strengt
       </div>
       <BarsChart bars={strength.histogram} description={`${strength.label}の分布。あなたは${strength.top}`} />
       <PoleLabels left={strength.leftLabel} right={strength.rightLabel} />
-      <div className="mt-4"><Body>{strength.body}</Body></div>
-      <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
-        <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{strength.scene}</Phrase></dd></div>
-      </dl>
+      {/* 説明と「こんな場面で光る」は置かない。数字と図だけで見せる (2026-12-10 本人の指定)。 */}
     </div>
   );
 }
