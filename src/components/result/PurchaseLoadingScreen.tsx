@@ -79,7 +79,7 @@ const buildSlides = (self: PurchaseLoadingSelf): AnalyzingSlide[] => [
     // 実際の会話画面 (ResultUpgradeChat) と同じ並び: 上に Alice と「n / 7」と7つの目盛り、下に質問と答え。
     visual: {
       kind: "aliceQa",
-      aliceAvatar: "/mascot/hoshiyomi-alice-avatar-transparent.png",
+      aliceAvatar: "/mascot/hoshiyomi-alice-avatar-128.webp",
       aliceName: "Alice",
       total: 7,
       questionLabel: "質問 1/7",

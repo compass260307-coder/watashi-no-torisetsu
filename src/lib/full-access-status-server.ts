@@ -5,6 +5,7 @@ import {
   accessPurchaseEntitlementsFromRows,
   getAccessPurchaseEntitlements,
   hasFullAccess,
+  hasPremiumBundleAccess,
   hasSelfReportAccess,
   hasTakoAccess,
   hasUnmeiAccess,
@@ -73,6 +74,49 @@ function chronological(a: StatusPayment, b: StatusPayment): number {
     (b.created_at ? Date.parse(b.created_at) : Infinity);
 }
 
+/**
+ * 同一 email の行 (本人を除く、50件未満) を読む。
+ * full/unmei の旧判定は50件制限の外も見るので、50件以上の稀な大口アカウントは旧経路 ("legacy") へ。
+ * 読み取りに失敗したら例外。
+ */
+async function relatedStatusUsers(owner: StatusUser): Promise<StatusUser[] | "legacy"> {
+  const email = typeof owner.email === "string" ? owner.email.trim().toLowerCase() : "";
+  if (!email) return [];
+  const result = await statusQuery().eq("email", email).limit(50);
+  if (result.error) throw new Error("Related access status lookup failed");
+  const related = result.data as unknown as StatusUser[];
+  return related.length >= 50 ? "legacy" : related;
+}
+
+/**
+ * 読み込み済みの行から、個別判定 (entitlements.ts) と同じ権限を出す。DB は読まない。
+ * 埋め込み履歴がAPI側の行上限に達した可能性がある場合は、切り捨てずに旧経路 ("legacy") へ。
+ */
+function accessFlagsFromStatusUsers(owner: StatusUser, related: StatusUser[]) {
+  const users = [...related];
+  if (!users.some((user) => user.id === owner.id)) users.push(owner);
+  if (users.some((user) => user.payment_history.length >= 1000)) return "legacy" as const;
+  const payments = users.flatMap((user) => user.payment_history).sort(chronological);
+  const accessPayments = payments.filter((row) => row.payment_kind !== "tako_unlock") as AccessPaymentRow[];
+  const purchases = accessPurchaseEntitlementsFromRows(accessPayments);
+  const full = users.some((user) => user.plan === "full");
+  // 旧self_report/tako_unlockは本人＋同一emailの先頭20件、コース履歴は50件。
+  const legacyUsers = new Set([owner.id, ...related.slice(0, 20).map((user) => user.id)]);
+  const hasLegacyPayment = (kind: StatusPayment["payment_kind"]) =>
+    payments.some((row) => row.payment_kind === kind && legacyUsers.has(row.user_id));
+  const unmei = users.some((user) => user.unmei === true) || purchases.destinyFeatures ||
+    (!purchases.full && owner.plan === "full");
+  return {
+    users,
+    accessPayments,
+    purchases,
+    full,
+    selfReport: full || hasLegacyPayment("self_report"),
+    friend: full || purchases.friendFeatures || hasLegacyPayment("tako_unlock"),
+    unmei,
+  };
+}
+
 /** 通常はメールなし1通信、メールあり2通信。権限の真実源は常にDB。 */
 export async function getFullAccessStatusByOwnerToken(token: string): Promise<FullAccessStatus> {
   const { data, error } = await statusQuery().eq("owner_token", token).maybeSingle();
@@ -85,30 +129,12 @@ export async function getFullAccessStatusByOwnerToken(token: string): Promise<Fu
   if (error) throw new Error("Access status lookup failed");
   if (!data) return { ...EMPTY_FULL_ACCESS_STATUS };
   const owner = data as unknown as StatusUser;
-  const email = typeof owner.email === "string" ? owner.email.trim().toLowerCase() : "";
-  let related: StatusUser[] = [];
-  if (email) {
-    const result = await statusQuery().eq("email", email).limit(50);
-    if (result.error) throw new Error("Related access status lookup failed");
-    related = result.data as unknown as StatusUser[];
-    // full/unmei の旧判定は50件制限の外も見る。稀な大口アカウントは旧経路へ。
-    // また、埋め込み履歴がAPI側の行上限に達した可能性がある場合も切り捨てない。
-    if (related.length >= 50) return legacyStatus(owner.id);
-  }
-  const users = [...related];
-  if (!users.some((user) => user.id === owner.id)) users.push(owner);
-  if (users.some((user) => user.payment_history.length >= 1000)) return legacyStatus(owner.id);
-  const payments = users.flatMap((user) => user.payment_history).sort(chronological);
-  const accessPayments = payments.filter((row) => row.payment_kind !== "tako_unlock") as AccessPaymentRow[];
-  const purchases = accessPurchaseEntitlementsFromRows(accessPayments);
-  const full = users.some((user) => user.plan === "full");
-  // 旧self_report/tako_unlockは本人＋同一emailの先頭20件、コース履歴は50件。
-  const legacyUsers = new Set([owner.id, ...related.slice(0, 20).map((user) => user.id)]);
-  const hasLegacyPayment = (kind: StatusPayment["payment_kind"]) =>
-    payments.some((row) => row.payment_kind === kind && legacyUsers.has(row.user_id));
-  const unmei = users.some((user) => user.unmei === true) || purchases.destinyFeatures ||
-    (!purchases.full && owner.plan === "full");
-  let creditsTotal = users.reduce((sum, user) => sum + Number(user.hoshiyomi_credit_balances?.credits_total ?? 0), 0);
+  const related = await relatedStatusUsers(owner);
+  if (related === "legacy") return legacyStatus(owner.id);
+  const flags = accessFlagsFromStatusUsers(owner, related);
+  if (flags === "legacy") return legacyStatus(owner.id);
+  const { full, purchases, accessPayments } = flags;
+  let creditsTotal = flags.users.reduce((sum, user) => sum + Number(user.hoshiyomi_credit_balances?.credits_total ?? 0), 0);
 
   if (full || purchases.full) {
     // ensure の既存互換: full/premiumの履歴だけで差額の前提を検証する。
@@ -124,11 +150,58 @@ export async function getFullAccessStatusByOwnerToken(token: string): Promise<Fu
   }
   return {
     full,
-    selfReport: full || hasLegacyPayment("self_report"),
-    friend: full || purchases.friendFeatures || hasLegacyPayment("tako_unlock"),
+    selfReport: flags.selfReport,
+    friend: flags.friend,
     premiumBundle: purchases.premiumBundle,
     astrologer: full && creditsTotal > 0,
-    unmei,
+    unmei: flags.unmei,
     tarot: purchases.tarotFeatures,
   };
+}
+
+export type ResultPageAccess = {
+  selfReport: boolean;
+  full: boolean;
+  premiumBundle: boolean;
+  unmei: boolean;
+};
+
+/** 結果ページが以前使っていた個別判定。読めないときの戻り先で、答えは以前と同じ。 */
+async function legacyResultPageAccess(userId: string): Promise<ResultPageAccess> {
+  const [selfReport, full, premiumBundle, unmei] = await Promise.all([
+    hasSelfReportAccess(userId),
+    hasFullAccess(userId),
+    hasPremiumBundleAccess(userId),
+    hasUnmeiAccess(userId),
+  ]);
+  return { selfReport, full, premiumBundle, unmei };
+}
+
+/**
+ * 結果ページ (/me) 用の購入判定。通常はメールなし1通信、メールあり2通信。
+ * 読むだけで、クレジットの復元 (書き込み) はしない。
+ * 読めない・旧経路が必要なときは、以前の個別判定に戻す (例外で結果ページを止めない)。
+ */
+export async function getResultPageAccess(userId: string): Promise<ResultPageAccess> {
+  try {
+    const { data, error } = await statusQuery().eq("id", userId).maybeSingle();
+    if (!error && data) {
+      const owner = data as unknown as StatusUser;
+      const related = await relatedStatusUsers(owner);
+      if (related !== "legacy") {
+        const flags = accessFlagsFromStatusUsers(owner, related);
+        if (flags !== "legacy") {
+          return {
+            selfReport: flags.selfReport,
+            full: flags.full,
+            premiumBundle: flags.purchases.premiumBundle,
+            unmei: flags.unmei,
+          };
+        }
+      }
+    }
+  } catch (error) {
+    console.warn("[result-page-access] falling back to individual checks:", error instanceof Error ? error.message : error);
+  }
+  return legacyResultPageAccess(userId);
 }
