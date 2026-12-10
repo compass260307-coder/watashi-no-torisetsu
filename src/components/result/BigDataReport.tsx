@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import type { BigDataReportData } from "@/lib/bigdata-report";
 import { phraseWrapJa } from "@/lib/ja-phrase";
+import { BestMatchFlipCard } from "./BestMatchFlipCard";
 
 const card = "rounded-2xl border border-[#2E2E5C]/10 p-4 shadow-[0_2px_10px_rgba(42,58,92,0.08)]";
 const whiteCard = `${card} bg-white`;
@@ -187,28 +188,36 @@ export function BigDataReport({
             )}
 
             {love && (
-              <Block title="あなたと好相性の人は何人？">
-                <div className={whiteCard}>
-                  <Body>{"ワタシのトリセツの相性診断で、あなたと相性がS\u2060・\u2060Aランクになる人は"}</Body>
-                  <p className={`mt-2 ${metric}`}>{love.people}</p>
-                  <p className={caption}>{love.ratio}</p>
-                  <h5 className="mb-3 mt-5 border-t border-[#2E2E5C]/10 pt-4 font-black">出会いやすい好相性タイプ</h5>
-                  <ul className="divide-y divide-[#2E2E5C]/10">
-                    {love.partners.map((p) => (
-                      <li key={p.type} className="flex items-center gap-3 py-2">
-                        <Image src={p.image} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <p className="whitespace-nowrap text-[15px] font-bold leading-tight">{p.name}</p>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <span className="rounded-full bg-[#2E2E5C] px-2 py-0.5 text-[12px] font-bold text-white">相性{p.rank}</span>
-                            {p.type === report.type && <span className="text-[12px] font-bold text-[#9A6A24]">あなたと同じタイプ</span>}
-                          </p>
-                        </div>
-                        <p className="shrink-0 text-right text-[12px] leading-tight text-[#66657B]">診断した人の<br /><strong className="text-[15px] text-[#2E2E5C]">{p.sharePercent}</strong></p>
-                      </li>
-                    ))}
-                  </ul>
+              <Block title="あなたと相性の一番良い人は...">
+                {/* 上の段: 左に相手のキャラの名前、右に相性の%と星。まん中に 2 人の絵。下の濃い帯に人数。
+                    (2026-12-10 本人が見比べて選んだ形) */}
+                <BestMatchFlipCard silhouette={love.partner.pairImage ?? love.partner.image}>
+                <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
+                  <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
+                    <strong className="text-[30px] font-black leading-tight md:text-[36px]">{love.partner.name}</strong>
+                    <p className="shrink-0 text-right leading-none">
+                      <span className="block text-[12px] font-bold text-[#66657B]">相性</span>
+                      <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{love.partner.percent}<span className="text-[20px]">%</span></span>
+                      <span className="block text-[14px] tracking-[0.1em] text-[#E2A92B]" aria-label={`星${love.partner.stars}つ`}>
+                        {"★".repeat(love.partner.stars)}<span className="text-[#2E2E5C]/15">{"★".repeat(Math.max(0, 5 - love.partner.stars))}</span>
+                      </span>
+                    </p>
+                  </div>
+                  {love.partner.pairImage ? (
+                    <Image src={love.partner.pairImage} alt="" width={1200} height={800}
+                      sizes="(min-width: 768px) 440px, calc(100vw - 64px)"
+                      className="mx-auto h-auto w-full max-w-[440px] px-4" />
+                  ) : (
+                    <Image src={love.partner.image} alt="" width={240} height={240}
+                      className="mx-auto my-3 h-40 w-40 rounded-2xl object-cover" />
+                  )}
+                  <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 bg-[#2E2E5C] px-4 py-3 text-white">
+                    <span className="text-[13px] font-bold opacity-80">{report.populationLabel}の中に</span>
+                    <strong className="text-[26px] font-black leading-none">{love.people}</strong>
+                    {love.oneIn ? <span className="text-[13px] font-bold opacity-80">{love.oneIn}</span> : null}
+                  </p>
                 </div>
+                </BestMatchFlipCard>
               </Block>
             )}
 

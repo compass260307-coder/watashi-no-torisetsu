@@ -137,21 +137,71 @@ function cohortResult(scores: FacetScores, type: ThirtyTwoTypeId, { ageGroup, ge
   };
 }
 
+// 「あなたと相性の一番良い人は何人？」(2026-12-10 本人の案)。
+// 相性診断の点がいちばん高い 1 タイプを「このキャラ」として出し、その人数を数える
+// (32 タイプとも同点なしで 1 つに決まる。S の相手がいない 8 タイプは A ランクの相手になる)。
+// S・A をまとめて数えていた頃は 8%〜85% で、半分以上が「好相性」になるタイプが 10 あった。
+// 人数は表示している母数 (populationLabel) から出し、文の「116万人」と食い違わないようにする。
+const POPULATION = Number.parseInt(stats.populationLabel, 10) * 10_000;
+
+// 本人のキャラと相手のキャラが並んだ絵 (public/result-upgrade/best-match/<本人のタイプ>.webp)。
+// 絵があるタイプだけここに足す。無いタイプは相手のキャラの絵を出す。
+// どのタイプがどの絵のファイルを使うか。お互いが一番同士の 4 組は 1 枚を共用する (全 28 枚)。
+const BEST_MATCH_PAIR_FILES: Record<ThirtyTwoTypeId, ThirtyTwoTypeId> = {
+  "sparkle-dolphin__N": "sparkle-dolphin__N",
+  "sparkle-dolphin__R": "sparkle-dolphin__R",
+  "ambition-lion__N": "ambition-lion__N",
+  "ambition-lion__R": "ambition-lion__R",
+  "quiet-owl__N": "quiet-owl__N",
+  "quiet-owl__R": "sparkle-dolphin__R",
+  "seeker-wolf__N": "seeker-wolf__N",
+  "seeker-wolf__R": "seeker-wolf__R",
+  "idea-monkey__N": "idea-monkey__N",
+  "idea-monkey__R": "idea-monkey__R",
+  "whim-fox__N": "whim-fox__N",
+  "whim-fox__R": "whim-fox__R",
+  "dreamer-rabbit__N": "dreamer-rabbit__N",
+  "dreamer-rabbit__R": "idea-monkey__R",
+  "fantasy-cat__N": "fantasy-cat__N",
+  "fantasy-cat__R": "fantasy-cat__R",
+  "caretaker-dog__N": "caretaker-dog__N",
+  "caretaker-dog__R": "caretaker-dog__R",
+  "brisk-tiger__N": "brisk-tiger__N",
+  "brisk-tiger__R": "brisk-tiger__R",
+  "earnest-elephant__N": "earnest-elephant__N",
+  "earnest-elephant__R": "caretaker-dog__R",
+  "steady-turtle__N": "steady-turtle__N",
+  "steady-turtle__R": "steady-turtle__R",
+  "smiley-panda__N": "smiley-panda__N",
+  "smiley-panda__R": "smiley-panda__R",
+  "playful-raccoon__N": "playful-raccoon__N",
+  "playful-raccoon__R": "playful-raccoon__R",
+  "gentle-koala__N": "gentle-koala__N",
+  "gentle-koala__R": "smiley-panda__R",
+  "solo-hedgehog__N": "solo-hedgehog__N",
+  "solo-hedgehog__R": "solo-hedgehog__R",
+};
+
 function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
-  const good = types.flatMap((id) => {
-    const { rank } = compat(type, id);
-    return rank === "S" || rank === "A" ? [{ type: id, rank, share: shares[id] }] : [];
-  }).sort((a, b) => b.share - a.share);
-  if (!good.length) return null;
-  const goodShare = good.reduce((total, row) => total + row.share, 0);
-  const people = goodShare * 1_140_000;
+  const [best] = types
+    .map((id) => ({ type: id, ...compat(type, id) }))
+    .sort((a, b) => b.percent - a.percent || b.raw - a.raw);
+  if (!best) return null;
+  const share = shares[best.type];
+  const people = share * POPULATION;
   return {
-    goodShare, ratio: `${stats.populationLabel}の約${Math.round(goodShare * 100)}%`,
-    people: people >= 10_000 ? `約${Math.round(people / 10_000)}万人`
-      : `約${Math.round(people / 1000).toLocaleString("ja-JP")}千人`,
-    partners: good.slice(0, 3).map(({ type, rank, share }) => ({
-      type, name: thirtyTwoEssence(type), rank, sharePercent: percent(share), image: thirtyTwoImagePath(type),
-    })),
+    goodShare: share, oneIn: oneIn(share, 1),
+    ratio: `${stats.populationLabel}の${percent(share)}`,
+    // 人数は100人単位まで出す (2026-12-10 本人「もう少し詳しく載せよう」)。
+    // 割合は約5万人の回答から出した目安なので、1人単位までは出さない。
+    // カードの大きい数字には「約」を付けない (2026-12-10 本人「主張が強い」)。100人単位に丸めた目安で、
+    // 目安であることは章の最後の注記 (sampleNote) と「ここまでのポイント」の文で伝える。
+    people: `${(Math.round(people / 100) * 100).toLocaleString("ja-JP")}人`,
+    partner: {
+      type: best.type, name: thirtyTwoEssence(best.type), rank: best.rank,
+      percent: best.percent, stars: best.stars,
+      image: thirtyTwoImagePath(best.type), pairImage: `/result-upgrade/best-match/${BEST_MATCH_PAIR_FILES[type]}.webp`,
+    },
   };
 }
 
@@ -216,7 +266,7 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     seed: `${type}:${best.facet}`, label: best.label, top: best.top, count,
     caption: `1,000人のうち、あなたほど『${best.label}』に寄っている人は約${count}人。ピンクの点がその人たちです。`,
   };
-  // 好相性の人数は、相手側の分布なので、本人の質問の時期に関係なく今のタイプの割合で数える。
+  // 相性の一番良い人の人数は、相手側の分布なので、本人の質問の時期に関係なく今のタイプの割合で数える。
   const love = loveResult(type, stats.typeShare);
   const friendView = friendResult(type, metrics);
   return {
@@ -229,7 +279,7 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
       ...(individuality ? [`あなたは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
-      ...(love ? [`好相性の人は${love.people}`] : []),
+      ...(love ? [`相性の一番良い人は約${love.people}`] : []),
       ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
     ],
   };
