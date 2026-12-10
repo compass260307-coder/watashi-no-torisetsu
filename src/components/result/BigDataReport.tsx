@@ -225,27 +225,24 @@ export function BigDataReport({
             )}
 
             {friendView?.perceived[0] && (() => {
-              // いちばん多く見られるタイプだけを、キャラの発表として見せる (2026-12-10 本人: 情報は1つにしぼる、地味・ワクワクしない)。
+              // いちばん多く見られるタイプ 1 つだけ。作りは相性のカードにそろえる
+              // (2026-12-10 本人: 情報は1つにしぼる、「相性のカードの方がかなり良い」)。
               const top = friendView.perceived[0];
               return (
                 <Block title="友達からは、どのタイプに見える？">
-                  <div className="relative overflow-hidden rounded-2xl border border-[#2E2E5C]/10 px-4 pb-4 pt-5 text-center shadow-[0_2px_10px_rgba(42,58,92,0.08)]"
-                    style={{ background: `linear-gradient(180deg, ${top.color}55 0%, #ffffff 70%)` }}>
-                    <p className="text-[15px] font-bold text-[#2E2E5C]/75"><Phrase>{`${typeName}の人は、友達からいちばん`}</Phrase></p>
-                    <div className="relative mx-auto mt-3 w-fit">
-                      <span aria-hidden className="absolute -left-14 top-3 rotate-[-8deg] rounded-2xl rounded-br-none bg-white px-3 py-1.5 text-[13px] font-black shadow-[0_2px_6px_rgba(42,58,92,0.15)]">{`${top.name}っぽい！`}</span>
-                      <span aria-hidden className="absolute -right-12 bottom-8 rotate-[7deg] rounded-2xl rounded-bl-none bg-white px-3 py-1.5 text-[13px] font-black shadow-[0_2px_6px_rgba(42,58,92,0.15)]">分かる〜</span>
-                      <Image src={top.image} width={400} height={400} alt="" className="size-[180px] rounded-3xl border-4 border-white object-cover shadow-[0_4px_14px_rgba(42,58,92,0.18)] md:size-[210px]" />
+                  <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
+                    <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
+                      <strong className="text-[30px] font-black leading-tight md:text-[36px]">{top.name}</strong>
+                      <p className="shrink-0 text-right leading-none">
+                        <span className="block text-[12px] font-bold text-[#66657B]">友達の回答</span>
+                        <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{Number.parseInt(top.percent, 10)}<span className="text-[20px]">%</span></span>
+                      </p>
                     </div>
-                    <p className="mt-3 text-[34px] font-black leading-tight md:text-[40px]">{top.name}</p>
-                    <p className="text-[15px] font-bold">
-                      <Phrase>に見られています</Phrase>
+                    <Image src={top.image} width={400} height={400} alt="" className="mx-auto my-3 size-[200px] rounded-3xl object-cover md:size-[240px]" />
+                    <p className="mt-1 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-0.5 bg-[#2E2E5C] px-4 py-3 text-white">
+                      <span className="text-[13px] font-bold opacity-80"><Phrase>{`${typeName}の人の友達、${friendView.nLabel}の回答で`}</Phrase></span>
+                      <strong className="text-[18px] font-black leading-none">いちばん多い</strong>
                     </p>
-                    <p className="mt-3 inline-flex items-baseline gap-2 rounded-full bg-white px-4 py-1.5 shadow-[0_1px_6px_rgba(42,58,92,0.12)]">
-                      <span className="text-[13px] font-bold text-[#66657B]">友達の回答の</span>
-                      <strong className="text-[24px] font-black leading-none text-[#EC6F9B]">{top.percent}</strong>
-                    </p>
-                    <p className={`mt-3 ${caption}`}><Phrase>{`${typeName}の人の友達の回答、${friendView.nLabel}から`}</Phrase></p>
                   </div>
                 </Block>
               );
