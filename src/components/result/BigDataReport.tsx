@@ -188,23 +188,28 @@ export function BigDataReport({
 
             {love && (
               <Block title="あなたと相性の一番良い人は何人？">
-                <div className={whiteCard}>
-                  <Body>ワタシのトリセツの相性診断で、あなたと相性がいちばん良いのは</Body>
+                {/* キャラの発表なので、このカードだけ中央ぞろえにする (絵が中央・文が左で、ばらついて見えたため)。
+                    並びは「問いの答え=相手のキャラ」→「その人数」の 2 段。 */}
+                <div className={`${whiteCard} text-center`}>
+                  <p className="text-[15px] font-bold leading-snug text-[#66657B]"><Phrase>あなたと相性がいちばん良いのは</Phrase></p>
+                  <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
+                    <strong className="text-[30px] font-black leading-tight md:text-[36px]">{love.partner.name}</strong>
+                    <span className="rounded-full bg-[#2E2E5C] px-2.5 py-0.5 text-[13px] font-bold text-white">相性{love.partner.rank}</span>
+                  </p>
                   {love.partner.pairImage ? (
                     <Image src={love.partner.pairImage} alt="" width={1200} height={800}
-                      sizes="(min-width: 768px) 520px, calc(100vw - 64px)"
-                      className="mx-auto mt-3 h-auto w-full max-w-[520px] rounded-2xl" />
+                      sizes="(min-width: 768px) 440px, calc(100vw - 64px)"
+                      className="mx-auto mt-2 h-auto w-full max-w-[440px]" />
                   ) : (
                     <Image src={love.partner.image} alt="" width={240} height={240}
                       className="mx-auto mt-3 h-40 w-40 rounded-2xl object-cover" />
                   )}
-                  <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <strong className="text-[26px] font-black leading-tight md:text-[30px]">{love.partner.name}</strong>
-                    <span className="rounded-full bg-[#2E2E5C] px-2.5 py-0.5 text-[13px] font-bold text-white">相性{love.partner.rank}</span>
-                  </p>
-                  <p className="mt-4 border-t border-[#2E2E5C]/10 pt-4 font-black"><Phrase>{`${report.populationLabel}の中に、${love.partner.name}は`}</Phrase></p>
-                  <p className={`mt-1 ${metric}`}>{love.people}</p>
-                  <p className={caption}>{love.oneIn ? `${love.oneIn}（${love.ratio}）` : love.ratio}</p>
+                  <div className="mx-auto mt-3 max-w-[440px] rounded-xl bg-[#FFF8EC] px-3 py-3">
+                    <p className="text-[15px] font-bold leading-snug"><Phrase>{`${report.populationLabel}の中に、${love.partner.name}は`}</Phrase></p>
+                    <p className={metric}>{love.people}</p>
+                    <p className={caption}>{love.oneIn ? `${love.oneIn}（${love.ratio}）` : love.ratio}</p>
+                  </div>
+                  <p className={`mt-2 ${caption}`}><Phrase>ワタシのトリセツの相性診断で、点がいちばん高い相手です。</Phrase></p>
                 </div>
               </Block>
             )}
