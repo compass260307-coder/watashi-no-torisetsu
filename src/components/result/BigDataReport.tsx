@@ -310,22 +310,7 @@ export function BigDataReport({
               </BestMatchFlipCard>
             </Block>
 
-            <Block title="10の項目で見るあなた">
-              <div className={whiteCard}>
-                <ul className="divide-y divide-[#2E2E5C]/10">
-                  {report.map.map(({ highLabel, lowLabel, position, text }) => (
-                    <li key={highLabel} className="py-3 first:pt-0 last:pb-0">
-                      <PoleLabels left={lowLabel} right={highLabel} />
-                      <div className="relative my-2.5 h-1.5 rounded-full bg-[#BDB4EA]/50">
-                        <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#EC6F9B]"
-                          style={{ left: `clamp(6px, ${position * 100}%, calc(100% - 6px))` }} />
-                      </div>
-                      <p className="text-center text-[14px] font-bold"><Phrase>{text}</Phrase></p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Block>
+            {/* 「10の項目で見るあなた」は外した。上位%の項目が「あなたのめずらしい強み」と重なるため (2026-12-10 本人)。 */}
 
             {cohort && (
               <Block title={cohort.title}>

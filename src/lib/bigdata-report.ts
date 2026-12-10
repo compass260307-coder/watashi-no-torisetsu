@@ -281,18 +281,21 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
   // 相性の一番良い人の人数は、相手側の分布なので、本人の質問の時期に関係なく今のタイプの割合で数える。
   const love = loveResult(type, stats.typeShare);
   const friendView = friendResult(type, metrics);
+  const rarity = typeRarity(type, table.typeShare);
   return {
     type, typeName: thirtyTwoEssence(type), typeImage: thirtyTwoImagePath(type), isLegacy,
     populationLabel: stats.populationLabel, sampleNote: isLegacy ? stats.legacySampleNote : stats.sampleNote,
     basisNote: isLegacy ? "※割合は、あなたと同じ時期の質問で診断した約98万人の回答から出した目安です。" : "※割合は、最近診断した約5万人の回答をもとに出した目安です。", friendN: stats.friendN,
-    hero, individuality, rarity: typeRarity(type, table.typeShare), strengths, map, love,
+    hero, individuality, rarity, strengths, map, love,
     cohort: isLegacy ? null : cohortResult(scores.facetScores, type, demographics),
     friendView,
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
       // 「個性の強さ」のかたまりを出していない間は、まとめにも出さない (2026-12-10)。
-      ...(love ? [`相性の一番良い人は約${love.people}`] : []),
-      ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
+      // まとめは今出しているカードの中身とそろえる (2026-12-10: 「約」を外す、友達は1位のタイプ、めずらしさを足す)。
+      ...(love ? [`相性の一番良い人は${love.people}`] : []),
+      ...(friendView?.perceived[0] ? [`友達からいちばん多く見られるのは『${friendView.perceived[0].name}』`] : []),
+      ...(rarity.oneIn ? [`あなたのタイプは${rarity.oneIn}`] : []),
     ],
   };
 }
