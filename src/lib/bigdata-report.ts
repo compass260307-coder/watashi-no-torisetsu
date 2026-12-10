@@ -278,7 +278,7 @@ export function buildBigDataReport(scores: Scores, demographics: Demographics = 
     friendView,
     summary: [
       `いちばんの強みは『${best.label}』（${best.top}）`,
-      ...(individuality ? [`あなたは『${individuality.label}』${individuality.top ? `（${individuality.top}）` : ""}`] : []),
+      // 「個性の強さ」のかたまりを出していない間は、まとめにも出さない (2026-12-10)。
       ...(love ? [`相性の一番良い人は約${love.people}`] : []),
       ...(friendView ? [`友達から見ると「${friendView.headline}」`] : []),
     ],

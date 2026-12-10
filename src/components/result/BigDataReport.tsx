@@ -142,7 +142,7 @@ export function BigDataReport({
   locked?: boolean;
   lockSlot?: ReactNode;
 }) {
-  const { typeName, individuality, rarity, cohort, love, friendView } = report;
+  const { typeName, rarity, cohort, love, friendView } = report;
   return (
     <section className="min-w-0 break-words text-[#2E2E5C]">
       <div className="mb-4 flex items-center gap-3">
@@ -188,18 +188,7 @@ export function BigDataReport({
               <p className={`mt-2 ${caption}`}><Phrase>「上位◯%」は、その持ち味が116万人の中でどれだけ強く出ているかの目安です。能力の優劣ではありません。</Phrase></p>
             </Block>
 
-            {individuality && (
-              <Block title="あなたの個性の強さ">
-                <div className={whiteCard}>
-                  <Body>{`10の項目で、あなたの答えがどれだけ平均から離れているかを、${report.populationLabel}と比べました。`}</Body>
-                  <p className="mt-3 flex flex-wrap items-baseline gap-x-3">
-                    <span className="text-[22px] font-black leading-tight md:text-[26px]"><Phrase>{individuality.label}</Phrase></span>
-                    {individuality.top && <strong className="text-[24px] font-black text-[#EC6F9B]">{individuality.top}</strong>}
-                  </p>
-                  <div className="mt-2"><Body>{individuality.body}</Body></div>
-                </div>
-              </Block>
-            )}
+            {/* 「あなたの個性の強さ」は一旦出さない (2026-12-10 本人の指定)。計算 (report.individuality) は残してある。 */}
 
             {love && (
               <Block title="あなたと相性の一番良い人は...">
