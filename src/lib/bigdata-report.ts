@@ -138,27 +138,35 @@ function cohortResult(scores: FacetScores, type: ThirtyTwoTypeId, { ageGroup, ge
 }
 
 // 「あなたと相性の一番良い人は何人？」(2026-12-10 本人の案)。
-// そのタイプにとっていちばん上のランクの相手だけを数える (S の相手がいれば S、いなければ A)。
-// S・A をまとめて数えると 8%〜85% になり、半分以上が「好相性」になるタイプが 10 あった。
+// 相性診断の点がいちばん高い 1 タイプを「このキャラ」として出し、その人数を数える
+// (32 タイプとも同点なしで 1 つに決まる。S の相手がいない 8 タイプは A ランクの相手になる)。
+// S・A をまとめて数えていた頃は 8%〜85% で、半分以上が「好相性」になるタイプが 10 あった。
 // 人数は表示している母数 (populationLabel) から出し、文の「116万人」と食い違わないようにする。
 const POPULATION = Number.parseInt(stats.populationLabel, 10) * 10_000;
 
+// 本人のキャラと相手のキャラが並んだ絵 (public/result-upgrade/best-match/<本人のタイプ>.webp)。
+// 絵があるタイプだけここに足す。無いタイプは相手のキャラの絵を出す。
+const BEST_MATCH_PAIR_IMAGES: Partial<Record<ThirtyTwoTypeId, string>> = {
+  "quiet-owl__R": "/result-upgrade/best-match/quiet-owl__R.webp",
+};
+
 function loveResult(type: ThirtyTwoTypeId, shares: TypeShares) {
-  const ranked = types.map((id) => ({ type: id, rank: compat(type, id).rank, share: shares[id] }));
-  const bestRank = ranked.some((row) => row.rank === "S") ? "S" : "A";
-  const good = ranked.filter((row) => row.rank === bestRank).sort((a, b) => b.share - a.share);
-  if (!good.length) return null;
-  const goodShare = good.reduce((total, row) => total + row.share, 0);
-  const people = goodShare * POPULATION;
+  const [best] = types
+    .map((id) => ({ type: id, ...compat(type, id) }))
+    .sort((a, b) => b.percent - a.percent || b.raw - a.raw);
+  if (!best) return null;
+  const share = shares[best.type];
+  const people = share * POPULATION;
   return {
-    goodShare, bestRank, oneIn: oneIn(goodShare, 1),
-    ratio: `${stats.populationLabel}の約${goodShare < 0.1 ? (goodShare * 100).toFixed(1) : Math.round(goodShare * 100)}%`,
+    goodShare: share, oneIn: oneIn(share, 1),
+    ratio: `${stats.populationLabel}の${percent(share)}`,
     people: people >= 100_000 ? `約${Math.round(people / 10_000)}万人`
       : people >= 10_000 ? `約${(people / 10_000).toFixed(1)}万人`
       : `約${Math.round(people / 1000).toLocaleString("ja-JP")}千人`,
-    partners: good.slice(0, 3).map(({ type, rank, share }) => ({
-      type, name: thirtyTwoEssence(type), rank, sharePercent: percent(share), image: thirtyTwoImagePath(type),
-    })),
+    partner: {
+      type: best.type, name: thirtyTwoEssence(best.type), rank: best.rank,
+      image: thirtyTwoImagePath(best.type), pairImage: BEST_MATCH_PAIR_IMAGES[type] ?? null,
+    },
   };
 }
 

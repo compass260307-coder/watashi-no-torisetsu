@@ -189,25 +189,22 @@ export function BigDataReport({
             {love && (
               <Block title="あなたと相性の一番良い人は何人？">
                 <div className={whiteCard}>
-                  <Body>{`ワタシのトリセツの相性診断で、あなたと相性がいちばん良い${love.bestRank}ランクになる人は`}</Body>
-                  <p className={`mt-2 ${metric}`}>{love.people}</p>
+                  <Body>ワタシのトリセツの相性診断で、あなたと相性がいちばん良いのは</Body>
+                  {love.partner.pairImage ? (
+                    <Image src={love.partner.pairImage} alt="" width={1200} height={800}
+                      sizes="(min-width: 768px) 520px, calc(100vw - 64px)"
+                      className="mx-auto mt-3 h-auto w-full max-w-[520px] rounded-2xl" />
+                  ) : (
+                    <Image src={love.partner.image} alt="" width={240} height={240}
+                      className="mx-auto mt-3 h-40 w-40 rounded-2xl object-cover" />
+                  )}
+                  <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <strong className="text-[26px] font-black leading-tight md:text-[30px]">{love.partner.name}</strong>
+                    <span className="rounded-full bg-[#2E2E5C] px-2.5 py-0.5 text-[13px] font-bold text-white">相性{love.partner.rank}</span>
+                  </p>
+                  <p className="mt-4 border-t border-[#2E2E5C]/10 pt-4 font-black"><Phrase>{`${report.populationLabel}の中に、${love.partner.name}は`}</Phrase></p>
+                  <p className={`mt-1 ${metric}`}>{love.people}</p>
                   <p className={caption}>{love.oneIn ? `${love.oneIn}（${love.ratio}）` : love.ratio}</p>
-                  <h5 className="mb-3 mt-5 border-t border-[#2E2E5C]/10 pt-4 font-black">相性の一番良いタイプ</h5>
-                  <ul className="divide-y divide-[#2E2E5C]/10">
-                    {love.partners.map((p) => (
-                      <li key={p.type} className="flex items-center gap-3 py-2">
-                        <Image src={p.image} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
-                        <div className="min-w-0 flex-1">
-                          <p className="whitespace-nowrap text-[15px] font-bold leading-tight">{p.name}</p>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <span className="rounded-full bg-[#2E2E5C] px-2 py-0.5 text-[12px] font-bold text-white">相性{p.rank}</span>
-                            {p.type === report.type && <span className="text-[12px] font-bold text-[#9A6A24]">あなたと同じタイプ</span>}
-                          </p>
-                        </div>
-                        <p className="shrink-0 text-right text-[12px] leading-tight text-[#66657B]">診断した人の<br /><strong className="text-[15px] text-[#2E2E5C]">{p.sharePercent}</strong></p>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </Block>
             )}
