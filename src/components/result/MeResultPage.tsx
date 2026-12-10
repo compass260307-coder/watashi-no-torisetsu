@@ -171,7 +171,7 @@ import {
   type ResultUpgradeRow,
 } from "@/lib/result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
-import { BigDataReport } from "@/components/result/BigDataReport";
+import { BigDataLockedPreview, BigDataReport } from "@/components/result/BigDataReport";
 import { buildBigDataReport } from "@/lib/bigdata-report";
 import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
 import { normalizeProfileAgeGroup, normalizeProfileGender } from "@/lib/diagnosis-profile";
@@ -181,13 +181,6 @@ const SITE_URL =
 // 結果ページの本文の背景 (薄グレー)。日本語のタイプ紹介ページでは末尾のシェアの帯もこの色にする (2026-12-02)。
 const RESULT_PAGE_BACKGROUND = "#F9F9FC";
 
-// 鍵の後ろに敷く見本。どのタイプにも同じ説明を出す。買った後に出る4つと同じ見出しにそろえる (2026-12-10)。
-const BIGDATA_LOCK_DECOY_ITEMS = [
-  { title: "あなたのめずらしい強み", body: "116万人と比べて、あなたが特に強く出ている3つの力。" },
-  { title: "あなたと相性の一番良い人は何人？", body: "116万人の中に、あなたと相性がいちばん良いタイプの人が何人いるか。" },
-  { title: "友達からは、どのタイプに見える？", body: "同じタイプの人を友達が診断すると、いちばん多いタイプ。" },
-  { title: "あなたのタイプは、どれくらいめずらしい？", body: "あなたのタイプが、32タイプの中でどれくらいめずらしいか。" },
-];
 
 type StoredScores = Partial<Record<BigFiveDimension, number>> & {
   fullCode?: string;
@@ -2122,16 +2115,9 @@ async function MeResultPageContent({
                     あなたのめずらしい強みと、116万人の中での位置
                   </h3>
                   <div className="relative">
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none grid select-none grid-cols-1 gap-x-10 gap-y-5 px-1 py-2 opacity-60 blur-[3px] md:grid-cols-2"
-                    >
-                      {BIGDATA_LOCK_DECOY_ITEMS.map(({ title, body }) => (
-                        <div key={title}>
-                          <p className="mb-1.5 text-[17px] font-black leading-[1.4] text-[#2E2E5C]">{title}</p>
-                          <p className="body-gothic text-[15px] leading-[1.6] text-[#1A1A1A]">{body}</p>
-                        </div>
-                      ))}
+                    {/* 後ろは買った後と同じカードの形 (中身はどのタイプも同じ見本)。下はふわっと消す (2026-12-10 本人)。 */}
+                    <div aria-hidden="true" inert className="pointer-events-none max-h-[820px] select-none overflow-hidden opacity-80 blur-[2px] [mask-image:linear-gradient(180deg,#000_70%,transparent)]">
+                      <BigDataLockedPreview />
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center px-4">
                       <div className="result-themed-lock-card relative w-[84%] max-w-[320px] rounded-xl border border-[#E3E6F5] border-t-[3px] border-t-[#5B5BEF] bg-white/95 px-4 pb-5 pt-7 text-center shadow-[0_12px_36px_rgba(46,46,92,0.18)] backdrop-blur-sm md:w-full md:max-w-[420px] md:px-6 md:pb-9 md:pt-10">

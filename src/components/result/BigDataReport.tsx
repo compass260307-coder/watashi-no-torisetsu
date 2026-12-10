@@ -154,6 +154,50 @@ function StrengthCard({ strength, rank }: { strength: BigDataReportData["strengt
   );
 }
 
+/**
+ * 買う前の鍵の後ろに敷く見本。買った後に出るカードと同じ形（強みの 2・3 位、めくる前の夜空のカード 3 枚）を、
+ * どのタイプにも同じ中身で見せる。数字・タイプ名・キャラの影は出さない (2026-12-10 本人「背景が実際のコンテンツと異なっている」)。
+ */
+const DECOY_BARS: Bars = [2, 3, 5, 8, 12, 17, 22, 27, 31, 33, 32, 29, 25, 20, 15, 11, 7, 5, 3, 2].map((share, i) => ({ share, isYou: i === 17 }));
+const DECOY_RARITY = [10, 7, 6, 5.6, 5.2, 4.8, 4.5, 4.3, 4.1, 3.9, 3.7, 3.5, 3.3, 3.1, 3, 2.9, 2.8, 2.7, 2.6, 2.5, 2.4, 2.3, 2.2, 2.1, 2, 1.9, 1.8, 1.6, 1.4, 1.2, 1, 0.8];
+
+export function BigDataLockedPreview() {
+  const night = (badge: string, shadow?: ReactNode) => (
+    <BestMatchFlipCard badge={badge} shadow={shadow ?? <span />}>
+      <span />
+    </BestMatchFlipCard>
+  );
+  return (
+    <div className="space-y-8">
+      <Block title="あなたのめずらしい強み">
+        <div className="grid gap-3 md:grid-cols-2">
+          {[2, 3].map((rank) => (
+            // スマホでは 3 位を省き、限られた高さで夜空のカードまで見えるようにする。
+            <div key={rank} className={`${whiteCard} ${rank === 3 ? "hidden md:block" : ""}`}>
+              <div className="flex items-start gap-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-[#E2A92B] text-[14px] font-black">{rank}</span>
+                <span className="mt-1 h-3.5 w-40 rounded-full bg-[#2E2E5C]/20" />
+              </div>
+              <span className="mt-3 block h-8 w-32 rounded-lg bg-[#EC6F9B]/35" />
+              <BarsChart bars={DECOY_BARS} description="" />
+            </div>
+          ))}
+        </div>
+      </Block>
+      <div className="grid gap-8 md:grid-cols-2 md:gap-6">
+        <Block title="あなたと相性の一番良い人は...">{night("相性 No.1")}</Block>
+        <Block title="友達からは、どのタイプに見える？">{night("友達の診断 No.1")}</Block>
+      </div>
+      <Block title="あなたのタイプは、どれくらいめずらしい？">
+        {night("めずらしさ ランキング",
+          <div className="pointer-events-none absolute inset-x-[12%] bottom-[22%] flex h-[46%] items-end gap-[3px] opacity-30">
+            {DECOY_RARITY.map((share, i) => <span key={i} className="flex-1 rounded-t-[3px] bg-white" style={{ height: `${share * 10}%` }} />)}
+          </div>)}
+      </Block>
+    </div>
+  );
+}
+
 export function BigDataReport({
   report,
   chapterNumber = 9,
