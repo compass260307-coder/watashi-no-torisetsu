@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import type { BigDataReportData } from "@/lib/bigdata-report";
 import { phraseWrapJa } from "@/lib/ja-phrase";
+import { BestMatchFlipCard } from "./BestMatchFlipCard";
 
 const card = "rounded-2xl border border-[#2E2E5C]/10 p-4 shadow-[0_2px_10px_rgba(42,58,92,0.08)]";
 const whiteCard = `${card} bg-white`;
@@ -190,6 +191,7 @@ export function BigDataReport({
               <Block title="あなたと相性の一番良い人は...">
                 {/* 上の段: 左に相手のキャラの名前、右に相性の%と星。まん中に 2 人の絵。下の濃い帯に人数。
                     (2026-12-10 本人が見比べて選んだ形) */}
+                <BestMatchFlipCard silhouette={love.partner.pairImage ?? love.partner.image}>
                 <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
                   <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
                     <strong className="text-[30px] font-black leading-tight md:text-[36px]">{love.partner.name}</strong>
@@ -215,6 +217,7 @@ export function BigDataReport({
                     {love.oneIn ? <span className="text-[13px] font-bold opacity-80">{love.oneIn}</span> : null}
                   </p>
                 </div>
+                </BestMatchFlipCard>
               </Block>
             )}
 
