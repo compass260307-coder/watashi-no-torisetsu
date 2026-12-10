@@ -18,13 +18,13 @@ const GAPS = ["友達には『現実をしっかり見られる人』と映り�
 const card = "rounded-2xl border border-[#2E2E5C]/10 bg-white p-4 shadow-[0_2px_10px_rgba(42,58,92,0.08)]";
 const caption = "text-[13px] leading-snug text-[#66657B]";
 
-function Frame({ label, note, children }: { label: string; note: string; children: ReactNode }) {
+function Frame({ label, note, title = "友達の目に映るあなた", children }: { label: string; note: string; title?: string; children: ReactNode }) {
   return (
     <div className="w-[390px] shrink-0">
       <p className="mb-1 text-[15px] font-black text-[#14161b]">{label}</p>
       <p className="mb-3 min-h-[56px] text-[13px] leading-snug text-[#54565d]">{note}</p>
       <div className="rounded-3xl bg-[#F7F6FB] p-4">
-        <h4 className="mb-2.5 text-[18px] font-black" style={{ color: navy }}>友達の目に映るあなた</h4>
+        <h4 className="mb-2.5 text-[18px] font-black" style={{ color: navy }}>{title}</h4>
         {children}
       </div>
     </div>
@@ -57,6 +57,32 @@ export default function FriendViewComparePage() {
             <ul className="mt-2 space-y-2">
               {GAPS.map((g) => <li key={g} className="flex gap-2 text-[16px]"><span className="text-[#E2A92B]">✦</span>{g}</li>)}
             </ul>
+          </div>
+        </Frame>
+
+        <Frame label="案J 文から書き直す" title="友達からは、どのタイプに見える？"
+          note="見出しを問いにして、カードはその答えだけ。「誰の友達の話か」を最初に言う。上から順に読めば分かる1本の流れにする。">
+          <div className={card}>
+            <p className="text-[15px] font-bold leading-snug text-[#66657B]">賢者の人を、友達が診断すると</p>
+            <ul className="mt-3 space-y-3">
+              {TOP.map((p, i) => (
+                <li key={p.name} className="flex items-center gap-3">
+                  <Image src={p.img} width={56} height={56} alt="" className="shrink-0 rounded-xl" />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-baseline justify-between"><span className="text-[15px] font-black">{p.name}</span><strong className="text-[18px] font-black" style={i === 0 ? { color: pink } : undefined}>{p.pct}%</strong></p>
+                    <div className="mt-1 h-2.5 rounded-full bg-[#2E2E5C]/8"><div className="h-full rounded-full" style={{ width: `${(p.pct / TOP[0].pct) * 100}%`, background: i === 0 ? pink : "#BDB4EA" }} /></div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 rounded-xl bg-[#FFF8EC] px-3 py-3">
+              <p className="flex items-baseline justify-between gap-2">
+                <span className="text-[15px] font-black">友達からも「賢者」に見えた人は</span>
+                <strong className="text-[26px] font-black leading-none" style={{ color: pink }}>1%</strong>
+              </p>
+              <p className="mt-1.5 text-[15px] leading-relaxed">友達がまだ知らない一面が、たくさんありそうです。</p>
+            </div>
+            <p className={`mt-3 ${caption}`}>賢者の人の友達の回答、約220件から。あなたの友達の回答ではありません。</p>
           </div>
         </Frame>
 
