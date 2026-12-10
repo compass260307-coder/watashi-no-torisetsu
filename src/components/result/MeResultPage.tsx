@@ -172,7 +172,6 @@ import {
 } from "@/lib/result-upgrade";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import { BigDataReport } from "@/components/result/BigDataReport";
-import { headerFriendInviteArm } from "@/lib/header-friend-invite-test";
 import { buildBigDataReport } from "@/lib/bigdata-report";
 import bigDataSampleProfiles from "@/lib/bigdata-report-samples.json";
 import { normalizeProfileAgeGroup, normalizeProfileGender } from "@/lib/diagnosis-profile";
@@ -186,7 +185,7 @@ const RESULT_PAGE_BACKGROUND = "#F9F9FC";
 const BIGDATA_LOCK_DECOY_ITEMS = [
   { title: "あなたのめずらしい強み TOP3", body: "116万人と比べて、あなたが特に強く出ている3つの力と、それが光る場面。" },
   { title: "あなたの個性の強さ", body: "10の項目で、あなたの答えがどれだけ平均から離れているか。" },
-  { title: "あなたと好相性の人は何人？", body: "116万人の中に、あなたと相性のいいタイプの人がどれくらいいるか。" },
+  { title: "あなたと相性の一番良い人は何人？", body: "116万人の中に、あなたと相性がいちばん良いタイプの人が何人いるか。" },
   { title: "友達の目に映るあなた", body: "同じタイプの人が、友達からどう見られやすいか。" },
   { title: "32タイプの中のあなたのタイプ", body: "あなたのタイプが、32タイプの中でどれくらいめずらしいか。" },
   { title: "10の項目で見るあなた", body: "10の項目それぞれで、あなたがどちら側に寄っているか。" },
@@ -1130,14 +1129,6 @@ async function MeResultPageContent({
   const inviteReturnEmail = isOwnedResult && locale === "ja" && !fullAccessPaid && !premiumBundlePaid
     ? await inviteReturnEmailPromptProps(token)
     : null;
-  const headerFriendInvite =
-    locale === "ja" &&
-    Boolean(inviteCode) &&
-    friendEvalCount === 0 &&
-    !acquisition &&
-    !publicPreview &&
-    ((isOwnedResult && (await headerFriendInviteArm(token)) === "invite") ||
-      (process.env.NODE_ENV === "development" && previewType !== null && sp.headerInvite === "1"));
   const resultInviteUrl = `${SITE_URL}/friend/${encodeURIComponent(inviteCode || "preview")}`;
   // 友達診断ページの招待カードと同じ見本 (本人のタイプで作る・友達1人分)。
   const resultInviteDemoHref = `/tako/preview?previewType=${encodeURIComponent(t32)}&friends=1&fromPreview=1&demo=1${
@@ -1330,17 +1321,6 @@ async function MeResultPageContent({
         (isOwnedResult ||
           (process.env.NODE_ENV === "development" && previewType !== null))
           ? withTakoEntry(`${localePrefix}/tako/${encodeURIComponent(token)}`, "me_sticky_header")
-          : undefined
-      }
-      friendInvite={
-        headerFriendInvite
-          ? {
-              ownerToken: token,
-              inviteCode: inviteCode || "preview",
-              inviteUrl: resultInviteUrl,
-              demoHref: resultInviteDemoHref,
-              previewMode: !isOwnedResult,
-            }
           : undefined
       }
       ownerToken={acquisition || publicPreview ? undefined : token}

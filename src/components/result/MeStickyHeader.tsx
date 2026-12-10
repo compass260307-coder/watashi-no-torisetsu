@@ -23,7 +23,6 @@ import {
   Component,
   lazy,
   Suspense,
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -43,8 +42,6 @@ import { withRef } from "@/lib/acquisition-link";
 import { KakaoTalkGlyph } from "@/components/icons/KakaoTalkGlyph";
 import { shareToKakaoTalk, kakaoShareFeedback, kakaoShareMetadata, KO_FRIEND_INVITE_TEXT } from "@/lib/kakao-share";
 import { SHARE_OPEN_EVENT } from "@/components/result/ShareModalOpenButton";
-import { InviteCardDialog } from "@/components/result/InviteCardDialog";
-import { useTakoInviteCardLook } from "@/components/result/tako-invite-card-look";
 import { TAKO_INVITE_CARD_OPEN_EVENT } from "@/components/result/tako-invite-card-open";
 import type { AppResultLocale } from "@/i18n/result";
 import { resultActionColorsForGroup } from "@/lib/hero-colors";
@@ -87,14 +84,6 @@ interface MeStickyHeaderProps {
   friendShareUrl?: string;
   /** 本人の友達診断ページ (/tako/[token]) への遷移先。指定時は上部バーに導線を出す。 */
   friendDiagnosisHref?: string;
-  /** /me の友達診断ボタンから、その場で開く招待カード。 */
-  friendInvite?: {
-    ownerToken: string;
-    inviteCode: string;
-    inviteUrl: string;
-    demoHref?: string;
-    previewMode?: boolean;
-  };
   /**
    * 完全版の特典「キャラの壁紙とアイコン」。指定時は上部バーに丸ボタンを出し、押すとその場に
    * カードで開く (ページは移らない)。完全版を買った本人の /me だけが渡す (2026-12-08)。
@@ -290,7 +279,6 @@ export function MeStickyHeader({
   shareUrl,
   friendShareUrl,
   friendDiagnosisHref,
-  friendInvite,
   lineAddHref,
   shareKind = "character",
   ownerToken,
@@ -332,10 +320,7 @@ export function MeStickyHeader({
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [kakaoNote, setKakaoNote] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
-  const [friendInviteOpen, setFriendInviteOpen] = useState(false);
   const [wallpaperGiftOpen, setWallpaperGiftOpen] = useState(false);
-  const closeFriendInvite = useCallback(() => setFriendInviteOpen(false), []);
-  const look = useTakoInviteCardLook(friendInvite?.ownerToken);
   useEffect(() => {
     if (shareOpen) void preloadResultQrCode().catch(() => {});
   }, [shareOpen]);
@@ -882,29 +867,16 @@ export function MeStickyHeader({
               )}
 
               {!lineAddHref && friendDiagnosisHref && (
-                friendInvite ? (
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-label="友達に診断してもらう"
-                    onClick={() => setFriendInviteOpen(true)}
-                    className={circleButtonClass}
-                    style={circleButtonStyle}
-                  >
-                    <FriendDiagnosisGlyph />
-                  </button>
-                ) : (
-                  <Link
-                    href={friendDiagnosisHref}
-                    aria-label={
-                      isEn ? "Open friend perspective" : isId ? "Buka halaman pandangan teman" : isKo ? "친구 진단 페이지로 이동" : "友達診断ページへ移動"
-                    }
-                    className={circleButtonClass}
-                    style={circleButtonStyle}
-                  >
-                    <FriendDiagnosisGlyph />
-                  </Link>
-                )
+                <Link
+                  href={friendDiagnosisHref}
+                  aria-label={
+                    isEn ? "Open friend perspective" : isId ? "Buka halaman pandangan teman" : isKo ? "친구 진단 페이지로 이동" : "友達診断ページへ移動"
+                  }
+                  className={circleButtonClass}
+                  style={circleButtonStyle}
+                >
+                  <FriendDiagnosisGlyph />
+                </Link>
               )}
 
               {!lineAddHref && wallpaperGift && (
@@ -1196,23 +1168,6 @@ export function MeStickyHeader({
         )}
       </div>
 
-      {friendInviteOpen &&
-        friendInvite &&
-        look !== null &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <InviteCardDialog
-            titleId="header-friend-invite-title"
-            onClose={closeFriendInvite}
-            inviteUrl={friendInvite.inviteUrl}
-            trackSource={friendInvite.previewMode ? undefined : "me_sticky_header"}
-            ownerToken={friendInvite.ownerToken}
-            inviteCode={friendInvite.inviteCode}
-            demoHref={friendInvite.demoHref}
-            look={look}
-          />,
-          document.body,
-        )}
 
       {/* 壁紙とアイコンのカード。共有先を選ぶカードと同じ形 (暗幕 + 白いカード + 右上の閉じる)。
           画像は4枚で約3.5MBあるので、開いたときにだけ読み込む。 */}
