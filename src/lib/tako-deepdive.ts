@@ -113,11 +113,6 @@ export function gapSentence(gap: DeepDiveGap): string {
   return `一番のギャップは${gap.label}です。自分では${selfText}、でも友達は${gap.otherPercent}%感じています。`;
 }
 
-/** 隠れた長所の一言。 */
-export function hiddenStrengthSentence(gap: DeepDiveGap): string {
-  return `気づいていない強みは${gap.label}です。自分で思うより高く見られています。`;
-}
-
 /**
  * ②「みんなの目」固定プローズ (AIを使わず deep から決定的に組み立てる)。
  *   P1: gap の方向 (友達が高く/低く見たか) で出し分ける導入。

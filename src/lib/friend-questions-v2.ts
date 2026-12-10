@@ -65,8 +65,6 @@ export const FRIEND_QUESTIONS_V2_PAGE_2: FriendQuestionV2[] = FRIEND_QUESTIONS_V
 export const FRIEND_QUESTIONS_V2_PAGE_3: FriendQuestionV2[] = FRIEND_QUESTIONS_V2.slice(20, 30);
 
 export const FRIEND_QUESTIONS_V2_TOTAL = 30;
-export const FRIEND_QUESTIONS_V2_PAGES = 3;
-export const FRIEND_QUESTIONS_V2_PER_PAGE = 10;
 
 // ===== おまけ choice 3 問 (スキップ可、qualitative_data 用) =====
 // 論点 2 (c) 採用: 30 問の後におまけとして提示、各問は個別スキップ可。

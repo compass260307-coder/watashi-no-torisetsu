@@ -21,6 +21,8 @@ import {
  * 0-10 スケールの中央値。High/Low 判定およびモディファイア判定のしきい値。
  */
 const SCALE_MIDPOINT = 5.0;
+/** 中央とみなす誤差の幅 (calculateScores)。 */
+const MIDPOINT_TOLERANCE = 1e-9;
 
 /**
  * 8 タイプ → 3 文字ベースコードのマッピング。
@@ -116,10 +118,15 @@ export function calculateScores(
   const scores = {} as Record<BigFiveDimension, number>;
   for (const dim of ALL_DIMENSIONS) {
     const values = buckets[dim];
-    scores[dim] =
+    const mean =
       values.length > 0
         ? values.reduce((a, b) => a + b, 0) / values.length
         : SCALE_MIDPOINT;
+    // 計算上ちょうど中央 (5.0) になる回答でも、小数の誤差で 4.999999999999999 になる
+    // 組み合わせがある (5 問の合計が 7 と 33 のとき)。High/Low の判定が低い側へずれないよう、
+    // 誤差の範囲なら中央にそろえる。点数は 1/6 刻みなので、ほかの値には当たらない。
+    scores[dim] =
+      Math.abs(mean - SCALE_MIDPOINT) < MIDPOINT_TOLERANCE ? SCALE_MIDPOINT : mean;
   }
 
   return scores;

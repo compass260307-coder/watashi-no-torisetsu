@@ -78,9 +78,6 @@ export function absLon(p: Pos): number {
   const i = SIGN_ORDER.indexOf(p.sign as (typeof SIGN_ORDER)[number]);
   return (i < 0 ? 0 : i * 30) + (typeof p.degree === "number" ? p.degree : 0);
 }
-export function signJa(sign: string): string {
-  return SIGN_JA[sign] ?? sign;
-}
 export function signName(sign: string, locale: AppResultLocale = "ja"): string {
   const signs = locale === "en" ? SIGN_EN : locale === "ko" ? SIGN_KO : locale === "id" ? SIGN_ID : SIGN_JA;
   return signs[sign] ?? sign;

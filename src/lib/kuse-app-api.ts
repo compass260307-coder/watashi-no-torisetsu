@@ -11,11 +11,15 @@ import {
 } from "./question-sets";
 import { FACET_TO_DIMENSION, type AnswerValue } from "./types";
 
-const { id: set, questions } = resolveQuestionSet(
+const resolvedQuestionSet = resolveQuestionSet(
   JA_DEFAULT_QUESTION_SET_ID,
   "ja",
   JA_QUESTION_SET_REVISION,
 );
+if (!resolvedQuestionSet) {
+  throw new Error("kuse-app-api: the current question set revision is not scorable");
+}
+const { id: set, questions } = resolvedQuestionSet;
 const revision = String(JA_QUESTION_SET_REVISION);
 
 export function kuseJson(body: unknown, status = 200) {

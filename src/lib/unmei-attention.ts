@@ -11,12 +11,3 @@ const UNMEI_ATTENTION_IMPRESSION_PREFIX =
 export function unmeiAttentionImpressionKey(ownerToken: string): string {
   return `${UNMEI_ATTENTION_IMPRESSION_PREFIX}${ownerToken}`;
 }
-
-// 課金 (full_access) 後にバッジを1回だけ付与するためのマーカー。
-// 友達診断バッジと同時に「課金済みの /me 表示」で付与する (2026-07-27 指示)。
-const UNMEI_ATTENTION_PAID_GRANTED_PREFIX =
-  "wt_unmei_attention_paid_granted_v1:";
-
-export function unmeiAttentionPaidGrantedKey(ownerToken: string): string {
-  return `${UNMEI_ATTENTION_PAID_GRANTED_PREFIX}${ownerToken}`;
-}

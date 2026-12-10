@@ -156,6 +156,13 @@ export async function POST(request: NextRequest) {
     locale,
     body.questionSetRevision,
   );
+  if (!questionSet) {
+    // サーバーが知らない版の回答。別の版の向きで採点すると結果がずれるので、保存しない。
+    return NextResponse.json(
+      { error: "Unknown question set revision" },
+      { status: 400 },
+    );
+  }
   const result = diagnose(answers, questionSet.questions);
   const {
     typeId,
@@ -174,19 +181,12 @@ export async function POST(request: NextRequest) {
     body.acquisitionCampaign,
     100,
   );
-  const rawSourceInviteCode = body.sourceInviteCode;
-  const sourceInviteCode =
-    rawSourceInviteCode === undefined || rawSourceInviteCode === null
-      ? null
-      : isSafeOpaqueToken(rawSourceInviteCode)
-        ? rawSourceInviteCode
-        : null;
-  if (rawSourceInviteCode != null && !sourceInviteCode) {
-    return NextResponse.json(
-      { error: "Invalid source invite code" },
-      { status: 400 },
-    );
-  }
+  // 招待元 (?source=) は招待コードの形のときだけ使う。形の合わない値 (LINE のメニューが付ける
+  // "line" など) は「招待元なし」として保存を続ける。ここでエラーにすると、50問答えた人の
+  // 送信が必ず失敗する。
+  const sourceInviteCode = isSafeOpaqueToken(body.sourceInviteCode)
+    ? body.sourceInviteCode
+    : null;
 
   // Phase 1.5-α Day 12-Polish-B: 基本情報ステップで取得したニックネームを users.display_name に保存。
   // クライアント側で trim 済の想定だが、念のため API でも空白除去 + 20 文字制限。

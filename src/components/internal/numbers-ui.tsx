@@ -69,9 +69,6 @@ export const NUMBERS_THEMES: Record<NumbersThemeName, CSSProperties> = {
   } as CSSProperties,
 };
 
-/** 既定の配色 (黒地)。 */
-export const NUMBERS_THEME = NUMBERS_THEMES.dark;
-
 export const numberFormat = new Intl.NumberFormat("ja-JP");
 export const yen = (value: number) =>
   `¥${numberFormat.format(Math.round(value))}`;
@@ -89,7 +86,6 @@ export const NUMBERS_GUTTER = "px-4 sm:px-8 2xl:px-11";
 /** 文字だけの控えめなボタンの土台 (なぞると下地が出る)。余白は使う側で足す。 */
 export const GHOST_BASE =
   "inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg text-sm text-[var(--nb-text-2)] transition-colors hover:bg-[var(--nb-surface-2)] hover:text-[var(--nb-text)] disabled:pointer-events-none disabled:opacity-40";
-export const GHOST_BUTTON = `${GHOST_BASE} px-3`;
 /** 細い枠のボタンの土台。余白は使う側で足す。 */
 export const OUTLINE_BASE =
   "inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[var(--nb-border-strong)] text-sm font-semibold text-[var(--nb-text)] transition-colors hover:bg-[var(--nb-surface-2)] disabled:pointer-events-none";
@@ -316,53 +312,6 @@ export function AnimatedNumber({
   }, [value]);
 
   return <>{format(shown)}</>;
-}
-
-/** 割合を輪の長さで見せる。中の文字は呼び出し側が置く。 */
-export function RingGauge({
-  share,
-  size = 76,
-  children,
-}: {
-  share: number | null;
-  size?: number;
-  children?: ReactNode;
-}) {
-  const stroke = 7;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const filled = Math.max(0, Math.min(1, share ?? 0)) * circumference;
-  return (
-    <span
-      className="relative inline-flex shrink-0 items-center justify-center"
-      style={{ width: size, height: size }}
-    >
-      <svg aria-hidden width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--nb-surface-2)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--nb-accent)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={`${filled} ${circumference}`}
-          style={{ transition: "stroke-dasharray 500ms ease-out" }}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center">
-        {children}
-      </span>
-    </span>
-  );
 }
 
 /** ヘッダーに置く、小さな四角いボタンの形 (枠は無く、なぞると下地が出る)。 */

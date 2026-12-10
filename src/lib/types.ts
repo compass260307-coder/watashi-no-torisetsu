@@ -37,20 +37,6 @@ export const FACET_TO_DIMENSION: Record<FacetId, BigFiveDimension> = {
   N_anxiety: "N",
 };
 
-// ファセットの日本語ラベル (UI 表示用)
-export const FACET_LABELS: Record<FacetId, string> = {
-  E_assertiveness: "主張力",
-  E_warmth: "温かさ",
-  A_cooperation: "協力性",
-  A_sympathy: "共感性",
-  O_adventurousness: "冒険性",
-  O_imagination: "想像力",
-  C_achievement: "達成欲求",
-  C_orderliness: "秩序性",
-  N_volatility: "感情爆発",
-  N_anxiety: "不安",
-};
-
 // ── モディファイア ──
 // 誠実性軸: C (計画派) vs F (自由派)
 export type CModifier = "C" | "F";
@@ -115,8 +101,3 @@ export interface TorisetsuType {
 
 // 7 段階リッカートスケール
 export type AnswerValue = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-export interface FriendAnswerData {
-  respondentName: string;
-  answers: Record<number, AnswerValue | string>;
-}

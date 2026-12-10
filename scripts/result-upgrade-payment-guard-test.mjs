@@ -19,7 +19,6 @@ async function page({paid=false,ready=false}={}) {
   '@/lib/line-result-upgrade':{getLineResultUpgradeSession:async()=>null},
   'react/jsx-runtime':jsx,'next/navigation':{redirect:url=>{throw new Error('redirect:'+url);}},
   '@/components/top/TopHeader':{default:'header'},'@/components/top/TopFooter':{default:'footer'},
-  '@/components/result-upgrade/LineResultUpgradeLink':{LineResultUpgradeLink:'line-link'},'./LineResultUpgradeLink':{LineResultUpgradeLink:'line-link'},
   '@/lib/entitlements':{hasFullAccess:async()=>true,hasPremiumBundleAccess:async()=>paid},
   '@/lib/session':{getSession:async()=>({id:'owner',owner_token:'owner-token'})},
   '@/lib/result-upgrade-server':{loadResultUpgradeForUser:async()=>({state:ready?'ready':'answers_ready'})},
@@ -38,7 +37,6 @@ const launcher=compile('src/components/result-upgrade/ResultUpgradeChatLauncher.
  'react-dom':{createPortal:()=>{throw new Error('Unexpected Web chat');}},'next/dynamic':{default:()=> 'web-chat'},
  '@/lib/track':{trackViaApi:()=>{}},
  'next/navigation':{usePathname:()=>'/me/owner'},'@/i18n/result-upgrade':{RESULT_UPGRADE_COPY:{ja:{}}},
- '@/components/result-upgrade/LineResultUpgradeLink':{LineResultUpgradeLink:'line-link'},'./LineResultUpgradeLink':{LineResultUpgradeLink:'line-link'},
 });
 for(const premiumPaid of [false,true])assert(nodes(launcher.ResultUpgradeChatLauncher({locale:'ja',ownerToken:'owner',premiumPaid})).some(n=>n.type==='button'),'Japanese entry opens Web chat');
 // Run the result-loading expression from the actual server component with a DB spy.

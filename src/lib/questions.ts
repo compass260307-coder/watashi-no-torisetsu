@@ -1,4 +1,4 @@
-import type { FacetId, Question } from "./types";
+import type { Question } from "./types";
 
 export const questions: Question[] = [
   // ====== E - 主張力 (Assertiveness) Q1-Q5 ======
@@ -71,20 +71,3 @@ export const questions: Question[] = [
   { id: 49, text: "「あの言い方、大丈夫だったかな」とよく振り返る。", facetId: "N_anxiety", dimension: "N", reversed: false },
   { id: 50, text: "何か起きてから対処すればいい、と思える方だ。", facetId: "N_anxiety", dimension: "N", reversed: true },
 ];
-
-// 7 段階リッカートスケールの回答選択肢
-// UI 側では両端のみテキストラベル + 中間 5 段階はサイズ/色グラデーションで表示
-export const answerOptions = [
-  { value: 7 as const, label: "強くそう思う" },
-  { value: 6 as const, label: "そう思う" },
-  { value: 5 as const, label: "ややそう思う" },
-  { value: 4 as const, label: "どちらでもない" },
-  { value: 3 as const, label: "あまりそう思わない" },
-  { value: 2 as const, label: "そう思わない" },
-  { value: 1 as const, label: "強くそう思わない" },
-];
-
-// ファセット別の質問取得ヘルパー (Phase 2B で利用)
-export function getQuestionsByFacet(facetId: FacetId): Question[] {
-  return questions.filter((q) => q.facetId === facetId);
-}

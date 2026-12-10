@@ -56,7 +56,6 @@ export const FRIEND_COPY = {
     messagePlaceholder: "伝えたいことがあれば自由にどうぞ",
     submitting: "送信中...",
     seeResult: "結果を見る →",
-    unknownError: "Unknown error",
     scaleLeft: "強くそう思う",
     scaleRight: "強くそう思わない",
     scaleOptions: {
@@ -93,7 +92,6 @@ export const FRIEND_COPY = {
     messagePlaceholder: "전하고 싶은 말이 있다면 자유롭게 적어 주세요",
     submitting: "보내는 중...",
     seeResult: "결과 보기 →",
-    unknownError: "알 수 없는 오류가 발생했어요",
     scaleLeft: "매우 그렇다",
     scaleRight: "전혀 그렇지 않다",
     scaleOptions: {
@@ -130,7 +128,6 @@ export const FRIEND_COPY = {
     messagePlaceholder: "Write anything you would like them to know",
     submitting: "Sending...",
     seeResult: "See the result →",
-    unknownError: "Something went wrong. Please try again.",
     scaleLeft: "Strongly agree",
     scaleRight: "Strongly disagree",
     scaleOptions: {
@@ -166,7 +163,6 @@ export const FRIEND_COPY = {
     messagePlaceholder: "Tuliskan hal yang ingin Anda sampaikan",
     submitting: "Mengirim...",
     seeResult: "Lihat hasil →",
-    unknownError: "Terjadi kesalahan. Silakan coba lagi.",
     scaleLeft: "Sangat setuju",
     scaleRight: "Sangat tidak setuju",
     scaleOptions: {

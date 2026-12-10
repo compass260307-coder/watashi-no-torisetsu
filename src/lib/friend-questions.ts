@@ -108,14 +108,3 @@ export const friendQuestions: FriendQuestion[] = [
     ],
   },
 ];
-
-// 友達質問の回答スケール（自己診断と同じ 7 段階に統一）
-export const friendAnswerOptions = [
-  { value: 7 as const, label: "強くそう思う" },
-  { value: 6 as const, label: "そう思う" },
-  { value: 5 as const, label: "ややそう思う" },
-  { value: 4 as const, label: "どちらでもない" },
-  { value: 3 as const, label: "あまりそう思わない" },
-  { value: 2 as const, label: "そう思わない" },
-  { value: 1 as const, label: "強くそう思わない" },
-];

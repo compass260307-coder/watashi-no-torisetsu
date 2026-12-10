@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { getSession } from "@/lib/session";
 import { checkOrigin } from "@/lib/origin-check";
+import { consumeRateLimit } from "@/lib/api-security";
 import {
   isReadingLocaleValid,
   isReadingReady,
@@ -20,6 +21,12 @@ export const runtime = "nodejs";
 // 将来のバーナム検品×2 (Claude 呼び出し追加・総処理〜180秒想定) を含めても収まるよう
 // 上限を 300 秒 (Vercel Pro 上限) に引き上げる。
 export const maxDuration = 300;
+
+// 1 人が生成を始められる回数の上限。通常は初回の 1 回と、失敗時の数回の再試行だけ。
+const GENERATION_LIMITS = [
+  { scope: "unmei-generate-user-hour", limit: 6, windowSeconds: 3600 },
+  { scope: "unmei-generate-user-day", limit: 20, windowSeconds: 86400 },
+] as const;
 
 // POST /api/unmei/generate
 //   購入済み(unmei)ユーザー本人の鑑定生成をキックする。
@@ -100,6 +107,27 @@ export async function POST(request: Request) {
   const gen = readingGenState(existing);
   if (gen.state === "failed" && !force) {
     return NextResponse.json({ ok: true, state: "failed", attempts: gen.attempts });
+  }
+
+  // 生成を始められる要求だけ、1 人あたりの回数を数える。購入済みでも、鑑定を消す・言語を
+  // 切り替える、を繰り返すと AI を何度でも呼べてしまうため。生成中の再キック (画面の
+  // 再読み込み) は数えない: 進行中なら runForUser がロックで弾き、AI は呼ばれない。
+  if (gen.state !== "generating") {
+    for (const window of GENERATION_LIMITS) {
+      const rateLimit = await consumeRateLimit(request, {
+        ...window,
+        identifier: userId,
+      });
+      if (!rateLimit.allowed) {
+        return NextResponse.json(
+          { error: "Too many requests", code: "rate_limited" },
+          {
+            status: 429,
+            headers: { "Retry-After": String(rateLimit.retryAfterSeconds ?? 60) },
+          },
+        );
+      }
+    }
   }
 
   // プロンプト入力 (Big Five スコア + 32タイプ称号) を同期解決してバックグラウンドに渡す。

@@ -53,11 +53,10 @@ export async function POST(request: NextRequest) {
 
   const deletionCounts: Record<string, number> = {};
 
+  // 結果ページを開く合言葉 (owner_token) は、先頭だけでも記録に出さない。
   console.log(
     "[account/delete] start for userId:",
     userId.slice(0, 8) + "...",
-    "owner_token:",
-    ownerToken ? ownerToken.slice(0, 6) + "..." : "null",
     "line_user_id:",
     linkedLineUserId ? linkedLineUserId.slice(0, 8) + "..." : "null",
   );

@@ -80,6 +80,7 @@ export function DiagnosisShareBand({
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [canNativeShare, setCanNativeShare] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [kakaoBusy, setKakaoBusy] = useState(false);
   const [kakaoNote, setKakaoNote] = useState("");
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -166,7 +167,13 @@ export function DiagnosisShareBand({
   const handleCopy = async () => {
     if (!shareUrl) return;
     const succeeded = await copyShareValue(withRef(shareUrl, "copy"));
-    if (!succeeded) return;
+    if (!succeeded) {
+      // 何も出さないと、コピーできたと思ったまま貼り付けに行ってしまう。
+      setCopyFailed(true);
+      window.setTimeout(() => setCopyFailed(false), 2400);
+      return;
+    }
+    setCopyFailed(false);
     fireShare("copy");
   };
 
@@ -298,15 +305,17 @@ export function DiagnosisShareBand({
             </button>
           )}
         </div>
-        {/* コピー完了の控えめなフィードバック (absolute で高さを取らない =
+        {/* コピー完了・失敗の控えめなフィードバック (absolute で高さを取らない =
             非表示時に帯の下余白が膨らまないようにする) */}
         <p
           role="status"
           className={`absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] font-bold text-[#5B5BEF] transition-opacity ${
-            copied ? "opacity-100" : "opacity-0"
+            copied || copyFailed ? "opacity-100" : "opacity-0"
           }`}
         >
-          {uiText("リンクをコピーしました ✓")}
+          {copyFailed && !copied
+            ? uiText("リンクをコピーできませんでした")
+            : uiText("リンクをコピーしました ✓")}
         </p>
       </div>
       {isKo && <p role="status" className="mt-3 px-4 text-center text-xs font-bold text-[#5B5BEF]">{kakaoNote}</p>}

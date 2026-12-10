@@ -19,13 +19,6 @@ export interface SelfSection {
   body: string;
 }
 
-/** 3 セクションの固定順 (index 0 = 取扱説明書 ... index 2 = 相性の良いお相手)。 */
-export const SELF_SECTION_TITLES = [
-  "取扱説明書",
-  "取扱注意ポイント",
-  "相性の良いお相手",
-] as const;
-
 export const selfResultContent: Record<SixteenTypeId, SelfSection[]> = {
   // きらめきイルカ O＋C＋E＋A＋ 太陽のリーダー
   "sparkle-dolphin": [
