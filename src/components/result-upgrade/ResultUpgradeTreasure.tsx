@@ -228,20 +228,6 @@ function warmRawImage(src: string) {
   warmedImages.set(src, image);
 }
 
-/**
- * 宝箱を開く前（ページを読んでいる間）に、最初の場面の絵（書斎・閉じた宝箱・Alice）を読み込んでおく。
- * 押してから読み込むと、宝箱が落ちてくる動きの間に絵が出ない。
- */
-export function preloadTreasureScene() {
-  if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {
-    warmImage(ROOM_WIDE_SRC, ROOM_WIDE_SIZES);
-  } else {
-    warmImage(ROOM_SRC, ROOM_SIZES);
-  }
-  warmImage(CHEST_CLOSED_SRC, CHEST_SIZES);
-  warmImage(ALICE_SRC, ALICE_SIZES);
-}
-
 /** 特典ルーレットの最初の場面の絵（書斎・盤・針・Alice）を、7問の答えを準備している間に読み込んでおく。 */
 export function preloadRouletteScene(wheelSrc = ROULETTE_WHEEL_SRC) {
   if (typeof window !== "undefined" && window.matchMedia?.(ROOM_WIDE_MEDIA).matches) {

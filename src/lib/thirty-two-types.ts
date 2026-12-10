@@ -123,12 +123,10 @@ export { animalSlugForType };
 // =====================================================================
 // 32 実データ (繊細N/鉄壁R で書き分け) を最優先で返す。万一キーが欠けていれば
 // base16 (本番16タイプの実コンテンツ) にフォールバックする。
-// どのキーがフォールバックかは missingThirtyTwoContentKeys() で一覧できる。
 
 import { selfResultContent32 } from "./thirty-two-content/self-result-32";
 import { TYPE_SUMMARY_32 } from "./thirty-two-content/type-summary-32";
 import { perceivedByType32 } from "./thirty-two-content/perceived-by-type-32";
-import { manualByType32 } from "./thirty-two-content/manual-by-type-32";
 import {
   perceivedManualContent32,
   PERCEIVED_TIPS_KEY32,
@@ -145,9 +143,7 @@ import {
 } from "./self-result-content";
 import {
   getPerceivedContent,
-  getOwnerManual,
   type PerceivedTypeContent,
-  type ContentItem,
 } from "./mutual-result-content";
 import {
   perceivedManualContent,
@@ -164,11 +160,6 @@ export function perceivedContentFor(
   id: ThirtyTwoTypeId,
 ): PerceivedTypeContent | null {
   return perceivedByType32[id] ?? getPerceivedContent(baseIdOf(id));
-}
-
-/** ④ 付き合い方コツ: 32 実データ → base16 フォールバック (base16 も無ければ null) */
-export function ownerManualFor(id: ThirtyTwoTypeId): ContentItem[] | null {
-  return manualByType32[id] ?? getOwnerManual(baseIdOf(id));
 }
 
 /** ② 友達視点本文 (1本string・2段落): 32 実データ → base16 フォールバック */
@@ -245,25 +236,4 @@ export function thirtyTwoGroup(id: ThirtyTwoTypeId): ThirtyTwoGroup {
 /** 32キャラのグループ色 (例: 空=#A8D88A) */
 export function thirtyTwoColor(id: ThirtyTwoTypeId): string {
   return THIRTY_TWO_GROUP_COLOR[thirtyTwoCharacter[id].group];
-}
-
-/**
- * 32 実データが欠けている (= base16 フォールバックになる) キーの一覧。
- * 全 32 キーが実データで埋まっていれば、各配列とも空になる。
- */
-export function missingThirtyTwoContentKeys(): {
-  self: ThirtyTwoTypeId[];
-  perceived: ThirtyTwoTypeId[];
-  manual: ThirtyTwoTypeId[];
-  perceivedManual: ThirtyTwoTypeId[];
-  tipsKey: ThirtyTwoTypeId[];
-} {
-  const all = allThirtyTwoTypeIds();
-  return {
-    self: all.filter((id) => !selfResultContent32[id]),
-    perceived: all.filter((id) => !perceivedByType32[id]),
-    manual: all.filter((id) => !manualByType32[id]),
-    perceivedManual: all.filter((id) => !perceivedManualContent32[id]),
-    tipsKey: all.filter((id) => !PERCEIVED_TIPS_KEY32[id]),
-  };
 }

@@ -132,9 +132,9 @@ export const questionsV2: Question[] = DISPLAY_ORDER.map(
 //   - 反映の時点で開いていた日本語版の画面 (古い文のまま、あとから回答が届く)
 //   - 韓国語版 (文をまだ書き換えていない)
 //
-// 日本語版の画面は回答と一緒に QUESTIONS_V2_REVISION を送る。サーバーはその値が今の版と
-// 一致するときだけ今の向き (questionsV2) で採点し、それ以外は最初の向き
-// (questionsV2Original) で採点する (src/lib/question-sets.ts)。
+// 日本語版の画面は回答と一緒に QUESTIONS_V2_REVISION を送る。サーバーはその版の向きで採点する
+// (今の版は questionsV2、古い版はその版の向き、版なしは最初の向き questionsV2Original)。
+// 知らない版の回答は採点せず、エラーにする (src/lib/question-sets.ts)。
 //
 // 向きを変える質問を増やすとき:
 //   1. ITEMS_BY_FACET の文と向きを変える
@@ -143,6 +143,7 @@ export const questionsV2: Question[] = DISPLAY_ORDER.map(
 //   3. REVERSED_BY_REVISION に、上げる前の版を足す (今の向きと違う質問だけ)。
 //      それより古い版にも、同じ質問の古い向きを足す
 //   4. src/lib/question-sets.ts で、上げる前の版の回答をその版の向きで採点する
+//      (足し忘れると scripts/question-set-revision-test.mjs が落ちる)
 
 /** 日本語版 v2 の版。向きを変えるたびに上げる。 */
 export const QUESTIONS_V2_REVISION = 4;

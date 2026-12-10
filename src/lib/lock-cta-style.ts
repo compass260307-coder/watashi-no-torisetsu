@@ -9,7 +9,6 @@
 
 export type LockCtaStyle = "lock" | "gift";
 
-export const LOCK_GIFT_TITLE = "あなたへのプレゼントがあります";
 export const LOCK_GIFT_CTA = "特典を受け取る";
 
 // 鍵の入口（計測の source）ごとの中身。今の「ここから先には、〜が書かれています。」の〜と同じ言葉にする。
@@ -29,11 +28,6 @@ const LOCK_GIFT_CONTENT: Readonly<Record<string, string>> = {
 /** 鍵の入口ごとの中身の言葉。 */
 export function lockGiftContent(source: string): string {
   return LOCK_GIFT_CONTENT[source] ?? "診断結果の続き";
-}
-
-/** 鍵のカードの説明（贈り物の見せ方）。 */
-export function lockGiftBody(source: string): string {
-  return `${lockGiftContent(source)}をふくむ、特典が入っています。`;
 }
 
 /** 見本の URL の ctaStyle から見せ方を決める。本番では常に lock。 */

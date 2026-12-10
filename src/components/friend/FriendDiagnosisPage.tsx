@@ -367,11 +367,8 @@ function FriendContent({
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok || !data?.friendPerceptionId) {
-        setSubmitError(
-          locale === "ko"
-            ? copy.submitErrorBody
-            : (data?.error ?? `HTTP ${res.status}`),
-        );
+        // サーバーの返す文 (開発者向けの英語) や "HTTP 500" は、そのまま見せない。
+        setSubmitError(copy.submitErrorBody);
         setIsSubmitting(false);
         setPhase("error");
         return;
@@ -420,14 +417,8 @@ function FriendContent({
         return;
       }
       router.push(sentPath);
-    } catch (err) {
-      setSubmitError(
-        locale === "ko"
-          ? copy.submitErrorBody
-          : err instanceof Error
-            ? err.message
-            : copy.unknownError,
-      );
+    } catch {
+      setSubmitError(copy.submitErrorBody);
       setIsSubmitting(false);
       setPhase("error");
     }

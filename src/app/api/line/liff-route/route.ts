@@ -12,31 +12,41 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-import { consumeRateLimit } from "@/lib/api-security";
+import { consumeRateLimit, readJsonObject } from "@/lib/api-security";
 import {
   buildLineLoveFootprintsPageUrl,
   buildLineMissionsPageUrl,
   buildLinePlusPageUrl,
 } from "@/lib/line-plus";
 import { buildLineResultUpgradeUrl } from "@/lib/line-result-upgrade";
+import { checkOrigin } from "@/lib/origin-check";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { supabaseAdmin } from "@/lib/supabase-server";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
+  // 送信元・本文の大きさ・トークンの形・接続元ごとの回数は、LINE へ問い合わせる前に確かめる
+  // (同じ画面から呼ばれる /api/line/link と同じ順番)。
+  const origin = checkOrigin(request);
+  if (!origin.ok) {
+    return NextResponse.json({ error: "forbidden_origin" }, { status: 403 });
+  }
+
   const loginChannelId = process.env.LINE_LOGIN_CHANNEL_ID;
   if (!loginChannelId) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
-  let body: { accessToken?: string; dest?: string };
-  try {
-    body = (await request.json()) as { accessToken?: string; dest?: string };
-  } catch {
-    return NextResponse.json({ error: "invalid_body" }, { status: 400 });
+  const parsed = await readJsonObject(request, 8 * 1024);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: "invalid_body" }, { status: parsed.status });
   }
-  const accessToken = body.accessToken ?? "";
+  const body = parsed.value;
+  const accessToken =
+    typeof body.accessToken === "string" && body.accessToken.length <= 4096
+      ? body.accessToken
+      : "";
   const dest =
     body.dest === "result-upgrade" ||
     body.dest === "plus" ||
@@ -47,6 +57,17 @@ export async function POST(request: NextRequest) {
       : "me";
   if (!accessToken) {
     return NextResponse.json({ error: "missing_token" }, { status: 400 });
+  }
+
+  // リッチメニューを押すたびに呼ばれるので、接続元ごとの上限は広めに取る
+  // (本人ごとの上限は、LINE で本人を確かめたあとに下で数える)。
+  const ipRateLimit = await consumeRateLimit(request, {
+    scope: "line-liff-route-ip",
+    limit: 600,
+    windowSeconds: 60 * 60,
+  });
+  if (!ipRateLimit.allowed) {
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
 
   // ① トークンが自分のLoginチャネル発行で有効期限内か

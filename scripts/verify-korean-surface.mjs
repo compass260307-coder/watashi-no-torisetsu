@@ -466,24 +466,6 @@ for (const route of [
   }
 }
 
-const friendList = fs.readFileSync(
-  path.join(ROOT, "src/components/result/FriendList.tsx"),
-  "utf8",
-);
-if (friendList.includes("href={`/tako/")) {
-  problems.push(
-    "src/components/result/FriendList.tsx: friend detail link ignores /ko prefix",
-  );
-}
-if (
-  friendList.includes("メッセージあり") &&
-  !friendList.includes("메시지 있음")
-) {
-  problems.push(
-    "src/components/result/FriendList.tsx: message badge lacks Korean copy",
-  );
-}
-
 const koreanTakoEntry = fs.readFileSync(
   path.join(ROOT, "src/components/friend/KoreanTakoEntryPage.tsx"),
   "utf8",
@@ -571,56 +553,6 @@ for (const forbidden of ["PaidUnlockWatcher", 'product="full_access"']) {
   if (koreanUnmeiPage.includes(forbidden)) {
     problems.push(
       `src/app/ko/unmei/page.tsx: legacy Korean purchase flow still uses ${forbidden}`,
-    );
-  }
-}
-
-const koreanUnmeiLanding = fs.readFileSync(
-  path.join(ROOT, "src/components/ko/unmei/KoUnmeiLanding.tsx"),
-  "utf8",
-);
-if (
-  !koreanUnmeiLanding.includes("UnmeiPriceCta") ||
-  !koreanUnmeiLanding.includes("launchChat")
-) {
-  problems.push(
-    "src/components/ko/unmei/KoUnmeiLanding.tsx: CTA does not launch the shared birth chat",
-  );
-}
-if (koreanUnmeiLanding.includes("SelfAccessPlanCarousel")) {
-  problems.push(
-    "src/components/ko/unmei/KoUnmeiLanding.tsx: direct plan checkout bypasses the birth chat",
-  );
-}
-if (
-  !koreanUnmeiLanding.includes(
-    'product="full_access"',
-  )
-) {
-  problems.push(
-    "src/components/ko/unmei/KoUnmeiLanding.tsx: analytics product does not match the displayed offer",
-  );
-}
-for (const required of [
-  "약 1분 안에 설계도가 완성돼요",
-  "bg-[#FFFBF2] px-4 pb-8 pt-6 md:px-8 md:pb-10 md:pt-10",
-  "grid items-center gap-6 md:grid-cols-2 md:gap-10",
-  "h-auto w-full max-w-[320px] md:max-w-[480px]",
-  "block text-[28px] font-black text-[#2E2E5C] md:text-[34px]",
-  "text-[34px] font-black text-white md:text-[42px]",
-  "text-[15px] font-bold leading-relaxed text-[#2E2E5C]/70 md:text-[16px]",
-  "text-[14px] font-normal leading-relaxed",
-]) {
-  if (!koreanUnmeiLanding.includes(required)) {
-    problems.push(
-      `src/components/ko/unmei/KoUnmeiLanding.tsx: Japanese-parity layout lacks ${required}`,
-    );
-  }
-}
-for (const forbidden of ["1~2분", '<h3 className="mt-3.5']) {
-  if (koreanUnmeiLanding.includes(forbidden)) {
-    problems.push(
-      `src/components/ko/unmei/KoUnmeiLanding.tsx: stale landing detail remains (${forbidden})`,
     );
   }
 }

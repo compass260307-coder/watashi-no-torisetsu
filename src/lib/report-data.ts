@@ -5,16 +5,10 @@ import type {
   NModifier,
   TorisetsuTypeId,
 } from "./types";
-import { FACET_TO_DIMENSION } from "./types";
 import {
-  calculateFriendFacetScores,
-  computeFacetGapAnalysis,
-  computeGapAnalysis,
   type FacetGapItem,
   type GapItem,
 } from "./gap-analysis";
-import { friendQuestions } from "./friend-questions";
-import { torisetsuTypes } from "./torisetsu-data";
 
 // 友達1人の回答で /tako の結果を解放する (2026-07-18 変更、旧: 3人)。
 export const REPORT_FRIEND_THRESHOLD = 1;
@@ -39,152 +33,6 @@ export type FriendChoiceCount = {
   choices: { label: string; count: number }[];
 };
 
-const FRIEND_CHOICE_QUESTION_LABELS: Record<number, string> = {
-  11: "🌟 友達が選ぶ、あなたの好きなところ",
-  12: "🐾 友達が例える、あなたの動物",
-  13: "🎬 印象に残ってるシーン",
-};
-
-type GapDirection = "self_lower" | "self_higher";
-
-const CONCLUSION_SENTENCE_1: Record<
-  BigFiveDimension,
-  Record<GapDirection, string>
-> = {
-  E: {
-    self_lower:
-      "あなたが思っている以上に、友達はあなたを社交的な人として見ているようです。",
-    self_higher:
-      "あなたは自分を社交的だと感じていますが、友達からは少し落ち着いた印象に映っているかもしれません。",
-  },
-  A: {
-    self_lower:
-      "あなたが思っている以上に、友達はあなたを面倒見の良い人として高く評価しています。",
-    self_higher:
-      "あなたは自分を協調的だと感じていますが、友達からはもう少し自分の意見を持つタイプに見えているようです。",
-  },
-  O: {
-    self_lower:
-      "あなたが思っている以上に、友達はあなたを好奇心旺盛で柔軟な人として見ています。",
-    self_higher:
-      "あなたは自分を新しいもの好きと感じていますが、友達からは慎重派に映っているかもしれません。",
-  },
-  C: {
-    self_lower:
-      "あなたが思っている以上に、友達はあなたを計画的でしっかりした人として見ています。",
-    self_higher:
-      "あなたは自分を計画的だと感じていますが、友達からはもう少し自由なタイプに見えているようです。",
-  },
-  N: {
-    self_lower:
-      "あなたが思っている以上に、友達はあなたの繊細さや感受性の強さに気づいています。",
-    self_higher:
-      "あなたは自分を繊細だと感じていますが、友達からはメンタルの強さや安定感を見られているようです。",
-  },
-};
-
-const CONCLUSION_SENTENCE_2: Record<BigFiveDimension, string> = {
-  E: "一方で、社交性については自己認識と友達からの見え方がほぼ一致しているようです。",
-  A: "一方で、協調性については自己認識と友達からの見え方がほぼ一致しているようです。",
-  O: "一方で、好奇心については自己認識と友達からの見え方がほぼ一致しているようです。",
-  C: "一方で、計画性については自己認識と友達からの見え方がほぼ一致しているようです。",
-  N: "一方で、繊細さについては自己認識と友達からの見え方がほぼ一致しているようです。",
-};
-
-const EMPHASIZED_POSITIVE: Record<BigFiveDimension, string> = {
-  E: "社交的で場を明るくする人",
-  A: "思いやりにあふれる人",
-  O: "柔軟で好奇心の強い人",
-  C: "計画的でしっかりした人",
-  N: "繊細で感受性の高い人",
-};
-
-export function generateConclusionText(
-  _selfBigFive: ShortBigFive,
-  _friendBigFive: ShortBigFive,
-  gaps: GapItem[],
-): string {
-  if (gaps.length === 0) return "";
-
-  const absGaps = gaps.map((g) => Math.abs(g.gap));
-  const maxAbs = Math.max(...absGaps);
-
-  // しきい値は 0-10 スケール基準 (旧 1-4 から ~2.5x スケール)
-  // Case 1: 全軸のギャップ絶対値が 0.75 以下 (ほぼ一致)
-  if (gaps.every((g) => Math.abs(g.gap) <= 0.75)) {
-    return "あなたの自己認識は、友達からの見え方とほぼ一致しています。これは、自分を客観的に見られている証拠とも言えます。";
-  }
-
-  // Case 2: 友達評価が全体的に高い (3軸以上で 自己 < 友達 かつ最大ギャップ 1.25 以上)
-  const friendHigherCount = gaps.filter((g) => g.gap > 0).length;
-  const selfHigherCount = gaps.filter((g) => g.gap < 0).length;
-
-  if (friendHigherCount >= 3 && maxAbs >= 1.25) {
-    return "あなたは自分を控えめに評価しがちですが、友達はあなたをもっと魅力的に見ているようです。自分が思う以上に、周りに良い印象を与えています。";
-  }
-
-  // Case 3: 自己評価が全体的に高い
-  if (selfHigherCount >= 3 && maxAbs >= 1.25) {
-    return "あなたが自分の魅力をしっかり認識しているのは強みです。ただ、周りからの見え方とは少しズレがあるかもしれません。たまに友達の声を聞いてみると、新しい発見があるかも。";
-  }
-
-  const sortedByAbs = [...gaps].sort(
-    (a, b) => Math.abs(b.gap) - Math.abs(a.gap),
-  );
-  const top = sortedByAbs[0];
-
-  // Case 4: 極端なギャップ (max |gap| >= 2.5 かつ 自己 < 友達)
-  if (Math.abs(top.gap) >= 2.5 && top.gap > 0) {
-    const positive = EMPHASIZED_POSITIVE[top.dimension];
-    return `友達はあなたを${positive}として、想像以上に高く評価しています。これは、あなた自身も気づいていなかった大きな魅力かもしれません。`;
-  }
-
-  // Case 5: 通常パターン (一文目: 最大ギャップ軸 / 二文目: 残り軸の最小ギャップ)
-  const direction: GapDirection = top.gap > 0 ? "self_lower" : "self_higher";
-  const sentence1 = CONCLUSION_SENTENCE_1[top.dimension][direction];
-
-  const remaining = gaps.filter((g) => g.dimension !== top.dimension);
-  if (remaining.length === 0) return sentence1;
-
-  const minGapItem = remaining.reduce((min, g) =>
-    Math.abs(g.gap) < Math.abs(min.gap) ? g : min,
-  );
-  const sentence2 = CONCLUSION_SENTENCE_2[minGapItem.dimension];
-
-  return `${sentence1}\n${sentence2}`;
-}
-
-function aggregateFriendChoices(
-  friendAnswers: FriendAnswerRecord[],
-): FriendChoiceCount[] {
-  const result: FriendChoiceCount[] = [];
-
-  for (const q of friendQuestions) {
-    if (q.type !== "choice" || !q.choices || q.choices.length === 0) continue;
-    const label = FRIEND_CHOICE_QUESTION_LABELS[q.id];
-    if (!label) continue;
-
-    const counts = new Map<string, number>();
-    for (const choice of q.choices) {
-      counts.set(choice, 0);
-    }
-    for (const fa of friendAnswers) {
-      const v = fa.answers[String(q.id)];
-      if (typeof v === "string" && counts.has(v)) {
-        counts.set(v, (counts.get(v) ?? 0) + 1);
-      }
-    }
-
-    result.push({
-      questionId: q.id,
-      questionLabel: label,
-      choices: q.choices.map((c) => ({ label: c, count: counts.get(c) ?? 0 })),
-    });
-  }
-
-  return result;
-}
-
 export type DeepDiveSection = {
   title: string;
   body: string;
@@ -199,16 +47,6 @@ export type TypeDeepDive = {
   love: DeepDiveSection;
   growth: DeepDiveSection;
 };
-
-export const DEEP_DIVE_SECTION_ORDER: (keyof TypeDeepDive)[] = [
-  "essence",
-  "strength",
-  "weakness",
-  "relationship",
-  "career",
-  "love",
-  "growth",
-];
 
 export const TYPE_DEEP_DIVE: Record<TorisetsuTypeId, TypeDeepDive> = {
   "festival-sun": {
@@ -960,91 +798,3 @@ export const BEST_PARTNER_CONTENT: Record<TorisetsuTypeId, BestPartnerContent> =
       warning: `あなたは本音を見せないタイプなので、相棒は「自分のことを大事にされていない」と感じやすい。相棒は評価への過敏さがあるため、感じたことを伝えないままだと関係が冷たく見えてしまいます。たまにでいいから、感じていることを言葉にして渡す習慣が、関係を温め続けます。`,
     },
   };
-
-function calculateFriendAverages(
-  friendAnswers: FriendAnswerRecord[],
-): ShortBigFive {
-  // 友達 scale 質問 (id 1-10) を 10 facet (0-10) に集計し、各 dim は 2 facet の平均
-  const facetScores = calculateFriendFacetScores(friendAnswers);
-  const buckets: Partial<Record<BigFiveDimension, number[]>> = {};
-
-  for (const facetId of Object.keys(facetScores) as FacetId[]) {
-    const score = facetScores[facetId];
-    if (score === undefined) continue;
-    const dim = FACET_TO_DIMENSION[facetId];
-    (buckets[dim] ??= []).push(score);
-  }
-
-  const out: ShortBigFive = {};
-  for (const dim of ["E", "A", "O", "C", "N"] as BigFiveDimension[]) {
-    const values = buckets[dim];
-    if (values && values.length > 0) {
-      out[dim] = values.reduce((a, b) => a + b, 0) / values.length;
-    }
-  }
-  return out;
-}
-
-export function buildReportData(input: {
-  ownerToken: string;
-  typeId: TorisetsuTypeId;
-  selfScores: Record<BigFiveDimension, number>;
-  friendAnswers: FriendAnswerRecord[];
-  selfFacetScores?: Record<FacetId, number>;
-  fullCode?: string;
-  cModifier?: CModifier;
-  nModifier?: NModifier;
-  modifierLabel?: string;
-}): ReportData {
-  const {
-    ownerToken,
-    typeId,
-    selfScores,
-    friendAnswers,
-    selfFacetScores,
-    fullCode,
-    cModifier,
-    nModifier,
-    modifierLabel,
-  } = input;
-  const meta = torisetsuTypes[typeId];
-  const friendBigFive = calculateFriendAverages(friendAnswers);
-  const friendFacetScores = calculateFriendFacetScores(friendAnswers);
-  const gaps = computeGapAnalysis(selfScores, friendAnswers);
-  const topGaps = [...gaps]
-    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap))
-    .slice(0, 3);
-
-  const facetGaps =
-    selfFacetScores && friendAnswers.length > 0
-      ? computeFacetGapAnalysis(selfFacetScores, friendAnswers)
-      : undefined;
-
-  const friendChoices = aggregateFriendChoices(friendAnswers);
-
-  return {
-    ownerToken,
-    typeId,
-    typeName: meta.name,
-    typeColor: meta.color,
-    typeEmoji: meta.emoji,
-    typeImageUrl: meta.imageUrl ?? null,
-    typeSubtitle: meta.subtitle,
-    typeCatchCopy: TYPE_CATCH_COPY[typeId] ?? meta.subtitle,
-    selfBigFive: selfScores,
-    friendBigFive,
-    gaps,
-    topGaps,
-    friendCount: friendAnswers.length,
-    meetsThreshold: friendAnswers.length >= REPORT_FRIEND_THRESHOLD,
-    bestPartner: BEST_PARTNER_CONTENT[typeId],
-    friendChoices,
-    selfFacetScores,
-    friendFacetScores,
-    facetGaps,
-    fullCode,
-    cModifier,
-    nModifier,
-    modifierLabel,
-  };
-}
