@@ -184,14 +184,7 @@ export function BigDataReport({
                     {report.strengths[0]?.oneIn && <span className={caption}>{report.strengths[0].oneIn}</span>}
                   </div>
                   <DotGrid count={report.hero.count} seed={report.hero.seed} label={report.hero.caption} />
-                  {report.strengths[0] && (
-                    <>
-                      <div className="mt-4"><Body>{report.strengths[0].body}</Body></div>
-                      <dl className="mt-3 space-y-1.5 rounded-xl bg-[#FFF8EC] px-3 py-2.5 text-[14px] leading-snug">
-                        <div><dt className="inline font-black">こんな場面で光る：</dt><dd className="inline"><Phrase>{report.strengths[0].scene}</Phrase></dd></div>
-                      </dl>
-                    </>
-                  )}
+                  {/* 1 位は数字と点の図だけで見せる。説明と「こんな場面で光る」は置かない (2026-12-10 本人の指定)。 */}
                 </div>
                 {report.strengths.slice(1).map((strength, i) => <StrengthCard key={strength.facet} strength={strength} rank={i + 2} />)}
               </div>
