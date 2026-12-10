@@ -104,6 +104,32 @@ function BarsChart({ bars, description, image }: { bars: Bars; description: stri
   );
 }
 
+/** 32 タイプの割合を多い順に並べた棒。あなたの棒だけピンクで、上に「あなた」の札。点線は 32 タイプが同じ人数のときの高さ。 */
+function RarityBars({ bars, description }: { bars: Bars; description: string }) {
+  const max = Math.max(...bars.map(({ share }) => share));
+  const index = bars.findIndex(({ isYou }) => isYou);
+  const H = 96;
+  const h = (share: number) => Math.max(3, (share / max) * H);
+  const even = 1 / bars.length;
+  const x = `${((index + 0.5) / bars.length) * 100}%`;
+  return (
+    <div role="img" aria-label={description} className="relative mt-2 h-[132px]">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-[96px] items-end gap-[3px] border-b-2 border-[#2E2E5C]/10">
+        {bars.map(({ share, isYou }, i) => (
+          <span key={i} className="flex-1 rounded-t-[4px]"
+            style={{ height: h(share), background: isYou ? `linear-gradient(180deg, ${pink}, #F49BBB)` : "#DCD6F5" }} />
+        ))}
+      </div>
+      <span aria-hidden className="absolute inset-x-0 border-t-2 border-dashed border-[#2E2E5C]/25" style={{ bottom: h(even) }} />
+      <span aria-hidden className="absolute left-0 rounded bg-white/90 px-1 text-[11px] font-bold text-[#66657B]" style={{ bottom: h(even) + 3 }}>同じ人数なら 3.1%</span>
+      <span aria-hidden className="absolute -translate-x-1/2 whitespace-nowrap rounded-full bg-[#EC6F9B] px-2 py-0.5 text-[12px] font-black leading-none text-white shadow-[0_2px_0_rgba(0,0,0,0.12)]"
+        style={{ left: `clamp(24px, ${x}, calc(100% - 24px))`, bottom: h(bars[index].share) + 10 }}>あなた</span>
+      <span aria-hidden className="absolute -translate-x-1/2 border-x-[5px] border-t-[6px] border-x-transparent border-t-[#EC6F9B]"
+        style={{ left: x, bottom: h(bars[index].share) + 4 }} />
+    </div>
+  );
+}
+
 function PoleLabels({ left, right }: { left: string; right: string }) {
   return (
     <div className={`mt-1.5 grid grid-cols-2 gap-3 ${caption}`}>
@@ -251,17 +277,34 @@ export function BigDataReport({
               );
             })()}
 
+            {/* 相性・友達のカードと同じ作りで、めくって見せる (2026-12-10 本人「同じようにタップしてめくる形式に、デザインも最高品質に」)。 */}
             <Block title="32タイプの中のあなたのタイプ">
-              <div className={whiteCard}>
-                <p className="mb-1 flex flex-wrap items-baseline gap-x-2">
-                  <strong className={metric}>{rarity.percent}</strong>
-                  {rarity.oneIn && <span className="font-bold">{rarity.oneIn}</span>}
-                </p>
-                <Body>{`${typeName}は、${rarity.rank}です。`}</Body>
-                <BarsChart bars={rarity.chart} image={report.typeImage} description={`${typeName}は${rarity.percent}。${rarity.rank}`} />
-                <PoleLabels left="多い" right="めずらしい" />
-                <p className={`mt-2 ${caption}`}><Phrase>32タイプがすべて同じ人数なら、1タイプあたり約3.1%です。</Phrase></p>
-              </div>
+              <BestMatchFlipCard badge="めずらしさ ランキング" shadow={
+                <div aria-hidden className="pointer-events-none absolute inset-x-[12%] bottom-[22%] flex h-[46%] items-end gap-[3px] opacity-30">
+                  {rarity.chart.map(({ share }, i) => (
+                    <span key={i} className="flex-1 rounded-t-[3px] bg-white" style={{ height: `${(share / rarity.chart[0].share) * 100}%` }} />
+                  ))}
+                </div>
+              }>
+                <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
+                  <div className="px-4 pt-4 md:px-6 md:pt-5">
+                    <p className="text-[14px] font-bold leading-snug text-[#66657B]"><Phrase>{`${report.populationLabel}の中で、あなたのタイプは`}</Phrase></p>
+                    <div className="mt-1 flex items-center justify-between gap-3">
+                      <strong className="text-[30px] font-black leading-tight md:text-[36px]">{typeName}</strong>
+                      <p className="shrink-0 text-right leading-none">
+                        <span className="block text-[12px] font-bold text-[#66657B]">全体の</span>
+                        <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{rarity.percent.replace(/^約/, "").replace("%", "")}<span className="text-[20px]">%</span></span>
+                      </p>
+                    </div>
+                    <RarityBars bars={rarity.chart} description={`${typeName}は${rarity.percent}。${rarity.rank}`} />
+                    <div className={`mt-1.5 mb-3 flex justify-between ${caption}`}><span>← 多い</span><span>めずらしい →</span></div>
+                  </div>
+                  <div className="bg-[#2E2E5C] px-4 py-3 text-center text-white">
+                    {rarity.oneIn && <p className="text-[22px] font-black leading-tight">{rarity.oneIn}</p>}
+                    <p className="mt-0.5 text-[13px] font-bold opacity-85"><Phrase>{rarity.rank}</Phrase></p>
+                  </div>
+                </div>
+              </BestMatchFlipCard>
             </Block>
 
             <Block title="10の項目で見るあなた">
