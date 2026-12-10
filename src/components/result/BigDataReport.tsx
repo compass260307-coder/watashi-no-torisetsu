@@ -219,14 +219,17 @@ export function BigDataReport({
                     (2026-12-10 本人が見比べて選んだ形) */}
                 <BestMatchFlipCard silhouette={love.partner.pairImage ?? love.partner.image}>
                 <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
-                  <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
-                    <strong className="text-[30px] font-black leading-tight md:text-[36px]">{love.partner.name}</strong>
-                    <p className="shrink-0 text-right leading-none">
-                      <span className="block text-[12px] font-bold text-[#66657B]">相性</span>
-                      <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{love.partner.percent}<span className="text-[20px]">%</span></span>
-                      <span className="block text-[14px] tracking-[0.1em] text-[#E2A92B]" aria-label={`星${love.partner.stars}つ`}>
-                        {"★".repeat(love.partner.stars)}<span className="text-[#2E2E5C]/15">{"★".repeat(Math.max(0, 5 - love.partner.stars))}</span>
-                      </span>
+                  {/* 文字組みは「どれくらいめずらしい？」のカードにそろえる: 名前と数字を同じベースラインに (2026-12-10)。 */}
+                  <div className="px-5 pt-5 md:px-7 md:pt-6">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <strong className="text-[32px] font-black leading-none tracking-[0.02em] text-[#2E2E5C] md:text-[38px]">{love.partner.name}</strong>
+                      <p className="flex shrink-0 items-baseline gap-1.5 leading-none">
+                        <span className="text-[13px] font-bold text-[#8A8999]">相性</span>
+                        <span className="text-[44px] font-black leading-none tracking-[-0.02em] text-[#EC6F9B] md:text-[52px]">{love.partner.percent}<span className="ml-0.5 text-[20px] tracking-normal">%</span></span>
+                      </p>
+                    </div>
+                    <p className="mt-1.5 text-right text-[14px] leading-none tracking-[0.1em] text-[#E2A92B]" aria-label={`星${love.partner.stars}つ`}>
+                      {"★".repeat(love.partner.stars)}<span className="text-[#2E2E5C]/15">{"★".repeat(Math.max(0, 5 - love.partner.stars))}</span>
                     </p>
                   </div>
                   {love.partner.pairImage ? (
@@ -255,13 +258,15 @@ export function BigDataReport({
                 <Block title="友達からは、どのタイプに見える？">
                   <BestMatchFlipCard silhouette={top.cutout ?? top.image} badge="友達の診断 No.1">
                     <div className="overflow-hidden rounded-2xl border border-[#2E2E5C]/10 bg-white shadow-[0_2px_10px_rgba(42,58,92,0.08)]">
-                      <p className="px-4 pt-4 text-[14px] font-bold leading-snug text-[#66657B] md:px-6 md:pt-5"><Phrase>{`${typeName}の人を友達が診断すると、いちばん多いのは`}</Phrase></p>
-                      <div className="flex items-center justify-between gap-3 px-4 pt-1 md:px-6">
-                        <strong className="text-[30px] font-black leading-tight md:text-[36px]">{top.name}</strong>
-                        <p className="shrink-0 text-right leading-none">
-                          <span className="block text-[12px] font-bold text-[#66657B]">友達の回答の</span>
-                          <span className="text-[40px] font-black leading-none text-[#EC6F9B]">{Number.parseInt(top.percent, 10)}<span className="text-[20px]">%</span></span>
-                        </p>
+                      <div className="px-5 pt-5 md:px-7 md:pt-6">
+                        <p className="text-[13px] font-bold tracking-[0.04em] text-[#8A8999]"><Phrase>{`${typeName}の人を友達が診断すると、いちばん多いのは`}</Phrase></p>
+                        <div className="mt-2 flex items-baseline justify-between gap-3">
+                          <strong className="text-[32px] font-black leading-none tracking-[0.02em] text-[#2E2E5C] md:text-[38px]">{top.name}</strong>
+                          <p className="flex shrink-0 items-baseline gap-1.5 leading-none">
+                            <span className="text-[13px] font-bold text-[#8A8999]">友達の回答の</span>
+                            <span className="text-[44px] font-black leading-none tracking-[-0.02em] text-[#EC6F9B] md:text-[52px]">{Number.parseInt(top.percent, 10)}<span className="ml-0.5 text-[20px] tracking-normal">%</span></span>
+                          </p>
+                        </div>
                       </div>
                       <Image src={top.cutout ?? top.image} width={600} height={600} alt="" sizes="240px"
                         className={`mx-auto my-2 h-auto w-[220px] md:w-[260px] ${top.cutout ? "" : "rounded-3xl"}`} />
