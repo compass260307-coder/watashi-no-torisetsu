@@ -1,5 +1,6 @@
 "use client";
 
+import { RESULT_UPGRADE_BUYER_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import { LINE_UPGRADE_OFFER_MESSAGE, LINE_UPGRADE_PRICE_MESSAGE } from "@/lib/line-upgrade-dialogue";
 import { LINE_RESULT_UPGRADE_LIST_PRICE_JPY, LINE_RESULT_UPGRADE_COUPON_JPY, RESULT_UPGRADE_PRICE_JPY, KO_RESULT_UPGRADE_PRICE_KRW, WEB_RESULT_UPGRADE_COUPON_JPY, WEB_RESULT_UPGRADE_LIST_PRICE_JPY } from "@/lib/access-products";
 import { localePath } from "@/i18n/config";
@@ -871,6 +872,7 @@ export function ResultUpgradeChat({
           listPriceJpy={webListPriceJpy}
           priceJpy={RESULT_UPGRADE_PRICE_JPY}
           purchaseCta={renderPurchaseButton()}
+          trustNote={`${RESULT_UPGRADE_BUYER_COUNT_SNAPSHOT}人以上が購入しています`}
           {...(rouletteReveal
             ? {
                 reveal: "roulette" as const,
