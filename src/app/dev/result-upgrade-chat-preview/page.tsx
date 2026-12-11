@@ -5,6 +5,7 @@ import { ResultUpgradeChatLauncher } from "@/components/result-upgrade/ResultUpg
 // ローカル専用: 日本語Webの結果アップグレードの会話を確かめる。
 //   ?reveal=treasure     7問を答え終えたあとを、以前の宝箱で見る (既定は本番の特典ルーレット)
 //   ?answered=1       7問を答え終えた状態 (見本の答え) から始める
+//   ?screen=current   値札の画面の A/B を current 群で見る (既定は refined。lib/result-upgrade-screen-test.ts)
 const SAMPLE_ANSWERS = [
   "ねこ。気まぐれだけど甘えたいときもあるから",
   "おばあちゃんのカレー",
@@ -18,14 +19,15 @@ const SAMPLE_ANSWERS = [
 export default async function ResultUpgradeChatPreviewPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ reveal?: string | string[]; answered?: string | string[] }>;
+  searchParams?: Promise<{ reveal?: string | string[]; answered?: string | string[]; screen?: string | string[] }>;
 }) {
   if (process.env.NODE_ENV === "production") notFound();
   const params = searchParams ? await searchParams : {};
   const revealStyle = params.reveal === "treasure" ? "treasure" : "roulette";
   const existingAnswers = params.answered === "1" ? SAMPLE_ANSWERS : [];
-  const link = (reveal: string, answered: boolean) =>
-    `?reveal=${reveal}${answered ? "&answered=1" : ""}`;
+  const screen = params.screen === "current" ? "current" : "refined";
+  const link = (reveal: string, answered: boolean, nextScreen: string = screen) =>
+    `?reveal=${reveal}${answered ? "&answered=1" : ""}${nextScreen === "current" ? "&screen=current" : ""}`;
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,#FFF8E8_0,#F5F4FB_42%,#F5F4FB_100%)] px-4 py-10 md:px-8">
       <div className="mx-auto mb-7 max-w-[720px] text-center">
@@ -52,6 +54,22 @@ export default async function ResultUpgradeChatPreviewPage({
             </a>
           ))}
         </div>
+        <div className="mt-2 flex flex-wrap justify-center gap-2 text-[13px] font-bold">
+          {[
+            ["current", "値札の画面: 今の本番（current）"],
+            ["refined", "値札の画面: 新しい画面（refined）"],
+          ].map(([value, label]) => (
+            <a
+              key={value}
+              href={link(revealStyle, existingAnswers.length > 0, value)}
+              className={`rounded-full border px-3 py-1.5 ${
+                screen === value ? "border-[#9A6A24] bg-[#9A6A24] text-white" : "border-[#9A6A24]/30 bg-white text-[#9A6A24]"
+              }`}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
         <ResultUpgradeChatLauncher
           locale="ja"
           ownerToken="preview"
@@ -65,13 +83,14 @@ export default async function ResultUpgradeChatPreviewPage({
         </ResultUpgradeChatLauncher>
       </div>
       <ResultUpgradeChat
-        key={`${revealStyle}-${existingAnswers.length}`}
+        key={`${revealStyle}-${existingAnswers.length}-${screen}`}
         locale="ja"
         ownerToken="preview"
         premiumPaid={false}
         preview
         existingAnswers={existingAnswers}
         revealStyle={revealStyle}
+        screenOverride={screen}
       />
     </main>
   );

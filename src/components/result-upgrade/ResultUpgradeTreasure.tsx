@@ -190,10 +190,18 @@ const BENEFITS: readonly TreasureBenefit[] = [
 export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   dialogLabel: "完全版購入者さまへのプレゼント",
   lead: ["完全版を買ってくれた", "あなたへのプレゼント"],
-  couponSrc: COUPON_1299_SRC,
+  couponSrc: COUPON_SRC,
   couponLabel: (couponJpy) => `完全版購入者さま限定 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン`,
   offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、次の${count}つの特典が手に入ります。`,
   benefits: BENEFITS,
+};
+
+/**
+ * 値札の画面の A/B（lib/result-upgrade-screen-test.ts）の refined 群。¥1,299 OFF のクーポン券を使う。
+ */
+export const RESULT_UPGRADE_TREASURE_OFFER_REFINED: TreasureOffer = {
+  ...RESULT_UPGRADE_TREASURE_OFFER,
+  couponSrc: COUPON_1299_SRC,
   // 2026-12-11 本人の判断: 値札の絵は上へ移りながら消え、完全版の今の本番（refined）と同じ
   // 「クーポン適用で5つの特典が ／ ¥899」の金の見出しに替わる。特典は従来どおり回るカード（deck）のまま。
   refinedShelf: true,
@@ -205,7 +213,6 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
 export const RESULT_UPGRADE_ROULETTE_OFFER: TreasureOffer = {
   ...RESULT_UPGRADE_TREASURE_OFFER,
   dialogLabel: "完全版購入者さまへの特典ルーレット",
-  couponSrc: COUPON_SRC,
   lead: ["完全版を買ってくれた", "あなたへの特典ルーレット"],
 };
 
