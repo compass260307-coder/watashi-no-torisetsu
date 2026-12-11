@@ -16,8 +16,9 @@ import type { BigFiveDimension } from "@/lib/types";
 // 完全版の特典「キャラの壁紙とアイコン」(/report/[token]/wallpaper) の共通の決まり。
 // 画面と画像の入口の両方が同じ条件で判定するため、ここにまとめている。
 
-/** 1キャラぶんの画像の種類。a=昼の世界 / b=フェルトの飾り板 / c=夜 / icon=アイコン。 */
-export const WALLPAPER_GIFT_VARIANTS = ["a", "b", "c", "icon"] as const;
+/** 1キャラぶんの画像の種類。t=あなたのトリセツ / a=昼の世界 / b=フェルトの飾り板 / c=夜 / icon=アイコン。 */
+// t は小説の枠と入れ替える特典「あなたのトリセツ」の壁紙 (2026-12-11 本人が 105 を選んだ)。
+export const WALLPAPER_GIFT_VARIANTS = ["t", "a", "b", "c", "icon"] as const;
 export type WallpaperGiftVariant = (typeof WALLPAPER_GIFT_VARIANTS)[number];
 
 export function isWallpaperGiftVariant(value: string): value is WallpaperGiftVariant {
@@ -31,9 +32,9 @@ export function wallpaperGiftFileName(slug: string, variant: WallpaperGiftVarian
 
 /** 保存するときのファイル名。 */
 export function wallpaperGiftDownloadName(variant: WallpaperGiftVariant): string {
-  return variant === "icon"
-    ? "watashi-icon.jpg"
-    : `watashi-wallpaper-${{ a: 1, b: 2, c: 3 }[variant]}.jpg`;
+  if (variant === "icon") return "watashi-icon.jpg";
+  if (variant === "t") return "watashi-torisetsu.jpg";
+  return `watashi-wallpaper-${{ a: 1, b: 2, c: 3 }[variant]}.jpg`;
 }
 
 export type WallpaperGiftAccess =
@@ -89,6 +90,7 @@ export function wallpaperGiftPropsFor(token: string, typeId: ThirtyTwoTypeId): W
   return {
     characterName: thirtyTwoName(typeId),
     accent: thirtyTwoColor(typeId),
+    torisetsu: image("t", "あなたのトリセツ"),
     wallpapers: WALLPAPER_LABELS.map(({ variant, label }) => image(variant, label)),
     icon: image("icon", "アイコン"),
   };

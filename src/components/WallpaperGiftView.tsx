@@ -21,7 +21,7 @@ const FONT_STACK =
 
 const NAVY = "#2E2E5C";
 
-export function WallpaperGiftView({ characterName, accent, wallpapers, icon }: WallpaperGiftProps) {
+export function WallpaperGiftView({ characterName, accent, torisetsu, wallpapers, icon }: WallpaperGiftProps) {
   return (
     <>
       <TopHeader locale="ja" />
@@ -47,6 +47,7 @@ export function WallpaperGiftView({ characterName, accent, wallpapers, icon }: W
         <WallpaperGiftSections
           characterName={characterName}
           accent={accent}
+          torisetsu={torisetsu}
           wallpapers={wallpapers}
           icon={icon}
         />

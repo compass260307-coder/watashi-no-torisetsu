@@ -20,6 +20,8 @@ export type WallpaperGiftProps = {
   characterName: string;
   /** グループの色（アイコンの背景と同じ。見出しの下線と保存ボタンに使う）。 */
   accent: string;
+  /** 特典「あなたのトリセツ」の壁紙（得意なこと・疲れているサイン・してもらえるとうれしいこと）。 */
+  torisetsu: WallpaperGiftImage;
   wallpapers: readonly WallpaperGiftImage[];
   icon: WallpaperGiftImage;
 };
@@ -47,6 +49,7 @@ export const WALLPAPER_GIFT_NOTE = "画像を長押しすると、写真に保�
 export function WallpaperGiftSections({
   characterName,
   accent,
+  torisetsu,
   wallpapers,
   icon,
   boxed = true,
@@ -56,6 +59,27 @@ export function WallpaperGiftSections({
     : "mt-5 w-full";
   return (
     <>
+      <section className={sectionClass}>
+        <h2 className="text-[13px] font-black" style={{ color: NAVY }}>
+          あなたのトリセツ
+        </h2>
+        <p className="mt-1 text-[12px] font-bold leading-[1.8]" style={{ color: "#77778F" }}>
+          得意なこと・疲れているサイン・してもらえるとうれしいことを、1枚の壁紙にしました。
+        </p>
+        <div className="mx-auto mt-3 w-[62%]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={torisetsu.src}
+            alt={`${characterName}のトリセツの壁紙`}
+            width={1179}
+            height={2556}
+            loading="lazy"
+            className="block h-auto w-full rounded-xl border border-[#E7E7F3]"
+          />
+          <SaveLink image={torisetsu} accent={accent} />
+        </div>
+      </section>
+
       <section className={sectionClass}>
         <h2 className="text-[13px] font-black" style={{ color: NAVY }}>
           壁紙 3枚

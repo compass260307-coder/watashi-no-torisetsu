@@ -12,6 +12,7 @@ export default function WallpaperGiftPreviewPage() {
     <WallpaperGiftView
       characterName="なかよしペンギン"
       accent="#F3DF7A"
+      torisetsu={{ label: "あなたのトリセツ", src: `${base}_t.jpg`, fileName: "watashi-torisetsu.jpg" }}
       wallpapers={[
         { label: "昼の世界", src: `${base}_a.jpg`, fileName: "watashi-wallpaper-1.jpg" },
         { label: "フェルトの飾り板", src: `${base}_b.jpg`, fileName: "watashi-wallpaper-2.jpg" },
