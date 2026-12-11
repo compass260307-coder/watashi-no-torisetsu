@@ -60,6 +60,8 @@ interface PaywallModalProps {
   previewMode?: boolean;
   /** 見本表示で開く値札の画面。未指定なら直した画面を出す。 */
   treasurePreviewPerkScreen?: FullAccessPerkScreen;
+  /** 見本表示で出す特典ルーレットの盤。未指定は今の盤。 */
+  treasurePreviewRoulette?: "current" | "polished";
   /** 3コース化以前のコンパクトな単一課金カード表示。 */
   legacyPlanStyle?: boolean;
   /** 3コース比較で最初に表示するコース。 */
@@ -91,6 +93,7 @@ export function PaywallOverlay({
   treasurePreviewReceive,
   treasurePreviewReveal,
   treasurePreviewPerkScreen,
+  treasurePreviewRoulette,
   treasurePreviewCtaLabel,
   treasurePreviewCopy,
   treasureStartOpening = false,
@@ -149,6 +152,7 @@ export function PaywallOverlay({
         previewMode={cardProps.previewMode}
         previewArm={treasurePreviewArm}
         perkScreen={perkScreen}
+        rouletteStyle={cardProps.previewMode ? treasurePreviewRoulette : undefined}
         layout={treasurePreviewLayout ?? FULL_ACCESS_TREASURE_LAYOUT}
         motion={treasurePreviewMotion ?? FULL_ACCESS_TREASURE_MOTION}
         receive={treasurePreviewReceive ?? FULL_ACCESS_TREASURE_RECEIVE}

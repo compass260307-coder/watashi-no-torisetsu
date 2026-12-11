@@ -2784,6 +2784,50 @@
 }
 
 /* 注釈を一番下に置くぶん、案内とボタンを少し上げる。 */
+/* 止めるボタンつきのルーレットで、回っている間だけ出す「ストップ！」。「受け取る」と同じ金のボタン。 */
+.rouletteStop {
+  position: absolute;
+  left: 50%;
+  bottom: calc(7% + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  min-height: 56px;
+  width: min(72vw, 280px);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c9963a 0%, #a87322 100%);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow:
+    0 5px 0 #7f5518,
+    0 16px 30px rgba(201, 150, 58, 0.4),
+    inset 0 2px 0 rgba(255, 236, 190, 0.6);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: roulette-stop-pulse 0.9s ease-in-out infinite;
+}
+
+.rouletteStop:active {
+  transform: translateX(-50%) translateY(4px);
+  box-shadow:
+    0 1px 0 #7f5518,
+    0 8px 18px rgba(201, 150, 58, 0.35),
+    inset 0 2px 0 rgba(255, 236, 190, 0.6);
+}
+
+.rouletteStop.aboveRouletteNote {
+  bottom: calc(7% + env(safe-area-inset-bottom) + 24px);
+}
+
+@keyframes roulette-stop-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+
 .hint.aboveRouletteNote {
   bottom: calc(8% + env(safe-area-inset-bottom) + 24px);
 }
