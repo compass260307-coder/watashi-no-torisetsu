@@ -537,7 +537,7 @@ function japaneseReportPurchaseItems(args: DetailedReportTemplateArgs): string[]
     "116万人の診断データと比べる「116万人の中のあなた」",
     friendReport,
     "16ページ以上の専用電子書籍",
-    ...(args.wallpaperUrl ? ["あなたのタイプのキャラの壁紙3枚とアイコン1枚"] : []),
+    ...(args.wallpaperUrl ? ["あなたのトリセツの壁紙と、キャラの壁紙3枚・アイコン1枚"] : []),
     ...chat,
     ...(fortune.length ? [fortune.join("、")] : []),
     "相性診断",
@@ -645,7 +645,7 @@ export function renderDetailedReportHtml(
                 </table>
 
                 <p style="margin:0 0 32px;font-size:15px;line-height:1.85;color:#5A5A6E;">
-                  自己診断結果はサイト上で確認でき、${isSelfReport ? "自己分析レポート" : "完全版レポート"}はPDFで保存・印刷できます。${args.wallpaperUrl ? "あなたのタイプのキャラの壁紙3枚とアイコン1枚は、スマホに保存してそのまま使えます。どの" : "どちらの"}リンクも、いつでも繰り返しご利用いただけます。
+                  自己診断結果はサイト上で確認でき、${isSelfReport ? "自己分析レポート" : "完全版レポート"}はPDFで保存・印刷できます。${args.wallpaperUrl ? "あなたのトリセツの壁紙と、キャラの壁紙3枚・アイコン1枚は、スマホに保存してそのまま使えます。どの" : "どちらの"}リンクも、いつでも繰り返しご利用いただけます。
                 </p>
 
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 34px;background:#F3F2FF;border-radius:14px;">
@@ -719,7 +719,7 @@ function renderDetailedReportText(args: DetailedReportTemplateArgs): string {
       : []),
     `自己診断結果はサイト上で確認でき、${isSelfReport ? "自己分析レポート" : "完全版レポート"}はPDFで保存・印刷できます。`,
     ...(args.wallpaperUrl
-      ? ["あなたのタイプのキャラの壁紙3枚とアイコン1枚は、スマホに保存してそのまま使えます。"]
+      ? ["あなたのトリセツの壁紙と、キャラの壁紙3枚・アイコン1枚は、スマホに保存してそのまま使えます。"]
       : []),
     `${args.wallpaperUrl ? "どの" : "どちらの"}リンクも、いつでも繰り返しご利用いただけます。`,
     "",
