@@ -71,6 +71,9 @@ const CLIENT_EVENT_NAMES = new Set([
   // 結果ページ末尾の「この結果、当たってる？」5段階 (2026-12-07)。
   // track() ではなく trackViaApi() で送る。components/result/ResultAccuracyRating.tsx。
   "result_accuracy_rated",
+  // /about の表示 (metadata.page/entry/source/medium/campaign、2026-12-11)。
+  // 同じく track() ではなく trackViaApi() で送る。components/about/AboutViewTracker.tsx。
+  "about_viewed",
 ]);
 
 type OptionalIdentifierResult =
