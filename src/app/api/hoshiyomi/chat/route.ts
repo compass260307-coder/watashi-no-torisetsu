@@ -67,7 +67,7 @@ function conversationPrompt(
               ? "Alice"
             : locale === "en"
               ? "Alice"
-            : "星読み相談員";
+            : "Alice";
       return `${speaker}: ${messageText(message)}`;
     })
     .filter((line) => !line.endsWith(": "))
