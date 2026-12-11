@@ -67,6 +67,7 @@ import {
   LINE_RESULT_UPGRADE_COUPON_JPY,
   LINE_RESULT_UPGRADE_OFFER_VERSION,
   RESULT_UPGRADE_OFFER_VERSION,
+  WEB_RESULT_UPGRADE_PRICE_DISPLAY_VERSION,
   RESULT_UPGRADE_PRICE_JPY,
   SELF_REPORT_LIST_PRICE_JPY,
   SELF_REPORT_PRICE_JPY,
@@ -1201,7 +1202,11 @@ export async function POST(request: NextRequest) {
       : usesPlainKoreanFullAccessCheckout
         ? { checkout_display_version: KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION }
         : japaneseUpgradeCheckout && !lineUpgradeCheckout
-          ? { checkout_display_version: JA_WEB_RESULT_UPGRADE_CHECKOUT.displayVersion }
+          ? {
+              checkout_display_version: JA_WEB_RESULT_UPGRADE_CHECKOUT.displayVersion,
+              // 7問のあとの値札（¥2,198 − ¥1,299 クーポン）の版。Stripeの決済画面の表示（上）とは別に記録する。
+              price_display_version: WEB_RESULT_UPGRADE_PRICE_DISPLAY_VERSION,
+            }
           : {};
   const japaneseCourseCouponId =
     isStandardJapaneseCoursePurchase &&

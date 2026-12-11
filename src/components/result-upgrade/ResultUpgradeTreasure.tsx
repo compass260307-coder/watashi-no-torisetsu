@@ -81,6 +81,13 @@ const FLOWER_SRC = "/decorations/flower-yellow.webp";
 // クーポン券は文字ごと刺しゅうで描いた絵（「完全版購入者さま限定」「¥499 OFF」「結果アップグレードに使えます」）。
 // クーポン額を変えるときは、この絵も作り直す（scripts/result-upgrade-web-questions-test.mjs で額を確認している）。
 const COUPON_SRC = "/result-upgrade/coupon-ticket-embroidered.webp";
+// 2026-12-11〜 日本語Webの宝箱と値札で使う「¥1,299 OFF」の券（上の券をもとに ChatGPT で金額だけ描き替え）。
+// 特典ルーレットは盤の絵が ¥499 のため、上の ¥499 の券のまま。
+const COUPON_1299_SRC = "/result-upgrade/coupon-ticket-embroidered-1299.webp";
+/** クーポンの額に合う券の絵。¥1,299 のときだけ新しい券、それ以外（¥499）は従来の券。 */
+function couponSrcFor(couponJpy: number) {
+  return couponJpy === 1299 ? COUPON_1299_SRC : COUPON_SRC;
+}
 const PRICE_TAG_SRC = "/result-upgrade/price-tag.webp";
 
 // ¥899 で手に入る特典。購入カード・商品説明と同じ内容を、絵つきのスライドで見せる。
@@ -178,7 +185,7 @@ const BENEFITS: readonly TreasureBenefit[] = [
 export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   dialogLabel: "完全版購入者さまへのプレゼント",
   lead: ["完全版を買ってくれた", "あなたへのプレゼント"],
-  couponSrc: COUPON_SRC,
+  couponSrc: COUPON_1299_SRC,
   couponLabel: (couponJpy) => `完全版購入者さま限定 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン`,
   offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、次の${count}つの特典が手に入ります。`,
   benefits: BENEFITS,
@@ -188,6 +195,7 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
 export const RESULT_UPGRADE_ROULETTE_OFFER: TreasureOffer = {
   ...RESULT_UPGRADE_TREASURE_OFFER,
   dialogLabel: "完全版購入者さまへの特典ルーレット",
+  couponSrc: COUPON_SRC,
   lead: ["完全版を買ってくれた", "あなたへの特典ルーレット"],
 };
 
@@ -1239,7 +1247,7 @@ export function ResultUpgradeTreasure({
 export function CouponTicket({
   couponJpy,
   variant,
-  src = COUPON_SRC,
+  src = couponSrcFor(couponJpy),
   label = RESULT_UPGRADE_TREASURE_OFFER.couponLabel(couponJpy),
 }: {
   couponJpy: number;

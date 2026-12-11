@@ -126,5 +126,16 @@ assert.match(
   /LINE_RESULT_UPGRADE_COUPON_JPY\s*=\s*499\b/,
   'クーポン額が変わったら public/result-upgrade/coupon-ticket-embroidered.webp を作り直す',
 );
+// 日本語Webの宝箱・値札の券（2026-12-11〜）には「¥1,299 OFF」が描かれている。額を変えたらこの絵も作り直す。
+assert.match(
+  readFileSync('src/lib/access-products.ts', 'utf8'),
+  /WEB_RESULT_UPGRADE_COUPON_JPY\s*=\s*1299\b/,
+  'Webのクーポン額が変わったら public/result-upgrade/coupon-ticket-embroidered-1299.webp を作り直す',
+);
+assert.match(
+  readFileSync('src/lib/access-products.ts', 'utf8'),
+  /WEB_RESULT_UPGRADE_LIST_PRICE_JPY\s*=\s*2198\b/,
+  'Webの値札は ¥2,198 − ¥1,299 = ¥899',
+);
 
 console.log('PASS: Japanese Web result upgrade uses seven questions with Alice reactions; LINE, Korean and saved five-answer rows keep the legacy flow. No external calls.');

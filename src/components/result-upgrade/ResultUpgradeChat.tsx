@@ -1,7 +1,7 @@
 "use client";
 
 import { LINE_UPGRADE_OFFER_MESSAGE, LINE_UPGRADE_PRICE_MESSAGE } from "@/lib/line-upgrade-dialogue";
-import { LINE_RESULT_UPGRADE_LIST_PRICE_JPY, LINE_RESULT_UPGRADE_COUPON_JPY, RESULT_UPGRADE_PRICE_JPY, KO_RESULT_UPGRADE_PRICE_KRW } from "@/lib/access-products";
+import { LINE_RESULT_UPGRADE_LIST_PRICE_JPY, LINE_RESULT_UPGRADE_COUPON_JPY, RESULT_UPGRADE_PRICE_JPY, KO_RESULT_UPGRADE_PRICE_KRW, WEB_RESULT_UPGRADE_COUPON_JPY, WEB_RESULT_UPGRADE_LIST_PRICE_JPY } from "@/lib/access-products";
 import { localePath } from "@/i18n/config";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -234,6 +234,9 @@ export function ResultUpgradeChat({
 
   // 7問を答え終えて購入画面に来たら、宝箱の演出を一度だけ自動で開く。閉じたあとはチャットから開ける。
   const rouletteReveal = revealStyle === "roulette" && webV2;
+  // 2026-12-11〜 宝箱と値札は ¥2,198 − ¥1,299 = ¥899。特典ルーレットは盤の絵が ¥499 のため従来の ¥1,398 − ¥499 のまま。
+  const webCouponJpy = rouletteReveal ? LINE_RESULT_UPGRADE_COUPON_JPY : WEB_RESULT_UPGRADE_COUPON_JPY;
+  const webListPriceJpy = rouletteReveal ? LINE_RESULT_UPGRADE_LIST_PRICE_JPY : WEB_RESULT_UPGRADE_LIST_PRICE_JPY;
   // 7問の答えを準備している間に、ルーレットの最初の場面の絵を読み込んでおく（開いたときに盤が遅れて出ないように）。
   useEffect(() => {
     if (rouletteReveal && (screen === "saving" || screen === "purchase")) preloadRouletteScene();
@@ -497,7 +500,7 @@ export function ResultUpgradeChat({
 
   if (screen === "purchase" && webV2) {
     if (giftOpened) {
-      card("coupon", <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />);
+      card("coupon", <CouponTicket couponJpy={webCouponJpy} variant="chat" />);
     } else if (!treasureDismissed) {
       alice(
         "gift-loading",
@@ -534,8 +537,8 @@ export function ResultUpgradeChat({
   if (screen === "purchase" && webV2 && giftOpened) {
     card("offer-card", (
       <ResultUpgradeOfferCard
-        couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-        listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
+        couponJpy={webCouponJpy}
+        listPriceJpy={webListPriceJpy}
         priceJpy={RESULT_UPGRADE_PRICE_JPY}
         savedLabel={copy.saved}
         note={copy.oneTime}
@@ -864,8 +867,8 @@ export function ResultUpgradeChat({
 
       {screen === "purchase" && webV2 && treasureOpen && (
         <ResultUpgradeTreasure
-          couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-          listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
+          couponJpy={webCouponJpy}
+          listPriceJpy={webListPriceJpy}
           priceJpy={RESULT_UPGRADE_PRICE_JPY}
           purchaseCta={renderPurchaseButton()}
           {...(rouletteReveal
