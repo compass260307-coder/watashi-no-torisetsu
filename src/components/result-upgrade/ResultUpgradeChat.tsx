@@ -1,7 +1,9 @@
 "use client";
 
+import { RESULT_UPGRADE_BUYER_COUNT_SNAPSHOT } from "@/lib/proof-stats";
+import { resultUpgradeScreenFor, type ResultUpgradeScreen } from "@/lib/result-upgrade-screen-test";
 import { LINE_UPGRADE_OFFER_MESSAGE, LINE_UPGRADE_PRICE_MESSAGE } from "@/lib/line-upgrade-dialogue";
-import { LINE_RESULT_UPGRADE_LIST_PRICE_JPY, LINE_RESULT_UPGRADE_COUPON_JPY, RESULT_UPGRADE_PRICE_JPY, KO_RESULT_UPGRADE_PRICE_KRW } from "@/lib/access-products";
+import { LINE_RESULT_UPGRADE_LIST_PRICE_JPY, LINE_RESULT_UPGRADE_COUPON_JPY, RESULT_UPGRADE_PRICE_JPY, KO_RESULT_UPGRADE_PRICE_KRW, WEB_RESULT_UPGRADE_COUPON_JPY, WEB_RESULT_UPGRADE_LIST_PRICE_JPY } from "@/lib/access-products";
 import { localePath } from "@/i18n/config";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
@@ -30,6 +32,7 @@ import {
   CouponTicket,
   preloadRouletteScene,
   RESULT_UPGRADE_ROULETTE_OFFER,
+  RESULT_UPGRADE_TREASURE_OFFER_REFINED,
   ResultUpgradeOfferCard,
   ResultUpgradeTreasure,
 } from "./ResultUpgradeTreasure";
@@ -54,6 +57,8 @@ type Props = {
   modal?: boolean;
   salesChannel?: "web" | "line";
   revealStyle?: ResultUpgradeRevealStyle;
+  /** 確認ページ用: 値札の画面の A/B の群を固定する。省略時は ownerToken から決める。 */
+  screenOverride?: ResultUpgradeScreen;
 };
 
 type Screen = "questions" | "saving" | "purchase" | "generating" | "failed" | "blocked";
@@ -114,6 +119,7 @@ export function ResultUpgradeChat({
   modal = false,
   salesChannel = "web",
   revealStyle = "treasure",
+  screenOverride,
 }: Props) {
   const lineFlow = locale === "ja" && salesChannel === "line";
   const maxAnswerLength = lineFlow ? LINE_RESULT_UPGRADE_ANSWER_MAX_LENGTH : 500;
@@ -234,6 +240,22 @@ export function ResultUpgradeChat({
 
   // 7問を答え終えて購入画面に来たら、宝箱の演出を一度だけ自動で開く。閉じたあとはチャットから開ける。
   const rouletteReveal = revealStyle === "roulette" && webV2;
+  // 値札の画面の A/B（2026-12-11〜、lib/result-upgrade-screen-test.ts）。refined の宝箱と値札は ¥2,198 − ¥1,299 = ¥899。
+  // current と特典ルーレット（盤の絵が ¥499）は従来の ¥1,398 − ¥499 のまま。群が分かるまでは current。
+  const [upgradeScreen, setUpgradeScreen] = useState<ResultUpgradeScreen>(screenOverride ?? "current");
+  useEffect(() => {
+    if (screenOverride) return;
+    let active = true;
+    void resultUpgradeScreenFor(ownerToken).then((arm) => {
+      if (active) setUpgradeScreen(arm);
+    });
+    return () => {
+      active = false;
+    };
+  }, [ownerToken, screenOverride]);
+  const refinedScreen = upgradeScreen === "refined" && !rouletteReveal;
+  const webCouponJpy = refinedScreen ? WEB_RESULT_UPGRADE_COUPON_JPY : LINE_RESULT_UPGRADE_COUPON_JPY;
+  const webListPriceJpy = refinedScreen ? WEB_RESULT_UPGRADE_LIST_PRICE_JPY : LINE_RESULT_UPGRADE_LIST_PRICE_JPY;
   // 7問の答えを準備している間に、ルーレットの最初の場面の絵を読み込んでおく（開いたときに盤が遅れて出ないように）。
   useEffect(() => {
     if (rouletteReveal && (screen === "saving" || screen === "purchase")) preloadRouletteScene();
@@ -497,7 +519,7 @@ export function ResultUpgradeChat({
 
   if (screen === "purchase" && webV2) {
     if (giftOpened) {
-      card("coupon", <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />);
+      card("coupon", <CouponTicket couponJpy={webCouponJpy} variant="chat" />);
     } else if (!treasureDismissed) {
       alice(
         "gift-loading",
@@ -534,8 +556,8 @@ export function ResultUpgradeChat({
   if (screen === "purchase" && webV2 && giftOpened) {
     card("offer-card", (
       <ResultUpgradeOfferCard
-        couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-        listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
+        couponJpy={webCouponJpy}
+        listPriceJpy={webListPriceJpy}
         priceJpy={RESULT_UPGRADE_PRICE_JPY}
         savedLabel={copy.saved}
         note={copy.oneTime}
@@ -864,10 +886,18 @@ export function ResultUpgradeChat({
 
       {screen === "purchase" && webV2 && treasureOpen && (
         <ResultUpgradeTreasure
-          couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-          listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
+          couponJpy={webCouponJpy}
+          listPriceJpy={webListPriceJpy}
           priceJpy={RESULT_UPGRADE_PRICE_JPY}
           purchaseCta={renderPurchaseButton()}
+          {...(refinedScreen
+            ? {
+                offer: RESULT_UPGRADE_TREASURE_OFFER_REFINED,
+                // 完全版の宝箱と同じく、左上の戻るボタンで閉じる。購入ボタンの下は返金保証と購入人数の2行（2026-12-11 本人の指示）。
+                backLabel: "戻る",
+                trustNote: `${RESULT_UPGRADE_BUYER_COUNT_SNAPSHOT}人以上が購入しています`,
+              }
+            : {})}
           {...(rouletteReveal
             ? {
                 reveal: "roulette" as const,

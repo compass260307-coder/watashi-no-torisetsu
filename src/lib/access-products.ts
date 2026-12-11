@@ -389,6 +389,15 @@ export const RESULT_UPGRADE_PRICE_JPY = 899;
 // 2026-10-21: LINE限定。クーポン適用後の請求額899円を維持する。
 export const LINE_RESULT_UPGRADE_LIST_PRICE_JPY = 1398;
 export const LINE_RESULT_UPGRADE_COUPON_JPY = 499;
+// 2026-12-11の本人判断: 日本語Webの7問のあとの宝箱と値札では、通常価格¥2,198から¥1,299クーポンで¥899と見せる
+// （完全版の¥800 OFFより値引きが小さく見えないようにするため）。請求額は¥899のまま、Stripeの決済画面は¥899だけの表示のまま。
+// LINE経由（¥1,398 − ¥499）・特典ルーレット（盤の絵が¥499）・韓国語は変えない。
+export const WEB_RESULT_UPGRADE_LIST_PRICE_JPY = 2198;
+export const WEB_RESULT_UPGRADE_COUPON_JPY = 1299;
+// 値札の表示を変えた前後を分けるため、Web結果アップグレードの決済画面の作成（checkout_session_created）と Stripe Session に記録する。
+// 2026-12-11 より前は記録なし（¥1,398 − ¥499 の値札）。
+export const WEB_RESULT_UPGRADE_PRICE_DISPLAY_VERSION =
+  "ja_result_upgrade_price_2198_off1299_v1_20261211" as const;
 
 /**
  * 日本語Webの結果アップグレード（¥899）のStripe決済画面の表示。

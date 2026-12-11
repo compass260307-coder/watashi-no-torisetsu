@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { CouponTicket, ResultUpgradeOfferCard, ResultUpgradeTreasure } from "@/components/result-upgrade/ResultUpgradeTreasure";
 import {
-  LINE_RESULT_UPGRADE_COUPON_JPY,
-  LINE_RESULT_UPGRADE_LIST_PRICE_JPY,
+  WEB_RESULT_UPGRADE_COUPON_JPY,
+  WEB_RESULT_UPGRADE_LIST_PRICE_JPY,
   RESULT_UPGRADE_PRICE_JPY,
 } from "@/lib/access-products";
 
@@ -39,11 +39,11 @@ export function TreasurePreviewClient() {
         {received && (
           <div className="text-left">
             <p className="mb-2 text-[12px] font-bold text-[#66657B]">受け取ったあと、チャットに出るクーポン券と購入カード</p>
-            <CouponTicket couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY} variant="chat" />
+            <CouponTicket couponJpy={WEB_RESULT_UPGRADE_COUPON_JPY} variant="chat" />
             <div className="mt-5">
               <ResultUpgradeOfferCard
-                couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-                listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
+                couponJpy={WEB_RESULT_UPGRADE_COUPON_JPY}
+                listPriceJpy={WEB_RESULT_UPGRADE_LIST_PRICE_JPY}
                 priceJpy={RESULT_UPGRADE_PRICE_JPY}
                 savedLabel="回答の保存ができました"
                 note="買い切り・追加料金なし・30日間の返金保証つき"
@@ -56,8 +56,8 @@ export function TreasurePreviewClient() {
       {open && (
         <ResultUpgradeTreasure
           key={run}
-          couponJpy={LINE_RESULT_UPGRADE_COUPON_JPY}
-          listPriceJpy={LINE_RESULT_UPGRADE_LIST_PRICE_JPY}
+          couponJpy={WEB_RESULT_UPGRADE_COUPON_JPY}
+          listPriceJpy={WEB_RESULT_UPGRADE_LIST_PRICE_JPY}
           priceJpy={RESULT_UPGRADE_PRICE_JPY}
           purchaseCta={devPurchaseButton}
           onCouponReceived={() => setReceived(true)}
