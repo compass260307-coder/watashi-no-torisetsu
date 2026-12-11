@@ -189,6 +189,12 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   couponLabel: (couponJpy) => `完全版購入者さま限定 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン`,
   offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、次の${count}つの特典が手に入ります。`,
   benefits: BENEFITS,
+  // 2026-12-11 本人の判断: 値札のあとの画面を、完全版の宝箱の今の本番（spill・動きなし・指で送る・値段は横一列）と同じ形にする。
+  // 値札の絵は上へ移りながら消え、「クーポンで ¥1,299 OFF ¥2,198 ／ 5つ全部で ¥899」の金の数字と特典の一覧に替わる。
+  benefitStyle: "spill",
+  settledMotion: false,
+  autoRotate: false,
+  priceLayout: "row",
 };
 
 /** 特典ルーレット (reveal="roulette") で、完全版を購入した人に見せるとき。クーポン券は宝箱と同じ。 */
