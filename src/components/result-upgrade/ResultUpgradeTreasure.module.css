@@ -2653,6 +2653,18 @@
   bottom: 22%;
   width: 88%;
 }
+/* 磨いた盤（止めるボタンつき）は、針の先が上の見出し「…あなたへのプレゼント」に重ならない大きさまでに抑える
+   （2026-12-11 本人「ここが重なっているのが気になります」）。
+   針の先は盤の上端より盤の幅の18%上にあり、盤の下端は舞台の下から22%。見出しは上から8%で、
+   高さは 英字の行 24px + 2行の本文（文字の大きさの3倍）。その下に 22px あける（待っている間に盤が8px浮くので、いちばん近いときで約14px）。横長・低い画面でだけ小さくなる。 */
+.stageWheelFit {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(88%, calc((70vh - 46px - 3 * clamp(21px, 5.8vw, 28px) - env(safe-area-inset-top, 0px)) / 1.18));
+  width: min(88%, calc((70dvh - 46px - 3 * clamp(21px, 5.8vw, 28px) - env(safe-area-inset-top, 0px)) / 1.18));
+}
+
 .wheelButton {
   border-radius: 50%;
 }
