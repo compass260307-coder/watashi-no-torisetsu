@@ -1,5 +1,6 @@
 "use client";
 
+import { tidyAliceReply } from "@/lib/hoshiyomi/display-text";
 import { FortuneSwitcher } from "@/components/hoshiyomi/FortuneSwitcher";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, generateId, type UIMessage } from "ai";
@@ -743,7 +744,7 @@ function ChatShell({
                 </div>
               </div>
             ) : (
-              <AssistantMessage key={message.id}>{text}</AssistantMessage>
+              <AssistantMessage key={message.id}>{tidyAliceReply(text, locale)}</AssistantMessage>
             );
           })}
 

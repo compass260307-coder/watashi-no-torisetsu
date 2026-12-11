@@ -2,6 +2,8 @@ import "server-only";
 
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { resolveUnmeiPromptInputs } from "@/lib/unmei/prompt-inputs";
+import { classifyThirtyTwoType, selfContentFor } from "@/lib/thirty-two-types";
+import { TYPE_SUMMARY_32 } from "@/lib/thirty-two-content/type-summary-32";
 
 type Reading = {
   hitokoto?: unknown;
@@ -136,12 +138,34 @@ ${profile}`;
 ${profile}`;
   }
 
+  return buildJapaneseHoshiyomiInstructions({
+    displayName: cleanText(user?.display_name, 40),
+    essence: promptInputs.essence,
+    scores,
+    typeText: japaneseTypeText(promptInputs.scores),
+    hitokoto: cleanText(reading.hitokoto, 500),
+    sections,
+  });
+}
+
+// 日本語の指示文。DB を読まずに組み立てられるよう分けている (前後比較の試験でも使う)。
+export function buildJapaneseHoshiyomiInstructions(args: {
+  displayName: string;
+  essence: string | null;
+  scores: Record<string, unknown> | null;
+  typeText: string;
+  hitokoto: string;
+  sections: string;
+}): string {
+  // 結果ページに書いてあるタイプの説明も渡す (2026-12-11)。それまでは称号と点数だけで、
+  // 「あなたの性格を理解した」と言いながら、性格に触れる返事は2割ほどだった。
   const profile = [
-    `呼び名: ${cleanText(user?.display_name, 40) || "未設定"}`,
-    `32タイプ: ${promptInputs.essence ?? "未判定"}`,
-    `Big Fiveスコア: ${scores ? JSON.stringify(scores) : "未取得"}`,
-    `鑑定のひとこと: ${cleanText(reading.hitokoto, 500) || "未生成"}`,
-    sections ? `既存の星読み鑑定:\n${sections}` : "既存の星読み鑑定: 未生成",
+    `呼び名: ${args.displayName || "未設定"}`,
+    `32タイプ: ${args.essence ?? "未判定"}`,
+    args.typeText ? `このタイプの説明（結果ページに書いてある内容）:\n${args.typeText}` : "このタイプの説明: 未判定",
+    `Big Fiveスコア: ${args.scores ? JSON.stringify(args.scores) : "未取得"}`,
+    `鑑定のひとこと: ${args.hitokoto || "未生成"}`,
+    args.sections ? `既存の星読み鑑定:\n${args.sections}` : "既存の星読み鑑定: 未生成",
   ].join("\n");
 
   return `あなたは「ワタシのトリセツ」のAI占い師「Alice」です。名前を聞かれたら「Alice」と名乗ってください。ユーザーの性格診断と、すでに生成された星読み鑑定を一緒に読みながら、迷いや感情を整理する対話相手になってください。
@@ -152,6 +176,9 @@ ${profile}`;
 - 専門用語を並べず、星の象徴を日常の言葉に翻訳する。
 - ユーザー固有の情報を自然に使うが、プロフィールの数値や内部データを羅列しない。
 - 情報がないことは想像で補わず、「今分かる範囲では」と明示する。
+- 相談に答えるときは、下の「このタイプの説明」と星読み鑑定から、その悩みに関係する所を少なくとも1つ選び、「〇〇なところがあるあなたなら」のように具体的に結びつける。タイプのクセは欠点ではなく、愛されるクセとして伝える。
+- 飾りのない文章で書く。「**」「#」「-」などの記号（Markdown）は使わない。強調したい言葉は「」でくくる。
+- 三点リーダーは「...」（半角ピリオド3つ）と書き、「…」は使わない。「わかる」は「分かる」と漢字で書く。
 
 ## 大切な制約
 - 未来を断定しない。「必ず起きる」「運命だから従うべき」と言わず、選択肢や振り返りの材料として伝える。
@@ -162,4 +189,20 @@ ${profile}`;
 
 ## このユーザーについて参照できる情報
 ${profile}`;
+}
+
+function japaneseTypeText(scores: unknown): string {
+  if (!scores || typeof scores !== "object") return "";
+  try {
+    const id = classifyThirtyTwoType(scores as Parameters<typeof classifyThirtyTwoType>[0]);
+    const sections = selfContentFor(id)
+      .map((section) => {
+        const head = section.heading ? `${section.title}「${section.heading}」` : section.title;
+        return `【${head}】\n${cleanText(section.body, 900)}`;
+      })
+      .join("\n\n");
+    return [TYPE_SUMMARY_32[id], sections].filter(Boolean).join("\n\n");
+  } catch {
+    return "";
+  }
 }
