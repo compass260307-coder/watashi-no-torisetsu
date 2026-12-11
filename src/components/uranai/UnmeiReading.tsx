@@ -25,6 +25,7 @@ import type { Chart, MoonArc } from "@/lib/unmei/chart-view";
 import type { UnmeiIdentity } from "@/lib/unmei/prompt-inputs";
 import type { AppResultLocale } from "@/i18n/result";
 import { UNMEI_READING_COPY } from "@/i18n/unmei";
+import { tidyAliceReply } from "@/lib/hoshiyomi/display-text";
 
 type UnmeiSection = { id?: string; title?: string; subline?: string; body?: string };
 type UnmeiReadingData = { hitokoto?: string; sections?: UnmeiSection[] };
@@ -55,11 +56,12 @@ export default function UnmeiReading({
   const copy = UNMEI_READING_COPY[locale];
   const typeTitle = essence ?? identity?.typeName;
   const data = (reading ?? {}) as UnmeiReadingData;
-  const hitokoto = typeof data.hitokoto === "string" ? data.hitokoto.trim() : "";
+  // 保存ずみの鑑定文にも効くよう、表示の直前で「**」と日本語の表記（「...」「分かる」）をそろえる。
+  const hitokoto = typeof data.hitokoto === "string" ? tidyAliceReply(data.hitokoto.trim(), locale) : "";
   const sections: UnmeiSection[] = Array.isArray(data.sections)
-    ? data.sections.filter(
-        (s): s is UnmeiSection => !!s && typeof s === "object",
-      )
+    ? data.sections
+        .filter((s): s is UnmeiSection => !!s && typeof s === "object")
+        .map((s) => (typeof s.body === "string" ? { ...s, body: tidyAliceReply(s.body, locale) } : s))
     : [];
 
   return (

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import UnmeiUpgradeInvite, { type UnmeiUpgradeOffer } from "@/components/uranai/UnmeiUpgradeInvite";
 import { trackViaApi } from "@/lib/track";
 import { ARCANA, arcanaName, tarotThemes, type TarotRoomLocale, type TarotTheme } from "./tarot-themes";
+import type { TarotTypeNote } from "@/components/tarot/tarot-type-note";
 import { KO_READING_EXAMPLES, KO_READING_OPENERS } from "./tarot-reading-ko";
 import styles from "./TarotDrawExperience.module.css";
 import {
@@ -320,6 +321,7 @@ export default function TarotDrawExperience({
   previewMode = false,
   theme,
   upgradeOffer,
+  typeNote,
 }: {
   mode: TarotMode;
   locale?: TarotLocale;
@@ -327,6 +329,8 @@ export default function TarotDrawExperience({
   theme?: TarotTheme;
   // 完全版を買っていて結果アップグレードはまだの人だけに渡す (日本語)。占い結果のあとに Alice の誘いを出す。
   upgradeOffer?: UnmeiUpgradeOffer;
+  // その人のタイプの一言 (日本語のテーマ別3枚引き)。性格が分からない人には渡さない。
+  typeNote?: TarotTypeNote | null;
 }) {
   const config = tarotModes(locale)[mode];
   const copy = DRAW_COPY[locale];
@@ -447,7 +451,7 @@ export default function TarotDrawExperience({
               </div>
             ) : phase === "revealed" ? (
               <div className={theme ? "w-full" : styles.roomReading}>{theme ? (
-                <ThemeReading theme={theme} cards={selectedCards.map(index => deck[index])} locale={roomLocale} />
+                <ThemeReading theme={theme} cards={selectedCards.map(index => deck[index])} locale={roomLocale} typeNote={roomLocale === "ja" ? typeNote : null} />
               ) : (
                 <ResultStage mode={mode} card={singleCard} question={question.trim()} locale={locale} />
               )}</div>
@@ -801,7 +805,7 @@ const THEME_READING_COPY = {
   },
 } as const;
 
-function ThemeReading({ theme, cards, locale }: { theme: TarotTheme; cards: number[]; locale: TarotRoomLocale }) {
+function ThemeReading({ theme, cards, locale, typeNote }: { theme: TarotTheme; cards: number[]; locale: TarotRoomLocale; typeNote?: TarotTypeNote | null }) {
   const copy = THEME_READING_COPY[locale];
   const themeTitle = tarotThemes(locale)[theme].title;
 
@@ -837,6 +841,9 @@ function ThemeReading({ theme, cards, locale }: { theme: TarotTheme; cards: numb
         <p className="mt-4 text-[15px] leading-7 text-[#51483e]">
           {copy.third(arcanaName(locale, cards[2]))}{copy.examples[cards[2]]}
         </p>
+        {typeNote ? (
+          <p className="mt-4 text-[15px] leading-7 text-[#51483e]">{typeNote.text}</p>
+        ) : null}
       </div>
     </section>
   );
