@@ -129,6 +129,11 @@ export type TreasureOffer = {
   /** 完全版の値札で、見出しと10個の特典を直した画面にする。既定は従来の画面。 */
   refinedShelf?: boolean;
   /**
+   * refinedShelf のとき、特典の数によらず「クーポン適用で◯つの特典が ／ 大きな値段」の見出しにする。
+   * 省略時は従来どおり、特典が10個のときだけ（完全版）。結果アップグレード（5つ）で使う。
+   */
+  introHead?: boolean;
+  /**
    * spill で特典が並び終わったあとの動き（購入ボタンが一度光る・カードが順に光る・浮く・値段の星）を出すか。
    * false にすると、並んだらそのまま止まる。既定は true。
    */
@@ -152,30 +157,35 @@ const BENEFITS: readonly TreasureBenefit[] = [
     label: "特典①",
     title: "世界に一体だけのキャラクター",
     body: "あなたの答えをもとに、表情・服装・小物・背景まで仕立てたキャラクターが生まれます",
+    shortBody: "あなたの答えをもとに、表情・服装・小物まで仕立てます",
     image: "/result-upgrade/benefit-character.webp",
     beforeAfter: true,
   },
   {
     label: "特典②",
     title: "あなただけのタイプ名",
+    short: "あなただけの\nタイプ名",
     body: "元のタイプ名に、あなたらしさを表す言葉をそえた専用の名前がつきます",
     image: "/result-upgrade/benefit-type-name.webp",
   },
   {
     label: "特典③",
     title: "自己診断の結果が、まるごとあなた専用に",
+    short: "あなた専用の\n自己診断結果",
     body: "冒頭文から恋愛・仕事・日常の章まで、あなたの答えをもとに書き直します",
     image: "/result-upgrade/benefit-book.webp",
   },
   {
     label: "特典④",
     title: "LINEでAliceと対話できる",
+    short: "LINEで\nAliceと対話",
     body: "完成したキャラクターと結果を知っているAliceに、今の悩みをLINEで相談できます",
     image: "/result-upgrade/benefit-line-chat.webp",
   },
   {
     label: "特典⑤",
     title: "LINEでAliceに恋愛占い",
+    short: "LINEで\nAliceの恋愛占い",
     body: "タロットや四柱推命で、気になる相手との相性などをAliceが占います",
     image: "/result-upgrade/benefit-love-reading.webp",
   },
@@ -192,6 +202,9 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   // 2026-12-11 本人の判断: 値札のあとの画面を、完全版の宝箱の今の本番（spill・動きなし・指で送る・値段は横一列）と同じ形にする。
   // 値札の絵は上へ移りながら消え、「クーポンで ¥1,299 OFF ¥2,198 ／ 5つ全部で ¥899」の金の数字と特典の一覧に替わる。
   benefitStyle: "spill",
+  // 完全版の今の本番（2026-12-11〜 全員 refined）と同じ「クーポン適用で5つの特典が ／ ¥899」の見出しと、番号の丸のない一覧。
+  refinedShelf: true,
+  introHead: true,
   settledMotion: false,
   autoRotate: false,
   priceLayout: "row",
@@ -448,7 +461,7 @@ export function ResultUpgradeTreasure({
   const autoReceive = offer.autoReceive ?? false;
   const benefitCount = offer.benefits.length;
   const refinedShelf = offer.refinedShelf ?? false;
-  const arrowHead = refinedShelf && benefitCount === 10;
+  const arrowHead = refinedShelf && (benefitCount === 10 || (offer.introHead ?? false));
   // 一覧に並んだ特典の数（spill）。
   const [spilled, setSpilled] = useState(startAt === "offer" ? benefitCount : 0);
   // 一覧から押して大きく見ている特典（何番目か）。見ていないときは null。
