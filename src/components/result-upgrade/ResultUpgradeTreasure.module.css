@@ -2653,6 +2653,18 @@
   bottom: 22%;
   width: 88%;
 }
+/* 磨いた盤（止めるボタンつき）は、針の先が上の見出し「…あなたへのプレゼント」に重ならない大きさまでに抑える
+   （2026-12-11 本人「ここが重なっているのが気になります」）。
+   針の先は盤の上端より盤の幅の18%上にあり、盤の下端は舞台の下から22%。見出しは上から8%で、
+   高さは 英字の行 24px + 2行の本文（文字の大きさの3倍）。その下に 22px あける（待っている間に盤が8px浮くので、いちばん近いときで約14px）。横長・低い画面でだけ小さくなる。 */
+.stageWheelFit {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(88%, calc((70vh - 46px - 3 * clamp(21px, 5.8vw, 28px) - env(safe-area-inset-top, 0px)) / 1.18));
+  width: min(88%, calc((70dvh - 46px - 3 * clamp(21px, 5.8vw, 28px) - env(safe-area-inset-top, 0px)) / 1.18));
+}
+
 .wheelButton {
   border-radius: 50%;
 }
@@ -2784,6 +2796,50 @@
 }
 
 /* 注釈を一番下に置くぶん、案内とボタンを少し上げる。 */
+/* 止めるボタンつきのルーレットで、回っている間だけ出す「ストップ！」。盤の大当たりの区画と同じ黄に紺の文字（2026-12-11 本人が4色を見比べて選択）。 */
+.rouletteStop {
+  position: absolute;
+  left: 50%;
+  bottom: calc(7% + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  min-height: 56px;
+  width: min(72vw, 280px);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe066 0%, #f5b800 100%);
+  color: #1f2a5c;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow:
+    0 5px 0 #b07f00,
+    0 16px 30px rgba(245, 184, 0, 0.35),
+    inset 0 2px 0 rgba(255, 248, 210, 0.7);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: roulette-stop-pulse 0.9s ease-in-out infinite;
+}
+
+.rouletteStop:active {
+  transform: translateX(-50%) translateY(4px);
+  box-shadow:
+    0 1px 0 #b07f00,
+    0 8px 18px rgba(245, 184, 0, 0.3),
+    inset 0 2px 0 rgba(255, 248, 210, 0.7);
+}
+
+.rouletteStop.aboveRouletteNote {
+  bottom: calc(7% + env(safe-area-inset-bottom) + 24px);
+}
+
+@keyframes roulette-stop-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+
 .hint.aboveRouletteNote {
   bottom: calc(8% + env(safe-area-inset-bottom) + 24px);
 }

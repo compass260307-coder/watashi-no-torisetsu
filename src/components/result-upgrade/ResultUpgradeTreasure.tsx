@@ -26,12 +26,21 @@ const SPIN_TURNS = 7;
 const SPIN_SETTLE_MS = 450;
 // 当たりを見せる間を足す。CSSの表示と自動受け取りに同じ時間を使う。
 const ROULETTE_FANFARE_HOLD_MS = 1250;
+// 止めるボタンつきのルーレット（rouletteStopButton）。押すと回り始め、「ストップ」を押すと減速して止まる。
+// 回り始めは少しずつ速くなり、そのあと一定の速さで、押されるまで回り続ける（自分では止まらない。2026-12-11 本人の指定）。
+// 押してから止まるまでは 6秒・3周と少し（2026-12-11 本人の指定「もう少し長く」で 4秒・2周から延ばした）。
+const FREE_SPIN_UP_MS = 900;
+const FREE_SPIN_TURN_MS = 500;
+const STOP_SPIN_MS = 6000;
+const STOP_EXTRA_TURNS = 3;
 export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 // 完全版の特典ルーレットの盤（2026-12-07 に文字を大きく描き直した。¥800 と ¥1,000 は大当たりの額だけが違う同じ絵）。
 // 大当たり（0番）の位置は ROULETTE_SEGMENTS と同じ。ほかの区画は真上から時計回りに
 // ¥100 OFF・OFFなし・¥300 OFF・¥50 OFF・¥500 OFF・OFFなし・¥200 OFF（絵だけで、止まるのは常に大当たり）。
 // 描き直す前の盤（roulette-wheel-full-access.webp）とはファイル名を分け、古い絵がキャッシュから出ないようにしている。
 export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access-800.webp";
+// 磨いた盤（2026-12-11）。金額と OFF を2行の丸い太字にし、左右の「OFFなし」を区画の中央にそろえた。並びと色は同じ。
+export const ROULETTE_WHEEL_800_POLISHED_SRC = "/result-upgrade/roulette-wheel-full-access-800-v3.webp";
 export const ROULETTE_WHEEL_1000_SRC = "/result-upgrade/roulette-wheel-full-access-1000.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
@@ -368,6 +377,8 @@ type Props = {
   rouletteFanfare?: boolean;
   /** ルーレットの下に出す注釈 (例: 完全版を購入した方は全員大当たり)。 */
   rouletteNote?: ReactNode;
+  /** ルーレットを押すと回り続け、「ストップ」ボタン（または盤）を押すと止まる。未指定は押すと決まった時間で止まる。 */
+  rouletteStopButton?: boolean;
 };
 
 /**
@@ -399,8 +410,11 @@ export function ResultUpgradeTreasure({
   rouletteLarge = false,
   rouletteFanfare = false,
   rouletteNote,
+  rouletteStopButton = false,
 }: Props) {
   const roulette = reveal === "roulette";
+  const [freeSpin, setFreeSpin] = useState(false);
+  const freeSpinRef = useRef(false);
   const [spinAngle, setSpinAngle] = useState(0);
   const wheelRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef<HTMLDivElement>(null);
@@ -659,6 +673,10 @@ export function ResultUpgradeTreasure({
     if (phase !== "idle" && phase !== "intro") return;
     onChestOpened?.();
     try { navigator.vibrate?.(18); } catch { /* optional */ }
+    if (roulette && rouletteStopButton && !reducedMotion) {
+      startFreeSpin();
+      return;
+    }
     if (roulette) {
       // 止める区画が真上の針の下に来る角度。区画の真ん中から少しだけずらして、毎回同じ止まり方にしない。
       const jitter = (Math.random() - 0.5) * 18;
@@ -684,6 +702,60 @@ export function ResultUpgradeTreasure({
       setPhase("open");
       try { navigator.vibrate?.([24, 40, 30]); } catch { /* optional */ }
     }, CHARGE_MS);
+  }
+
+  // 止めるボタンつき: 押されるまで回り続ける。
+  function startFreeSpin() {
+    const wheel = wheelRef.current;
+    setPhase("charging");
+    freeSpinRef.current = true;
+    setFreeSpin(true);
+    if (!wheel) return;
+    const spinUp = wheel.animate(
+      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+      // 終わりの速さが一定の回転（1周 FREE_SPIN_TURN_MS）とほぼ同じになる曲線。
+      { duration: FREE_SPIN_UP_MS, easing: "cubic-bezier(0.55, 0, 0.8, 0.6)" },
+    );
+    spinUp.onfinish = () => {
+      if (!freeSpinRef.current) return;
+      wheel.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+        { duration: FREE_SPIN_TURN_MS, iterations: Infinity, easing: "linear" },
+      );
+    };
+  }
+
+  // 「ストップ」: 今の角度から減速して、rouletteLandOn の区画を針の下に止める。
+  function stopFreeSpin() {
+    const wheel = wheelRef.current;
+    if (!freeSpinRef.current || !wheel) return;
+    freeSpinRef.current = false;
+    setFreeSpin(false);
+    vibrate(18);
+    const matrix = getComputedStyle(wheel).transform;
+    let current = 0;
+    if (matrix && matrix !== "none") {
+      const values = matrix.slice(matrix.indexOf("(") + 1, -1).split(",").map(Number);
+      current = (Math.atan2(values[1], values[0]) * 180) / Math.PI;
+      if (current < 0) current += 360;
+    }
+    wheel.getAnimations().forEach((animation) => animation.cancel());
+    // 区画の真ん中から少しだけずらして、毎回同じ止まり方にしない。
+    const jitter = (Math.random() - 0.5) * 18;
+    const final = (((-rouletteLandOn * 45 + jitter) % 360) + 360) % 360;
+    const delta = ((final - current) % 360 + 360) % 360 + 360 * STOP_EXTRA_TURNS;
+    // 押した瞬間の速さから途切れずに減速するよう、曲線の出だしの傾きを今の速さに合わせる。
+    const startSlope = (360 / FREE_SPIN_TURN_MS) * STOP_SPIN_MS / delta;
+    const x1 = 0.12;
+    const y1 = Math.min(0.95, startSlope * x1);
+    wheel.animate(
+      [{ transform: `rotate(${current}deg)` }, { transform: `rotate(${current + delta}deg)` }],
+      { duration: STOP_SPIN_MS, easing: `cubic-bezier(${x1}, ${y1.toFixed(3)}, 0.22, 1)`, fill: "forwards" },
+    );
+    later(() => {
+      setPhase("open");
+      vibrate([30, 50, 30, 50, 60]);
+    }, STOP_SPIN_MS + SPIN_SETTLE_MS);
   }
 
   function vibrate(pattern: number | number[]) {
@@ -805,15 +877,15 @@ export function ResultUpgradeTreasure({
         </p>
       </div>
 
-      <div className={`${styles.stage} ${roulette ? styles.stageWheel : ""} ${roulette && rouletteLarge ? styles.stageWheelLarge : ""} ${roulette && (opened || pricing) ? styles.stageWheelDone : ""} ${offerPhase && !spilling ? (spillStyle ? styles.chestGone : styles.chestDim) : ""}`}>
+      <div className={`${styles.stage} ${roulette ? styles.stageWheel : ""} ${roulette && rouletteLarge ? styles.stageWheelLarge : ""} ${roulette && rouletteLarge && rouletteStopButton ? styles.stageWheelFit : ""} ${roulette && (opened || pricing) ? styles.stageWheelDone : ""} ${offerPhase && !spilling ? (spillStyle ? styles.chestGone : styles.chestDim) : ""}`}>
         <div className={`${styles.glow} ${opened ? styles.glowOn : ""}`} aria-hidden="true" />
         {roulette ? (
           <button
             type="button"
             className={`${styles.chestButton} ${styles.wheelButton}`}
-            onClick={openChest}
-            disabled={phase !== "idle" && phase !== "intro"}
-            aria-label="ルーレットを回す"
+            onClick={freeSpin ? stopFreeSpin : openChest}
+            disabled={!freeSpin && phase !== "idle" && phase !== "intro"}
+            aria-label={freeSpin ? "ルーレットを止める" : "ルーレットを回す"}
           >
             <div className={`${styles.wheelFrame} ${phase === "intro" ? styles.dropIn : phase === "idle" ? styles.wheelIdle : opened ? styles.wheelFrameWon : ""}`}>
               <div
@@ -1141,7 +1213,15 @@ export function ResultUpgradeTreasure({
             )}
           </div>
         </>
-      ) : startAt === "opening" ? null : (
+      ) : startAt === "opening" ? null : freeSpin ? (
+        <button
+          type="button"
+          className={`${styles.rouletteStop} ${rouletteNote ? styles.aboveRouletteNote : ""}`}
+          onClick={stopFreeSpin}
+        >
+          ストップ！
+        </button>
+      ) : (
         <p className={`${styles.hint} ${roulette && rouletteNote ? styles.aboveRouletteNote : ""}`} aria-hidden="true">
           {roulette ? (phase === "charging" ? "回っています..." : "ルーレットをタップして回してね") : "宝箱をタップして開けてね"}
         </p>

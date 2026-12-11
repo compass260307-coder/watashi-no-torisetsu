@@ -3,6 +3,7 @@
 import {
   preloadRouletteScene,
   ResultUpgradeTreasure,
+  ROULETTE_WHEEL_800_POLISHED_SRC,
   ROULETTE_WHEEL_800_SRC,
   ROULETTE_WHEEL_1000_SRC,
   type TreasureBenefit,
@@ -20,6 +21,7 @@ import { FULL_ACCESS_TREASURE_RECEIVE, type FullAccessTreasureReceive } from "@/
 import { FRIEND_RAW_ANSWERS_SOURCE, normalizePaywallSource } from "@/lib/paywall-source";
 import { LOCK_SECTION_NAMES } from "@/lib/lock-section-names";
 import type { FullAccessPerkScreen } from "@/lib/full-access-perk-screen-test";
+import type { FullAccessRouletteStyle } from "@/lib/full-access-roulette-test";
 import { fullAccessTreasureLead } from "@/lib/full-access-treasure-lead";
 import { DIAGNOSIS_COUNT_SNAPSHOT } from "@/lib/proof-stats";
 import type { FullAccessTrustNote } from "@/lib/full-access-trust-note";
@@ -456,6 +458,11 @@ type Props = {
   /** クーポンを渡す演出。 */
   reveal?: FullAccessReveal;
   /**
+   * 特典ルーレットの盤（A/B の群。lib/full-access-roulette-test.ts）。current は今の盤（押すと決まった時間で止まる）。
+   * polished は磨いた盤（2行の丸い太字の絵、押すと回り続け「ストップ」で止まる）。未指定は current。
+   */
+  rouletteStyle?: FullAccessRouletteStyle;
+  /**
    * 閉じたとき。宝箱を開けずに「閉じる」を押したときも、値札と特典を見たあと「あとで決める」を
    * 押したときも、課金カードは出さずに元のページへ戻す（2026-11-22 本人指示）。
    */
@@ -481,6 +488,7 @@ export function FullAccessTreasure({
   copy,
   trustNote = "show",
   reveal = "treasure",
+  rouletteStyle = "current",
   onClose,
 }: Props) {
   // 宝箱は見積もりが日本円の完全版の額と分かってから開く（PaywallModal）ので、通常は見積もりから決まる。
@@ -488,7 +496,10 @@ export function FullAccessTreasure({
   const [priceOffer] = useState(() =>
     (previewMode ? null : jaFullAccessOfferForQuote(priceState?.quote)) ?? jaFullAccessOfferForArm(previewArm));
   // 盤の絵は ¥800 と ¥1,000 だけ。ほかの額のクーポンになったときは宝箱で渡す。
-  const rouletteWheelSrc = priceOffer.couponAmount === 1000 ? ROULETTE_WHEEL_1000_SRC : ROULETTE_WHEEL_800_SRC;
+  const polishedRoulette = rouletteStyle === "polished" && priceOffer.couponAmount === 800;
+  const rouletteWheelSrc = priceOffer.couponAmount === 1000
+    ? ROULETTE_WHEEL_1000_SRC
+    : polishedRoulette ? ROULETTE_WHEEL_800_POLISHED_SRC : ROULETTE_WHEEL_800_SRC;
   const effectiveReveal = reveal === "roulette" && (priceOffer.couponAmount === 800 || priceOffer.couponAmount === 1000)
     ? "roulette"
     : "treasure";
@@ -537,7 +548,8 @@ export function FullAccessTreasure({
         treasure_receive: receive,
         treasure_reveal: effectiveReveal,
         // closed は track が足す locale を含めて最大20項目。終了済みの信頼行テストの群はほかの場面に残す。
-        ...(step === "closed" ? {} : { trust_note: trustNote }),
+        // 盤の群も closed には付けない（closed は上限の20項目。群は同じ人の paywall_viewed から分かる）。
+        ...(step === "closed" ? {} : { trust_note: trustNote, roulette_style: rouletteStyle }),
         perk_screen: perkScreen,
         step,
         start: startAt,
@@ -590,6 +602,7 @@ export function FullAccessTreasure({
         treasure_reveal: effectiveReveal,
         trust_note: trustNote,
         perk_screen: perkScreen,
+        roulette_style: rouletteStyle,
         displayed_price_minor: priceOffer.saleAmount,
         displayed_coupon_minor: priceOffer.couponAmount,
       },
@@ -599,7 +612,7 @@ export function FullAccessTreasure({
     } catch {
       /* noop */
     }
-  }, [effectiveReveal, layout, motion, ownerToken, perkScreen, previewMode, priceOffer, receive, startAt, surface, trustNote, variant]);
+  }, [effectiveReveal, layout, motion, ownerToken, perkScreen, previewMode, priceOffer, receive, rouletteStyle, startAt, surface, trustNote, variant]);
 
   return (
     <ResultUpgradeTreasure
@@ -621,6 +634,7 @@ export function FullAccessTreasure({
             rouletteSpinEasing: "cubic-bezier(0.1, 0.7, 0, 1)",
             rouletteLarge: true,
             rouletteFanfare: true,
+            rouletteStopButton: polishedRoulette,
             rouletteNote: (
               <>※この特典ルーレットは、<strong>全員が大当たり（¥{priceOffer.couponAmount.toLocaleString("ja-JP")} OFF）</strong>になります</>
             ),

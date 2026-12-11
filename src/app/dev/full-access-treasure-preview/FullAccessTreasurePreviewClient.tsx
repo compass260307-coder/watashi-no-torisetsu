@@ -63,6 +63,8 @@ export function FullAccessTreasurePreviewClient({
   // 本番と同じ特典ルーレットから始め、宝箱も確認できるようにする。
   const [reveal, setReveal] = useState<"treasure" | "roulette">("roulette");
   const [perkScreen, setPerkScreen] = useState(initialPerkScreen);
+  // 特典ルーレットの盤（2026-12-11 の見直し）。current が本番、polished は磨いた盤（読みやすい絵＋止めるボタン）。
+  const [roulette, setRoulette] = useState<"current" | "polished">("polished");
   // 購入ボタンの文言が空のときは、選んだ値札の画面に合わせる。
   const [ctaLabel, setCtaLabel] = useState<string>(initialCtaLabel);
   const [ambient, setAmbient] = useState<readonly string[]>(["tour", "float", "twinkle"]);
@@ -187,6 +189,21 @@ export function FullAccessTreasurePreviewClient({
             </button>
           ))}
         </div>
+        <div className="flex gap-2" role="group" aria-label="特典ルーレットの盤">
+          {([["current", "今の盤"], ["polished", "磨いた盤"]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={roulette === value}
+              onClick={() => setRoulette(value)}
+              className={`flex-1 rounded-full border-2 border-[#B8860B] px-3 py-2 text-[12px] font-black ${
+                roulette === value ? "bg-[#B8860B] text-white" : "text-[#B8860B]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="購入ボタンの文言">
           {([["", "選んだ画面の文言"], ["完全版を購入する", "完全版を購入する"], ["クーポンで購入に進む", "クーポンで購入に進む"], ["クーポンで購入する", "クーポンで購入する"]] as const).map(([value, label]) => (
             <button
@@ -293,6 +310,7 @@ export function FullAccessTreasurePreviewClient({
           treasurePreviewReceive={receive}
           treasurePreviewReveal={reveal}
           treasurePreviewPerkScreen={perkScreen}
+          treasurePreviewRoulette={roulette}
           treasurePreviewCtaLabel={ctaLabel || undefined}
           treasurePreviewCopy={copy}
           onClose={() => setOpen(false)}
