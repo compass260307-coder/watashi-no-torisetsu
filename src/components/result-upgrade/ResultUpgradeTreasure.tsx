@@ -27,12 +27,12 @@ const SPIN_SETTLE_MS = 450;
 // 当たりを見せる間を足す。CSSの表示と自動受け取りに同じ時間を使う。
 const ROULETTE_FANFARE_HOLD_MS = 1250;
 // 止めるボタンつきのルーレット（rouletteStopButton）。押すと回り始め、「ストップ」を押すと減速して止まる。
-// 回り始めは少しずつ速くなり、そのあと一定の速さで回り続ける。押されないまま一定時間たったら自分で止める。
+// 回り始めは少しずつ速くなり、そのあと一定の速さで、押されるまで回り続ける（自分では止まらない。2026-12-11 本人の指定）。
+// 押してから止まるまでは 6秒・3周と少し（2026-12-11 本人の指定「もう少し長く」で 4秒・2周から延ばした）。
 const FREE_SPIN_UP_MS = 900;
 const FREE_SPIN_TURN_MS = 500;
-const FREE_SPIN_AUTO_STOP_MS = 8000;
-const STOP_SPIN_MS = 4000;
-const STOP_EXTRA_TURNS = 2;
+const STOP_SPIN_MS = 6000;
+const STOP_EXTRA_TURNS = 3;
 export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 // 完全版の特典ルーレットの盤（2026-12-07 に文字を大きく描き直した。¥800 と ¥1,000 は大当たりの額だけが違う同じ絵）。
 // 大当たり（0番）の位置は ROULETTE_SEGMENTS と同じ。ほかの区画は真上から時計回りに
@@ -723,7 +723,6 @@ export function ResultUpgradeTreasure({
         { duration: FREE_SPIN_TURN_MS, iterations: Infinity, easing: "linear" },
       );
     };
-    later(stopFreeSpin, FREE_SPIN_AUTO_STOP_MS);
   }
 
   // 「ストップ」: 今の角度から減速して、rouletteLandOn の区画を針の下に止める。
