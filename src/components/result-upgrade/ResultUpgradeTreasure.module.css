@@ -2205,18 +2205,8 @@
 }
 
 /* 完全版の特典が10個のときは、番号の丸を出さない（2026-12-09 本人の判断。値札の画面の要素を減らすため）。
-   数は見出しの「10個全部で」で伝わる。結果アップグレードの5つの特典も2026-12-11から出さない（下）。 */
+   数は見出しの「10個全部で」で伝わる。結果アップグレードの5つの特典は今までどおり出す。 */
 .shelfRefined .shelfGrid:has(> :nth-child(10)) .shelfNumber {
-  display: none;
-}
-
-/* 結果アップグレードの5つの特典（2026-12-11〜、完全版の refined と同じ形）。
-   先頭の横長カードの下に4枚を2列2段で並べ、5つ目が1枚だけ残らないようにする。番号の丸は完全版と同じく出さない。 */
-.shelfRefined .shelfGrid:has(> :nth-child(5):last-child) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.shelfRefined .shelfGrid:has(> :nth-child(5):last-child) .shelfNumber {
   display: none;
 }
 

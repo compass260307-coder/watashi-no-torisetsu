@@ -157,35 +157,30 @@ const BENEFITS: readonly TreasureBenefit[] = [
     label: "特典①",
     title: "世界に一体だけのキャラクター",
     body: "あなたの答えをもとに、表情・服装・小物・背景まで仕立てたキャラクターが生まれます",
-    shortBody: "あなたの答えをもとに、表情・服装・小物まで仕立てます",
     image: "/result-upgrade/benefit-character.webp",
     beforeAfter: true,
   },
   {
     label: "特典②",
     title: "あなただけのタイプ名",
-    short: "あなただけの\nタイプ名",
     body: "元のタイプ名に、あなたらしさを表す言葉をそえた専用の名前がつきます",
     image: "/result-upgrade/benefit-type-name.webp",
   },
   {
     label: "特典③",
     title: "自己診断の結果が、まるごとあなた専用に",
-    short: "あなた専用の\n自己診断結果",
     body: "冒頭文から恋愛・仕事・日常の章まで、あなたの答えをもとに書き直します",
     image: "/result-upgrade/benefit-book.webp",
   },
   {
     label: "特典④",
     title: "LINEでAliceと対話できる",
-    short: "LINEで\nAliceと対話",
     body: "完成したキャラクターと結果を知っているAliceに、今の悩みをLINEで相談できます",
     image: "/result-upgrade/benefit-line-chat.webp",
   },
   {
     label: "特典⑤",
     title: "LINEでAliceに恋愛占い",
-    short: "LINEで\nAliceの恋愛占い",
     body: "タロットや四柱推命で、気になる相手との相性などをAliceが占います",
     image: "/result-upgrade/benefit-love-reading.webp",
   },
@@ -199,14 +194,10 @@ export const RESULT_UPGRADE_TREASURE_OFFER: TreasureOffer = {
   couponLabel: (couponJpy) => `完全版購入者さま限定 ¥${couponJpy.toLocaleString("ja-JP")} OFFクーポン`,
   offerSummary: (priceJpy, count) => `クーポンを使うと ${priceJpy.toLocaleString("ja-JP")}円で、次の${count}つの特典が手に入ります。`,
   benefits: BENEFITS,
-  // 2026-12-11 本人の判断: 値札のあとの画面を、完全版の宝箱の今の本番（spill・動きなし・指で送る・値段は横一列）と同じ形にする。
-  // 値札の絵は上へ移りながら消え、「クーポンで ¥1,299 OFF ¥2,198 ／ 5つ全部で ¥899」の金の数字と特典の一覧に替わる。
-  benefitStyle: "spill",
-  // 完全版の今の本番（2026-12-11〜 全員 refined）と同じ「クーポン適用で5つの特典が ／ ¥899」の見出しと、番号の丸のない一覧。
+  // 2026-12-11 本人の判断: 値札の絵は上へ移りながら消え、完全版の今の本番（refined）と同じ
+  // 「クーポン適用で5つの特典が ／ ¥899」の金の見出しに替わる。特典は従来どおり回るカード（deck）のまま。
   refinedShelf: true,
   introHead: true,
-  settledMotion: false,
-  autoRotate: false,
   priceLayout: "row",
 };
 
@@ -457,6 +448,8 @@ export function ResultUpgradeTreasure({
   const onOfferShownRef = useRef(onOfferShown);
   const offerShown = phase === "offer";
   const spillStyle = offer.benefitStyle === "spill";
+  // 値札の絵が上へ消え、金の数字の見出しに替わるか。spill（完全版）と、introHead の回るカード（結果アップグレード）。
+  const headStyle = spillStyle || (offer.introHead ?? false);
   const settledMotion = offer.settledMotion ?? true;
   const autoReceive = offer.autoReceive ?? false;
   const benefitCount = offer.benefits.length;
@@ -471,7 +464,7 @@ export function ResultUpgradeTreasure({
   const tagPriceRef = useRef<HTMLDivElement>(null);
   const headPriceRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    if (!spillStyle || !offerShown || startAt === "offer" || reducedMotion) return;
+    if (!headStyle || !offerShown || startAt === "offer" || reducedMotion) return;
     const from = tagPriceRef.current?.getBoundingClientRect();
     const target = headPriceRef.current;
     if (!from || !target || from.height === 0) return;
@@ -498,7 +491,7 @@ export function ResultUpgradeTreasure({
       { duration: 950, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" },
     );
     return () => animation.cancel();
-  }, [spillStyle, offerShown, startAt, reducedMotion]);
+  }, [headStyle, offerShown, startAt, reducedMotion]);
 
   // 値札と購入ボタンの画面になったら、宝箱から特典を1つずつ出して並べる。
   useEffect(() => {
@@ -1015,7 +1008,7 @@ export function ResultUpgradeTreasure({
         </div>
       )}
       {/* spill では、値下げが終わったら値札の絵は上へ移りながら消え、暗い背景に金の数字だけの値段に替わる。 */}
-      {spillStyle && offerPhase && (
+      {headStyle && offerPhase && (
         <div className={`${styles.priceHead} ${arrowHead ? styles.priceHeadArrowLayout : ""} ${startAt === "offer" || reducedMotion ? styles.priceHeadInstant : ""}`} aria-hidden="true">
           {/* 完全版の特典が10個のときは「クーポン適用で10個の特典が」の1行の下に大きな ¥699 を置き、
               下は細い金の線1本にする。上の1行と ¥699 の幅をそろえる（2026-12-09 本人の判断）。 */}
@@ -1067,10 +1060,10 @@ export function ResultUpgradeTreasure({
           )}
         </div>
       )}
-      <div className={spillStyle ? `${styles.tagWrap} ${offerPhase ? styles.tagWrapGone : ""}` : styles.tagWrapNone}>
+      <div className={headStyle ? `${styles.tagWrap} ${offerPhase ? styles.tagWrapGone : ""}` : styles.tagWrapNone}>
       {pricing && (
         <div
-          className={`${styles.priceTag} ${offer.priceLayout === "row" ? styles.priceTagRow : ""} ${stuck && !reducedMotion ? styles.tagShake : ""} ${offerPhase && !spillStyle ? styles.priceTagOffer : ""}`}
+          className={`${styles.priceTag} ${offer.priceLayout === "row" ? styles.priceTagRow : ""} ${stuck && !reducedMotion ? styles.tagShake : ""} ${offerPhase && !headStyle ? styles.priceTagOffer : ""}`}
           role="img"
           aria-label={`通常価格 ${listPriceJpy.toLocaleString("ja-JP")}円が、クーポンで ${priceJpy.toLocaleString("ja-JP")}円`}
         >
@@ -1087,7 +1080,7 @@ export function ResultUpgradeTreasure({
               ref={tagPriceRef}
               className={`${styles.newPrice} ${landed && !reducedMotion ? styles.newPriceLanded : ""}`}
               // spill では、この数字が値札を離れて上へ移る（上の金の数字に引き継ぐ）ので、値札の側は消す。
-              style={spillStyle && offerPhase ? { visibility: "hidden" } : undefined}
+              style={headStyle && offerPhase ? { visibility: "hidden" } : undefined}
             >
               {landed ? (
                 <EmbroideredPrice value={priceJpy} />
