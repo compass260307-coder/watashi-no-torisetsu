@@ -872,6 +872,8 @@ export function ResultUpgradeChat({
           listPriceJpy={webListPriceJpy}
           priceJpy={RESULT_UPGRADE_PRICE_JPY}
           purchaseCta={renderPurchaseButton()}
+          // 完全版の宝箱と同じく、左上の戻るボタンで閉じる。購入ボタンの下は返金保証と購入人数の2行（2026-12-11 本人の指示）。
+          backLabel="戻る"
           trustNote={`${RESULT_UPGRADE_BUYER_COUNT_SNAPSHOT}人以上が購入しています`}
           {...(rouletteReveal
             ? {

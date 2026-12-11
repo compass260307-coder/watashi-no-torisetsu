@@ -373,7 +373,7 @@ type Props = {
    * 宝箱を開ける前・クーポンを受け取る前は onDismiss、値札と特典の画面では onClose を呼ぶ。
    */
   backLabel?: string;
-  /** 購入ボタンの下、返金保証の行の次に出す一言（例: 「◯人以上のお客様から信頼されています」）。 */
+  /** 購入ボタンの下、返金保証の行の次に出す一言（例: 「◯人以上のお客様から信頼されています」）。backLabel を指定したときだけ出る。 */
   trustNote?: string;
   /** 購入ボタンのすぐ下の行。未指定は「買い切り・30日間の返金保証つき」。 */
   guaranteeNote?: string;
@@ -1223,24 +1223,13 @@ export function ResultUpgradeTreasure({
                 )}
               </div>
             ) : (
-              <>
-                <div className={styles.offerLinks}>
-                  <button ref={laterRef} type="button" className={styles.offerLater} onClick={closeLater}>
-                    あとで決める
-                  </button>
-                  <span aria-hidden="true">・</span>
-                  <span>買い切り・30日間の返金保証つき</span>
-                </div>
-                {trustNote && (
-                  <p className={styles.offerTrust}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
-                      <path d="M9 12l2 2 4-4" />
-                    </svg>
-                    {trustNote}
-                  </p>
-                )}
-              </>
+              <div className={styles.offerLinks}>
+                <button ref={laterRef} type="button" className={styles.offerLater} onClick={closeLater}>
+                  あとで決める
+                </button>
+                <span aria-hidden="true">・</span>
+                <span>買い切り・30日間の返金保証つき</span>
+              </div>
             )}
           </div>
         </>
