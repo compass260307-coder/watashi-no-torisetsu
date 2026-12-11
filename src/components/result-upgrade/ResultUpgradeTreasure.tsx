@@ -31,7 +31,7 @@ export const ROULETTE_WHEEL_SRC = "/result-upgrade/roulette-wheel-150.webp";
 // 大当たり（0番）の位置は ROULETTE_SEGMENTS と同じ。ほかの区画は真上から時計回りに
 // ¥100 OFF・OFFなし・¥300 OFF・¥50 OFF・¥500 OFF・OFFなし・¥200 OFF（絵だけで、止まるのは常に大当たり）。
 // 描き直す前の盤（roulette-wheel-full-access.webp）とはファイル名を分け、古い絵がキャッシュから出ないようにしている。
-export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access-800.webp";
+export const ROULETTE_WHEEL_800_SRC = "/result-upgrade/roulette-wheel-full-access-800-v3.webp";
 export const ROULETTE_WHEEL_1000_SRC = "/result-upgrade/roulette-wheel-full-access-1000.webp";
 export const ROULETTE_POINTER_SRC = "/result-upgrade/roulette-pointer.webp";
 // 盤の8つの区画 (真上から時計回り)。0 が大当たり。絵 (roulette-wheel-150.webp) の並びとそろえる。
