@@ -14,6 +14,8 @@ import { hasFullAccess, hasPremiumBundleAccess } from "@/lib/entitlements";
 import { loadResultUpgradeForUser } from "@/lib/result-upgrade-server";
 import type { UnmeiUpgradeOffer } from "@/components/uranai/UnmeiUpgradeInvite";
 import { resultUpgradeRevealArm } from "@/lib/result-upgrade-reveal-test";
+import { supabaseAdmin } from "@/lib/supabase-server";
+import { tarotTypeNoteJa } from "@/components/tarot/tarot-type-note";
 
 // 完全版を買っていて、結果アップグレードをまだ買っていない人にだけ、占い結果のあとに
 // Alice の誘い (結果をアップグレード) を出す。条件は運命の設計図 (/unmei) と同じ (2026-12-03)。
@@ -32,6 +34,14 @@ async function loadUpgradeOffer(): Promise<UnmeiUpgradeOffer | undefined> {
     initialState: upgrade?.state,
     revealStyle: resultUpgradeRevealArm(session.id),
   };
+}
+
+// その人の診断スコア (タロットの結果にタイプの一言を添えるため)。無ければ一言を出さない。
+async function loadScores(): Promise<unknown> {
+  const session = await getSession();
+  if (!session?.id) return null;
+  const { data } = await supabaseAdmin.from("users").select("scores").eq("id", session.id).maybeSingle();
+  return data?.scores ?? null;
 }
 
 type PageProps = {
@@ -64,15 +74,18 @@ export default async function TarotModePage({ params, searchParams }: PageProps)
   if (!isTarotMode(mode)) notFound();
   await requireTarotAccess("ja");
 
-  const [theme, upgradeOffer] = await Promise.all([
+  const [theme, upgradeOffer, scores] = await Promise.all([
     searchParams?.then((query) => query.theme),
     loadUpgradeOffer(),
+    loadScores(),
   ]);
+  const tarotTheme = mode === "three" && isTarotTheme(theme) ? theme : undefined;
   return (
     <TarotDrawExperience
       mode={mode}
-      theme={mode === "three" && isTarotTheme(theme) ? theme : undefined}
+      theme={tarotTheme}
       upgradeOffer={upgradeOffer}
+      typeNote={tarotTypeNoteJa(scores, tarotTheme)}
     />
   );
 }
