@@ -59,6 +59,15 @@ const contractChecks = [
       accessProducts.includes("amount: RESULT_UPGRADE_PRICE_JPY,") &&
       catalogIncludes("`ja_line_result_upgrade_v2_1398_coupon499_20261021`") &&
       catalogIncludes("`ja_result_upgrade_checkout_plain_899_v2_20261203`") },
+  { label: "Japanese Web upgrade price tag shows JPY 2198 minus a JPY 1299 coupon and still bills JPY 899 (2026-12-11)",
+    valid: accessProducts.includes("export const WEB_RESULT_UPGRADE_LIST_PRICE_JPY = 2198;") &&
+      accessProducts.includes("export const WEB_RESULT_UPGRADE_COUPON_JPY = 1299;") &&
+      accessProducts.includes('"ja_result_upgrade_price_2198_off1299_v1_20261211" as const') &&
+      checkoutRoute.includes("price_display_version: WEB_RESULT_UPGRADE_PRICE_DISPLAY_VERSION") &&
+      catalogIncludes("`ja_result_upgrade_price_2198_off1299_v1_20261211`") },
+  { label: "Japanese Web upgrade price tag JPY 2198 minus JPY 1299 runs as a 50/50 A/B against JPY 1398 minus JPY 499 (2026-12-11)",
+    valid: checkoutRoute.includes("result_upgrade_screen: resultUpgradeScreen ?? \"current\"") &&
+      catalogIncludes("`ja_result_upgrade_screen_v1_20261211`") },
   { label: "Japanese Web upgrades require owner login and saved answers; LINE identity and JPY 899 preserved",
     valid: checkoutRoute.includes('const lineUpgradeCheckout = japaneseUpgradeCheckout && body.sales_channel === "line"') &&
       checkoutRoute.includes("if (isResultUpgradeCheckout) {") &&

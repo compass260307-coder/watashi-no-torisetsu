@@ -17,6 +17,7 @@
 // 金額はサーバ側の共通定数と Price/price_data で固定し、
 // クライアントが見た価格は一致確認にだけ使い、請求額には使わない。
 
+import { RESULT_UPGRADE_SCREEN_TEST_VERSION, resultUpgradeScreenFor } from "@/lib/result-upgrade-screen-test";
 import { after, NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
@@ -67,6 +68,7 @@ import {
   LINE_RESULT_UPGRADE_COUPON_JPY,
   LINE_RESULT_UPGRADE_OFFER_VERSION,
   RESULT_UPGRADE_OFFER_VERSION,
+  WEB_RESULT_UPGRADE_PRICE_DISPLAY_VERSION,
   RESULT_UPGRADE_PRICE_JPY,
   SELF_REPORT_LIST_PRICE_JPY,
   SELF_REPORT_PRICE_JPY,
@@ -1185,6 +1187,10 @@ export async function POST(request: NextRequest) {
     usesCurrentOffer &&
     upgradeFrom === "none" &&
     effectivePrice === coursePrice;
+  // 日本語Webの結果アップグレードの値札の画面の A/B の群（画面と同じく owner_token から計算）。
+  const resultUpgradeScreen = japaneseUpgradeCheckout && !lineUpgradeCheckout
+    ? await resultUpgradeScreenFor(ownerToken)
+    : null;
   const checkoutDisplayMetadata: Record<string, string> =
     usesPlainJapaneseFullAccessCheckout
       ? {
@@ -1201,7 +1207,16 @@ export async function POST(request: NextRequest) {
       : usesPlainKoreanFullAccessCheckout
         ? { checkout_display_version: KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION }
         : japaneseUpgradeCheckout && !lineUpgradeCheckout
-          ? { checkout_display_version: JA_WEB_RESULT_UPGRADE_CHECKOUT.displayVersion }
+          ? {
+              checkout_display_version: JA_WEB_RESULT_UPGRADE_CHECKOUT.displayVersion,
+              result_upgrade_screen_test: RESULT_UPGRADE_SCREEN_TEST_VERSION,
+              result_upgrade_screen: resultUpgradeScreen ?? "current",
+              // refined 群の値札（¥2,198 − ¥1,299 クーポン）の版。Stripeの決済画面の表示（上）とは別に記録する。
+              // current 群は記録なし（従来の ¥1,398 − ¥499 の値札）。
+              ...(resultUpgradeScreen === "refined"
+                ? { price_display_version: WEB_RESULT_UPGRADE_PRICE_DISPLAY_VERSION }
+                : {}),
+            }
           : {};
   const japaneseCourseCouponId =
     isStandardJapaneseCoursePurchase &&
