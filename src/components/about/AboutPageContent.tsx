@@ -2,6 +2,7 @@ import Link from "next/link";
 import EnSiteFooter from "@/components/en/EnSiteFooter";
 import EnSiteHeader from "@/components/en/EnSiteHeader";
 import FAQAccordion from "@/components/FAQAccordion";
+import { AboutViewTracker } from "@/components/about/AboutViewTracker";
 import TopFooter from "@/components/top/TopFooter";
 import TopHeader from "@/components/top/TopHeader";
 import { SmoothImage } from "@/components/ui/SmoothImage";
@@ -215,6 +216,7 @@ export default function AboutPageContent({ locale }: { locale: AboutLocale }) {
   return (
     <div className="flex flex-1 flex-col bg-white" style={isEnglish ? undefined : { fontFamily: FONT_STACK }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <AboutViewTracker page="about" />
       {isEnglish ? <EnSiteHeader /> : <TopHeader locale={locale} />}
       <main className="mx-auto w-full max-w-[1080px] flex-1 px-4 pb-20 md:px-8">
         <section className="pt-16 md:pt-24">

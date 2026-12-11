@@ -71,6 +71,7 @@ export function isPreviewMode(): boolean {
 //
 //   top_viewed                  トップページ表示 (metadata.locale/page)
 //   top_cta_clicked             トップ→診断 CTA (metadata.locale/destination)
+//   about_viewed                /about 表示 (metadata.page/entry/source/medium/campaign) ※trackViaApi 経由
 //   diagnosis_started            自己診断の開始
 //   diagnosis_question_answered  設問到達 (metadata.questionIndex) ※内部計測
 //   diagnosis_completed          自己診断の完了 (metadata.typeId/fullCode)
