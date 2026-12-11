@@ -1,4 +1,4 @@
-// 完全版の10個目の特典「キャラの壁紙とアイコン」の中身 (壁紙3枚とアイコン1枚の並び)。
+// 完全版の10個目の特典「キャラの壁紙とアイコン」の中身 (あなたのトリセツの壁紙1枚、キャラの壁紙3枚、アイコン1枚の並び)。
 //
 // 保存の画面 (/report/[token]/wallpaper の WallpaperGiftView) と、/me の上のバーの丸ボタンで
 // その場に開くカード (MeStickyHeader) の両方から使うため切り出している (2026-12-08)。
@@ -20,6 +20,8 @@ export type WallpaperGiftProps = {
   characterName: string;
   /** グループの色（アイコンの背景と同じ。見出しの下線と保存ボタンに使う）。 */
   accent: string;
+  /** 特典「あなたのトリセツ」の壁紙（得意なこと・疲れているサイン・してもらえるとうれしいこと）。 */
+  torisetsu: WallpaperGiftImage;
   wallpapers: readonly WallpaperGiftImage[];
   icon: WallpaperGiftImage;
 };
@@ -47,6 +49,7 @@ export const WALLPAPER_GIFT_NOTE = "画像を長押しすると、写真に保�
 export function WallpaperGiftSections({
   characterName,
   accent,
+  torisetsu,
   wallpapers,
   icon,
   boxed = true,
@@ -56,6 +59,27 @@ export function WallpaperGiftSections({
     : "mt-5 w-full";
   return (
     <>
+      <section className={sectionClass}>
+        <h2 className="text-[13px] font-black" style={{ color: NAVY }}>
+          あなたのトリセツ
+        </h2>
+        <p className="mt-1 text-[12px] font-bold leading-[1.8]" style={{ color: "#77778F" }}>
+          得意なこと・疲れているサイン・してもらえるとうれしいことを、1枚の壁紙にしました。
+        </p>
+        <div className="mx-auto mt-3 w-[62%]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={torisetsu.src}
+            alt={`${characterName}のトリセツの壁紙`}
+            width={1179}
+            height={2556}
+            loading="lazy"
+            className="block h-auto w-full rounded-xl border border-[#E7E7F3]"
+          />
+          <SaveLink image={torisetsu} accent={accent} />
+        </div>
+      </section>
+
       <section className={sectionClass}>
         <h2 className="text-[13px] font-black" style={{ color: NAVY }}>
           壁紙 3枚
