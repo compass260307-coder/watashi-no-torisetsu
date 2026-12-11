@@ -160,9 +160,10 @@ const FULL_ACCESS_BENEFITS_CURRENT: readonly FullAccessBenefit[] = [
     key: "wallpaper",
     short: "キャラの\n壁紙・アイコン",
     title: "キャラの壁紙とアイコン",
-    body: "あなたのタイプのキャラが、スマホの壁紙3枚とアイコンになります。保存してすぐ使えます",
-    // スマホに入った壁紙と、丸いアイコン2つ、「壁紙3枚＋アイコン」の札。絵の中のキャラは見本で、その人自身のタイプではない。
-    image: "/result-upgrade/benefit-sample-wallpaper.webp",
+    // 2026-12-11 本人が 107 を選び、「あなたのトリセツ」の壁紙を足して4枚にした（小説の枠はそのまま）。
+    body: "あなたのトリセツが書かれた壁紙と、キャラの壁紙3枚・アイコン。保存してすぐ使えます",
+    // 手前にキャラの壁紙のスマホ、左奥にトリセツ壁紙のスマホ、丸いアイコン2つ、「壁紙4枚＋アイコン」の札。絵の中のキャラは見本で、その人自身のタイプではない。
+    image: "/result-upgrade/benefit-sample-wallpaper-4.webp",
   },
 ];
 
@@ -279,9 +280,10 @@ const FULL_ACCESS_BENEFITS: readonly FullAccessBenefit[] = [
     key: "wallpaper",
     short: "キャラの\n壁紙・アイコン",
     title: "キャラの壁紙とアイコン",
-    body: "あなたのタイプのキャラが、スマホの壁紙3枚とアイコンになります。保存してすぐ使えます",
-    // スマホに入った壁紙と、丸いアイコン2つ、「壁紙3枚＋アイコン」の札。絵の中のキャラは見本で、その人自身のタイプではない。
-    image: "/result-upgrade/benefit-sample-wallpaper.webp",
+    // 2026-12-11 本人が 107 を選び、「あなたのトリセツ」の壁紙を足して4枚にした（小説の枠はそのまま）。
+    body: "あなたのトリセツが書かれた壁紙と、キャラの壁紙3枚・アイコン。保存してすぐ使えます",
+    // 手前にキャラの壁紙のスマホ、左奥にトリセツ壁紙のスマホ、丸いアイコン2つ、「壁紙4枚＋アイコン」の札。絵の中のキャラは見本で、その人自身のタイプではない。
+    image: "/result-upgrade/benefit-sample-wallpaper-4.webp",
   },
 ];
 
