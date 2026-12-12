@@ -89,10 +89,43 @@ const STEPS: { art: StaticImageData; title: string; body: string }[] = [
   },
 ];
 
+// 因子と小項目 (src/lib/types.ts の FacetId と同じ並び)。
+const FACETS: [string, string][] = [
+  ["外向性", "主張力・温かさ"],
+  ["協調性", "協力性・共感性"],
+  ["開放性", "冒険性・想像力"],
+  ["誠実性", "達成欲求・秩序性"],
+  ["神経症傾向", "感情の動きやすさ・不安"],
+];
+
 const METHOD: { term: string; body: React.ReactNode }[] = [
   {
     term: "10の小項目",
-    body: "5つの因子を2つずつに分けています。外向性は主張力と温かさ、協調性は協力性と共感性、開放性は冒険性と想像力、誠実性は達成欲求と秩序性、神経症傾向は感情の動きやすさと不安です。1つの小項目を5問で聞きます。",
+    body: (
+      <>
+        5つの因子を、2つずつの小項目に分けています。1つの小項目を5問で聞きます。
+        <span
+          className="mt-4 block overflow-hidden rounded-[6px] border"
+          style={{ borderColor: RULE }}
+        >
+          {FACETS.map(([factor, facets], index) => (
+            <span
+              key={factor}
+              className={`grid grid-cols-[96px_1fr] gap-3 px-4 py-2.5 text-[15px] leading-[1.7] md:grid-cols-[120px_1fr] md:text-[16px] ${index > 0 ? "border-t" : ""}`}
+              style={{
+                borderColor: RULE,
+                background: index % 2 ? "#FAFAFC" : "#FFFFFF",
+              }}
+            >
+              <span className="font-bold" style={{ color: NAVY }}>
+                {factor}
+              </span>
+              <span>{facets}</span>
+            </span>
+          ))}
+        </span>
+      </>
+    ),
   },
   {
     term: "問いの形",
@@ -112,7 +145,15 @@ const METHOD: { term: string; body: React.ReactNode }[] = [
   },
   {
     term: "逆向きの問い",
-    body: "50問のうち20問は、「そう思う」と答えるほど点数が下がる向きで数えます。何にでも「そう思う」と答えてしまう癖で、点数が片寄らないようにするためです。",
+    body: (
+      <>
+        50問のうち20問は、「そう思う」と答えるほど点数が下がる向きで数えます。たとえば
+        <q className="mx-0.5 font-bold" style={{ color: NAVY }}>
+          言いたいことがあっても、空気を読んで飲み込むことが多い。
+        </q>
+        に「そう思う」と答えると、主張力の点数は下がります。何にでも「そう思う」と答えてしまう癖で、点数が片寄らないようにするためです。
+      </>
+    ),
   },
   {
     term: "32のタイプ",
@@ -248,12 +289,12 @@ function TermRows({
           >
             {row.term}
           </h3>
-          <p
+          <div
             className="mt-2 text-[16px] leading-[2] md:text-[17px]"
             style={{ color: BODY }}
           >
             {row.body}
-          </p>
+          </div>
         </div>
       ))}
     </div>
@@ -273,7 +314,7 @@ export default function AboutPageJa() {
 
   return (
     <div
-      className="flex flex-1 flex-col bg-white"
+      className="flex flex-1 flex-col bg-white [text-wrap:pretty]"
       style={{ fontFamily: FONT_STACK }}
     >
       <script
@@ -354,14 +395,15 @@ export default function AboutPageJa() {
                       className="mt-[11px] h-[7px] w-[7px] shrink-0 rounded-full"
                       style={{ background: ACCENT }}
                     />
+                    {/* 短い文なので、文節で折り返して行の長さをそろえる (行末に「す。」だけが落ちないように)。 */}
                     <p
-                      className="text-[15.5px] leading-[1.9] md:text-[16px]"
+                      className="phrase-jp text-[15.5px] leading-[1.9] md:text-[16px]"
                       style={{ color: BODY }}
                     >
                       <strong className="font-bold" style={{ color: NAVY }}>
-                        {item.lead}
+                        {phraseWrapJa(item.lead)}
                       </strong>
-                      {item.rest}
+                      {phraseWrapJa(item.rest)}
                     </p>
                   </li>
                 ))}
