@@ -8,9 +8,6 @@
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
 import { phraseWrapJa } from "@/lib/ja-phrase";
-import stepAnswer from "../../../public/mascot/diagnosis-step-1.webp";
-import stepRead from "../../../public/mascot/diagnosis-step-2.webp";
-import stepAsk from "../../../public/mascot/diagnosis-step-3.webp";
 
 export const FONT_STACK =
   "var(--font-noto-sans), 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif";
@@ -23,11 +20,6 @@ export const PALT = '"palt"';
 // 診断ページの冒頭と同じ、淡い紫の帯。
 const BAND = "linear-gradient(180deg, #F6F4FD 0%, #EFECFA 100%)";
 const BOX = "#F5F5F8";
-// 診断ページの手順の表と同じ影 (近い影と遠い影を重ねて、紙が少し浮いて見える)。
-const CARD_SHADOW_SP =
-  "shadow-[0_1px_1px_rgba(46,46,92,0.03),0_6px_14px_-6px_rgba(46,46,92,0.10),0_22px_40px_-22px_rgba(46,46,92,0.22)]";
-const CARD_SHADOW_PC =
-  "md:shadow-[0_1px_1px_rgba(46,46,92,0.03),0_8px_18px_-8px_rgba(46,46,92,0.10),0_28px_52px_-26px_rgba(46,46,92,0.24)]";
 
 // 節と節の区切りは、帯や線ではなく見出しと余白でつける。
 export const SECTION_GAP = "mt-14 md:mt-20";
@@ -173,6 +165,18 @@ export function SectionHeading({ children }: { children: string }) {
   );
 }
 
+// 節の中の小見出し。
+export function SubHeading({ children }: { children: string }) {
+  return (
+    <h3
+      className="phrase-jp mt-10 text-[17px] font-bold leading-snug md:text-[19px]"
+      style={{ color: NAVY, fontFeatureSettings: PALT }}
+    >
+      {phraseWrapJa(children)}
+    </h3>
+  );
+}
+
 export function Para({ children }: { children: React.ReactNode }) {
   return (
     <p className="mt-4 text-[15px] leading-[2]" style={{ color: BODY }}>
@@ -274,95 +278,6 @@ export function TermRows({
           </div>
         </div>
       ))}
-    </div>
-  );
-}
-
-const STEPS: { art: StaticImageData; title: string; body: string }[] = [
-  {
-    art: stepAnswer,
-    title: "自分で答える",
-    body: "50問で、3分ほどです。答え終わると、32タイプのどれに当たるかが分かります。",
-  },
-  {
-    art: stepAsk,
-    title: "友達に頼む",
-    body: "リンクを送るだけです。友達は「〇〇さんは、グループでも積極的に意見を言うほうだ」のような30問に、5分ほどで答えます。",
-  },
-  {
-    art: stepRead,
-    title: "並べて読む",
-    body: "同じ10の小項目で、自分の点数と友達の点数を並べます。ずれているところが、自分の知らないワタシです。",
-  },
-];
-
-// 診断ページの手順と同じ絵と表。
-export function StepsCard() {
-  return (
-    <ol
-      className={`mt-8 rounded-[20px] border bg-white md:grid md:grid-cols-3 md:gap-5 md:rounded-none md:border-0 md:bg-transparent ${CARD_SHADOW_SP} md:shadow-none`}
-      style={{ borderColor: RULE }}
-    >
-      {STEPS.map((step, index) => (
-        <li
-          key={step.title}
-          className={`relative flex items-start gap-4 px-4 py-5 md:block md:rounded-[24px] md:border md:bg-white md:p-3 ${CARD_SHADOW_PC}`}
-          style={{ borderColor: RULE }}
-        >
-          {index > 0 && (
-            <span
-              aria-hidden="true"
-              className="absolute left-[96px] right-0 top-0 h-px md:hidden"
-              style={{ background: "#EDECF5" }}
-            />
-          )}
-          <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[14px] bg-[linear-gradient(160deg,#F7F5FE_0%,#E9E6F9_100%)] md:h-[150px] md:w-full md:rounded-[16px]">
-            <Image
-              src={step.art}
-              alt=""
-              width={480}
-              height={480}
-              sizes="(min-width: 768px) 120px, 56px"
-              className="h-[56px] w-[56px] object-contain md:h-[120px] md:w-[120px]"
-            />
-          </div>
-          <div className="min-w-0 md:px-3 md:pb-4 md:pt-4">
-            <h3
-              className="text-[15px] font-bold leading-snug md:text-[17px]"
-              style={{ color: NAVY, fontFeatureSettings: PALT }}
-            >
-              {step.title}
-            </h3>
-            <p
-              className="mt-1.5 text-[14px] leading-[1.9] md:mt-2"
-              style={{ color: BODY }}
-            >
-              {step.body}
-            </p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-// 別ページへ進む、枠だけのボタン。
-export function OutlineButton({
-  href,
-  children,
-}: {
-  href: string;
-  children: string;
-}) {
-  return (
-    <div className="mt-8 text-center">
-      <Link
-        href={href}
-        className="inline-block rounded-full border bg-white px-8 py-3.5 text-[15px] font-bold transition-colors hover:bg-[#F7F6FE]"
-        style={{ color: ACCENT, borderColor: "#CFCDF2" }}
-      >
-        {children}
-      </Link>
     </div>
   );
 }
