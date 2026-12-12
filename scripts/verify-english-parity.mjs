@@ -78,8 +78,16 @@ const englishArticleSlugs = new Set(
 );
 equalSets("article parity", japaneseArticleSlugs, englishArticleSlugs);
 
+// 日本語の /about は 2026-12-12 から日本語だけの AboutPageJa (メッセージ中心のページ)。
+// 英語の /about は引き続き共通の AboutPageContent を使う。
+requireText("src/app/about/page.tsx", "<AboutPageJa />", "about Japanese page");
+requireText(
+  "src/app/en/about/page.tsx",
+  '<AboutPageContent locale="en" />',
+  "about English shared component",
+);
+
 for (const [route, component] of [
-  ["about", "AboutPageContent"],
   ["aisho", "AishoPage"],
   ["result", "ResultRedirect"],
   ["types", "TypesGalleryPage"],
