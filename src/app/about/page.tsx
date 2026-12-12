@@ -4,7 +4,8 @@ import { localizedAlternates } from "@/lib/locale-seo";
 
 export const metadata: Metadata = {
   title: "サービスについて",
-  description: "ワタシのトリセツは、自分の答えと友達の答えを並べて読む性格診断です。質問の数や点数の出し方、土台にしている Big Five の研究、分からないこと、運営についてまとめています。",
+  description:
+    "会う人ごとに、見せる性格はちがいます。ワタシのトリセツは、あなた自身と友達の答えからいくつもの顔を集めて、真ん中にあるあなたを探す性格診断です。",
   alternates: localizedAlternates(
     "ja",
     "/about",
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
   ),
   openGraph: {
     title: "サービスについて｜ワタシのトリセツ",
-    description: "自分の答えと友達の答えを並べて読む性格診断。点数の出し方と、土台にしている研究をまとめています。",
+    description:
+      "会う人ごとに、ちがう自分がいる。あなた自身と友達の答えから、真ん中にあるあなたを探す性格診断です。",
     images: [{ url: "/ogp-v5.jpg", width: 1200, height: 630 }],
   },
 };
