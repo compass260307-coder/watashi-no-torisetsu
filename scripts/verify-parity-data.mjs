@@ -18,9 +18,11 @@ try {
 }
 export const japaneseArticles = articles;
 
-// 日本語の運営用画面と、日本語版だけで提供する壁紙・友達の回答詳細・友達の回答のお知らせメールの確認結果。
+// 日本語の運営用画面と、日本語版だけで提供する壁紙・友達の回答詳細・友達の回答のお知らせメールの確認結果、
+// 日本語の /about から案内する「診断の作り方」(/about/method, 2026-12-12)。
 export function isJapaneseOnlyRoute(route) {
   return route === "/internal/numbers" || route.startsWith("/internal/numbers/") ||
+    route === "/about/method" ||
     route === "/report/[token]/wallpaper" ||
     route === "/tako/[token]/friend/[perceptionId]/answers" ||
     route === "/friend-notify-email/verified";

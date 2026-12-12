@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import AboutPageContent from "@/components/about/AboutPageContent";
+import AboutPageJa from "@/components/about/AboutPageJa";
 import { localizedAlternates } from "@/lib/locale-seo";
 
 export const metadata: Metadata = {
   title: "サービスについて",
-  description: "ワタシのトリセツは、自分の診断と友達からの他己評価をかけ合わせて作る自己理解サービス。Big Five 心理学をベースに、「友達から見えているワタシ」が分かります。",
+  description:
+    "会う人ごとに、見せる性格はちがいます。ワタシのトリセツは、あなた自身と友達の答えからいくつもの顔を集めて、真ん中にあるあなたを探す性格診断です。",
   alternates: localizedAlternates(
     "ja",
     "/about",
@@ -14,11 +15,12 @@ export const metadata: Metadata = {
   ),
   openGraph: {
     title: "サービスについて｜ワタシのトリセツ",
-    description: "自分の診断と友達からの他己評価をかけ合わせて作る、自分の取扱説明書。",
+    description:
+      "会う人ごとに、ちがう自分がいる。あなた自身と友達の答えから、真ん中にあるあなたを探す性格診断です。",
     images: [{ url: "/ogp-v5.jpg", width: 1200, height: 630 }],
   },
 };
 
 export default function AboutPage() {
-  return <AboutPageContent locale="ja" />;
+  return <AboutPageJa />;
 }

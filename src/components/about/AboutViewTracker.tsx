@@ -9,7 +9,7 @@ import { trackViaApi } from "@/lib/track";
  * Sent through /api/event because the Supabase ingest allowlist does not have this name.
  *
  * metadata:
- *   page    "about" (the planned method page will send its own value)
+ *   page    "about" or "about_method" (/about/method, added 2026-12-12)
  *   entry   "internal" = came from another page of this site (full load or Link navigation),
  *           "external" = landed here from another site, "direct" = landed here with no referrer
  *   source / medium / campaign: same resolution as the diagnosis record (resolveAcquisitionForSave)
@@ -43,10 +43,14 @@ export function AboutViewTracker({ page }: { page: string }) {
  */
 function resolveEntry(): "internal" | "external" | "direct" {
   try {
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (nav && new URL(nav.name).pathname !== window.location.pathname) return "internal";
+    const nav = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (nav && new URL(nav.name).pathname !== window.location.pathname)
+      return "internal";
     if (!document.referrer) return "direct";
-    return new URL(document.referrer).origin === window.location.origin ? "internal" : "external";
+    return new URL(document.referrer).origin === window.location.origin
+      ? "internal"
+      : "external";
   } catch {
     return "direct";
   }
