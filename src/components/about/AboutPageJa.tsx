@@ -10,6 +10,9 @@
 //   - 文は です・ます。数字はコードと同じもの (50問・逆向き20問・友達30問・7段階)。
 //     問いや段階の文言を変えたら、ここも直す (src/lib/questions.ts / friend-questions-v2.ts / LikertScale.tsx)。
 // en / id は AboutPageContent のまま。
+//
+// 区切り方は 16Personalities の記事を参考にした (構成と余白だけ。文言や絵は借りない):
+//   淡い帯の冒頭 → 要点の箱 → 見出しと余白で区切る本文 → 左に線のある注記の箱。
 
 import Link from "next/link";
 import Image, { type StaticImageData } from "next/image";
@@ -40,6 +43,33 @@ const CARD_SHADOW_SP =
   "shadow-[0_1px_1px_rgba(46,46,92,0.03),0_6px_14px_-6px_rgba(46,46,92,0.10),0_22px_40px_-22px_rgba(46,46,92,0.22)]";
 const CARD_SHADOW_PC =
   "md:shadow-[0_1px_1px_rgba(46,46,92,0.03),0_8px_18px_-8px_rgba(46,46,92,0.10),0_28px_52px_-26px_rgba(46,46,92,0.24)]";
+
+// 節と節の区切りは、帯や線ではなく見出しと余白でつける (16Personalities の記事の区切り方を参考)。
+const SECTION_GAP = "mt-14 md:mt-20";
+
+// このページの要点。太字の1文で言い切り、続けて中身を1文で足す。
+const SUMMARY: { lead: string; rest: string }[] = [
+  {
+    lead: "自分の答えと友達の答えを、並べて読む性格診断です。",
+    rest: "自分で50問、友達が30問に答え、同じ10の小項目で比べます。",
+  },
+  {
+    lead: "点数の出し方は、このページにぜんぶ書いています。",
+    rest: "問いの形、7段階の答え方、逆向きに数える20問まで載せています。",
+  },
+  {
+    lead: "土台は Big Five の研究です。",
+    rest: "もとにした論文4本の出典も載せています。",
+  },
+  {
+    lead: "この診断で分からないことも書いています。",
+    rest: "たとえば、真ん中に近い因子はタイプが入れ替わりやすいことです。",
+  },
+  {
+    lead: "友達の答えは、あなたにしか見えません。",
+    rest: "知らない人とつながる機能も、画面に出る広告もありません。",
+  },
+];
 
 const STEPS: { art: StaticImageData; title: string; body: string }[] = [
   {
@@ -202,35 +232,31 @@ function Lead({ children }: { children: string }) {
   );
 }
 
-// 用語と説明を細い線で区切って並べる。PC は用語を左の列に置く。
+// 小見出しと段落で並べる。区切りは線ではなく余白でつける。
 function TermRows({
   rows,
 }: {
   rows: { term: string; body: React.ReactNode }[];
 }) {
   return (
-    <dl className="mt-8 border-t md:mt-10" style={{ borderColor: RULE }}>
+    <div className="mt-8 space-y-7 md:mt-10 md:space-y-8">
       {rows.map((row) => (
-        <div
-          key={row.term}
-          className="grid gap-1.5 border-b py-5 md:grid-cols-[148px_1fr] md:gap-8 md:py-6"
-          style={{ borderColor: RULE }}
-        >
-          <dt
-            className="text-[14px] font-bold tracking-[0.04em] md:pt-[3px] md:text-[15px]"
-            style={{ color: ACCENT }}
+        <div key={row.term}>
+          <h3
+            className="text-[18px] font-bold leading-[1.5] md:text-[20px]"
+            style={{ color: NAVY, fontFeatureSettings: PALT }}
           >
             {row.term}
-          </dt>
-          <dd
-            className="text-[15.5px] leading-[1.95] md:text-[16px]"
+          </h3>
+          <p
+            className="mt-2 text-[16px] leading-[2] md:text-[17px]"
             style={{ color: BODY }}
           >
             {row.body}
-          </dd>
+          </p>
         </div>
       ))}
-    </dl>
+    </div>
   );
 }
 
@@ -258,52 +284,92 @@ export default function AboutPageJa() {
       <TopHeader locale="ja" />
 
       <main className="flex-1">
-        {/* 冒頭: 見出しと、「外から見える自分」の絵 */}
-        {/* 絵の地が白なので、冒頭は白地のまま (淡い帯に置くと絵の四角が浮く)。 */}
-        <section className="px-5 pb-8 pt-10 md:px-8 md:pb-16 md:pt-20">
-          <div className="mx-auto grid max-w-[1080px] items-center gap-10 md:grid-cols-[1fr_minmax(0,500px)] md:gap-12">
-            <div>
-              <p
-                className="text-[14px] font-bold tracking-[0.08em]"
+        {/* 冒頭: 淡い帯に、パンくず・ラベル・見出し・説明。下の端は少し傾けて切る。 */}
+        <header
+          className="px-5 pb-16 pt-6 md:px-8 md:pb-24 md:pt-8"
+          style={{
+            background: BAND,
+            clipPath:
+              "polygon(0 0, 100% 0, 100% 86%, 96% 93%, 62% 98%, 4% 95%, 0 88%)",
+          }}
+        >
+          <div className="mx-auto max-w-[760px]">
+            <nav aria-label="パンくずリスト" className="text-[13px]">
+              <Link
+                href="/"
+                className="underline-offset-4 hover:underline"
                 style={{ color: ACCENT }}
               >
-                ワタシのトリセツについて
-              </p>
-              <h1
-                className="mt-4 text-[clamp(30px,8.6vw,38px)] font-black leading-[1.35] tracking-[0.01em] md:text-[54px] md:leading-[1.3]"
-                style={{ color: NAVY, fontFeatureSettings: PALT }}
-              >
-                <span className="inline-block">自分のことは、</span>
-                <br />
-                <span className="inline-block">自分が一番</span>
-                <span className="inline-block">知らない。</span>
-              </h1>
-              <p
-                className="mt-6 max-w-[520px] text-[16px] leading-[2] md:mt-8 md:text-[17px]"
-                style={{ color: BODY }}
-              >
-                ワタシのトリセツは、あなたが自分について答えた内容と、友達があなたについて答えた内容を、並べて読む性格診断です。
-              </p>
-            </div>
-            <div className="mx-auto w-full max-w-[460px] md:max-w-none">
-              <Image
-                src={heroScene}
-                alt="フェルトの家の窓から顔を出すキツネと、それを外から見ているイヌ"
-                sizes="(min-width: 768px) 500px, calc(100vw - 40px)"
-                priority
-                className="h-auto w-full"
-              />
-            </div>
+                ホーム
+              </Link>
+              <span className="mx-2" style={{ color: WEAK }} aria-hidden="true">
+                ›
+              </span>
+              <span style={{ color: BODY }}>サービスについて</span>
+            </nav>
+            <p
+              className="mt-6 inline-block rounded-full px-3.5 py-1 text-[13px] font-bold"
+              style={{ background: "#E4E1F5", color: NAVY }}
+            >
+              ワタシのトリセツについて
+            </p>
+            <h1
+              className="mt-4 text-[clamp(30px,8.6vw,38px)] font-black leading-[1.35] tracking-[0.01em] md:text-[50px] md:leading-[1.3]"
+              style={{ color: NAVY, fontFeatureSettings: PALT }}
+            >
+              <span className="inline-block">自分のことは、</span>
+              <br />
+              <span className="inline-block">自分が一番</span>
+              <span className="inline-block">知らない。</span>
+            </h1>
+            <p
+              className="mt-6 text-[16px] leading-[2] md:text-[17px]"
+              style={{ color: BODY }}
+            >
+              ワタシのトリセツは、あなたが自分について答えた内容と、友達があなたについて答えた内容を、並べて読む性格診断です。
+            </p>
           </div>
-        </section>
+        </header>
 
-        {/* なぜ作ったか */}
-        <section className="px-5 pb-16 md:px-8 md:pb-24">
-          <div
-            className="mx-auto max-w-[680px] border-t pt-14 md:max-w-[1080px] md:pt-20"
-            style={{ borderColor: RULE }}
-          >
-            <div className="max-w-[680px]">
+        <div className="px-5 pb-20 md:px-8 md:pb-28">
+          <div className="mx-auto max-w-[760px]">
+            {/* このページの要点 */}
+            <section
+              aria-labelledby="about-summary"
+              className="mt-8 rounded-[6px] px-5 py-6 md:mt-10 md:px-8 md:py-7"
+              style={{ background: "#F5F5F8" }}
+            >
+              <h2
+                id="about-summary"
+                className="text-[15px] font-bold"
+                style={{ color: NAVY }}
+              >
+                このページの要点
+              </h2>
+              <ul className="mt-4 space-y-3.5">
+                {SUMMARY.map((item) => (
+                  <li key={item.lead} className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-[11px] h-[7px] w-[7px] shrink-0 rounded-full"
+                      style={{ background: ACCENT }}
+                    />
+                    <p
+                      className="text-[15.5px] leading-[1.9] md:text-[16px]"
+                      style={{ color: BODY }}
+                    >
+                      <strong className="font-bold" style={{ color: NAVY }}>
+                        {item.lead}
+                      </strong>
+                      {item.rest}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* なぜ作ったか */}
+            <section className={SECTION_GAP}>
               <SectionHeading>
                 自分には見えないところを、友達は見ています。
               </SectionHeading>
@@ -324,75 +390,73 @@ export default function AboutPageJa() {
                 </Link>
                 と呼びます。
               </p>
+              <div className="mx-auto mt-8 max-w-[520px]">
+                <Image
+                  src={heroScene}
+                  alt="フェルトの家の窓から顔を出すキツネと、それを外から見ているイヌ"
+                  sizes="(min-width: 768px) 520px, calc(100vw - 40px)"
+                  priority
+                  className="h-auto w-full"
+                />
+              </div>
               <Lead>
                 だから、この診断は自分の答えだけでは終わりません。友達が答えてくれるたびに、自分の答えとの違いが1つずつ見えてきます。重たい自己分析ではなく、友達と見せ合って笑えるくらいの軽さで作っています。
               </Lead>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        {/* 使い方: 診断ページの手順と同じ絵と表 */}
-        <section
-          className="px-5 py-16 md:px-8 md:py-24"
-          style={{ background: BAND }}
-        >
-          <div className="mx-auto max-w-[1080px]">
-            <div className="max-w-[680px]">
+            {/* 使い方: 診断ページの手順と同じ絵と表 */}
+            <section className={SECTION_GAP}>
               <SectionHeading>
                 自分で50問、友達が30問。同じ10の小項目で比べます。
               </SectionHeading>
-            </div>
-            <ol
-              className={`mt-10 rounded-[20px] border bg-white md:grid md:grid-cols-3 md:gap-6 md:rounded-none md:border-0 md:bg-transparent ${CARD_SHADOW_SP} md:shadow-none`}
-              style={{ borderColor: RULE }}
-            >
-              {STEPS.map((step, index) => (
-                <li
-                  key={step.title}
-                  className={`relative flex items-start gap-4 px-4 py-5 md:block md:rounded-[24px] md:border md:bg-white md:p-3 ${CARD_SHADOW_PC}`}
-                  style={{ borderColor: RULE }}
-                >
-                  {index > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-[96px] right-0 top-0 h-px md:hidden"
-                      style={{ background: "#EDECF5" }}
-                    />
-                  )}
-                  <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[14px] bg-[linear-gradient(160deg,#F7F5FE_0%,#E9E6F9_100%)] md:h-[184px] md:w-full md:rounded-[16px]">
-                    <Image
-                      src={step.art}
-                      alt=""
-                      width={480}
-                      height={480}
-                      sizes="(min-width: 768px) 150px, 56px"
-                      className="h-[56px] w-[56px] object-contain md:h-[150px] md:w-[150px]"
-                    />
-                  </div>
-                  <div className="min-w-0 md:px-4 md:pb-5 md:pt-5">
-                    <h3
-                      className="text-[17px] font-bold leading-[1.4] md:text-[22px]"
-                      style={{ color: NAVY, fontFeatureSettings: PALT }}
-                    >
-                      {step.title}
-                    </h3>
-                    <p
-                      className="mt-1.5 text-[15px] leading-[1.85] md:mt-2.5 md:text-[15.5px]"
-                      style={{ color: BODY }}
-                    >
-                      {step.body}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+              <ol
+                className={`mt-8 rounded-[20px] border bg-white md:grid md:grid-cols-3 md:gap-5 md:rounded-none md:border-0 md:bg-transparent ${CARD_SHADOW_SP} md:shadow-none`}
+                style={{ borderColor: RULE }}
+              >
+                {STEPS.map((step, index) => (
+                  <li
+                    key={step.title}
+                    className={`relative flex items-start gap-4 px-4 py-5 md:block md:rounded-[24px] md:border md:bg-white md:p-3 ${CARD_SHADOW_PC}`}
+                    style={{ borderColor: RULE }}
+                  >
+                    {index > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-[96px] right-0 top-0 h-px md:hidden"
+                        style={{ background: "#EDECF5" }}
+                      />
+                    )}
+                    <div className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[14px] bg-[linear-gradient(160deg,#F7F5FE_0%,#E9E6F9_100%)] md:h-[150px] md:w-full md:rounded-[16px]">
+                      <Image
+                        src={step.art}
+                        alt=""
+                        width={480}
+                        height={480}
+                        sizes="(min-width: 768px) 120px, 56px"
+                        className="h-[56px] w-[56px] object-contain md:h-[120px] md:w-[120px]"
+                      />
+                    </div>
+                    <div className="min-w-0 md:px-3 md:pb-4 md:pt-4">
+                      <h3
+                        className="text-[17px] font-bold leading-[1.4] md:text-[19px]"
+                        style={{ color: NAVY, fontFeatureSettings: PALT }}
+                      >
+                        {step.title}
+                      </h3>
+                      <p
+                        className="mt-1.5 text-[15px] leading-[1.85] md:mt-2"
+                        style={{ color: BODY }}
+                      >
+                        {step.body}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-        {/* 点数の出し方と、分からないこと */}
-        <section className="px-5 py-16 md:px-8 md:py-24">
-          <div className="mx-auto grid max-w-[1080px] gap-12 md:grid-cols-[minmax(0,680px)_1fr] md:gap-14">
-            <div>
+            {/* 点数の出し方 */}
+            <section className={SECTION_GAP}>
               <SectionHeading>
                 点数の出し方を、ぜんぶ書いておきます。
               </SectionHeading>
@@ -401,169 +465,143 @@ export default function AboutPageJa() {
               </Lead>
               <TermRows rows={METHOD} />
 
-              <h3
-                className="mt-12 text-[19px] font-bold leading-[1.5] md:text-[21px]"
-                style={{ color: NAVY, fontFeatureSettings: PALT }}
+              {/* 分からないこと: 左に線のある注記の箱 */}
+              <aside
+                className="mt-10 border-l-4 px-5 py-5 md:px-7 md:py-6"
+                style={{ background: "#EEF0FB", borderColor: ACCENT }}
               >
-                この診断で分からないこと
-              </h3>
-              <ul className="mt-5 border-t" style={{ borderColor: RULE }}>
-                {UNKNOWNS.map((text) => (
-                  <li
-                    key={text}
-                    className="border-b py-4 text-[15.5px] leading-[1.9] md:text-[16px]"
-                    style={{ borderColor: RULE, color: BODY }}
-                  >
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="order-first mx-auto w-full max-w-[420px] md:order-none md:sticky md:top-28 md:max-w-none md:self-start md:pt-24">
-              <Image
-                src={methodScene}
-                alt="フェルトのゾウとトラが、机で回答用紙に印を付けている"
-                sizes="(min-width: 768px) 340px, calc(100vw - 40px)"
-                className="h-auto w-full"
-              />
-            </div>
-          </div>
-        </section>
+                <p
+                  className="text-[16px] leading-[2] md:text-[17px]"
+                  style={{ color: BODY }}
+                >
+                  <strong className="font-bold" style={{ color: NAVY }}>
+                    この診断で分からないこと：
+                  </strong>
+                  {UNKNOWNS.join("")}
+                </p>
+              </aside>
+            </section>
 
-        {/* 土台にしている研究 (すぐ上の「分からないこと」の下線が区切りになるので、線は引かない) */}
-        <section className="px-5 pb-16 md:px-8 md:pb-24">
-          <div className="mx-auto max-w-[1080px]">
-            <div className="max-w-[680px]">
+            {/* 土台にしている研究 */}
+            <section className={SECTION_GAP}>
               <SectionHeading>
                 土台にしているのは、Big Five の研究です。
               </SectionHeading>
               <Lead>
                 人の性格を、外向性や協調性など5つの因子の強さで表す考え方です。別々の研究者が別々の方法で調べても同じ5つになったことから、性格の研究の標準になっています。
               </Lead>
-            </div>
-            <ul
-              className="mt-10 grid gap-x-12 border-t md:grid-cols-2"
-              style={{ borderColor: RULE }}
-            >
-              {STUDIES.map((study) => (
-                <li
-                  key={study.who}
-                  className="border-b py-6"
-                  style={{ borderColor: RULE }}
-                >
-                  <p className="text-[15px] font-bold" style={{ color: NAVY }}>
-                    {study.who}
-                  </p>
-                  <p
-                    className="mt-2 text-[15.5px] leading-[1.9]"
-                    style={{ color: BODY }}
-                  >
-                    {study.finding}
-                  </p>
-                  <p
-                    className="mt-3 break-words text-[13px] leading-[1.7]"
-                    style={{ color: WEAK }}
-                  >
-                    {study.citation}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <p
-              className="mt-8 text-[15.5px] leading-[1.9]"
-              style={{ color: BODY }}
-            >
-              研究の流れと限界は、記事にくわしくまとめています。
-              <Link
-                href="/articles/ocean-shindan"
-                className="ml-1 inline-block font-bold underline underline-offset-4"
-                style={{ color: ACCENT }}
+              <div className="mx-auto mt-8 max-w-[440px]">
+                <Image
+                  src={methodScene}
+                  alt="フェルトのゾウとトラが、机で回答用紙に印を付けている"
+                  sizes="(min-width: 768px) 440px, calc(100vw - 40px)"
+                  className="h-auto w-full"
+                />
+              </div>
+              <div className="mt-8 space-y-7">
+                {STUDIES.map((study) => (
+                  <div key={study.who}>
+                    <h3
+                      className="text-[18px] font-bold leading-[1.5] md:text-[20px]"
+                      style={{ color: NAVY }}
+                    >
+                      {study.who}
+                    </h3>
+                    <p
+                      className="mt-2 text-[16px] leading-[2] md:text-[17px]"
+                      style={{ color: BODY }}
+                    >
+                      {study.finding}
+                    </p>
+                    <p
+                      className="mt-2 break-words text-[13px] leading-[1.7]"
+                      style={{ color: WEAK }}
+                    >
+                      {study.citation}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p
+                className="mt-8 text-[16px] leading-[2] md:text-[17px]"
+                style={{ color: BODY }}
               >
-                ビッグファイブとは何か →
-              </Link>
-            </p>
-          </div>
-        </section>
+                研究の流れと限界は、記事
+                <Link
+                  href="/articles/ocean-shindan"
+                  className="mx-0.5 font-bold underline underline-offset-4"
+                  style={{ color: ACCENT }}
+                >
+                  ビッグファイブとは何か
+                </Link>
+                にくわしくまとめています。
+              </p>
+            </section>
 
-        {/* 32タイプ */}
-        <section
-          className="px-5 py-16 md:px-8 md:py-24"
-          style={{ background: BAND }}
-        >
-          <div className="mx-auto max-w-[1080px]">
-            <div className="max-w-[680px]">
+            {/* 32タイプ */}
+            <section className={SECTION_GAP}>
               <SectionHeading>結果は、32のタイプで表します。</SectionHeading>
               <Lead>
                 空・陸・海・未知の4つのグループに、8タイプずつ。どのタイプにも、フェルトのキャラクターがいます。
               </Lead>
-            </div>
-            {/* スマホは3列で6タイプ (4列だと「ストラテジスト」が2行に割れる)、PC は4列で8タイプ。 */}
-            <ul className="mt-10 grid grid-cols-3 gap-x-3 gap-y-7 md:grid-cols-4 md:gap-x-6 md:gap-y-10">
-              {GALLERY.map((type, index) => (
-                <li
-                  key={type.title}
-                  className={`flex-col items-center text-center ${index >= 6 ? "hidden md:flex" : "flex"}`}
-                >
-                  <Image
-                    src={type.src}
-                    alt={`${type.title}のキャラクター`}
-                    width={480}
-                    height={480}
-                    sizes="(min-width: 768px) 220px, 30vw"
-                    className="h-auto w-full max-w-[220px] rounded-[14px] md:rounded-[20px]"
-                  />
-                  <span
-                    className="mt-2 whitespace-nowrap text-[14px] font-bold leading-snug md:text-[17px]"
-                    style={{ color: NAVY }}
+              {/* スマホは3列で6タイプ (4列だと「ストラテジスト」が2行に割れる)、PC は4列で8タイプ。 */}
+              <ul className="mt-8 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8">
+                {GALLERY.map((type, index) => (
+                  <li
+                    key={type.title}
+                    className={`flex-col items-center text-center ${index >= 6 ? "hidden md:flex" : "flex"}`}
                   >
-                    {type.title}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-10 text-center md:mt-12">
-              <Link
-                href="/types"
-                className="inline-block rounded-full border bg-white px-8 py-3.5 text-[15px] font-bold transition-colors hover:bg-[#F7F6FE]"
-                style={{ color: ACCENT, borderColor: "#CFCDF2" }}
+                    <Image
+                      src={type.src}
+                      alt={`${type.title}のキャラクター`}
+                      width={480}
+                      height={480}
+                      sizes="(min-width: 768px) 180px, 30vw"
+                      className="h-auto w-full rounded-[14px] md:rounded-[16px]"
+                    />
+                    <span
+                      className="mt-2 whitespace-nowrap text-[14px] font-bold leading-snug md:text-[16px]"
+                      style={{ color: NAVY }}
+                    >
+                      {type.title}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p
+                className="mt-8 text-[16px] leading-[2] md:text-[17px]"
+                style={{ color: BODY }}
               >
-                32タイプをぜんぶ見る →
-              </Link>
-            </div>
-          </div>
-        </section>
+                ほかのタイプは
+                <Link
+                  href="/types"
+                  className="mx-0.5 font-bold underline underline-offset-4"
+                  style={{ color: ACCENT }}
+                >
+                  32タイプの一覧
+                </Link>
+                で見られます。
+              </p>
+            </section>
 
-        {/* 答えの扱い */}
-        <section className="px-5 py-16 md:px-8 md:py-24">
-          <div className="mx-auto max-w-[1080px]">
-            <div className="max-w-[680px]">
+            {/* 答えの扱い */}
+            <section className={SECTION_GAP}>
               <SectionHeading>
                 友達の答えは、あなたにしか見えません。
               </SectionHeading>
               <TermRows rows={HANDLING} />
-            </div>
-          </div>
-        </section>
+            </section>
 
-        {/* よくある質問 (すぐ上の表の下線が区切りになるので、線は引かない) */}
-        <section className="px-5 pb-16 md:px-8 md:pb-24">
-          <div className="mx-auto max-w-[1080px]">
-            <div className="max-w-[680px]">
+            {/* よくある質問 */}
+            <section className={SECTION_GAP}>
               <SectionHeading>よくある質問</SectionHeading>
               <div className="mt-8">
                 <FAQAccordion items={faqItems} />
               </div>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        {/* 運営 */}
-        <section className="px-5 pb-16 md:px-8 md:pb-24">
-          <div
-            className="mx-auto max-w-[1080px] border-t pt-16 md:pt-24"
-            style={{ borderColor: RULE }}
-          >
-            <div className="max-w-[680px]">
+            {/* 運営 */}
+            <section className={SECTION_GAP}>
               <SectionHeading>
                 お問い合わせは、メールで受け付けています。
               </SectionHeading>
@@ -601,33 +639,29 @@ export default function AboutPageJa() {
                   </li>
                 ))}
               </ul>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        {/* 締め */}
-        <section
-          className="px-5 py-16 text-center md:px-8 md:py-20"
-          style={{
-            background: BAND,
-            borderTopLeftRadius: "50% 28px",
-            borderTopRightRadius: "50% 28px",
-          }}
-        >
-          <p
-            className="text-[clamp(21px,5.8vw,24px)] font-bold leading-[1.5] md:text-[28px]"
-            style={{ color: NAVY, fontFeatureSettings: PALT }}
-          >
-            50問、3分ほどです。
-          </p>
-          <Link
-            href="/diagnosis"
-            className="sora-cta mt-7 inline-block w-full max-w-[380px] rounded-full px-10 py-4 text-center text-[18px] font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5 md:text-[20px]"
-            style={{ boxShadow: "0 8px 20px rgba(91,91,239,0.30)" }}
-          >
-            無料で診断をはじめる{" "}→
-          </Link>
-        </section>
+            {/* 締め: 要点の箱と同じ地色の箱 */}
+            <section
+              className="mt-16 rounded-[6px] px-5 py-10 text-center md:mt-24 md:py-12"
+              style={{ background: "#F5F5F8" }}
+            >
+              <p
+                className="text-[clamp(20px,5.6vw,22px)] font-bold leading-[1.5] md:text-[24px]"
+                style={{ color: NAVY, fontFeatureSettings: PALT }}
+              >
+                50問、3分ほどです。
+              </p>
+              <Link
+                href="/diagnosis"
+                className="sora-cta mt-6 inline-block w-full max-w-[380px] rounded-full px-10 py-4 text-center text-[18px] font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5 md:text-[19px]"
+                style={{ boxShadow: "0 8px 20px rgba(91,91,239,0.30)" }}
+              >
+                無料で診断をはじめる →
+              </Link>
+            </section>
+          </div>
+        </div>
       </main>
 
       <TopFooter locale="ja" />
