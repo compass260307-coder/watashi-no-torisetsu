@@ -129,6 +129,13 @@ const UNKNOWNS =
 
 const STUDIES: { who: string; finding: string; citation: string }[] = [
   {
+    who: "Luft・Ingham（1955）",
+    finding:
+      "自分と他人がそれぞれ知っている部分を、4つの窓に分けて表しました。自分は気づいていないのに、ほかの人は知っている部分が「盲点の窓」です。",
+    citation:
+      "Luft, J., & Ingham, H. (1955). The Johari window, a graphic model of interpersonal awareness. Proceedings of the Western Training Laboratory in Group Development. Los Angeles: University of California, Los Angeles.",
+  },
+  {
     who: "Goldberg（1990）",
     finding:
       "性格を表すたくさんの言葉を整理すると、5つの因子にまとまることを示しました。Big Five の土台になった研究の1つです。",
@@ -145,9 +152,23 @@ const STUDIES: { who: string; finding: string; citation: string }[] = [
   {
     who: "Fleeson（2001）",
     finding:
-      "人のふるまいを何週間も記録すると、同じ人でも場面ごとに大きく揺れていました。それでも、その揺れの真ん中は人ごとにほぼ決まっていて、別の週に測ってもあまり変わりませんでした。",
+      "大学生に2〜3週間、1日5回ずつふるまいを記録してもらうと、同じ人でも状態は大きく揺れていました。それでも1週間分の平均は人ごとにほぼ決まっていて、次の週とも高い一致を示しました。",
     citation:
       "Fleeson, W. (2001). Toward a structure- and process-integrated view of personality: Traits as density distributions of states. Journal of Personality and Social Psychology, 80(6), 1011–1027.",
+  },
+  {
+    who: "Mischel・Shoda（1995）",
+    finding:
+      "人のふるまいが状況ごとに変わること自体を、性格の一部としてとらえました。「この状況ではこうする」という組み合わせ方が、人ごとに安定していると考えます。",
+    citation:
+      "Mischel, W., & Shoda, Y. (1995). A cognitive-affective system theory of personality: Reconceptualizing situations, dispositions, dynamics, and invariance in personality structure. Psychological Review, 102(2), 246–268.",
+  },
+  {
+    who: "Epstein（1979）",
+    finding:
+      "ふるまいを1回だけで見るより、何回分も平均したほうが、その人の傾向をはるかに安定してとらえられることを示しました（集積の原理）。",
+    citation:
+      "Epstein, S. (1979). The stability of behavior: I. On predicting most of the people much of the time. Journal of Personality and Social Psychology, 37(7), 1097–1126.",
   },
   {
     who: "Vazire（2010）",
