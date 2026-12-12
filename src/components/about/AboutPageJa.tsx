@@ -50,24 +50,24 @@ const SECTION_GAP = "mt-14 md:mt-20";
 // このページの要点。太字の1文で言い切り、続けて中身を1文で足す。
 const SUMMARY: { lead: string; rest: string }[] = [
   {
-    lead: "自分の答えと友達の答えを、並べて読む性格診断です。",
-    rest: "自分で50問、友達が30問に答え、同じ10の小項目で比べます。",
+    lead: "自分の答えと、友達の答えを並べます。",
+    rest: "あなたは50問、友達は30問。同じ10の小項目で比べます。",
   },
   {
-    lead: "点数の出し方は、このページにぜんぶ書いています。",
-    rest: "問いの形、7段階の答え方、逆向きに数える20問まで載せています。",
+    lead: "点数の出し方を、ぜんぶ書いています。",
+    rest: "質問の形から、逆向きに数える20問のことまで載せています。",
   },
   {
     lead: "土台は Big Five の研究です。",
-    rest: "もとにした論文4本の出典も載せています。",
+    rest: "もとにした論文4本の出典を載せています。",
   },
   {
-    lead: "この診断で分からないことも書いています。",
+    lead: "分からないことも、書いています。",
     rest: "たとえば、真ん中に近い因子はタイプが入れ替わりやすいことです。",
   },
   {
-    lead: "友達の答えは、あなたにしか見えません。",
-    rest: "知らない人とつながる機能も、画面に出る広告もありません。",
+    lead: "友達の答えは、あなたの結果ページにだけ出ます。",
+    rest: "知らない人とつながる機能も、広告もありません。",
   },
 ];
 
@@ -75,17 +75,17 @@ const STEPS: { art: StaticImageData; title: string; body: string }[] = [
   {
     art: stepAnswer,
     title: "自分で答える",
-    body: "50問、3分ほどです。答え終わると、32タイプのどれに当たるかが分かります。",
+    body: "50問で、3分ほどです。答え終わると、32タイプのどれに当たるかが分かります。",
   },
   {
     art: stepAsk,
     title: "友達に頼む",
-    body: "リンクを送るだけです。友達は「〇〇さんは、グループでも積極的に意見を言うほうだ」のような30問に、5分ほどで答えてくれます。",
+    body: "リンクを送るだけです。友達は「〇〇さんは、グループでも積極的に意見を言うほうだ」のような30問に、5分ほどで答えます。",
   },
   {
     art: stepRead,
     title: "並べて読む",
-    body: "自分の点数と友達の点数を、同じ10の小項目で並べます。ずれているところが、自分の知らないワタシです。",
+    body: "同じ10の小項目で、自分の点数と友達の点数を並べます。ずれているところが、自分の知らないワタシです。",
   },
 ];
 
@@ -103,7 +103,7 @@ const METHOD: { term: string; body: React.ReactNode }[] = [
     term: "10の小項目",
     body: (
       <>
-        5つの因子を、2つずつの小項目に分けています。1つの小項目を5問で聞きます。
+        5つの因子を、それぞれ2つの小項目に分けています。小項目ごとに5問ずつ聞きます。
         <span
           className="mt-4 block overflow-hidden rounded-[6px] border"
           style={{ borderColor: RULE }}
@@ -111,7 +111,7 @@ const METHOD: { term: string; body: React.ReactNode }[] = [
           {FACETS.map(([factor, facets], index) => (
             <span
               key={factor}
-              className={`grid grid-cols-[96px_1fr] gap-3 px-4 py-2.5 text-[15px] leading-[1.7] md:grid-cols-[120px_1fr] md:text-[16px] ${index > 0 ? "border-t" : ""}`}
+              className={`grid grid-cols-[96px_1fr] gap-3 px-4 py-2.5 text-[14px] leading-[1.7] md:grid-cols-[120px_1fr] ${index > 0 ? "border-t" : ""}`}
               style={{
                 borderColor: RULE,
                 background: index % 2 ? "#FAFAFC" : "#FFFFFF",
@@ -131,48 +131,48 @@ const METHOD: { term: string; body: React.ReactNode }[] = [
     term: "問いの形",
     body: (
       <>
-        「自分は社交的だ」のような聞き方はしません。たとえば
+        「自分は社交的だ」のように、自分を言葉で評価してもらう聞き方はしません。たとえば
         <q className="mx-0.5 font-bold" style={{ color: NAVY }}>
           みんなで「どこ行く？」となったら、自分から候補を出す。
         </q>
-        のように、ふだんの場面での行動を聞きます。
+        のように、ふだんの場面でどう動くかを聞きます。
       </>
     ),
   },
   {
     term: "答え方",
-    body: "「強くそう思う」から「強くそう思わない」までの7段階です。",
+    body: "「強くそう思う」から「強くそう思わない」までの7段階から選びます。",
   },
   {
     term: "逆向きの問い",
     body: (
       <>
-        50問のうち20問は、「そう思う」と答えるほど点数が下がる向きで数えます。たとえば
+        50問のうち20問は、「そう思う」に近いほど点数が下がる向きで数えます。たとえば
         <q className="mx-0.5 font-bold" style={{ color: NAVY }}>
           言いたいことがあっても、空気を読んで飲み込むことが多い。
         </q>
-        に「そう思う」と答えると、主張力の点数は下がります。何にでも「そう思う」と答えてしまう癖で、点数が片寄らないようにするためです。
+        に「そう思う」と答えると、主張力は低めに出ます。何にでも「そう思う」と答えてしまう癖で、点数が片寄らないようにするためです。
       </>
     ),
   },
   {
     term: "32のタイプ",
-    body: "5つの因子のそれぞれで、点数が真ん中より上か下かを見ます。2通りが5つなので32通りになり、1つずつに名前を付けています。",
+    body: "5つの因子それぞれで、点数が高めか低めかを見ます。2通りが5つなので、組み合わせは32通りです。その1つずつに、名前とキャラクターを用意しています。",
   },
 ];
 
 const UNKNOWNS = [
   "真ん中に近い因子は、1問の答えが変わるだけで、別のタイプになることがあります。",
-  "1つの小項目は5問です。研究で使う長い質問紙より、点数が少し動きやすくなります。",
-  "点数は、答えたときのあなたの見方です。行動を測ったものではありません。",
-  "点数が高いほうが良い、低いほうが良い、という因子はありません。",
+  "小項目ごとの質問は5問なので、研究で使う長い質問紙より、点数が動きやすくなります。",
+  "点数は、答えたときのあなた自身の見方です。行動を測ったものではありません。",
+  "また、高いほうが良い、低いほうが良いという因子はありません。",
 ];
 
 const STUDIES: { who: string; finding: string; citation: string }[] = [
   {
     who: "Goldberg（1990）",
     finding:
-      "性格を表すたくさんの言葉を整理すると、5つの因子にまとまることを示しています。",
+      "性格を表すたくさんの言葉を整理すると、5つの因子にまとまることを示しました。",
     citation:
       "Goldberg, L. R. (1990). An alternative “description of personality”: The Big-Five factor structure. Journal of Personality and Social Psychology, 59(6), 1216–1229.",
   },
@@ -186,14 +186,14 @@ const STUDIES: { who: string; finding: string; citation: string }[] = [
   {
     who: "Vazire（2010）",
     finding:
-      "自分と他人のどちらが正確に分かるかは、性格の面によって違います。人目につきにくい不安などは自分のほうが、知性や創造性などは他人のほうが正確でした。",
+      "自分と他人のどちらが正確に分かるかは、性格の面によって違うと示しました。不安のように外から見えにくいものは自分のほうが、知性や創造性のように評価が絡むものは他人のほうが正確でした。",
     citation:
       "Vazire, S. (2010). Who knows what about a person? The self–other knowledge asymmetry (SOKA) model. Journal of Personality and Social Psychology, 98(2), 281–300.",
   },
   {
     who: "Connelly・Ones（2010）",
     finding:
-      "4万人を超えるデータをまとめ、親しい人による評価が、その人の行動をよく言い当てると報告しています。",
+      "4万人を超えるデータをまとめ、親しい人による評価が、その人の行動をよく言い当てると報告しています。友達に答えてもらう意味は、ここにあります。",
     citation:
       "Connelly, B. S., & Ones, D. S. (2010). An other perspective on personality: Meta-analytic integration of observers' accuracy and predictive validity. Psychological Bulletin, 136(6), 1092–1122.",
   },
@@ -214,7 +214,7 @@ const GALLERY = [
 const HANDLING: { term: string; body: React.ReactNode }[] = [
   {
     term: "友達の回答",
-    body: "友達が入れた表示名とひとことは、あなたの結果にだけ表示されます。ほかの利用者には公開されません。",
+    body: "友達が入れた名前とひとことは、あなたの結果ページに表示されます。結果ページは、URLを知っている人だけが開けます。",
   },
   {
     term: "つながり",
@@ -254,7 +254,7 @@ function SectionHeading({ children, id }: { children: string; id?: string }) {
   return (
     <h2
       id={id}
-      className="phrase-jp text-[clamp(23px,6.2vw,26px)] font-bold leading-[1.5] tracking-[0.01em] md:text-[32px] md:leading-[1.45]"
+      className="phrase-jp text-[20px] font-bold leading-[1.5] md:text-[24px]"
       style={{ color: NAVY, fontFeatureSettings: PALT }}
     >
       {phraseWrapJa(children)}
@@ -264,10 +264,7 @@ function SectionHeading({ children, id }: { children: string; id?: string }) {
 
 function Lead({ children }: { children: string }) {
   return (
-    <p
-      className="mt-5 text-[16px] leading-[2] md:text-[17px]"
-      style={{ color: BODY }}
-    >
+    <p className="mt-4 text-[15px] leading-[2]" style={{ color: BODY }}>
       {children}
     </p>
   );
@@ -284,15 +281,12 @@ function TermRows({
       {rows.map((row) => (
         <div key={row.term}>
           <h3
-            className="text-[18px] font-bold leading-[1.5] md:text-[20px]"
+            className="text-[17px] font-bold leading-snug md:text-[19px]"
             style={{ color: NAVY, fontFeatureSettings: PALT }}
           >
             {row.term}
           </h3>
-          <div
-            className="mt-2 text-[16px] leading-[2] md:text-[17px]"
-            style={{ color: BODY }}
-          >
+          <div className="mt-2 text-[15px] leading-[2]" style={{ color: BODY }}>
             {row.body}
           </div>
         </div>
@@ -335,7 +329,7 @@ export default function AboutPageJa() {
           }}
         >
           <div className="mx-auto max-w-[760px]">
-            <nav aria-label="パンくずリスト" className="text-[13px]">
+            <nav aria-label="パンくずリスト" className="text-[12px]">
               <Link
                 href="/"
                 className="underline-offset-4 hover:underline"
@@ -349,13 +343,13 @@ export default function AboutPageJa() {
               <span style={{ color: BODY }}>サービスについて</span>
             </nav>
             <p
-              className="mt-6 inline-block rounded-full px-3.5 py-1 text-[13px] font-bold"
+              className="mt-5 inline-block rounded-full px-3 py-1 text-[12px] font-bold"
               style={{ background: "#E4E1F5", color: NAVY }}
             >
               ワタシのトリセツについて
             </p>
             <h1
-              className="mt-4 text-[clamp(30px,8.6vw,38px)] font-black leading-[1.35] tracking-[0.01em] md:text-[50px] md:leading-[1.3]"
+              className="mt-3 text-[clamp(26px,7.2vw,36px)] font-bold leading-[1.5]"
               style={{ color: NAVY, fontFeatureSettings: PALT }}
             >
               <span className="inline-block">自分のことは、</span>
@@ -363,11 +357,8 @@ export default function AboutPageJa() {
               <span className="inline-block">自分が一番</span>
               <span className="inline-block">知らない。</span>
             </h1>
-            <p
-              className="mt-6 text-[16px] leading-[2] md:text-[17px]"
-              style={{ color: BODY }}
-            >
-              ワタシのトリセツは、あなたが自分について答えた内容と、友達があなたについて答えた内容を、並べて読む性格診断です。
+            <p className="mt-4 text-[15px] leading-[2]" style={{ color: BODY }}>
+              ワタシのトリセツは、あなたが答えた自分と、友達が答えたあなたを、並べて読む性格診断です。
             </p>
           </div>
         </header>
@@ -382,7 +373,7 @@ export default function AboutPageJa() {
             >
               <h2
                 id="about-summary"
-                className="text-[15px] font-bold"
+                className="text-[13px] font-bold tracking-[0.06em]"
                 style={{ color: NAVY }}
               >
                 このページの要点
@@ -397,7 +388,7 @@ export default function AboutPageJa() {
                     />
                     {/* 短い文なので、文節で折り返して行の長さをそろえる (行末に「す。」だけが落ちないように)。 */}
                     <p
-                      className="phrase-jp text-[15.5px] leading-[1.9] md:text-[16px]"
+                      className="phrase-jp text-[14px] leading-[1.9]"
                       style={{ color: BODY }}
                     >
                       <strong className="font-bold" style={{ color: NAVY }}>
@@ -416,13 +407,13 @@ export default function AboutPageJa() {
                 自分には見えないところを、友達は見ています。
               </SectionHeading>
               <Lead>
-                性格診断は、ふつう自分ひとりで答えます。どれだけ正直に答えても、映るのは自分が知っている自分です。
+                性格診断は、ふつう自分ひとりで答えます。どんなに正直に答えても、映るのは自分が知っている自分です。
               </Lead>
               <p
-                className="mt-5 text-[16px] leading-[2] md:text-[17px]"
+                className="mt-4 text-[15px] leading-[2]"
                 style={{ color: BODY }}
               >
-                でも、話すときの口ぐせや、場の空気の変え方は、まわりの人のほうがよく見ています。心理学では、自分は知らないのにほかの人は知っている部分を、
+                でも、話すときの口ぐせや、その場の空気の変え方は、まわりの人のほうがよく見ています。心理学では、自分は気づいていないのに、ほかの人は知っている部分を
                 <Link
                   href="/articles/johari-no-mado"
                   className="mx-0.5 font-bold underline underline-offset-4"
@@ -442,14 +433,14 @@ export default function AboutPageJa() {
                 />
               </div>
               <Lead>
-                だから、この診断は自分の答えだけでは終わりません。友達が答えてくれるたびに、自分の答えとの違いが1つずつ見えてきます。重たい自己分析ではなく、友達と見せ合って笑えるくらいの軽さで作っています。
+                だからこの診断は、自分で答えたところでは終わりません。友達が答えてくれるたびに、自分の答えとのずれが1つずつ見えてきます。重たい自己分析ではなく、友達と見せ合って笑えるくらいの軽さで作っています。
               </Lead>
             </section>
 
             {/* 使い方: 診断ページの手順と同じ絵と表 */}
             <section className={SECTION_GAP}>
               <SectionHeading>
-                自分で50問、友達が30問。同じ10の小項目で比べます。
+                自分で答えて、友達にも答えてもらいます。
               </SectionHeading>
               <ol
                 className={`mt-8 rounded-[20px] border bg-white md:grid md:grid-cols-3 md:gap-5 md:rounded-none md:border-0 md:bg-transparent ${CARD_SHADOW_SP} md:shadow-none`}
@@ -480,13 +471,13 @@ export default function AboutPageJa() {
                     </div>
                     <div className="min-w-0 md:px-3 md:pb-4 md:pt-4">
                       <h3
-                        className="text-[17px] font-bold leading-[1.4] md:text-[19px]"
+                        className="text-[15px] font-bold leading-snug md:text-[17px]"
                         style={{ color: NAVY, fontFeatureSettings: PALT }}
                       >
                         {step.title}
                       </h3>
                       <p
-                        className="mt-1.5 text-[15px] leading-[1.85] md:mt-2"
+                        className="mt-1.5 text-[14px] leading-[1.9] md:mt-2"
                         style={{ color: BODY }}
                       >
                         {step.body}
@@ -513,7 +504,7 @@ export default function AboutPageJa() {
                 style={{ background: "#EEF0FB", borderColor: ACCENT }}
               >
                 <p
-                  className="text-[16px] leading-[2] md:text-[17px]"
+                  className="text-[14px] leading-[1.9]"
                   style={{ color: BODY }}
                 >
                   <strong className="font-bold" style={{ color: NAVY }}>
@@ -530,7 +521,8 @@ export default function AboutPageJa() {
                 土台にしているのは、Big Five の研究です。
               </SectionHeading>
               <Lead>
-                人の性格を、外向性や協調性など5つの因子の強さで表す考え方です。別々の研究者が別々の方法で調べても同じ5つになったことから、性格の研究の標準になっています。
+                Big Five
+                は、人の性格を、外向性・協調性・開放性・誠実性・神経症傾向の5つの強さで表す考え方です。別々の研究者が別々の方法で調べても同じ5つにたどり着いたことから、いまの性格研究の標準になっています。
               </Lead>
               <div className="mx-auto mt-8 max-w-[440px]">
                 <Image
@@ -544,19 +536,19 @@ export default function AboutPageJa() {
                 {STUDIES.map((study) => (
                   <div key={study.who}>
                     <h3
-                      className="text-[18px] font-bold leading-[1.5] md:text-[20px]"
+                      className="text-[17px] font-bold leading-snug md:text-[19px]"
                       style={{ color: NAVY }}
                     >
                       {study.who}
                     </h3>
                     <p
-                      className="mt-2 text-[16px] leading-[2] md:text-[17px]"
+                      className="mt-2 text-[15px] leading-[2]"
                       style={{ color: BODY }}
                     >
                       {study.finding}
                     </p>
                     <p
-                      className="mt-2 break-words text-[13px] leading-[1.7]"
+                      className="mt-2 break-words text-[12px] leading-[1.7]"
                       style={{ color: WEAK }}
                     >
                       {study.citation}
@@ -565,10 +557,10 @@ export default function AboutPageJa() {
                 ))}
               </div>
               <p
-                className="mt-8 text-[16px] leading-[2] md:text-[17px]"
+                className="mt-8 text-[15px] leading-[2]"
                 style={{ color: BODY }}
               >
-                研究の流れと限界は、記事
+                研究の流れと限界は、記事「
                 <Link
                   href="/articles/ocean-shindan"
                   className="mx-0.5 font-bold underline underline-offset-4"
@@ -576,7 +568,7 @@ export default function AboutPageJa() {
                 >
                   ビッグファイブとは何か
                 </Link>
-                にくわしくまとめています。
+                」にまとめています。
               </p>
             </section>
 
@@ -584,7 +576,7 @@ export default function AboutPageJa() {
             <section className={SECTION_GAP}>
               <SectionHeading>結果は、32のタイプで表します。</SectionHeading>
               <Lead>
-                空・陸・海・未知の4つのグループに、8タイプずつ。どのタイプにも、フェルトのキャラクターがいます。
+                タイプは、空・陸・海・未知の4つのグループに8つずつあります。どのタイプにも、フェルトでできたキャラクターがいます。
               </Lead>
               {/* スマホは3列で6タイプ (4列だと「ストラテジスト」が2行に割れる)、PC は4列で8タイプ。 */}
               <ul className="mt-8 grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-8">
@@ -602,7 +594,7 @@ export default function AboutPageJa() {
                       className="h-auto w-full rounded-[14px] md:rounded-[16px]"
                     />
                     <span
-                      className="mt-2 whitespace-nowrap text-[14px] font-bold leading-snug md:text-[16px]"
+                      className="mt-2 whitespace-nowrap text-[13px] font-bold leading-snug md:text-[15px]"
                       style={{ color: NAVY }}
                     >
                       {type.title}
@@ -611,10 +603,10 @@ export default function AboutPageJa() {
                 ))}
               </ul>
               <p
-                className="mt-8 text-[16px] leading-[2] md:text-[17px]"
+                className="mt-8 text-[15px] leading-[2]"
                 style={{ color: BODY }}
               >
-                ほかのタイプは
+                すべてのタイプは、
                 <Link
                   href="/types"
                   className="mx-0.5 font-bold underline underline-offset-4"
@@ -629,7 +621,7 @@ export default function AboutPageJa() {
             {/* 答えの扱い */}
             <section className={SECTION_GAP}>
               <SectionHeading>
-                友達の答えは、あなたにしか見えません。
+                友達の答えは、あなたの結果ページにだけ出ます。
               </SectionHeading>
               <TermRows rows={HANDLING} />
             </section>
@@ -648,7 +640,7 @@ export default function AboutPageJa() {
                 お問い合わせは、メールで受け付けています。
               </SectionHeading>
               <Lead>
-                ワタシのトリセツは、ワタシのトリセツ運営事務局が運営しています。ご意見やご質問も、下のお問い合わせからどうぞ。
+                運営は、ワタシのトリセツ運営事務局です。ご意見やご質問は、下の「お問い合わせ」から送れます。
               </Lead>
               <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
                 {OPERATOR_LINKS.map((link) => (
@@ -664,7 +656,7 @@ export default function AboutPageJa() {
                             ? "noopener noreferrer"
                             : undefined
                         }
-                        className="text-[15px] font-bold underline underline-offset-4"
+                        className="text-[14px] font-bold underline underline-offset-4"
                         style={{ color: ACCENT }}
                       >
                         {link.label}
@@ -672,7 +664,7 @@ export default function AboutPageJa() {
                     ) : (
                       <Link
                         href={link.href}
-                        className="text-[15px] font-bold underline underline-offset-4"
+                        className="text-[14px] font-bold underline underline-offset-4"
                         style={{ color: ACCENT }}
                       >
                         {link.label}
@@ -689,14 +681,14 @@ export default function AboutPageJa() {
               style={{ background: "#F5F5F8" }}
             >
               <p
-                className="text-[clamp(20px,5.6vw,22px)] font-bold leading-[1.5] md:text-[24px]"
+                className="text-[18px] font-bold leading-snug md:text-[20px]"
                 style={{ color: NAVY, fontFeatureSettings: PALT }}
               >
-                50問、3分ほどです。
+                まずは50問。3分ほどで終わります。
               </p>
               <Link
                 href="/diagnosis"
-                className="sora-cta mt-6 inline-block w-full max-w-[380px] rounded-full px-10 py-4 text-center text-[18px] font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5 md:text-[19px]"
+                className="sora-cta mt-6 inline-block w-full max-w-[380px] rounded-full px-10 py-4 text-center text-[18px] font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5"
                 style={{ boxShadow: "0 8px 20px rgba(91,91,239,0.30)" }}
               >
                 無料で診断をはじめる →
