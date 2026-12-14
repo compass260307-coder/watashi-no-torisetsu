@@ -1,20 +1,50 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { SmoothImage } from "@/components/ui/SmoothImage";
 import type { ResultLocale } from "@/i18n/result";
+import { resolveAcquisitionForSave } from "@/lib/acquisition";
+import { TOP_DESIGN_TEST } from "@/lib/top-design-test";
 import { track } from "@/lib/track";
 
 type TopLocale = ResultLocale | "en" | "id";
 
+declare global {
+  interface Window {
+    initTopDesign?: () => void;
+  }
+}
+
+function topDesignMetadata(locale: TopLocale) {
+  if (locale !== "ja" || document.documentElement.dataset.topDesignPreview) return {};
+  const group = document.documentElement.dataset.topDesign;
+  if (group !== "a" && group !== "b") return {};
+  let source: string | null = null;
+  let medium: string | null = null;
+  try {
+    const acq = resolveAcquisitionForSave(window.location.search);
+    source = acq.source?.slice(0, 100) ?? null;
+    medium = acq.medium?.slice(0, 100) ?? null;
+  } catch { /* 流入元の取得失敗でも表示数は記録する。 */ }
+  return {
+    top_design_test: TOP_DESIGN_TEST,
+    top_design_group: group,
+    top_viewport: window.matchMedia("(min-width: 640px)").matches ? "pc" : "mobile",
+    acqSource: source,
+    acqMedium: medium,
+  };
+}
+
 export function TopViewTracker({ locale }: { locale: TopLocale }) {
   const tracked = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // 他ページからのクライアント遷移でも描画前に同じ割り当てを適用する。
+    if (locale === "ja") window.initTopDesign?.();
     if (tracked.current) return;
     tracked.current = true;
-    track("top_viewed", { metadata: { locale, page: "top" } });
+    track("top_viewed", { metadata: { locale, page: "top", ...topDesignMetadata(locale) } });
   }, [locale]);
 
   return null;
@@ -26,6 +56,7 @@ export function trackTopCta(locale: TopLocale) {
       locale,
       page: "top",
       destination: "diagnosis",
+      ...topDesignMetadata(locale),
     },
   });
 }

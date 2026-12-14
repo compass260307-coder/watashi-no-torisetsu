@@ -29,7 +29,7 @@ try {
             const errors = [];
             page.on("pageerror", (error) => errors.push(error.message));
             page.on("response", (response) => {
-              if (!response.url().includes("keyvisual")) return;
+              if (!/\/_next\/static\/media\/(keyvisual|top-felt-ja)/.test(response.url())) return;
               images.push({
                 url: response.url(),
                 status: response.status(),
@@ -54,19 +54,23 @@ try {
             assert(revisit ? [200, 304].includes(response.status()) : response.status() === 200);
             const rendered = await page.evaluate(() => {
               const hero = document.querySelector(".top-hero-bg");
-              const background = getComputedStyle(hero).backgroundImage;
+              const art = hero.querySelector(".top-hero-art");
+              const background = art ? getComputedStyle(art).backgroundImage
+                : `url("${hero.querySelector("img").currentSrc}")`;
               const preload = [...document.querySelectorAll('link[rel="preload"][as="image"]')]
-                .filter((link) => link.href.includes("keyvisual") && matchMedia(link.media).matches)
+                .filter((link) => /keyvisual|top-felt-ja/.test(link.href) && (!link.media || matchMedia(link.media).matches))
                 .map((link) => link.href);
               const resources = performance.getEntriesByType("resource")
-                .filter((entry) => entry.name.includes("keyvisual"))
+                .filter((entry) => /\/_next\/static\/media\/(keyvisual|top-felt-ja)/.test(entry.name))
                 .map((entry) => ({ url: entry.name, transferSize: entry.transferSize, bytes: entry.decodedBodySize }));
-              return { background, preload, resources };
+              return { background, preload, resources, felt: document.documentElement.dataset.topDesign === "b" };
             });
             const label = `${route} ${width}px JS=${javaScriptEnabled} revisit=${revisit}`;
             assert.equal(images.length, 1, `${label}: preload and CSS must fetch only one selected image`);
             const image = images[0];
-            const prefix = width < 640 ? "keyvisual-mobile." : "keyvisual.";
+            const prefix = rendered.felt
+              ? (width < 640 ? "top-felt-ja." : "top-felt-ja-desktop.")
+              : (width < 640 ? "keyvisual-mobile." : "keyvisual.");
             assert(new URL(image.url).pathname.startsWith(`/_next/static/media/${prefix}`), `${label}: missing content hash`);
             assert.equal(image.status, 200, label);
             assert.match(image.cacheControl, /max-age=31536000/, label);
@@ -74,7 +78,7 @@ try {
             assert.equal(image.cached, revisit, `${label}: unexpected browser cache behavior`);
             // React can hoist identical link elements during streamed hydration;
             // their URL must agree, and the actual request count above stays one.
-            assert.deepEqual([...new Set(rendered.preload)], [image.url], `${label}: preload mismatch`);
+            assert.deepEqual([...new Set(rendered.preload)], route === "/" && !javaScriptEnabled ? [] : [image.url], `${label}: preload mismatch`);
             assert.equal(rendered.background, `url("${image.url}")`, `${label}: background mismatch`);
             assert.equal(rendered.resources.length, 1, label);
             assert(rendered.resources[0].bytes > 0, `${label}: empty image`);
