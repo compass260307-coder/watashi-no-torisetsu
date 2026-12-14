@@ -760,11 +760,16 @@
 }
 
 @media print {
+  /* 左右の余白は 0 にそろえ、本文の左右 18mm は .reportDocument の padding で取る。
+     1 ページ目 (表紙、余白 0) と左右の余白が違うと、Chromium が全ページを縮めて出力し、
+     表紙が全面にならない (以前は出力後に pdf-lib で表紙だけ拡大していたが、Worker の
+     メモリ上限を超えることがあった)。 */
   @page {
     size: A4;
-    margin: 17mm 18mm 20mm;
+    margin: 17mm 0 20mm;
 
     @top-right {
+      padding-right: 18mm;
       content: "SOCIAL MIRROR REPORT";
       color: #8d8795;
       font-family: sans-serif;
@@ -773,6 +778,7 @@
     }
 
     @bottom-left {
+      padding-left: 18mm;
       content: "WATASHI NO TORISETSU";
       color: #8d8795;
       font-family: sans-serif;
@@ -781,6 +787,7 @@
     }
 
     @bottom-right {
+      padding-right: 18mm;
       content: counter(page);
       color: #6f6879;
       font-family: sans-serif;
@@ -819,10 +826,17 @@
   }
 
   .reportDocument {
-    width: 174mm;
+    box-sizing: border-box;
+    width: 210mm;
     margin: 0;
+    padding: 0 18mm;
     overflow: visible;
     box-shadow: none;
+  }
+
+  /* 表紙 (ReportCover) は padding の外まで広げて、紙の端から端までにする。 */
+  .reportDocument > :first-child {
+    margin-left: -18mm;
   }
 
   .cover {
