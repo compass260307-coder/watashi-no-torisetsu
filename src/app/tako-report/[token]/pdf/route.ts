@@ -17,7 +17,6 @@
 //   見て「作成中...」の表示を戻す (src/lib/report-pdf-download.ts)。
 
 import { NextResponse } from "next/server";
-import { PDFDocument } from "pdf-lib";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { hasTakoAccess } from "@/lib/entitlements";
 import { launchPdfBrowser } from "@/lib/pdf-browser";
@@ -34,45 +33,6 @@ export const runtime = "nodejs";
 
 interface RouteContext {
   params: Promise<{ token: string }>;
-}
-
-const REPORT_BODY_WIDTH_MM = 174;
-const A4_WIDTH_MM = 210;
-
-async function expandFirstPageToFullBleed(pdfBytes: Uint8Array) {
-  const source = await PDFDocument.load(pdfBytes);
-  const pageCount = source.getPageCount();
-  if (pageCount === 0) return pdfBytes;
-
-  const output = await PDFDocument.create();
-  const cover = source.getPage(0);
-  const { width, height } = cover.getSize();
-  const printScale = REPORT_BODY_WIDTH_MM / A4_WIDTH_MM;
-  const croppedWidth = width * printScale;
-  const croppedHeight = height * printScale;
-  const embeddedCover = await output.embedPage(cover, {
-    left: 0,
-    bottom: height - croppedHeight,
-    right: croppedWidth,
-    top: height,
-  });
-  const fullBleedCover = output.addPage([width, height]);
-  fullBleedCover.drawPage(embeddedCover, {
-    x: 0,
-    y: 0,
-    width,
-    height,
-  });
-
-  if (pageCount > 1) {
-    const remainingPages = await output.copyPages(
-      source,
-      Array.from({ length: pageCount - 1 }, (_, index) => index + 1),
-    );
-    for (const page of remainingPages) output.addPage(page);
-  }
-
-  return output.save();
 }
 
 // print ページの描画完了を待つ上限。以前は 10 秒で、Chromium が混み合うと超えていた。
@@ -125,10 +85,10 @@ async function generateTakoPdf(
       printBackground: true,
       margin: { top: "0", bottom: "0", left: "0", right: "0" },
     });
-    const fullBleedPdf = await expandFirstPageToFullBleed(pdf);
-
-    if (cachePath) await putCachedReportPdf(cachePath, fullBleedPdf);
-    return fullBleedPdf;
+    // 表紙は print ページの CSS で紙の端まで描く。出力後に PDF を読み直して加工すると、
+    // PDF の数倍のメモリを使い Worker の上限を超えることがあったので、そのまま返す。
+    if (cachePath) await putCachedReportPdf(cachePath, pdf);
+    return pdf;
   } catch (err) {
     // 合流した要求の数だけ同じエラーを記録しないよう、生成1回につき1度だけ残す。
     console.error("[/tako-report/pdf] generation failed:", err);
