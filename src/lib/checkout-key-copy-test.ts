@@ -24,8 +24,15 @@ import { lockSectionName } from "./lock-section-names";
 //   集計し直すときは、v1 の版の文字列で群を再現し、終了の本番反映までに絞る。
 // - 2回目（v2、2026-12-12〜）: 本人の明示判断で、出し分けをしない形（plain）と今の形（key）をもう一度比べる。
 //   1回目の群を引きずらないよう、版を変えて分け直す。期間は本番反映から2週間を目安に、本人の判断で終える。
+// - 2026-12-14 に2回目を終了（本人の判断）: 対象の全員を plain（従来の文言）にする。
+//   12/12 15:07:58〜12/14 13:32 JST で、決済画面から12時間以内に完全版を買った人は key 2/44（4.5%）、plain 8/44（18.2%）、
+//   p=0.04（取得時点までの全員では key 4/50、plain 10/52、p=0.10）。予定の2週間の途中だが、定義では差が出なくても
+//   plain に寄せる決まりで、どちらでも行き先が同じため終えた。終了後は群を計算せず、記録（checkout_key_copy_test・
+//   checkout_key_copy）も付けない。key の文言（keyCheckoutCopy）は集計し直すときの参照用に残す。
 export const CHECKOUT_KEY_COPY_TEST_VERSION = "ja_checkout_key_copy_v2_20261212";
 export const CHECKOUT_KEY_COPY_DISPLAY_VERSION = "ja_full_access_checkout_key_copy_v4_20261208";
+
+const TEST_ENDED = true;
 
 export type CheckoutKeyCopyArm = "plain" | "key";
 
@@ -58,6 +65,8 @@ export function checkoutKeyCopyAssignment({
   paywallSource: string;
   userId: string | null;
 }): CheckoutKeyCopyAssignment | null {
+  // 2026-12-14 に終了: 全員 plain（従来の文言）で、記録も付けない。
+  if (TEST_ENDED) return null;
   if (!eligible || !userId || process.env.CHECKOUT_KEY_COPY_TEST === "off") return null;
   const sectionName = lockSectionName(paywallSource);
   if (!sectionName) return null;
