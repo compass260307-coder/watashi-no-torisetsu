@@ -128,6 +128,7 @@ async function checkout({ full = true, premium = false, line = true, saved = ans
     '@/lib/origin-check': { checkOrigin: () => ({ ok: true }) }, '@/lib/supabase-server': { supabaseAdmin: db },
     '@/lib/paywall-source': { DIRECT_PAYWALL_SOURCE: 'direct', normalizePaywallSource: value => value ?? 'direct' },
     '@/lib/checkout-key-copy-test': { checkoutKeyCopyAssignment: () => null },
+    '@/lib/checkout-image-test': { checkoutImageAssignment: () => null },
     '@/lib/result-upgrade-screen-test': compile('src/lib/result-upgrade-screen-test.ts', {}, { crypto: crypto.webcrypto, TextEncoder }),
     '@/lib/checkout-measurement': { normalizeCheckoutAttemptId: value => value },
     '@/lib/checkout-cancel-signature': { signCheckoutCancellation: () => 'test-signature' },
