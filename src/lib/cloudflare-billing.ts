@@ -64,6 +64,7 @@ interface UsageRecord {
   BilledCost?: unknown;
   EffectiveCost?: unknown;
   BillingCurrency?: unknown;
+  BillingPeriodStart?: unknown;
   ChargeCategory?: unknown;
   ChargePeriodStart?: unknown;
   ChargePeriodEnd?: unknown;
@@ -81,19 +82,13 @@ const text = (value: unknown): string | null =>
     ? value.trim().slice(0, 120)
     : null;
 
-/**
- * fromDay 〜 toDay (どちらも含む、UTC の日) の利用料を読み、日 × サービスで足して返す。
- * 入口は期間に「請求期間の起点の日」を含まないと空を返すことがあるので、呼ぶ側で
- * 返ってきた日だけを入れ替える。
- */
-export async function fetchCloudflareCharges(
+async function fetchUsageRecords(
   config: CloudflareBillingConfig,
-  fromDay: string,
-  toDay: string,
-): Promise<CloudflareCharges> {
-  const query = new URLSearchParams({ from: fromDay, to: toDay });
+  range?: { from: string; to: string },
+): Promise<UsageRecord[]> {
+  const query = range ? `?${new URLSearchParams(range)}` : "";
   const response = await fetch(
-    `${API_BASE}/accounts/${config.accountId}/billable-usage?${query}`,
+    `${API_BASE}/accounts/${config.accountId}/billable-usage${query}`,
     {
       headers: { Authorization: `Bearer ${config.token}` },
       cache: "no-store",
@@ -104,12 +99,62 @@ export async function fetchCloudflareCharges(
     const detail = (await response.text().catch(() => "")).slice(0, 300);
     throw new CloudflareBillingError(response.status, detail);
   }
-  const body = (await response.json()) as {
+  const body = (await response.json().catch(() => null)) as {
     success?: unknown;
     result?: unknown;
-  };
-  if (body.success !== true || !Array.isArray(body.result)) {
+  } | null;
+  if (body?.success !== true || !Array.isArray(body.result)) {
     throw new CloudflareBillingError(response.status, "unexpected_body");
+  }
+  return body.result as UsageRecord[];
+}
+
+function utcDay(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
+}
+
+function earliestDay(
+  records: UsageRecord[],
+  field: "BillingPeriodStart" | "ChargePeriodStart",
+): string | null {
+  let earliest: string | null = null;
+  for (const record of records) {
+    const day = utcDay(record?.[field]);
+    if (day !== null && (earliest === null || day < earliest)) earliest = day;
+  }
+  return earliest;
+}
+
+/**
+ * 日付指定なしで現在の請求期間を読み、行が無ければ fromDay 〜 toDay を指定して取り直す。
+ * fromDay が請求期間の起点より前なら、起点の日までを追加で読み、起点より前の行だけを足す。
+ * 日 × サービスで集計し、対象期間 (UTC) への絞り込みは呼ぶ側で行う。
+ */
+export async function fetchCloudflareCharges(
+  config: CloudflareBillingConfig,
+  fromDay: string,
+  toDay: string,
+): Promise<CloudflareCharges> {
+  let records = await fetchUsageRecords(config);
+  if (records.length === 0) {
+    records = await fetchUsageRecords(config, { from: fromDay, to: toDay });
+  } else {
+    const periodStart =
+      earliestDay(records, "BillingPeriodStart") ??
+      earliestDay(records, "ChargePeriodStart");
+    if (periodStart !== null && periodStart > fromDay) {
+      const earlier = await fetchUsageRecords(config, {
+        from: fromDay,
+        to: periodStart,
+      });
+      const previousRecords = earlier.filter((record) => {
+        const day = utcDay(record?.ChargePeriodStart);
+        return day !== null && day < periodStart;
+      });
+      records = records.concat(previousRecords);
+    }
   }
 
   const cells = new Map<string, CloudflareCostCell>();
@@ -119,7 +164,7 @@ export async function fetchCloudflareCharges(
   const periodHours = new Set<number>();
   let invalid = 0;
 
-  for (const item of body.result as UsageRecord[]) {
+  for (const item of records) {
     const start =
       typeof item?.ChargePeriodStart === "string"
         ? new Date(item.ChargePeriodStart)
@@ -173,7 +218,7 @@ export async function fetchCloudflareCharges(
       (a, b) =>
         a.day.localeCompare(b.day) || a.project.localeCompare(b.project),
     ),
-    rows: body.result.length,
+    rows: records.length,
     invalid,
     shape: {
       currencies: [...currencies].sort(),

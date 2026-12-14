@@ -72,39 +72,43 @@ export async function GET(request: NextRequest) {
   if (ai.errors.length > 0) {
     console.error("[cron/server-costs] ai errors", ai.errors);
   }
-  // 応答には金額を出さない (ログに残るため)。保存の件数と状態だけ。
+  // 応答には金額を出さない (ログに残るため)。保存の件数、状態、失敗理由を返す。
   return NextResponse.json(
     {
       ok: allOk,
-      window: report.window,
-      saved: report.saved,
-      rows: report.total.rows,
-      errors: report.errors.length,
-      ai: {
-        ok: ai.ok,
-        window: ai.window,
-        saved: ai.saved,
-        rows: ai.total.rows,
-        errors: ai.errors.length,
-      },
-      console: consoleSkipped
-        ? { skipped: true }
-        : {
-            ok: consoleCosts.ok,
-            window: consoleCosts.window,
-            saved: consoleCosts.saved,
-            rows: consoleCosts.total.rows,
-            errors: consoleCosts.errors.length,
-          },
       cloudflare: cloudflareSkipped
         ? { skipped: true }
         : {
             ok: cloudflare.ok,
+            reasons: cloudflare.errors.map((reason) => reason.slice(0, 120)),
             window: cloudflare.window,
             saved: cloudflare.saved,
             rows: cloudflare.total.rows,
             errors: cloudflare.errors.length,
           },
+      console: consoleSkipped
+        ? { skipped: true }
+        : {
+            ok: consoleCosts.ok,
+            reasons: consoleCosts.errors.map((reason) => reason.slice(0, 120)),
+            window: consoleCosts.window,
+            saved: consoleCosts.saved,
+            rows: consoleCosts.total.rows,
+            errors: consoleCosts.errors.length,
+          },
+      ai: {
+        ok: ai.ok,
+        reasons: ai.errors.map((reason) => reason.slice(0, 120)),
+        window: ai.window,
+        saved: ai.saved,
+        rows: ai.total.rows,
+        errors: ai.errors.length,
+      },
+      window: report.window,
+      saved: report.saved,
+      rows: report.total.rows,
+      errors: report.errors.length,
+      reasons: report.errors.map((reason) => reason.slice(0, 120)),
     },
     {
       status: allOk ? 200 : 500,

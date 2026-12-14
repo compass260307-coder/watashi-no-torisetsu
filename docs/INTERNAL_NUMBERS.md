@@ -232,9 +232,11 @@ Vercel Cron (`/api/cron/server-costs`、1 日 1 回、UTC 19:50 = 日本時間 4
 本番を Cloudflare Workers へ移した (2026-11-30) ので、同じ定期実行の中で Cloudflare の利用料も取り込み、
 `server_cost_daily` に `provider = 'cloudflare'` で保存する (入口の読み取り: `src/lib/cloudflare-billing.ts`)。
 
-- 入口: `GET /accounts/{id}/billable-usage?from=YYYY-MM-DD&to=YYYY-MM-DD`。Cloudflare の文書では Alpha。
+- 入口: `GET /accounts/{id}/billable-usage`。Cloudflare の文書では Alpha。
   1 日単位 (UTC の 0 時区切り = 日本時間の 9 時区切り)・米ドル・サービスごと (Workers、R2、D1、KV、
   Browser Rendering など) の行を返し、`project` には `ServiceFamilyName` を入れる。1 日ほど遅れて出る
+- まず日付指定なしで現在の請求期間を読む。対象期間が請求期間の起点をまたぐときは、対象の初日から起点の日までを指定し、起点より前の行だけを足す。
+  現在の請求期間の行がまだ無ければ、対象期間の初日と最終日を指定して取り直す
 - 入るのは無料枠を超えた従量の分だけで、Workers Paid の月額 (5 ドル) は入らない (2026-11-30 実データで確認。
   11/28・11/29 は全行 0 ドル)。月の推移では、月額をその月の日数で割って毎日足す (「Cloudflare: 月額（日割り）」)
 - 鍵: Cloudflare の Worker の secret `CLOUDFLARE_BILLING_TOKEN` (アカウントの API トークン、
