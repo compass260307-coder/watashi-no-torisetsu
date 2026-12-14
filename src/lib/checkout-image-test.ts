@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 //   checkout_image（群）を付ける。決済画面に来てから12時間以内の完全版購入率を人単位で比べる。
 // 止め方: 環境変数 CHECKOUT_IMAGE_TEST=off で全員従来の絵に戻し、群は記録しない。
 export const CHECKOUT_IMAGE_TEST_VERSION = "ja_checkout_image_v1_20261214";
-export const CHECKOUT_IMAGE_PERKS_PATH = "/checkout/full-access-perks-wide-v1.webp";
+export const CHECKOUT_IMAGE_PERKS_PATH = "/checkout/full-access-perks-wide-v2.webp";
 
 export type CheckoutImageArm = "current" | "perks";
 

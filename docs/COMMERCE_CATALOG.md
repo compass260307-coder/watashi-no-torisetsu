@@ -177,7 +177,7 @@ Stripe Checkoutの通常の商品名は「10個の特典すべて｜買い切り
 2026-12-14の本人の明示的な決定により、日本語版完全版の通常購入の Stripe Checkout の商品画像を半々に出し分ける。価格・請求額¥699・商品名・支払いボタンの上の一言・商品内容・買い切り条件・30日返金保証・支払い方法は変更しない。
 
 - 対象は日本語版完全版の通常購入で、決済後の戻り先は問わない。ユーザーIDが無い場合は対象外で、従来の絵を表示する。
-- `current` は Alice が書きものをする従来の絵（`/mascot/hoshiyomi-alice-writing-transparent.png`）。`perks` は値札の画面と同じ10個の特典の絵を横長に並べた1枚（`/checkout/full-access-perks-wide-v1.webp`）。`sha256("ja_checkout_image_v1_20261214:" + ユーザーID)` の先頭バイトが奇数なら `perks`、偶数なら `current` にする。
+- `current` は Alice が書きものをする従来の絵（`/mascot/hoshiyomi-alice-writing-transparent.png`）。`perks` は値札の画面と同じ10個の特典の絵を横長に並べた1枚（`/checkout/full-access-perks-wide-v2.webp`）。`sha256("ja_checkout_image_v1_20261214:" + ユーザーID)` の先頭バイトが奇数なら `perks`、偶数なら `current` にする。
 - 計測では、対象の Stripe Session と `checkout_session_created` の metadata に `checkout_image_test`（版）と `checkout_image`（群）を記録する。
 - 判定では、対象の決済画面まで来た人のうち12時間以内に完全版を買った人の割合を、人単位で群ごとに比べる。
 - 環境変数 `CHECKOUT_IMAGE_TEST=off` を設定して再デプロイすると、全員が従来の絵に戻る。
