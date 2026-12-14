@@ -1943,3 +1943,153 @@ html[data-a11y-focus] .peer:focus-visible ~ [aria-hidden="true"] {
   outline: 3px solid #5b5bef !important;
   outline-offset: 3px !important;
 }
+
+.top-hero-art {
+  background-image: var(--control-mobile);
+}
+
+.top-felt-copy {
+  display: none;
+}
+
+html[data-top-design="b"] {
+  & .top-control-copy { display: none; }
+  & .top-felt-copy { display: inline; }
+  & .top-hero-art { background-image: var(--felt-mobile); }
+}
+
+@media (min-width: 640px) {
+  .top-hero-art { background-image: var(--control-desktop); }
+  html[data-top-design="b"] .top-hero-art { background-image: var(--felt-desktop); }
+}
+
+/* 日本語版のスマホではブラウザのバーが出た状態を基準にする。
+   高さが端末全体で報告される場合も、幅からボタン下端の上限を決める。 */
+@media (max-width: 639px) {
+  html[data-top-design="b"] .top-hero-bg[data-locale="ja"] {
+    /* 縦の余裕に応じて、文字とイラストの間隔を一緒に広げる。 */
+    --sky-space: clamp(0px, 100svh - 64px - 154vw, 8vw);
+    height: calc(166vw + var(--sky-space));
+
+    & .top-hero-art {
+      position: absolute;
+      inset: 0 0 auto;
+      height: calc(191.5vw + var(--sky-space));
+    }
+
+    /* 既存の雲の上端をヘッダーの白に、下端を新しい空に溶かす。 */
+    & .top-hero-art::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: calc(7vw + var(--sky-space) * .25);
+      background:
+        linear-gradient(white, transparent 40%),
+        url("/characters/keyvisual-mobile.webp") center 3% / 100% 820% no-repeat;
+      mask-image: linear-gradient(black 55%, transparent);
+      pointer-events: none;
+    }
+
+    & > [aria-hidden="true"] {
+      display: none;
+    }
+
+    & .top-hero-content {
+      inset: 0 0 auto;
+      height: min(162vw, 100svh - 64px - max(24px, env(safe-area-inset-bottom)));
+      padding: calc(12vw + var(--sky-space) * .5) 0 0;
+      text-shadow: 0 1px 5px rgb(23 45 153 / 35%);
+    }
+
+    & .top-hero-h1 {
+      font-size: 6.6vw;
+      line-height: 1.34;
+    }
+
+    & .top-hero-sub {
+      margin-top: calc(3vw + var(--sky-space) * .1);
+      font-size: 3.6vw;
+      line-height: 1.65;
+    }
+
+    & .top-hero-cta-wrap {
+      position: absolute;
+      inset: auto 24px 0;
+      text-shadow: none;
+      margin: 0;
+    }
+
+    & .top-hero-cta {
+      padding-block: 13px;
+      font-size: clamp(16px, 4.6vw, 20px);
+    }
+  }
+}
+
+/* 横長の画面でもイラストの縦横比を保ち、左右いっぱいに表示する。 */
+@media (min-width: 640px) {
+  html[data-top-design="b"] .top-hero-bg[data-locale="ja"] {
+    height: clamp(480px, 100svh - 72px, 64vw);
+    min-height: 0;
+    background-color: #fff;
+    container-type: size;
+
+    & .top-hero-art {
+      position: absolute;
+      inset: 0 0 auto;
+      height: max(93%, 56.28vw);
+      mask-image: linear-gradient(black 92%, transparent);
+      /* 上の空を残し、見出しがペンギンに重ならない範囲で中央に寄せる。 */
+      top: clamp(-9cqh, 46.5cqh - 28.14vw, 0px);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 86% 0 0;
+      background: linear-gradient(transparent, white);
+    }
+
+    & .top-hero-content {
+      inset: 0;
+      padding: 6.5cqh 0 0;
+      text-shadow: 0 1px 5px rgb(23 45 153 / 35%);
+    }
+
+    & > [aria-hidden="true"]::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 -45%;
+      background:
+        linear-gradient(white, transparent 55%),
+        url("/characters/keyvisual-mobile.webp") center 3% / 50% 820% repeat-x;
+      mask-image: linear-gradient(black 55%, transparent);
+    }
+
+    & .top-hero-h1 {
+      font-size: min(5.9cqh, 3.9vw, 62px);
+      line-height: 1.28;
+    }
+
+    & .top-hero-sub {
+      margin-top: 1.4cqh;
+      font-size: clamp(15px, 2.65cqh, 25px);
+      line-height: 1.55;
+    }
+
+    & .top-hero-cta-wrap {
+      position: absolute;
+      inset: auto 0 3.5%;
+      margin: 0;
+      text-shadow: none;
+    }
+
+    & .top-hero-cta {
+      display: inline-block;
+      width: min(380px, 48vw);
+      min-width: 0;
+      padding: clamp(10px, 1.85cqh, 16px) 16px;
+      font-size: clamp(17px, 2.7cqh, 22px);
+    }
+  }
+}
