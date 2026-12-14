@@ -34,6 +34,9 @@ const COPY = {
   },
 } as const;
 
+// 結果ページ・友達診断ページの URL (言語の区切りを含む)。
+const RESULT_PATH = /^\/(?:(?:ko|en|id)\/)?(?:me|tako)\/[^/]+/;
+
 export function LocalizedNotFound() {
   const pathname = usePathname();
   const locale =
@@ -61,16 +64,32 @@ export function LocalizedNotFound() {
     } catch {
       // 保存領域が使えない環境
     }
-    const isResultPath = /^\/(?:(?:ko|en|id)\/)?(?:me|tako)\/[^/]+/.test(window.location.pathname);
+    const isResultPath = RESULT_PATH.test(window.location.pathname);
     // 開けなかった鍵が、この端末に保存された鍵そのものか (古い鍵が残っている)。
     const stale = isResultPath ? findStaleOwnerToken(window.location.pathname) : null;
     reportErrorScreen(isResultPath ? "result_not_found" : "not_found", {
       has_result: hasResult,
-      ...(isResultPath ? { stale_token: stale !== null } : {}),
+      ...(isResultPath ? { stale_token: stale !== null, redirected_to_top: true } : {}),
     });
-    // 古い鍵なら、今の鍵に差し替えて移るか、案内に使わないようにする (lib/stale-owner-token.ts)。
-    if (stale) void recoverStaleOwnerToken(stale);
-  }, []);
+    if (!isResultPath) return;
+    // 結果ページ・友達診断ページの URL で結果が無いときは、案内の画面を出さずにトップへ移す
+    // (2026-12-14 決定。案内の画面からは、ほぼ全員がそのまま離れていた)。
+    // 古い鍵なら、先に今の鍵への差し替えを試し、差し替えられなかったときだけトップへ移す
+    // (lib/stale-owner-token.ts)。
+    const toTop = () => window.location.replace(copy.homeHref);
+    if (stale) {
+      void recoverStaleOwnerToken(stale).then((outcome) => {
+        if (outcome !== "recovered") toTop();
+      });
+    } else {
+      toTop();
+    }
+  }, [copy.homeHref]);
+
+  // トップへ移すまでのあいだは、案内の画面を出さない。
+  if (RESULT_PATH.test(pathname)) {
+    return <main className="min-h-dvh bg-background" aria-busy="true" />;
+  }
 
   // 日本語は専用の画面 (行き先を3つ並べる)。ほかの言語は今までの画面。
   if (locale === "ja") return <NotFoundScreenJa pathname={pathname} />;

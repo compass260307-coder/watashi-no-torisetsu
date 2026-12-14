@@ -359,7 +359,10 @@ async function MeResultPageContent({
       .eq("owner_token", token)
       .maybeSingle();
     if (userErr) {
+      // 読み取りの失敗を「結果が無い」と扱うと、トップへ移されて結果が消えたように見える。
+      // エラーの画面 (もう一度読み込む案内) を出す。友達診断ページ (owner-report-data.ts) と同じ扱い。
       console.error("[/me/[token]] users lookup error:", userErr);
+      throw new Error("Unable to load result data");
     }
     user = data as MeUserRow | null;
   }
