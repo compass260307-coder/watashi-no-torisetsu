@@ -132,12 +132,12 @@ export default function TopHero({
           )}
         </p>
 
-        {/* CTA: どっしり横長 / 全幅(SP)。「無料」でハードル除去 */}
+        {/* CTA: どっしり横長 / 全幅(SP)。日本語の文言は A/B（docs/ENDED_AB_TESTS.md の top-cta-label）で上回った「テストを受ける」 */}
         <div className="top-hero-cta-wrap">
           <TopDiagnosisCta locale={locale}>
             {isKorean ? KO_TOP_CONTENT.hero.cta : isEnglish ? "Start the free test →" : isIndonesian ? "Mulai tes gratis →" : (
               // 「→」だけが次の行に落ちないよう、矢印の前は改行しない空白にする。
-              <>無料で診断をはじめる{"\u00a0"}→</>
+              <>テストを受ける{"\u00a0"}→</>
             )}
           </TopDiagnosisCta>
         </div>
