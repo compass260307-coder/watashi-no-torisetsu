@@ -87,6 +87,7 @@ import {
   normalizePaywallSource,
 } from "@/lib/paywall-source";
 import { checkoutKeyCopyAssignment } from "@/lib/checkout-key-copy-test";
+import { checkoutImageAssignment } from "@/lib/checkout-image-test";
 import { normalizeCheckoutAttemptId } from "@/lib/checkout-measurement";
 import { signCheckoutCancellation } from "@/lib/checkout-cancel-signature";
 import {
@@ -1121,10 +1122,17 @@ export async function POST(request: NextRequest) {
     paywallSource,
     userId,
   });
+  // 日本語版完全版の通常購入では、戻り先を問わず決済画面の商品画像を出し分ける。
+  const imageAssignment = checkoutImageAssignment({
+    eligible: usesPlainJapaneseFullAccessCheckout && checkoutLocale === "ja" && !lineUpgradeCheckout,
+    userId,
+  });
   const productImage =
     japaneseUpgradeCheckout && !lineUpgradeCheckout
       ? checkoutResultUpgradeImage()
-      : checkoutProductImage(checkoutLocale, product);
+      : imageAssignment?.imagePath
+        ? (BASE_URL.startsWith("https://") ? `${BASE_URL}${imageAssignment.imagePath}` : null)
+        : checkoutProductImage(checkoutLocale, product);
   const productDescription = lineUpgradeCheckout
     ? `5つの自由回答から専用キャラクター・タイプ名・自己診断結果・5章の鑑定書を作成。税込${RESULT_UPGRADE_PRICE_JPY}円の買い切り。`
     : isResultUpgradeCheckout && checkoutLocale === "ja"
@@ -1203,6 +1211,7 @@ export async function POST(request: NextRequest) {
             : JA_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION,
           // 鍵から来た人の出し分けの対象だけ、版と群を付ける（key の群は表示バージョンも上書きする）。
           ...(keyCopyAssignment?.metadata ?? {}),
+          ...(imageAssignment?.metadata ?? {}),
         }
       : usesPlainKoreanFullAccessCheckout
         ? { checkout_display_version: KO_FULL_ACCESS_CHECKOUT_DISPLAY_VERSION }

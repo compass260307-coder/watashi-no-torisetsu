@@ -82,6 +82,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
     '@/lib/supabase-server': { supabaseAdmin: db },
     '@/lib/paywall-source': { DIRECT_PAYWALL_SOURCE: 'direct', normalizePaywallSource: x => x ?? 'direct' },
     '@/lib/checkout-key-copy-test': { checkoutKeyCopyAssignment: () => null },
+    '@/lib/checkout-image-test': { checkoutImageAssignment: () => null },
     // 日本語Webの値札の画面の A/B。韓国語の決済では使わない。
     '@/lib/result-upgrade-screen-test': { RESULT_UPGRADE_SCREEN_TEST_VERSION: 'ja_result_upgrade_screen_v1_20261211', resultUpgradeScreenFor: async () => 'current' },
     '@/lib/checkout-measurement': { normalizeCheckoutAttemptId: x => x },
