@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: "記事｜ワタシのトリセツ",
     description:
       "ビッグファイブ（Big Five）や性格心理学を、研究にもとづいて解説する記事一覧。",
-    images: [{ url: "/ogp-v5.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/ogp-v6.jpg", width: 1200, height: 630 }],
   },
 };
 

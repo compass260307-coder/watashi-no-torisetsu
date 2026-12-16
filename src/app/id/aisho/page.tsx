@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/ogp-v5.jpg",
+        url: "/ogp-v6.jpg",
         width: 1200,
         height: 630,
         alt: "Tes Kecocokan Alice Test",

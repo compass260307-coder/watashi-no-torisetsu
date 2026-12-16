@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     title: "診断の作り方｜ワタシのトリセツ",
     description:
       "質問の作り方と点数の出し方、土台にしている研究、この診断で分からないことをまとめています。",
-    images: [{ url: "/ogp-v5.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/ogp-v6.jpg", width: 1200, height: 630 }],
   },
 };
 

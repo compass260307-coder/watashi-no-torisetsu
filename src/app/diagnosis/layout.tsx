@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     description: DIAGNOSIS_SEO_DESCRIPTION,
     images: [
       {
-        url: "/ogp-v5.jpg",
+        url: "/ogp-v6.jpg",
         width: 1200,
         height: 630,
         alt: "ワタシのトリセツの無料性格診断テスト",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${DIAGNOSIS_SEO_TITLE}｜ワタシのトリセツ`,
     description: DIAGNOSIS_SEO_DESCRIPTION,
-    images: ["/ogp-v5.jpg"],
+    images: ["/ogp-v6.jpg"],
   },
 };
 

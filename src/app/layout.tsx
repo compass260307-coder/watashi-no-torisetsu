@@ -175,7 +175,7 @@ export const metadata: Metadata = {
     description: SHARED_DESCRIPTION,
     images: [
       {
-        url: "/ogp-v5.jpg",
+        url: "/ogp-v6.jpg",
         width: 1200,
         height: 630,
         alt: "ワタシのトリセツ - 友達と作る、自分の取扱説明書",
@@ -186,7 +186,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SHARED_TITLE,
     description: SHARED_DESCRIPTION,
-    images: ["/ogp-v5.jpg"],
+    images: ["/ogp-v6.jpg"],
   },
   robots: {
     index: true,
