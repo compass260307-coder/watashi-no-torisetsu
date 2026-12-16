@@ -96,6 +96,7 @@ export const OUTLINE_BUTTON = `${OUTLINE_BASE} px-3.5 disabled:opacity-40`;
  * plain は見出しの下の線を引かない (すぐ下に表の見出し行が来るとき)。
  */
 export function Section({
+  id,
   title,
   hint,
   note,
@@ -104,6 +105,7 @@ export function Section({
   className = "",
   children,
 }: {
+  id?: string;
   title?: string;
   hint?: string;
   /** 見出しの横に小さく添える補足。 */
@@ -114,7 +116,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className={`flex min-w-0 flex-col ${className}`}>
+    <section id={id} tabIndex={id ? -1 : undefined} className={`flex min-w-0 scroll-mt-28 flex-col ${className}`}>
       {title && (
         <header
           className={`flex min-h-9 flex-wrap items-center gap-x-3.5 gap-y-1.5 ${
@@ -130,7 +132,7 @@ export function Section({
               {note}
             </div>
           )}
-          {action && <div className="ml-auto">{action}</div>}
+          {action && <div className="ml-auto min-w-0 max-w-full">{action}</div>}
         </header>
       )}
       {children}
@@ -143,8 +145,25 @@ export function Section({
  * (説明文が画面中に並ぶと、数字より文字が目に入るため)。
  */
 export function InfoTip({ text }: { text: string }) {
+  const tip = useRef<HTMLSpanElement>(null);
+
+  function positionTip() {
+    const element = tip.current;
+    if (!element) return;
+    element.style.marginLeft = "";
+    element.style.marginTop = "";
+    const rect = element.getBoundingClientRect();
+    if (!rect.width) return;
+    const right = document.documentElement.clientWidth - 12;
+    const shift = Math.max(12 - rect.left, Math.min(0, right - rect.right));
+    element.style.marginLeft = `${shift}px`;
+    if (rect.bottom > window.innerHeight - 12 && rect.top > rect.height + 64) {
+      element.style.marginTop = `-${rect.height + 39}px`;
+    }
+  }
+
   return (
-    <span className="group/tip relative inline-flex">
+    <span className="group/tip relative inline-flex" onMouseEnter={positionTip} onFocus={positionTip}>
       <button
         type="button"
         aria-label={text}
@@ -153,8 +172,9 @@ export function InfoTip({ text }: { text: string }) {
         i
       </button>
       <span
+        ref={tip}
         role="tooltip"
-        className="pointer-events-none absolute left-1/2 top-7 z-20 hidden w-max max-w-[18rem] -translate-x-1/2 rounded-lg bg-[var(--nb-text)] px-3 py-2 text-[13px] font-normal leading-snug tracking-normal text-[var(--nb-bg)] group-focus-within/tip:block group-hover/tip:block"
+        className="pointer-events-none absolute left-1/2 top-7 z-20 hidden w-max max-w-[min(18rem,calc(100vw-24px))] -translate-x-1/2 whitespace-normal text-left rounded-lg bg-[var(--nb-text)] px-3 py-2 text-[13px] font-normal leading-snug tracking-normal text-[var(--nb-bg)] group-focus-within/tip:block group-hover/tip:block"
       >
         {text}
       </span>
@@ -379,10 +399,10 @@ export function ThemeToggle({
 }
 
 /** どのページを開いているか。 */
-export type NumbersPage = "day" | "month" | "demographics" | "ads";
+export type NumbersPage = "day" | "month" | "demographics" | "ads" | "utm";
 
-/** 「1日の数字」「月の推移」「属性」「広告」の行き来。選んでいるものに下線を引く。 */
-export function NumbersNav({ current }: { current: NumbersPage }) {
+/** 「1日の数字」「月の推移」「属性」「広告」「UTM」の行き来。選んでいるものに下線を引く。 */
+export function NumbersNav({ current, preview = false }: { current: NumbersPage; preview?: boolean }) {
   const items = [
     { key: "day", label: "1日の数字", href: "/internal/numbers" },
     { key: "month", label: "月の推移", href: "/internal/numbers/daily" },
@@ -392,13 +412,14 @@ export function NumbersNav({ current }: { current: NumbersPage }) {
       href: "/internal/numbers/demographics",
     },
     { key: "ads", label: "広告", href: "/internal/numbers/ads" },
+    { key: "utm", label: "UTM", href: "/internal/numbers/utm" },
   ] as const;
   return (
     <nav aria-label="数値の見方" className="flex items-stretch gap-6">
       {items.map((item) => (
         <Link
           key={item.key}
-          href={item.href}
+          href={preview ? (item.key === "utm" ? "/dev/utm-preview" : `/dev/numbers-preview?tab=${item.key}`) : item.href}
           aria-current={item.key === current ? "page" : undefined}
           className={`-mb-px flex items-center whitespace-nowrap border-b-2 py-2.5 text-[15px] transition-colors ${
             item.key === current
@@ -505,6 +526,7 @@ export function StepButton({
  */
 export function NumbersHeader({
   current,
+  preview = false,
   status,
   children,
   theme,
@@ -513,6 +535,7 @@ export function NumbersHeader({
   busy,
 }: {
   current: NumbersPage;
+  preview?: boolean;
   /** 見出しの横 (スマホでは下) に出す、いつの数字かの表示。 */
   status?: ReactNode;
   children: ReactNode;
@@ -532,7 +555,7 @@ export function NumbersHeader({
               数値
             </h1>
             <div className="hidden sm:flex">
-              <NumbersNav current={current} />
+              <NumbersNav current={current} preview={preview} />
             </div>
             {status && (
               <div className="flex min-w-0 items-center sm:ml-auto sm:pr-2">
@@ -573,8 +596,51 @@ export function NumbersHeader({
         </div>
       </header>
       <div className="border-b border-[var(--nb-border)] px-4 sm:hidden">
-        <NumbersNav current={current} />
+        <NumbersNav current={current} preview={preview} />
       </div>
     </>
+  );
+}
+
+/** 期間の主指標と内訳を、日次の利益と同じ配置で表示する。 */
+export function PeriodOverview({
+  title, value, detail, hint, note, rows,
+}: {
+  title: string;
+  value: string;
+  detail: ReactNode;
+  hint: string;
+  note: ReactNode;
+  rows: { label: string; value: string; note: ReactNode; tone?: string }[];
+}) {
+  return (
+    <section className="grid min-w-0 gap-7 tabular-nums lg:grid-cols-[2fr_3fr] lg:gap-12">
+      <div className="min-w-0">
+        <h2 className="flex items-center gap-2 text-base font-bold">
+          {title}<InfoTip text={hint} />
+        </h2>
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+          <strong className="text-5xl font-semibold tracking-tight sm:text-6xl">{value}</strong>
+          <span className="text-sm text-[var(--nb-text-2)]">{detail}</span>
+        </div>
+        <p className="mt-5 border-l-2 border-[var(--nb-accent)] bg-[var(--nb-surface-2)] px-4 py-3 text-sm leading-6">
+          {note}
+        </p>
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-base font-bold">期間の内訳</h3>
+        <dl className="mt-3 divide-y divide-[var(--nb-border)] border-y border-[var(--nb-border)]">
+          {rows.map(row => (
+            <div key={row.label} className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 py-3 sm:grid-cols-[9rem_1fr]">
+              <dt className="text-sm">{row.label}</dt>
+              <dd className="grid gap-x-4 gap-y-1 text-right sm:grid-cols-2 sm:items-baseline">
+                <strong className="text-lg font-semibold tracking-tight" style={{ color: row.tone }}>{row.value}</strong>
+                <span className="text-xs text-[var(--nb-text-2)] sm:text-sm">{row.note}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }

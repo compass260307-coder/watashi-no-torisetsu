@@ -5,7 +5,8 @@
 //   * X で数えた診断完了は、投稿を見ただけの人も含み、アカウントをまたいで重複するので参考に出す。
 //   * 購入・売上は「その日に診断した人が、いままでに」の数。新しい日ほど、あとから増える。
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { KGI_DAILY_KPI_TARGETS } from "@/lib/internal-numbers-kgi";
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   formatNumbersDay,
@@ -32,6 +33,7 @@ import {
   NUMBERS_THEMES,
   NumbersHeader,
   OUTLINE_BUTTON,
+  PeriodOverview,
   Section,
   Segmented,
   ThemeToggle,
@@ -302,10 +304,57 @@ export const COHORT_HINT =
 export const CPA_HINT =
   "CPAは、サイトで数えた診断（リンクの utm_campaign が同じ人）1件あたりの広告費です。Xで数えた診断完了は、投稿を見ただけの人も含み、アカウントをまたいで重複して数えられるので、参考として右端に出しています。";
 
-function AdsBody({ data }: { data: AdsPayload }) {
+export function AdsOverview({ total, includesToday, accountDays }: {
+  total: AdsTotals;
+  includesToday: boolean;
+  accountDays?: number;
+}) {
+  const rates = adsRates(total);
+  const target = KGI_DAILY_KPI_TARGETS.cpaAd.target;
+  const delta = rates.cpa === null ? null : rates.cpa - target;
+  return (
+    <PeriodOverview
+      title="広告経由の診断1件あたりの広告費"
+      value={unitYen(rates.cpa)}
+      hint={CPA_HINT}
+      detail={`3月末のCPA目標 ${unitYen(target)}以内`}
+      note={
+        <>
+          {includesToday && "今日の途中までを含みます。"}
+          {total.spendWithoutSite > 0 && `リンク未確認の広告費${yen(total.spendWithoutSite)}はCPAの計算から除外しています。`}
+          {delta === null
+            ? "広告と結びついた診断がないため、CPAは計算できません。"
+            : <>
+                広告費 {yen(total.spend - total.spendWithoutSite)} ÷ 診断 {numberFormat.format(total.diagnosers)}件。
+                {Math.abs(delta) < 0.005 ? "目標の上限とほぼ同じです。" : `上限より${unitYen(Math.abs(delta))}${delta > 0 ? "高い" : "低い"}金額です。`}
+              </>}
+          <span className="mt-1 block text-xs leading-5 text-[var(--nb-text-2)]">{COHORT_HINT}</span>
+          <a href={accountDays ? "#ads-hours" : "#ads-accounts"}
+            className="mt-2 block w-fit py-1 font-semibold text-[var(--nb-accent)] hover:underline">
+            {accountDays ? "時間帯別のCPAを見る" : "アカウント別のCPAを見る"} ↓
+          </a>
+        </>
+      }
+      rows={[
+        { label: "広告費", value: yen(total.spend), note: accountDays ? `配信 ${accountDays}日分` : "全アカウント" },
+        { label: "1人あたり売上", value: unitYen(rates.perPerson), note: `課金率 ${percent(rates.purchaseRate, 2)}` },
+        {
+          label: "広告費を引いた額", value: signedYen(rates.margin),
+          note: "1人あたり・手数料等は未控除",
+          tone: rates.margin === null ? undefined : rates.margin >= 0 ? "var(--nb-up)" : "var(--nb-down)",
+        },
+        ...(accountDays ? [{ label: "友達の回答あり", value: percent(rates.friendRate), note: "診断した人のうち" }] : []),
+      ]}
+    />
+  );
+}
+
+const PreviewLinks = createContext(false);
+
+export function AdsBody({ data, preview = false }: { data: AdsPayload; preview?: boolean }) {
   const total = useMemo(() => sumAdsRows(data.rows), [data.rows]);
   const accounts = useMemo(() => groupByAccount(data.rows), [data.rows]);
-  const rates = adsRates(total);
+
 
   if (data.rows.length === 0) {
     return (
@@ -315,69 +364,14 @@ function AdsBody({ data }: { data: AdsPayload }) {
     );
   }
 
-  const includesToday = data.to >= data.today;
-  const tiles = [
-    {
-      label: "広告費",
-      value: yen(Math.round(total.spend)),
-      note: includesToday ? "今日の途中までを含む" : "",
-    },
-    {
-      label: "CPA",
-      value: unitYen(rates.cpa),
-      note: `診断 ${numberFormat.format(total.diagnosers)}`,
-    },
-    {
-      label: "1人あたり売上",
-      value: unitYen(rates.perPerson),
-      note: `課金率 ${percent(rates.purchaseRate, 2)}`,
-    },
-    {
-      label: "差し引き",
-      value: signedYen(rates.margin),
-      note: "1人あたり売上 − CPA",
-      tone: rates.margin === null ? "" : rates.margin >= 0 ? "up" : "down",
-    },
-  ];
-
   return (
-    <>
-      <Section title="期間の合計" hint={`${CPA_HINT}${COHORT_HINT}`}>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-8 pt-6 md:grid-cols-4">
-          {tiles.map((tile) => (
-            <div key={tile.label} className="min-w-0">
-              <dt className="text-sm text-[var(--nb-text-2)]">{tile.label}</dt>
-              <dd className="mt-1">
-                <span
-                  className={`block whitespace-nowrap text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.025em] tabular-nums lg:text-[1.875rem] xl:text-[2.125rem] ${
-                    tile.tone === "up"
-                      ? "text-[var(--nb-up)]"
-                      : tile.tone === "down"
-                        ? "text-[var(--nb-down)]"
-                        : ""
-                  }`}
-                >
-                  {tile.value}
-                </span>
-                <div className="mt-1 min-h-5 text-sm leading-snug tabular-nums text-[var(--nb-text-3)]">
-                  {tile.note}
-                </div>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {total.spendWithoutSite > 0 && (
-          <p className="mt-5 text-sm leading-relaxed text-[var(--nb-text-3)]">
-            投稿のリンクがまだ読めていない広告費 {yen(Math.round(total.spendWithoutSite))}{" "}
-            は、CPAの計算から外しています。
-          </p>
-        )}
-      </Section>
+    <PreviewLinks.Provider value={preview}>
+      <AdsOverview total={total} includesToday={data.to >= data.today} />
 
       <AccountTable accounts={accounts} total={total} />
       <DayTable accounts={accounts} />
       {data.unmatched.length > 0 && <UnmatchedTable data={data} />}
-    </>
+    </PreviewLinks.Provider>
   );
 }
 
@@ -389,14 +383,14 @@ export const tone = (value: number | null) =>
   value === null ? "" : value >= 0 ? "text-[var(--nb-up)]" : "text-[var(--nb-down)]";
 
 export const TABLE_CELL =
-  "whitespace-nowrap border-b border-[var(--nb-border)] px-3 py-[11px] text-right tabular-nums last:pr-0";
+  "whitespace-nowrap border-b border-[var(--nb-border)] px-1.5 sm:px-3 py-[11px] text-right tabular-nums last:pr-0";
 export const TABLE_FIRST =
   "sticky left-0 whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] py-[11px] pl-0 pr-3 text-left font-medium group-hover:bg-[var(--nb-surface-2)]";
 // 文字の列 (アカウント・投稿・絞り込み)。数字の列と違って左にそろえる。
 export const TEXT_CELL =
-  "whitespace-nowrap border-b border-[var(--nb-border)] px-3 py-[11px] text-left";
+  "whitespace-nowrap border-b border-[var(--nb-border)] px-1.5 sm:px-3 py-[11px] text-left";
 export const TABLE_HEAD =
-  "whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] px-3 py-2.5 text-[13px] font-medium text-[var(--nb-text-3)] last:pr-0";
+  "whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] px-1.5 sm:px-3 py-2.5 text-[13px] font-medium text-[var(--nb-text-3)] last:pr-0";
 
 /** 見出し。最初の列は固定、続く textColumns 列 (文字の列) は左、残り (数字) は右にそろえる。 */
 export function TableHead({
@@ -481,7 +475,7 @@ export const METRIC_HEAD = [
   "診断",
   "課金率",
   "1人あたり売上",
-  "差し引き",
+  "売上 − CPA",
   "20代",
   "CTR",
   "CPC",
@@ -503,30 +497,32 @@ function AccountTable({
   const peak = Math.max(1, ...accounts.map((group) => group.totals.spend));
   return (
     <Section
+      id="ads-accounts"
       title="アカウント別"
+      note="名前を押すと時間帯別・日別の数字を確認できます。"
       plain
       hint={`期間の合計です。絞り込みは、期間の最後の日のものです。${METRIC_HINT}${CPA_HINT}${COHORT_HINT}`}
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-max border-separate border-spacing-0 text-base">
-          <TableHead labels={["アカウント", "絞り込み", ...METRIC_HEAD]} textColumns={1} />
+        <table className="w-full min-w-max border-separate border-spacing-0 text-sm sm:text-base">
+          <TableHead labels={["アカウント", ...METRIC_HEAD, "絞り込み"]} />
           <tbody>
             <tr>
               <th scope="row" className={`${TABLE_FIRST} font-semibold`}>
                 合計
               </th>
-              <td className={TABLE_CELL} />
               <MetricCells totals={total} strong peakSpend={null} />
+              <td className={TABLE_CELL} />
             </tr>
             {accounts.map((group) => (
               <tr key={group.accountId} className="group hover:bg-[var(--nb-surface-2)]">
                 <th scope="row" className={TABLE_FIRST}>
                   <AccountLink accountId={group.accountId} label={group.label} />
                 </th>
+                <MetricCells totals={group.totals} strong={false} peakSpend={peak} />
                 <td className={`${TEXT_CELL} text-[var(--nb-text-2)]`}>
                   {group.targeting}
                 </td>
-                <MetricCells totals={group.totals} strong={false} peakSpend={peak} />
               </tr>
             ))}
           </tbody>
@@ -538,13 +534,14 @@ function AccountTable({
 
 /** アカウント名。押すとアカウント詳細を、いまの期間のまま開く。 */
 function AccountLink({ accountId, label }: { accountId: string; label: string }) {
+  const preview = useContext(PreviewLinks);
   const search = typeof window === "undefined" ? "" : window.location.search;
   return (
     <Link
-      href={`/internal/numbers/ads/${accountId}${search}`}
-      className="underline-offset-2 hover:underline"
+      href={preview ? `/dev/numbers-preview?tab=ads&account=${accountId}` : `/internal/numbers/ads/${accountId}${search}`}
+      className="inline-block max-w-32 whitespace-normal break-all py-1 text-[var(--nb-accent)] underline-offset-2 hover:underline sm:max-w-52"
     >
-      {label}
+      {label}<span aria-hidden="true" className="ml-1">›</span>
     </Link>
   );
 }
@@ -590,7 +587,7 @@ function DayTable({ accounts }: { accounts: AccountGroup[] }) {
       hint={`アカウント × 日の行です。1つのアカウントは1日に1本の投稿を、1つの絞り込みで出しています（キャンペーンA/B/Cは予算を分けているだけ）。${METRIC_HINT}${COHORT_HINT}`}
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-max border-separate border-spacing-0 text-base">
+        <table className="w-full min-w-max border-separate border-spacing-0 text-sm sm:text-base">
           <TableHead
             labels={["日付", "アカウント", "投稿", "絞り込み", ...METRIC_HEAD]}
             textColumns={3}
@@ -645,7 +642,7 @@ function UnmatchedTable({ data }: { data: AdsPayload }) {
       hint="サイトではX広告から来たと数えたものの、保存している広告の投稿のリンク（utm_campaign）と一致しなかった人です。古い投稿・名前のないリンク・保存していないアカウントからの流入が入ります。"
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-max border-separate border-spacing-0 text-base">
+        <table className="w-full min-w-max border-separate border-spacing-0 text-sm sm:text-base">
           <TableHead
             labels={["日付", "utm_campaign", "診断", "買い切り", "純売上"]}
             textColumns={1}

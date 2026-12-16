@@ -10,6 +10,7 @@ import {
   economics,
   formatNumbersDay,
   serverCostFixedEstimate,
+  type HeadlineKey,
   type NumbersCosts,
   type NumbersPayload,
 } from "@/lib/internal-numbers";
@@ -45,6 +46,17 @@ export interface KgiCompare {
   values: KgiValues;
 }
 
+interface KgiCardProps {
+  values: KgiValues | null;
+  estimates: KgiEstimates;
+  compare?: KgiCompare | null;
+  volume?: KgiVolume | null;
+  milestone?: { label: string; target: number } | null;
+  partial?: boolean;
+  note?: ReactNode;
+  emptyText: string;
+}
+
 export function KgiCard({
   values,
   estimates,
@@ -54,16 +66,7 @@ export function KgiCard({
   partial = false,
   note,
   emptyText,
-}: {
-  values: KgiValues | null;
-  estimates: KgiEstimates;
-  compare?: KgiCompare | null;
-  volume?: KgiVolume | null;
-  milestone?: { label: string; target: number } | null;
-  partial?: boolean;
-  note?: ReactNode;
-  emptyText: string;
-}) {
+}: KgiCardProps) {
   const [main, ...parts] = KGI_DEFINITIONS;
   return (
     <Section
@@ -282,8 +285,167 @@ function dayTotals(
   };
 }
 
+const checks = {
+  net: "課金率と診断1件あたりの売上を確認してください。",
+  acquisition: "広告からの診断単価と、広告以外からの診断数を確認してください。",
+  fee: "売上に対する決済手数料の割合を確認してください。",
+  ai: "月の推移でAI費の内訳を確認してください。",
+  server: "月の推移でサーバー費の実額を確認してください。",
+  profit: "",
+};
+
+function amountText(value: number) {
+  return value > 0 && value < 0.005 ? "¥0.01未満" : unitYen(value);
+}
+
+function gapText(value: number) {
+  if (value === 0) return "±¥0.00";
+  if (Math.abs(value) < 0.005) return "差は¥0.01未満";
+  return (value > 0 ? "+" : "") + unitYen(value);
+}
+
+/** 日次・月次の冒頭。利益の月別目安と、内訳の3月末目標は別々に比較する。 */
+export function ProfitOverview({
+  values, estimates, volume, compare, milestone, partial, note, emptyText,
+  accountWarning, onMetric, monthly = false, trendLinks, acquisitionDetail, monthDetail,
+}: KgiCardProps & {
+  monthly?: boolean;
+  trendLinks?: ReactNode;
+  acquisitionDetail?: string;
+  monthDetail?: string;
+  accountWarning?: string | null;
+  onMetric?: (key: HeadlineKey) => void;
+}) {
+  const [profit, ...parts] = KGI_DEFINITIONS;
+  const reference = milestone ?? { label: "3月末の目標", target: profit.target };
+  const rows = parts.map((part) => ({
+    ...part,
+    gap: values ? (values[part.key] - part.target) * (part.better === "higher" ? 1 : -1) : 0,
+  }));
+  const first = rows.filter(row => row.gap <= -0.005).sort((a, b) => a.gap - b.gap)[0];
+  const review = !values ? emptyText
+    : monthly ? monthDetail
+    : accountWarning ? accountWarning
+    : estimates.cost ? "広告費に配信計画の金額が含まれます。採算で実際の広告費を確認してください。"
+    : partial ? (compare ? "集計途中です。比較日の同じ時刻までの数字と比べてください。" : "集計途中です。比較日の利益はまだ表示できません。")
+    : first ? `${first.label}が3月末の${first.better === "lower" ? "上限より" : "目標より"}${unitYen(-first.gap)}${first.better === "lower" ? "高く" : "低く"}なっています。${first.key === "acquisition" && acquisitionDetail ? acquisitionDetail : checks[first.key]}`
+    : "内訳の各項目は、表示精度の範囲で3月末の目標を満たしています。";
+  const metric = !partial && !accountWarning && !estimates.cost && first?.key === "net"
+    ? "purchase_rate" : "diagnoses";
+  return (
+    <section aria-label="経営指標" className="tabular-nums">
+      <div className="grid gap-7 lg:grid-cols-[2fr_3fr] lg:gap-12">
+        <div>
+          <h2 className="flex items-center gap-2 text-base font-bold">
+            診断1件あたりの利益
+            <InfoTip text={profit.hint} />
+            <span className="text-xs font-normal text-[var(--nb-text-2)]">
+              {partial && "集計途中 "}{values && (accountWarning ? "広告費要確認" : estimates.cost ? "推定" : !monthly || estimates.ai || estimates.server ? "概算" : "")}
+            </span>
+          </h2>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <strong className="text-5xl font-semibold tracking-tight sm:text-6xl">
+              {values ? unitYen(values.profit) : "—"}
+            </strong>
+            {values && <span className="text-sm text-[var(--nb-text-2)]">
+              {reference.label}比 {gapText(values.profit - reference.target)}
+            </span>}
+          </div>
+          {values && (
+            <div className="mt-5">
+              <div className="relative h-2 rounded-full bg-[var(--nb-surface-2)]">
+                <div className="h-full rounded-full bg-[var(--nb-accent)]"
+                  style={{ width: `${Math.max(0, Math.min(100, values.profit / profit.target * 100))}%` }} />
+                {reference.target < profit.target && (
+                  <span className="absolute -top-1 h-4 w-0.5 bg-[var(--nb-text)]"
+                    style={{ left: `${reference.target / profit.target * 100}%` }} />
+                )}
+              </div>
+              <div className="mt-2 flex justify-between text-xs text-[var(--nb-text-2)]">
+                <span>{milestone && milestone.target !== profit.target && `${milestone.label} ${unitYen(milestone.target)}`}</span>
+                <span>3月末の目標 {unitYen(profit.target)}</span>
+              </div>
+              {compare && (
+                <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                  <span>{compare.label}　{unitYen(compare.values.profit)}</span>
+                  <span className="text-[var(--nb-text-2)]">比較日との差 {gapText(values.profit - compare.values.profit)}</span>
+                </p>
+              )}
+            </div>
+          )}
+          {volume && (
+            <div className="mt-5 flex flex-wrap items-baseline gap-x-3 border-t border-[var(--nb-border)] pt-4 text-sm">
+              <span className="flex items-center gap-1">{monthly ? volume.label : "診断数"} <InfoTip text={volume.hint} /></span>
+              <strong className="text-xl">{numberFormat.format(Math.round(volume.value))}件</strong>
+              <span className="text-xs text-[var(--nb-text-2)]">3月の目標 {numberFormat.format(KGI_DAILY_DIAGNOSES_TARGET)}件/日</span>
+              {volume.compare && <p className="mt-1 w-full text-xs text-[var(--nb-text-2)]">{volume.compare.label}　{numberFormat.format(volume.compare.value)}件</p>}
+            </div>
+          )}
+          {monthly ? (
+            <div className="mt-5 border-l-2 border-[var(--nb-accent)] bg-[var(--nb-surface-2)] px-4 py-3 text-sm leading-6">
+              {review}
+              {trendLinks}
+            </div>
+          ) : onMetric && (
+            <div className="mt-5 border-l-2 border-[var(--nb-accent)] bg-[var(--nb-surface-2)] px-4 py-3 text-sm leading-6">
+              <strong className="mr-4 block sm:inline">確認ポイント</strong>{review}
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-semibold text-[var(--nb-accent)]">
+                <a href="#day-economics" className="py-1 hover:underline">
+                  {!values || estimates.cost || accountWarning ? "広告費を確認する" : first?.key === "acquisition" ? "広告費と利益の計算を見る" : "採算と広告費を見る"} ↓
+                </a>
+                <a href="#day-trend" className="py-1 hover:underline" onClick={() => onMetric(metric)}>
+                  {metric === "purchase_rate" ? "課金率" : "診断数"}の推移を見る ↓
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+        {values && (
+          <div>
+            <h3 className="text-base font-bold">利益の内訳 <span className="text-xs font-normal text-[var(--nb-text-2)]">診断1件あたり</span></h3>
+            <table className="mt-3 w-full text-right text-xs sm:text-sm">
+              <thead className="text-[var(--nb-text-2)]">
+                <tr>
+                  <th className="py-2 text-left font-normal">項目</th>
+                  <th className="font-normal">{monthly ? "月平均" : "金額"}</th>
+                  {compare && <th className="font-normal">{compare.label}</th>}
+                  <th className="font-normal">3月末目標</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(row => (
+                  <tr key={row.key} className="border-t border-[var(--nb-border)]">
+                    <th className="py-3 text-left font-medium">
+                      <span className="flex items-center gap-1">{row.label}<InfoTip text={row.hint} /></span>
+                    </th>
+                    <td className="font-bold">
+                      {amountText(values[row.key])}
+                      {monthly && kgiEstimated(row.key, estimates) && (
+                        <span className="ml-1 text-xs font-normal text-[var(--nb-text-2)]">{row.key === "acquisition" ? "推定" : "概算"}</span>
+                      )}
+                    </td>
+                    {compare && <td className="text-[var(--nb-text-2)]">{amountText(compare.values[row.key])}</td>}
+                    <td>{unitYen(row.target)}{row.better === "lower" && "以内"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <p className="mt-3 text-xs leading-5 text-[var(--nb-text-2)]">{note}</p>
+    </section>
+  );
+}
+
 /** 「1日の数字」の上に置く KGI。比べる日は、画面の既定の比較日 (同時刻)。 */
-export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
+export function DayKgiCard({
+  payload, onMetric, original = false,
+}: {
+  payload: NumbersPayload;
+  onMetric: (key: HeadlineKey) => void;
+  original?: boolean;
+}) {
   if (!payload.costs || !payload.settings) return null;
   const now = dayTotals(payload, "day");
   const before = dayTotals(payload, "compare");
@@ -291,8 +453,21 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
   const compareValues = before ? kgiPerDiagnosis(before.totals) : null;
   const { meta } = payload;
   const compareLabel = `${formatNumbersDay(meta.compare_day)}${meta.is_today ? "の同時刻" : ""}`;
+  const { accounts_with_actual: actual, accounts_recent: recent } = payload.costs.day;
+  const accountWarning = actual > 0 && actual < recent
+    ? `広告費の実績は${actual}アカウント分です。直近7日間は${recent}アカウントに実績があります。入力漏れがないか確認してください。`
+    : null;
+  const counts = payload.day.until_cut;
+  const adCount = counts.ad_diagnoses;
+  const acquisitionDetail = now && adCount > 0 && adCount <= counts.diagnoses
+    ? `広告経由は${numberFormat.format(adCount)}件（CPA ${unitYen(now.totals.cost / adCount)}）、広告以外は${numberFormat.format(counts.diagnoses - adCount)}件です。`
+    : undefined;
+  const View = original ? KgiCard : ProfitOverview;
   return (
-    <KgiCard
+    <View
+      onMetric={onMetric}
+      accountWarning={accountWarning}
+      acquisitionDetail={acquisitionDetail}
       milestone={kgiProfitMilestone(meta.day)}
       partial={meta.is_today}
       volume={{
@@ -309,13 +484,13 @@ export function DayKgiCard({ payload }: { payload: NumbersPayload }) {
       compare={
         compareValues
           ? {
-              label: compareLabel,
+              label: before?.estimates.cost ? `${compareLabel}（広告費推定）` : compareLabel,
               values: compareValues,
             }
           : null
       }
       note={`サーバー費（Cloudflareの月額の日割りか、単価）とAI費（単価）は概算。実額は「月の推移」${meta.is_today ? "。今日は途中なので、目標との色分けはしません" : ""}`}
-      emptyText="この日の広告費がまだ入っていないので、利益と獲得コストが出せません。下の「採算」から広告費を入れてください。"
+      emptyText={now ? "診断が0件のため、1件あたりの利益は計算できません。" : "この日の広告費がまだ入っていないので、利益と獲得コストが出せません。「採算」で入力状況を確認してください。"}
     />
   );
 }

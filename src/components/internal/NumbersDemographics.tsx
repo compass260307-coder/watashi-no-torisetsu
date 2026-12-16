@@ -38,6 +38,7 @@ import {
   NUMBERS_THEMES,
   NumbersHeader,
   OUTLINE_BUTTON,
+  PeriodOverview,
   Section,
   Segmented,
   ThemeToggle,
@@ -310,7 +311,7 @@ const FILTER_LABEL: Record<DemographicsFilter, string> = {
   friend: "友達の招待から来た人だけ",
 };
 
-function DemographicsBody({
+export function DemographicsBody({
   data,
   filter,
 }: {
@@ -360,11 +361,6 @@ function DemographicsBody({
       note: `${numberFormat.format(answered)} 人`,
     },
     {
-      label: "課金率",
-      value: percent(ratio(total.purchasersFull, total.diagnosers), 2),
-      note: `買い切り ${numberFormat.format(total.purchasersFull)}`,
-    },
-    {
       label: "1人あたり売上",
       value: unitYen(ratio(total.net, total.diagnosers)),
       note: `純売上 ${yen(total.net)}`,
@@ -375,23 +371,16 @@ function DemographicsBody({
 
   return (
     <>
-      <Section title="期間の合計" note={FILTER_LABEL[filter] || undefined}>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-8 pt-6 md:grid-cols-4">
-          {tiles.map((tile) => (
-            <div key={tile.label} className="min-w-0">
-              <dt className="text-sm text-[var(--nb-text-2)]">{tile.label}</dt>
-              <dd className="mt-1">
-                <span className="block whitespace-nowrap text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.025em] tabular-nums lg:text-[1.875rem] xl:text-[2.125rem]">
-                  {tile.value}
-                </span>
-                <div className="mt-1 min-h-5 text-sm leading-snug tabular-nums text-[var(--nb-text-3)]">
-                  {tile.note}
-                </div>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      <PeriodOverview
+        title="課金率"
+        value={percent(ratio(total.purchasersFull, total.diagnosers), 2)}
+        detail={`診断 ${numberFormat.format(total.diagnosers)}人のうち完全版を購入 ${numberFormat.format(total.purchasersFull)}人`}
+        hint={`完全版を購入した人 ÷ 診断した人。${cohortHint}`}
+        rows={tiles}
+        note={total.diagnosers === 0 ? "選択した流入に該当する人がいません。流入の絞り込みを変更してください。" : filter === "all"
+          ? "期間内に診断した人の購入を集計しています。直近の課金率は、後日の購入で変わります。"
+          : `${FILTER_LABEL[filter]}で集計しています。流入別とキャンペーン別の表は全員が対象です。`}
+      />
 
       <SegmentTable
         title="年代別"
@@ -489,11 +478,11 @@ const quiet = (value: number | null | undefined) =>
 
 // 「月の推移」の表と同じ形。枠や見出しの地色は使わず、行の下の細い線だけで区切る。
 const TABLE_CELL =
-  "whitespace-nowrap border-b border-[var(--nb-border)] px-3 py-[11px] text-right tabular-nums last:pr-0";
+  "whitespace-nowrap border-b border-[var(--nb-border)] px-1.5 sm:px-3 py-[11px] text-right tabular-nums last:pr-0";
 const TABLE_FIRST =
   "sticky left-0 whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] py-[11px] pl-0 pr-3 text-left font-medium tabular-nums group-hover:bg-[var(--nb-surface-2)]";
 const TABLE_HEAD =
-  "whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] px-3 py-2.5 text-[13px] font-medium text-[var(--nb-text-3)] last:pr-0";
+  "whitespace-nowrap border-b border-[var(--nb-border)] bg-[var(--nb-bg)] px-1.5 sm:px-3 py-2.5 text-[13px] font-medium text-[var(--nb-text-3)] last:pr-0";
 
 function TableHead({ labels }: { labels: string[] }) {
   return (
@@ -507,7 +496,9 @@ function TableHead({ labels }: { labels: string[] }) {
               index === 0 ? "sticky left-0 z-[1] pl-0 text-left" : "text-right"
             }`}
           >
-            {label}
+            {label === "1人あたり売上" ? (
+              <><span className="sm:hidden">売上/人</span><span className="hidden sm:inline">{label}</span></>
+            ) : label}
           </th>
         ))}
       </tr>
@@ -536,10 +527,10 @@ function SegmentTable({
   const head = [
     firstLabel,
     "人数",
-    "構成比",
-    "買い切り",
     "課金率",
     "1人あたり売上",
+    "構成比",
+    "買い切り",
     "純売上",
     "売上の構成比",
     "友達の回答あり",
@@ -580,14 +571,6 @@ function SegmentTable({
             </MiniBar>
           )}
         </td>
-        <td className={`${TABLE_CELL} ${strong}`}>
-          {percent(ratio(totals.diagnosers, total.diagnosers))}
-        </td>
-        <td
-          className={`${TABLE_CELL} ${strong} ${quiet(totals.purchasersFull)}`}
-        >
-          {numberFormat.format(totals.purchasersFull)}
-        </td>
         <td
           className={`${TABLE_CELL} ${strong} ${quiet(totals.purchasersFull)}`}
         >
@@ -599,6 +582,14 @@ function SegmentTable({
           ) : (
             <MiniBar share={per / peakPer}>{unitYen(per)}</MiniBar>
           )}
+        </td>
+        <td className={`${TABLE_CELL} ${strong}`}>
+          {percent(ratio(totals.diagnosers, total.diagnosers))}
+        </td>
+        <td
+          className={`${TABLE_CELL} ${strong} ${quiet(totals.purchasersFull)}`}
+        >
+          {numberFormat.format(totals.purchasersFull)}
         </td>
         <td className={`${TABLE_CELL} ${strong} ${quiet(totals.net)}`}>
           {yen(totals.net)}
@@ -625,7 +616,7 @@ function SegmentTable({
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max border-separate border-spacing-0 text-base">
+          <table className="w-full min-w-max border-separate border-spacing-0 text-sm sm:text-base">
             <TableHead labels={head} />
             <tbody>
               {line(
@@ -661,12 +652,12 @@ function MixTable({
   const head = [
     firstLabel,
     "人数",
+    "課金率",
+    "1人あたり売上",
     "10代",
     "20代",
     "30代以上",
     "買い切り",
-    "課金率",
-    "1人あたり売上",
     "友達の回答あり",
   ];
   const shown = rows.filter((row) => row.totals && row.totals.diagnosers > 0);
@@ -675,14 +666,14 @@ function MixTable({
     ...shown.map((row) => row.totals?.diagnosers ?? 0),
   );
   return (
-    <Section title={title} plain hint={hint}>
+    <Section title={title} plain hint={hint} note="流入の絞り込み対象外">
       {shown.length === 0 ? (
         <p className="py-12 text-center text-base text-[var(--nb-text-2)]">
           {emptyText}
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max border-separate border-spacing-0 text-base">
+          <table className="w-full min-w-max border-separate border-spacing-0 text-sm sm:text-base">
             <TableHead labels={head} />
             <tbody>
               {shown.map((row) => {
@@ -697,22 +688,12 @@ function MixTable({
                     className="group hover:bg-[var(--nb-surface-2)]"
                   >
                     <th scope="row" className={TABLE_FIRST}>
-                      {row.label}
+                      <span className="block max-w-24 whitespace-normal break-all sm:max-w-64">{row.label}</span>
                     </th>
                     <td className={`${TABLE_CELL} font-semibold`}>
                       <MiniBar share={totals.diagnosers / peakPeople}>
                         {numberFormat.format(totals.diagnosers)}
                       </MiniBar>
-                    </td>
-                    <td className={TABLE_CELL}>{share(totals.teens)}</td>
-                    <td className={`${TABLE_CELL} font-semibold`}>
-                      {share(totals.twenties)}
-                    </td>
-                    <td className={TABLE_CELL}>{share(totals.older)}</td>
-                    <td
-                      className={`${TABLE_CELL} ${quiet(totals.purchasersFull)}`}
-                    >
-                      {numberFormat.format(totals.purchasersFull)}
                     </td>
                     <td
                       className={`${TABLE_CELL} ${quiet(totals.purchasersFull)}`}
@@ -726,6 +707,16 @@ function MixTable({
                       className={`${TABLE_CELL} font-semibold ${quiet(totals.net)}`}
                     >
                       {unitYen(ratio(totals.net, totals.diagnosers))}
+                    </td>
+                    <td className={TABLE_CELL}>{share(totals.teens)}</td>
+                    <td className={`${TABLE_CELL} font-semibold`}>
+                      {share(totals.twenties)}
+                    </td>
+                    <td className={TABLE_CELL}>{share(totals.older)}</td>
+                    <td
+                      className={`${TABLE_CELL} ${quiet(totals.purchasersFull)}`}
+                    >
+                      {numberFormat.format(totals.purchasersFull)}
                     </td>
                     <td
                       className={`${TABLE_CELL} ${quiet(totals.friendOwners)}`}

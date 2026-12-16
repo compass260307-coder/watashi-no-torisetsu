@@ -66,7 +66,7 @@ import {
   numberFormat,
   percent,
 } from "./numbers-ui";
-import { KgiCard } from "./NumbersKgi";
+import { ProfitOverview } from "./NumbersKgi";
 import { useNumbersTheme } from "./use-numbers-theme";
 
 type Status = "loading" | "ready" | "error" | "not_installed";
@@ -143,7 +143,7 @@ async function fetchFriendSources(
 
 /* ------------------------------------------------------------ グラフの指標 */
 
-type MetricKey = "diagnoses" | "net" | "profit" | "cost" | "rate" | "cpa";
+export type MetricKey = "diagnoses" | "net" | "profit" | "cost" | "rate" | "cpa";
 
 interface Metric {
   key: MetricKey;
@@ -221,6 +221,7 @@ export function NumbersDaily() {
   const [filling, setFilling] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   const [metricKey, setMetricKey] = useState<MetricKey>("diagnoses");
+
   const latest = useRef(0);
 
   const load = useCallback(async (target: string) => {
@@ -385,7 +386,7 @@ export function NumbersDaily() {
     : 0;
   const failedCount = Object.keys(failed).length;
   const fillDone = Object.keys(filled).length + failedCount;
-  const metric = METRICS.find((item) => item.key === metricKey) ?? METRICS[0];
+
   const loading = status === "loading";
   const [year, monthIndex] = shownMonth.split("-").map(Number);
 
@@ -467,7 +468,7 @@ export function NumbersDaily() {
                 }}
               />
             )}
-            <MonthKgi rows={rows} today={data.today} month={shownMonth} />
+            <MonthKgi onTrend={setMetricKey} rows={rows} today={data.today} month={shownMonth} />
             <MonthSummary
               rows={rows}
               today={data.today}
@@ -475,33 +476,13 @@ export function NumbersDaily() {
               coupon={data.coupon ?? null}
               onCouponSaved={() => void load(shownMonth)}
             />
-            <Section
-              title={`${metric.label}トレンド`}
-              hint={metric.hint}
-              plain
-              action={
-                <div className="max-w-full overflow-x-auto">
-                  <Segmented
-                    label="グラフに出す項目"
-                    value={metric.key}
-                    onChange={setMetricKey}
-                    options={METRICS.map((item) => ({
-                      value: item.key,
-                      label: item.label,
-                    }))}
-                  />
-                </div>
-              }
-            >
-              <div className="pt-3">
-                <DailyChart
-                  rows={rows}
-                  month={shownMonth}
-                  metric={metric}
-                  today={data.today}
-                />
-              </div>
-            </Section>
+            <MonthTrend
+              rows={rows}
+              month={shownMonth}
+              today={data.today}
+              metricKey={metricKey}
+              setMetricKey={setMetricKey}
+            />
             <DailyTable
               rows={rows}
               today={data.today}
@@ -528,6 +509,46 @@ export function NumbersDaily() {
       </div>
       <ThemeToggle theme={theme} onToggle={toggleTheme} variant="wide" />
     </main>
+  );
+}
+
+export function MonthTrend({ rows, month, today, metricKey, setMetricKey }: {
+  metricKey: MetricKey;
+  setMetricKey: (value: MetricKey) => void;
+  rows: NumbersDailyRow[];
+  month: string;
+  today: string;
+}) {
+  const metric = METRICS.find((item) => item.key === metricKey) ?? METRICS[0];
+  return (
+    <Section
+      id="month-trend"
+      title={`${metric.label}トレンド`}
+      hint={metric.hint}
+      plain
+      action={
+        <div className="max-w-full overflow-x-auto">
+          <Segmented
+            label="グラフに出す項目"
+            value={metric.key}
+            onChange={setMetricKey}
+            options={METRICS.map((item) => ({
+              value: item.key,
+              label: item.label,
+            }))}
+          />
+        </div>
+      }
+    >
+      <div className="pt-3">
+        <DailyChart
+          rows={rows}
+          month={month}
+          metric={metric}
+          today={today}
+        />
+      </div>
+    </Section>
   );
 }
 
@@ -729,11 +750,13 @@ function CouponEditor({
 }
 
 /** 月の KGI。広告費が分かる日だけを足して、診断 1 件あたりにする。 */
-function MonthKgi({
+export function MonthKgi({
+  onTrend,
   rows,
   today,
   month,
 }: {
+  onTrend: (key: MetricKey) => void;
   rows: NumbersDailyRow[];
   today: string;
   month: string;
@@ -742,8 +765,23 @@ function MonthKgi({
   const values = kgi ? kgiPerDiagnosis(kgi.totals) : null;
   const includesToday = rows.some((row) => row.day === today && row.economics);
   const daily = kgiDailyDiagnoses(rows, today);
+  const counted = rows.filter(row => row.amounts && row.day <= today);
+  const missing = counted.filter(row => !row.economics).length;
+  const profit = kgi && kgi.totals.net - kgi.totals.cost - kgi.totals.fee
+    - kgi.totals.ai - kgi.totals.server;
   return (
-    <KgiCard
+    <ProfitOverview
+      monthly
+      monthDetail={kgi && profit !== null
+        ? `対象${kgi.days}日分の利益 ${signedYen(profit)} ÷ 診断 ${numberFormat.format(kgi.totals.diagnoses)}件。${missing ? `広告費が未入力の日は${missing}日分を除外しています。` : ""}`
+        : undefined}
+      trendLinks={
+        <div className="mt-2 flex flex-wrap gap-x-5 font-semibold text-[var(--nb-accent)]">
+          <a href="#month-trend" className="py-1 hover:underline" onClick={() => onTrend("profit")}>日別の利益を見る ↓</a>
+          <a href="#month-trend" className="py-1 hover:underline" onClick={() => onTrend("cost")}>広告費の推移を見る ↓</a>
+        </div>
+      }
+      partial={includesToday}
       milestone={kgiProfitMilestone(month)}
       volume={
         daily
@@ -760,15 +798,15 @@ function MonthKgi({
       estimates={kgi?.estimates ?? { cost: false, server: false, ai: false }}
       note={
         kgi
-          ? `広告費が分かる ${kgi.days} 日分${includesToday ? "（今日の途中までを含む）" : ""}・サーバー費に Supabase は入っていない`
+          ? `${includesToday ? "利益は今日の途中までを含みます。" : ""}診断数の1日平均は終了した日だけで計算します。サーバー費にSupabaseは含みません。`
           : null
       }
-      emptyText="この月は広告費が入っている日がまだないので、利益と獲得コストが出せません。"
+      emptyText={kgi ? "診断が0件のため、1件あたりの利益は計算できません。" : "広告費と診断数がそろった日がまだありません。"}
     />
   );
 }
 
-function MonthSummary({
+export function MonthSummary({
   rows,
   today,
   month,
@@ -856,13 +894,13 @@ function MonthSummary({
       note={`${total.days} 日分${includesToday ? "（今日の途中までを含む）" : ""}`}
     >
       {/* 枠や区切り線は使わず、余白だけで並べる。 */}
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-8 pt-6 md:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-6 pt-5 tabular-nums md:grid-cols-3 xl:grid-cols-6">
         {tiles.map((tile) => (
           <div key={tile.label} className="min-w-0">
             <dt className="text-sm text-[var(--nb-text-2)]">{tile.label}</dt>
             <dd className="mt-1">
               <span
-                className="block whitespace-nowrap text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.025em] tabular-nums lg:text-[1.875rem] xl:text-[2.125rem]"
+                className="block text-[clamp(1.15rem,5.6vw,1.75rem)] font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] xl:text-[clamp(1.25rem,1.8vw,2rem)]"
                 style={{ color: tile.tone ?? "var(--nb-text)" }}
               >
                 {tile.value}
