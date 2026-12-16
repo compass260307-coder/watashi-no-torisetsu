@@ -46,7 +46,7 @@ const jsonLd = {
       inLanguage: "ja-JP",
       audience: {
         "@type": "Audience",
-        audienceType: "大学生",
+        audienceType: "性格診断・自己理解に関心のある方",
       },
     },
     {

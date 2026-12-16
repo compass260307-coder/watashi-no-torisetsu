@@ -8,9 +8,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MePage from "@/app/me/[token]/page";
+import { GLOBAL_SITE_NAME, localizedAlternates } from "@/lib/locale-seo";
+import { characterShareOgImagePath } from "@/lib/og-images";
 import {
   allThirtyTwoTypeIds,
+  thirtyTwoCharacterSlug,
   thirtyTwoEssence,
+  thirtyTwoName,
   thirtyTwoZukanDesc,
   type ThirtyTwoTypeId,
 } from "@/lib/thirty-two-types";
@@ -32,7 +36,7 @@ export function generateStaticParams() {
 }
 
 // タイプ別ランディングとして機能させる (トップ→/types→/preview で公開リンクされるため)。
-// 汎用title重複を避け、型ごとの肩書き/図鑑説明でメタを出し、canonical を自己参照・index許可。
+// 汎用title重複を避け、キャラ名と肩書き/図鑑説明でメタを出し、canonical を自己参照・index許可。
 // ※ /me 本体は owner_token 保護のため noindex だが、preview はモックのみで個人情報を含まない。
 export async function generateMetadata({
   params,
@@ -40,21 +44,46 @@ export async function generateMetadata({
   const { typeId } = await params;
   if (!(allThirtyTwoTypeIds() as string[]).includes(typeId)) return {};
   const id = typeId as ThirtyTwoTypeId;
+  const name = thirtyTwoName(id);
   const essence = thirtyTwoEssence(id);
+  const zukanDesc = thirtyTwoZukanDesc(id);
+  const pageTitle = `${name}（${essence}）の性格・恋愛・相性`;
+  const ogTitle = `${pageTitle}｜ワタシのトリセツ`;
+  const description = `${name}（${essence}）の性格や特徴、恋愛・人間関係のクセを解説。${zukanDesc}`;
   const japaneseUrl = `${BASE_URL}/preview/${typeId}`;
-  const koreanUrl = `${BASE_URL}/ko/preview/${typeId}`;
-  const englishUrl = `${BASE_URL}/en/preview/${typeId}`;
+  const imageUrl = characterShareOgImagePath(thirtyTwoCharacterSlug(id), "ja");
   return {
-    title: essence,
-    description: thirtyTwoZukanDesc(id),
-    alternates: {
-      canonical: japaneseUrl,
-      languages: {
-        "ja-JP": japaneseUrl,
-        "ko-KR": koreanUrl,
-        "en-US": englishUrl,
-        "x-default": japaneseUrl,
-      },
+    title: pageTitle,
+    description,
+    alternates: localizedAlternates(
+      "ja",
+      `/preview/${typeId}`,
+      `/ko/preview/${typeId}`,
+      `/en/preview/${typeId}`,
+      `/id/preview/${typeId}`,
+    ),
+    openGraph: {
+      type: "website",
+      locale: "ja_JP",
+      alternateLocale: ["ko_KR", "en_US", "id_ID"],
+      url: japaneseUrl,
+      siteName: GLOBAL_SITE_NAME,
+      title: ogTitle,
+      description,
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${name}（${essence}）｜ワタシのトリセツ`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description,
+      images: [imageUrl],
     },
     robots: { index: true, follow: true },
   };
@@ -67,17 +96,40 @@ export default async function PreviewTypePage({
   const valid = (allThirtyTwoTypeIds() as string[]).includes(typeId);
   if (!valid) notFound();
 
+  const id = typeId as ThirtyTwoTypeId;
+  const name = thirtyTwoName(id);
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "ホーム", item: BASE_URL },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "性格タイプ",
+        item: `${BASE_URL}/types`,
+      },
+      { "@type": "ListItem", position: 3, name },
+    ],
+  };
+
   // MePage を子として描画。params.token は無視され、searchParams のプレビュー指定で
   // モック分岐に入る (fromPreview=1 により本番でも許可)。公開プレビューでは
   // previewLock を常に有効にし、課金後に解放される本文をサーバ側で解決・送信しない。
   return (
-    <MePage
-      params={Promise.resolve({ token: "preview" })}
-      searchParams={Promise.resolve({
-        previewType: typeId,
-        fromPreview: "1",
-        previewLock: "1",
-      })}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <MePage
+        params={Promise.resolve({ token: "preview" })}
+        searchParams={Promise.resolve({
+          previewType: typeId,
+          fromPreview: "1",
+          previewLock: "1",
+        })}
+      />
+    </>
   );
 }

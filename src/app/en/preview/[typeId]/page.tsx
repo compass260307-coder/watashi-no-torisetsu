@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MeResultPage from "@/components/result/MeResultPage";
 import { EN_RESULT_TYPES } from "@/i18n/en/result";
-import { EN_BRAND_NAME, SITE_URL } from "@/lib/locale-seo";
+import { EN_BRAND_NAME, localizedAlternates, SITE_URL } from "@/lib/locale-seo";
 import { allThirtyTwoTypeIds, type ThirtyTwoTypeId } from "@/lib/thirty-two-types";
 
 type Props = { params: Promise<{ typeId: string }> };
@@ -23,16 +23,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const japanesePath = `/preview/${typeId}`;
   const koreanPath = `/ko/preview/${typeId}`;
   const englishPath = `/en/preview/${typeId}`;
+  const indonesianPath = `/id/preview/${typeId}`;
   return {
     title: type.essence,
     description: type.oneLiner,
-    alternates: {
-      canonical: englishPath,
-      languages: { "ja-JP": japanesePath, "ko-KR": koreanPath, "en-US": englishPath, "x-default": japanesePath },
-    },
+    alternates: localizedAlternates(
+      "en",
+      japanesePath,
+      koreanPath,
+      englishPath,
+      indonesianPath,
+    ),
     openGraph: {
       locale: "en_US",
-      alternateLocale: ["ja_JP", "ko_KR"],
+      alternateLocale: ["ja_JP", "ko_KR", "id_ID"],
       url: `${SITE_URL}${englishPath}`,
       title: `${type.essence} | ${EN_BRAND_NAME}`,
       description: type.oneLiner,
