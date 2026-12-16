@@ -138,8 +138,7 @@ export function normalizeUtmBasePath(raw: string): string {
 }
 
 /**
- * Web または LINE LIFF の UTM 付き URL を生成する。
- * LINE LIFF の場合は `liff.state` にクエリを退避する（app/layout.tsx のキャプチャ仕様に準拠）。
+ * Web 用の UTM 付き URL を生成する。
  */
 export function buildUtmUrl(input: {
   linkType: UtmLinkType;
@@ -164,57 +163,53 @@ export function buildUtmUrl(input: {
 
   const query = params.toString();
 
-  if (input.linkType === "line") {
-    const liffId = input.liffId?.trim() || "{LIFF_ID}";
-    const basePath = normalizeUtmBasePath(input.basePath);
-    const stateValue = basePath === "/" ? `?${query}` : `${basePath}?${query}`;
-    return `https://liff.line.me/${encodeURIComponent(liffId)}?liff.state=${encodeURIComponent(stateValue)}`;
-  }
-
   const basePath = normalizeUtmBasePath(input.basePath);
   return `${UTM_SITE_ORIGIN}${basePath}?${query}`;
+}
+
+/** リンク名やメモは、URLのコピーには不要。 */
+export function validateUtmUrl(input: Partial<UtmLinkInput>): string | null {
+  const basePath = normalizeUtmBasePath(input.basePath ?? "/");
+  if (!basePath.startsWith("/") || basePath.length > 200 || /\s/.test(basePath)) {
+    return "リンク先は空白を含まない / 始まりのパス（200文字以内）にしてください。";
+  }
+
+  const utmSource = (input.utmSource ?? "").trim();
+  if (!utmSource || utmSource.length > 100 || /\s/.test(utmSource)) {
+    return "媒体は空白を含まない1〜100文字で入力してください。";
+  }
+
+  const utmMedium = (input.utmMedium ?? "").trim();
+  if (!utmMedium || utmMedium.length > 100 || /\s/.test(utmMedium)) {
+    return "配信方法は空白を含まない1〜100文字で入力してください。";
+  }
+
+  const utmCampaign = (input.utmCampaign ?? "").trim();
+  if (!utmCampaign || utmCampaign.length > 120 || /\s/.test(utmCampaign)) {
+    return "施策名は空白を含まない1〜120文字で入力してください。";
+  }
+
+  const utmContent = (input.utmContent ?? "").trim();
+  if (utmContent.length > 120 || /\s/.test(utmContent)) {
+    return "広告素材は空白を含まない120文字以内で入力してください。";
+  }
+
+  return null;
 }
 
 /** 入力値のバリデーション（API・フロント共通）。エラーがあれば理由文字列を返す。 */
 export function validateUtmLinkInput(input: Partial<UtmLinkInput>): string | null {
   const label = (input.label ?? "").trim();
   if (!label || label.length > 120) {
-    return "用途・管理名は1〜120文字で入力してください。";
+    return "リンク名は1〜120文字で入力してください。";
   }
+
+  const urlError = validateUtmUrl(input);
+  if (urlError) return urlError;
 
   const linkType = input.linkType ?? "web";
-  if (linkType !== "web" && linkType !== "line") {
-    return "リンク種別は web または line を選んでください。";
-  }
-
-  const basePath = normalizeUtmBasePath(input.basePath ?? "/");
-  if (!basePath.startsWith("/") || basePath.length > 200 || /\s/.test(basePath)) {
-    return "着地先パスは空白を含まない / 始まりのパス（200文字以内）にしてください。";
-  }
-
-  const liffId = (input.liffId ?? "").trim();
-  if (linkType === "line" && liffId.length > 100) {
-    return "LIFF ID は100文字以内で入力してください。";
-  }
-
-  const utmSource = (input.utmSource ?? "").trim();
-  if (!utmSource || utmSource.length > 100 || /\s/.test(utmSource)) {
-    return "utm_source は空白を含まない1〜100文字で入力してください。";
-  }
-
-  const utmMedium = (input.utmMedium ?? "").trim();
-  if (!utmMedium || utmMedium.length > 100 || /\s/.test(utmMedium)) {
-    return "utm_medium は空白を含まない1〜100文字で入力してください。";
-  }
-
-  const utmCampaign = (input.utmCampaign ?? "").trim();
-  if (!utmCampaign || utmCampaign.length > 120 || /\s/.test(utmCampaign)) {
-    return "utm_campaign は空白を含まない1〜120文字で入力してください。";
-  }
-
-  const utmContent = (input.utmContent ?? "").trim();
-  if (utmContent.length > 120 || /\s/.test(utmContent)) {
-    return "utm_content は空白を含まない120文字以内で入力してください。";
+  if (linkType !== "web") {
+    return "Web URL のみ登録できます。";
   }
 
   const note = input.note ?? "";
@@ -290,13 +285,12 @@ export const STARTER_UTM_PRESETS: readonly UtmLinkInput[] = [
   },
   {
     label: "LINE リッチメニュー（診断ボタン）",
-    linkType: "line",
+    linkType: "web",
     basePath: "/",
-    liffId: "",
     utmSource: "line",
     utmMedium: "organic_referral",
     utmCampaign: "rich_menu",
-    note: "LIFF ID を設定して利用",
+    note: "LINEからWebサイトへのリンク",
     status: "active",
   },
 ];

@@ -623,11 +623,11 @@ function Body({
       className={`grid gap-12 transition-opacity duration-200 xl:gap-14 ${dimmed ? "opacity-60" : ""}`}
     >
       {/* KGI。診断 1 件あたりの利益と内訳を、目標と並べていちばん上に出す。 */}
-      <DayKgiCard payload={payload} />
+      <DayKgiCard payload={payload} onMetric={onMetric} />
       <EconomicsCard payload={payload} onOpenEntry={onOpenCostEntry} />
 
       {/* いまの数字。指標のタブと、そのすぐ下のグラフで 1 つのまとまり。 */}
-      <div className="min-w-0">
+      <div id="day-trend" tabIndex={-1} className="min-w-0 scroll-mt-28">
         <ComparisonPicker
           payload={payload}
           selected={selected}

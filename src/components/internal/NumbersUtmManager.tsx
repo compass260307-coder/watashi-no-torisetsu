@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   GHOST_BASE,
@@ -26,14 +26,24 @@ import {
   classifyUtmMedium,
   normalizeUtmBasePath,
   validateUtmLinkInput,
+  validateUtmUrl,
   type UtmChannelCategory,
   type UtmLinkInput,
   type UtmLinkRecord,
   type UtmLinkStatus,
-  type UtmLinkType,
 } from "@/lib/internal-utm";
 
 const LOCAL_FALLBACK_KEY = "wt_internal_utm_links_v1";
+
+const MEDIA = [
+  ["x", "paid_social", "X広告"],
+  ["x", "organic_social", "X 通常投稿"],
+  ["instagram", "organic_social", "Instagram 通常投稿"],
+  ["meta", "paid_social", "Meta広告"],
+  ["tiktok", "paid_video", "TikTok広告"],
+  ["tiktok", "organic_video", "TikTok 通常投稿"],
+  ["line", "organic_referral", "LINE配信"],
+] as const;
 
 const EMPTY_FORM: UtmLinkInput = {
   label: "",
@@ -73,26 +83,25 @@ function writeLocalFallback(links: UtmLinkRecord[]) {
   }
 }
 
-function channelBadgeStyle(category: UtmChannelCategory): string {
-  if (category === "paid") {
-    return "border-[var(--nb-accent)]/40 bg-[var(--nb-accent)]/10 text-[var(--nb-accent)]";
-  }
-  if (category === "organic") {
-    return "border-[var(--nb-up)]/40 bg-[var(--nb-up)]/10 text-[var(--nb-up)]";
-  }
-  return "border-[var(--nb-down)]/40 bg-[var(--nb-down)]/10 text-[var(--nb-down)]";
-}
-
-export function NumbersUtmManager() {
+export function NumbersUtmManager({
+  previewMode = false,
+}: {
+  /** ローカル開発専用の UI 確認モード（API・DB を使わずブラウザ保存で動作） */
+  previewMode?: boolean;
+} = {}) {
   const { theme, toggleTheme } = useNumbersTheme();
   const [links, setLinks] = useState<UtmLinkRecord[]>([]);
-  const [dbReady, setDbReady] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(true);
+  // Keep legacy links in local storage when saving changes to Web links.
+  const webLinks = useMemo(() => links.filter((item) => item.linkType === "web"), [links]);
+  const [dbReady, setDbReady] = useState<boolean>(!previewMode);
+  const [loading, setLoading] = useState<boolean>(!previewMode);
   const [saving, setSaving] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
 
+  const panel = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<UtmLinkInput>(EMPTY_FORM);
+  const [duplicating, setDuplicating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -116,6 +125,12 @@ export function NumbersUtmManager() {
   }, []);
 
   const loadLinks = useCallback(async () => {
+    if (previewMode) {
+      setDbReady(false);
+      setLinks(readLocalFallback());
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -127,9 +142,36 @@ export function NumbersUtmManager() {
     } finally {
       setLoading(false);
     }
-  }, [fetchUtmData]);
+  }, [fetchUtmData, previewMode]);
 
   useEffect(() => {
+    if (previewMode) {
+      const saved = readLocalFallback();
+      if (saved.length > 0) {
+        Promise.resolve().then(() => setLinks(saved));
+      } else {
+        const now = new Date().toISOString();
+        const seeded: UtmLinkRecord[] = STARTER_UTM_PRESETS.map((preset) => ({
+          id: crypto.randomUUID(),
+          label: preset.label,
+          linkType: preset.linkType,
+          basePath: preset.basePath,
+          liffId: preset.liffId || null,
+          utmSource: preset.utmSource,
+          utmMedium: preset.utmMedium,
+          utmCampaign: preset.utmCampaign,
+          utmContent: preset.utmContent || null,
+          note: preset.note || null,
+          status: preset.status ?? "active",
+          createdBy: "local-preview",
+          createdAt: now,
+          updatedAt: now,
+        }));
+        writeLocalFallback(seeded);
+        Promise.resolve().then(() => setLinks(seeded));
+      }
+      return;
+    }
     let active = true;
     fetchUtmData()
       .then((data) => {
@@ -148,9 +190,10 @@ export function NumbersUtmManager() {
     return () => {
       active = false;
     };
-  }, [fetchUtmData]);
+  }, [fetchUtmData, previewMode]);
 
   const previewUrl = useMemo(() => buildUtmUrl(form), [form]);
+  const previewError = validateUtmUrl(form);
   const previewChannel = useMemo(
     () => classifyUtmMedium(form.utmMedium),
     [form.utmMedium],
@@ -164,7 +207,7 @@ export function NumbersUtmManager() {
     const ct = (form.utmContent ?? "").trim().toLowerCase();
     if (!s || !c) return null;
     return (
-      links.find(
+      webLinks.find(
         (item) =>
           item.id !== editingId &&
           item.utmSource.toLowerCase() === s &&
@@ -173,11 +216,11 @@ export function NumbersUtmManager() {
           (item.utmContent ?? "").toLowerCase() === ct,
       ) ?? null
     );
-  }, [form, links, editingId]);
+  }, [form, webLinks, editingId]);
 
   const filteredLinks = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return links.filter((item) => {
+    return webLinks.filter((item) => {
       if (statusFilter !== "all" && item.status !== statusFilter) return false;
       if (
         channelFilter !== "all" &&
@@ -199,13 +242,13 @@ export function NumbersUtmManager() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [links, searchQuery, channelFilter, statusFilter]);
+  }, [webLinks, searchQuery, channelFilter, statusFilter]);
 
   const summaryCounts = useMemo(() => {
     let paid = 0;
     let organic = 0;
     let unknown = 0;
-    for (const item of links) {
+    for (const item of webLinks) {
       if (item.status !== "active") continue;
       const cat = classifyUtmMedium(item.utmMedium);
       if (cat === "paid") paid += 1;
@@ -213,7 +256,7 @@ export function NumbersUtmManager() {
       else unknown += 1;
     }
     return { activeTotal: paid + organic + unknown, paid, organic, unknown };
-  }, [links]);
+  }, [webLinks]);
 
   const copyText = useCallback(async (text: string, key: string) => {
     if (!text) return;
@@ -241,9 +284,9 @@ export function NumbersUtmManager() {
 
     const normalized: UtmLinkInput = {
       label: form.label.trim(),
-      linkType: form.linkType,
+      linkType: "web",
       basePath: normalizeUtmBasePath(form.basePath),
-      liffId: form.linkType === "line" ? form.liffId?.trim() || null : null,
+      liffId: null,
       utmSource: form.utmSource.trim(),
       utmMedium: form.utmMedium.trim(),
       utmCampaign: form.utmCampaign.trim(),
@@ -301,6 +344,7 @@ export function NumbersUtmManager() {
         });
         setNoticeMsg("ローカル一時保存に追加しました。");
       }
+      panel.current?.close();
       return;
     }
 
@@ -322,6 +366,7 @@ export function NumbersUtmManager() {
         setErrorMsg(data.reason ?? "保存に失敗しました。");
         return;
       }
+      panel.current?.close();
       if (editingId) {
         setLinks((prev) =>
           prev.map((item) => (item.id === editingId ? data.link! : item)),
@@ -413,9 +458,9 @@ export function NumbersUtmManager() {
     setEditingId(item.id);
     setForm({
       label: item.label,
-      linkType: item.linkType,
+      linkType: "web",
       basePath: item.basePath,
-      liffId: item.liffId ?? "",
+      liffId: null,
       utmSource: item.utmSource,
       utmMedium: item.utmMedium,
       utmCampaign: item.utmCampaign,
@@ -425,25 +470,32 @@ export function NumbersUtmManager() {
     });
     setNoticeMsg(null);
     setErrorMsg(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    panel.current?.showModal();
   };
 
   const handleDuplicate = (item: UtmLinkRecord) => {
+    setDuplicating(true);
     setEditingId(null);
     setForm({
-      label: `${item.label}（コピー）`,
-      linkType: item.linkType,
+      label: `${Array.from(item.label).slice(0, 115).join("")}（コピー）`,
+      linkType: "web",
       basePath: item.basePath,
-      liffId: item.liffId ?? "",
+      liffId: null,
       utmSource: item.utmSource,
       utmMedium: item.utmMedium,
-      utmCampaign: `${item.utmCampaign}_copy`,
+      utmCampaign: item.utmCampaign,
       utmContent: item.utmContent ?? "",
       note: item.note ?? "",
       status: "active",
     });
-    setNoticeMsg("入力欄に複製しました。キャンペーン名等を調整して保存してください。");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    panel.current?.showModal();
+    requestAnimationFrame(() => {
+      const content = panel.current?.querySelector<HTMLInputElement>("#utm-content");
+      content?.focus();
+      content?.select();
+    });
   };
 
   const handleSeedStarters = async () => {
@@ -519,6 +571,7 @@ export function NumbersUtmManager() {
     >
       <NumbersHeader
         current="utm"
+        preview={previewMode}
         status={
           <span className="text-xs text-[var(--nb-text-3)]">
             運用中 {summaryCounts.activeTotal}件（広告 {summaryCounts.paid} / 自然流入{" "}
@@ -541,14 +594,7 @@ export function NumbersUtmManager() {
         </button>
       </NumbersHeader>
 
-      <div className={`mx-auto max-w-[1440px] space-y-10 pt-8 ${NUMBERS_GUTTER}`}>
-        {!dbReady && (
-          <div className="rounded-xl border border-[var(--nb-border-strong)] bg-[var(--nb-surface-2)] px-4 py-3 text-xs leading-relaxed text-[var(--nb-text-2)]">
-            DB テーブル（<code className="font-mono">internal_utm_links</code>
-            ）がまだ適用されていないため、現在はブラウザ内の一時保存モードで動作しています。マイグレーション適用後は自動でチーム共有保存に切り替わります。
-          </div>
-        )}
-
+      <div className={`mx-auto max-w-[1440px] space-y-4 pt-6 ${NUMBERS_GUTTER}`}>
         {errorMsg && (
           <div
             role="alert"
@@ -567,30 +613,22 @@ export function NumbersUtmManager() {
           </div>
         )}
 
-        {/* 上段：UTM リンク作成・編集 */}
-        <Section
-          title={editingId ? "UTMリンクを編集" : "UTMリンクを作成"}
-          hint="utm_medium を広告系（paid_social 等）か自然流入系（organic_social 等）に揃えると、数値画面で広告と自然流入が正確に分離されます。"
-          action={
-            editingId ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingId(null);
-                  setForm(EMPTY_FORM);
-                }}
-                className={OUTLINE_BUTTON}
-              >
-                編集をキャンセル
-              </button>
-            ) : undefined
-          }
+        <dialog
+          ref={panel}
+          aria-label="UTMリンクの設定"
+          onCancel={(event) => { if (saving) event.preventDefault(); }}
+          onClose={() => { setErrorMsg(null); setDuplicating(false); }}
+          className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-2xl overflow-y-auto overscroll-contain scroll-pt-20 scroll-pb-36 bg-[var(--nb-bg)] px-4 text-[var(--nb-text)] shadow-xl backdrop:bg-black/40 sm:px-7"
         >
+          <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--nb-border)] bg-[var(--nb-bg)] py-4">
+            <h2 className="text-lg font-bold">{editingId ? "リンクを編集" : duplicating ? "リンクを複製" : "リンクを作成"}</h2>
+            <button type="button" disabled={saving} className={OUTLINE_BUTTON} onClick={() => panel.current?.close()}>閉じる</button>
+          </header>
           <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <div className="lg:col-span-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
                 <label htmlFor="utm-label" className={LABEL_CLASS}>
-                  用途・管理名 <span className="text-[var(--nb-down)]">*</span>
+                  リンク名 <span className="text-[var(--nb-down)]">*</span>
                 </label>
                 <input
                   id="utm-label"
@@ -604,22 +642,9 @@ export function NumbersUtmManager() {
                 />
               </div>
 
-              <div>
-                <span className={LABEL_CLASS}>リンク種別</span>
-                <Segmented<UtmLinkType>
-                  label="リンク種別"
-                  value={form.linkType}
-                  options={[
-                    { value: "web", label: "Web URL" },
-                    { value: "line", label: "LINE LIFF" },
-                  ]}
-                  onChange={(linkType) => setForm({ ...form, linkType })}
-                />
-              </div>
-
-              <div>
+              <div className="sm:col-span-2">
                 <label htmlFor="utm-base-path" className={LABEL_CLASS}>
-                  着地先パス
+                  リンク先
                 </label>
                 <input
                   id="utm-base-path"
@@ -640,111 +665,37 @@ export function NumbersUtmManager() {
               </div>
             </div>
 
-            {form.linkType === "line" && (
-              <div className="max-w-md">
-                <label htmlFor="utm-liff-id" className={LABEL_CLASS}>
-                  LIFF ID（任意・未入力時はプレースホルダ出力）
-                </label>
-                <input
-                  id="utm-liff-id"
-                  type="text"
-                  value={form.liffId ?? ""}
-                  onChange={(e) => setForm({ ...form, liffId: e.target.value })}
-                  placeholder="例: 2000000000-xxxxxxxx"
-                  className={INPUT_CLASS}
-                />
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label htmlFor="utm-source" className={LABEL_CLASS}>
-                  媒体 (utm_source) <span className="text-[var(--nb-down)]">*</span>
-                </label>
-                <input
-                  id="utm-source"
-                  type="text"
-                  required
-                  list="utm-source-presets"
-                  value={form.utmSource}
-                  onChange={(e) => setForm({ ...form, utmSource: e.target.value })}
-                  placeholder="x / tiktok / instagram / meta"
-                  className={INPUT_CLASS}
-                />
-                <datalist id="utm-source-presets">
-                  {UTM_SOURCE_PRESETS.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                </datalist>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {["x", "tiktok", "instagram", "meta", "line"].map((src) => (
-                    <button
-                      key={src}
-                      type="button"
-                      onClick={() => setForm({ ...form, utmSource: src })}
-                      className={`rounded-md border px-2 py-0.5 text-[11px] transition-colors ${
-                        form.utmSource === src
-                          ? "border-[var(--nb-text)] bg-[var(--nb-surface-2)] font-semibold text-[var(--nb-text)]"
-                          : "border-[var(--nb-border)] text-[var(--nb-text-3)] hover:text-[var(--nb-text)]"
-                      }`}
-                    >
-                      {src}
-                    </button>
-                  ))}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="sm:col-span-2">
+                <span className={LABEL_CLASS}>媒体と配信方法</span>
+                <select className={INPUT_CLASS}
+                  value={MEDIA.find(([source, medium]) => source === form.utmSource && medium === form.utmMedium)?.[2] ?? ""}
+                  onChange={(event) => {
+                    const preset = MEDIA.find((entry) => entry[2] === event.target.value);
+                    if (preset) setForm({ ...form, utmSource: preset[0], utmMedium: preset[1] });
+                    else setForm({ ...form, utmSource: "", utmMedium: "" });
+                  }}
+                >
+                  {MEDIA.map(([, , name]) => <option key={name}>{name}</option>)}
+                  <option value="">その他（手動入力）</option>
+                </select>
+              </label>
+              <details className="sm:col-span-2" open={!MEDIA.some(([source, medium]) => source === form.utmSource && medium === form.utmMedium)}>
+                <summary className="cursor-pointer text-xs text-[var(--nb-text-2)]">計測設定　{form.utmSource} / {form.utmMedium}</summary>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label>媒体（utm_source）
+                    <input className={INPUT_CLASS} list="sources" value={form.utmSource} onChange={e => setForm({...form, utmSource: e.target.value})} />
+                    <datalist id="sources">{UTM_SOURCE_PRESETS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}</datalist>
+                  </label>
+                  <label>配信方法（utm_medium）
+                    <input className={INPUT_CLASS} list="mediums" value={form.utmMedium} onChange={e => setForm({...form, utmMedium: e.target.value})} />
+                    <datalist id="mediums">{UTM_MEDIUM_PRESETS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}</datalist>
+                  </label>
                 </div>
-              </div>
-
-              <div>
-                <label htmlFor="utm-medium" className={LABEL_CLASS}>
-                  種別 (utm_medium) <span className="text-[var(--nb-down)]">*</span>
-                  <span
-                    className={`ml-auto rounded border px-1.5 py-0.5 text-[10px] font-semibold ${channelBadgeStyle(previewChannel)}`}
-                  >
-                    {UTM_CHANNEL_LABELS[previewChannel]}
-                  </span>
-                </label>
-                <input
-                  id="utm-medium"
-                  type="text"
-                  required
-                  list="utm-medium-presets"
-                  value={form.utmMedium}
-                  onChange={(e) => setForm({ ...form, utmMedium: e.target.value })}
-                  placeholder="paid_social / organic_social"
-                  className={INPUT_CLASS}
-                />
-                <datalist id="utm-medium-presets">
-                  {UTM_MEDIUM_PRESETS.map((p) => (
-                    <option key={p.value} value={p.value}>
-                      {p.label}
-                    </option>
-                  ))}
-                </datalist>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {["paid_social", "paid_video", "organic_social", "organic_video", "organic_referral"].map(
-                    (med) => (
-                      <button
-                        key={med}
-                        type="button"
-                        onClick={() => setForm({ ...form, utmMedium: med })}
-                        className={`rounded-md border px-2 py-0.5 text-[11px] transition-colors ${
-                          form.utmMedium === med
-                            ? "border-[var(--nb-text)] bg-[var(--nb-surface-2)] font-semibold text-[var(--nb-text)]"
-                            : "border-[var(--nb-border)] text-[var(--nb-text-3)] hover:text-[var(--nb-text)]"
-                        }`}
-                      >
-                        {med}
-                      </button>
-                    ),
-                  )}
-                </div>
-              </div>
-
+              </details>
               <div>
                 <label htmlFor="utm-campaign" className={LABEL_CLASS}>
-                  キャンペーン (utm_campaign){" "}
+                  施策名{" "}
                   <span className="text-[var(--nb-down)]">*</span>
                 </label>
                 <input
@@ -755,14 +706,15 @@ export function NumbersUtmManager() {
                   onChange={(e) =>
                     setForm({ ...form, utmCampaign: e.target.value })
                   }
-                  placeholder="例: 202602_x_32types_a"
+                  placeholder="例: 202702_x_32types_a"
+                  maxLength={120}
                   className={INPUT_CLASS}
                 />
               </div>
 
               <div>
                 <label htmlFor="utm-content" className={LABEL_CLASS}>
-                  CR識別 (utm_content・任意)
+                  広告素材（任意）
                 </label>
                 <input
                   id="utm-content"
@@ -773,7 +725,13 @@ export function NumbersUtmManager() {
                   }
                   placeholder="例: cr01_4cards"
                   className={INPUT_CLASS}
+                  aria-describedby={duplicating ? "duplicate-help" : undefined}
                 />
+                {duplicating && (
+                  <p id="duplicate-help" className="mt-2 text-xs leading-5 text-[var(--nb-text-2)]">
+                    施策名は引き継ぎました。素材別に集計するには、ここに別の名前を入れてください。
+                  </p>
+                )}
               </div>
             </div>
 
@@ -821,71 +779,78 @@ export function NumbersUtmManager() {
                 <span className="text-xs font-semibold text-[var(--nb-text-2)]">
                   生成URLプレビュー
                 </span>
+              </div>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <code className="min-w-0 flex-1 break-all rounded-lg border border-[var(--nb-border)] bg-[var(--nb-bg)] px-3 py-2 font-mono text-xs text-[var(--nb-text)]">
+                  {!form.utmCampaign.trim() ? "施策名を入力すると、コピー用のURLが表示されます。" : previewError ?? previewUrl}
+                </code>
+              </div>
+            </div>
+            <div className="sticky bottom-0 space-y-2 border-t border-[var(--nb-border)] bg-[var(--nb-bg)] py-3">
+              <div aria-live="polite" className="flex flex-col gap-1 empty:hidden">
                 {previewChannel === "unknown" && (
                   <span className="text-xs font-semibold text-[var(--nb-down)]">
-                    この utm_medium は集計上「不明」になります。paid_social / organic_social 等の定義済み値を推奨します。
+                    集計では「不明」になります。「媒体と配信方法」から選ぶと自動で分類されます。
                   </span>
                 )}
                 {duplicateHit && (
                   <span className="text-xs font-semibold text-[var(--nb-down)]">
-                    同じ UTM パラメータのリンクが既に登録されています（{duplicateHit.label}）
+                    「{duplicateHit.label}」と同じ計測設定です。このままでは集計時に区別できません。
                   </span>
                 )}
               </div>
-              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <code className="min-w-0 flex-1 break-all rounded-lg border border-[var(--nb-border)] bg-[var(--nb-bg)] px-3 py-2 font-mono text-xs text-[var(--nb-text)]">
-                  {previewUrl || "utm_source を入力するとURLが表示されます"}
-                </code>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={!previewUrl}
-                    onClick={() => void copyText(previewUrl, "preview")}
-                    className={OUTLINE_BUTTON}
-                  >
-                    {copiedKey === "preview" ? "コピー済み" : "URLをコピー"}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--nb-text)] px-4 text-sm font-semibold text-[var(--nb-bg)] transition-opacity hover:opacity-90 disabled:opacity-40"
-                  >
-                    {saving
-                      ? "保存中..."
-                      : editingId
-                        ? "変更を保存"
-                        : "管理表に保存"}
-                  </button>
-                </div>
+              {errorMsg && <p role="alert" className="text-sm text-[var(--nb-down)]">{errorMsg}</p>}
+              <div className="flex items-center justify-end gap-2 [&>button]:max-sm:h-11">
+                <button
+                  type="button"
+                  disabled={!previewUrl || !!previewError}
+                  onClick={() => void copyText(previewUrl, "preview")}
+                  className={OUTLINE_BUTTON}
+                >
+                  {copiedKey === "preview" ? "コピー済み" : "URLをコピー"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--nb-text)] px-4 text-sm font-semibold text-[var(--nb-bg)] transition-opacity hover:opacity-90 disabled:opacity-40"
+                >
+                  {saving
+                    ? "保存中..."
+                    : editingId
+                      ? "変更を保存"
+                      : "管理表に保存"}
+                </button>
               </div>
             </div>
           </form>
-        </Section>
+        </dialog>
 
-        {/* 下段：登録済み UTM 管理表 */}
         <Section
-          title="登録済み UTM 一覧"
+          title="UTMリンク"
           plain
-          note={`${filteredLinks.length} / ${links.length} 件表示`}
+          note={`${webLinks.length}件中 ${filteredLinks.length}件`}
           action={
-            links.length === 0 && !loading ? (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleSeedStarters()}
-                className={OUTLINE_BUTTON}
-              >
-                スターター6件を一括追加
-              </button>
-            ) : undefined
+            <button type="button" disabled={loading || saving}
+              onClick={() => {
+                setForm(EMPTY_FORM);
+                setEditingId(null);
+                setErrorMsg(null);
+                setNoticeMsg(null);
+                panel.current?.showModal();
+              }}
+              className="h-10 rounded-lg bg-[var(--nb-text)] px-4 text-sm font-bold text-[var(--nb-bg)] hover:opacity-80">
+              ＋ 新規作成
+            </button>
           }
         >
+          {!dbReady && <p className="mt-1 text-xs text-[var(--nb-text-3)]">{previewMode ? "確認用サンプル · " : ""}このブラウザにのみ保存されます。</p>}
           <div className="mt-4 flex flex-wrap items-center gap-3 pb-4">
             <input
               type="search"
+              aria-label="UTMリンクを検索"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="用途・媒体・キャンペーン・メモで検索..."
+              placeholder="リンク名・媒体・施策名で検索"
               className="h-9 w-full max-w-xs rounded-lg border border-[var(--nb-border-strong)] bg-[var(--nb-bg)] px-3 text-sm text-[var(--nb-text)] placeholder:text-[var(--nb-text-3)] focus:border-[var(--nb-accent)] focus:outline-none"
             />
             <Segmented<"all" | UtmChannelCategory>
@@ -910,26 +875,37 @@ export function NumbersUtmManager() {
               ]}
               onChange={setStatusFilter}
             />
+            {(searchQuery || channelFilter !== "all" || statusFilter !== "all") && (
+              <button
+                type="button"
+                className="min-h-9 px-1 text-sm font-semibold text-[var(--nb-accent)] hover:underline"
+                onClick={() => {
+                  setSearchQuery("");
+                  setChannelFilter("all");
+                  setStatusFilter("all");
+                }}
+              >
+                全件表示
+              </button>
+            )}
           </div>
 
-          <div className="overflow-x-auto border-t border-[var(--nb-border)]">
-            <table className="w-full min-w-[920px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[var(--nb-border)] text-xs font-semibold text-[var(--nb-text-3)]">
-                  <th className="py-3 pr-4">用途・管理名</th>
-                  <th className="py-3 pr-4">分類</th>
-                  <th className="py-3 pr-4">source / medium</th>
-                  <th className="py-3 pr-4">campaign / content</th>
-                  <th className="py-3 pr-4">生成URL</th>
-                  <th className="py-3 pr-4">状態</th>
-                  <th className="py-3 text-right">操作</th>
+          <div>
+            <table className="block w-full text-left text-sm lg:table lg:table-fixed">
+              <thead className="hidden border-y border-[var(--nb-border)] text-xs text-[var(--nb-text-3)] lg:table-header-group">
+                <tr>
+                  <th className="py-3">リンク名とリンク先</th>
+                  <th className="w-32">媒体</th>
+                  <th>施策名と広告素材</th>
+                  <th className="w-24">状態</th>
+                  <th className="w-64 text-right">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--nb-border)]">
+              <tbody className="block divide-y divide-[var(--nb-border)] border-t border-[var(--nb-border)] lg:table-row-group lg:border-t-0">
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={5}
                       className="py-10 text-center text-sm text-[var(--nb-text-3)]"
                     >
                       読み込み中...
@@ -938,11 +914,11 @@ export function NumbersUtmManager() {
                 ) : filteredLinks.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={5}
                       className="py-10 text-center text-sm text-[var(--nb-text-3)]"
                     >
-                      {links.length === 0
-                        ? "まだ UTM リンクが登録されていません。上のフォームから作成するか、「スターター6件を一括追加」を押してください。"
+                      {webLinks.length === 0
+                        ? "「新規作成」から最初のリンクを作成できます。"
                         : "条件に一致する UTM リンクはありません。"}
                     </td>
                   </tr>
@@ -953,64 +929,25 @@ export function NumbersUtmManager() {
                     return (
                       <tr
                         key={item.id}
-                        className="align-top transition-colors hover:bg-[var(--nb-surface-2)]/60"
+                        className="grid grid-cols-[1fr_auto] items-center gap-3 py-5 [overflow-wrap:anywhere] lg:table-row lg:hover:bg-[var(--nb-surface-2)]"
                       >
-                        <td className="py-3.5 pr-4">
-                          <div className="font-semibold text-[var(--nb-text)]">
-                            {item.label}
-                          </div>
-                          {item.note && (
-                            <div className="mt-0.5 text-xs text-[var(--nb-text-3)]">
-                              {item.note}
-                            </div>
-                          )}
-                          <div className="mt-1 text-[11px] text-[var(--nb-text-3)]">
-                            {item.linkType.toUpperCase()} · {item.basePath}
-                          </div>
+                        <td className="col-span-2 lg:py-4 lg:pr-5">
+                          <div className="font-bold">{item.label}</div>
+                          <details className="mt-1 text-xs text-[var(--nb-text-2)]">
+                            <summary className="cursor-pointer">リンク先　{item.basePath}</summary>
+                            <p className="mt-2 select-all break-all font-mono">{url}</p>
+                            {item.note && <p className="mt-2">{item.note}</p>}
+                          </details>
                         </td>
-                        <td className="py-3.5 pr-4">
-                          <span
-                            className={`inline-block whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-semibold ${channelBadgeStyle(category)}`}
-                          >
-                            {UTM_CHANNEL_LABELS[category]}
-                          </span>
+                        <td className="flex items-center gap-2 lg:table-cell lg:pr-3">
+                          <span className="font-semibold lg:mb-1 lg:block">{item.utmSource === "x" ? "X" : item.utmSource}</span>
+                          <span className="inline-block text-xs text-[var(--nb-text-2)]">{UTM_CHANNEL_LABELS[category]}</span>
                         </td>
-                        <td className="py-3.5 pr-4 font-mono text-xs">
-                          <div className="font-semibold text-[var(--nb-text)]">
-                            {item.utmSource}
-                          </div>
-                          <div className="mt-0.5 text-[var(--nb-text-2)]">
-                            {item.utmMedium}
-                          </div>
+                        <td className="col-span-2 row-start-3 font-mono text-xs lg:pr-4">
+                          <div>{item.utmCampaign}</div>
+                          {item.utmContent && <div className="mt-1 text-[var(--nb-text-3)]">{item.utmContent}</div>}
                         </td>
-                        <td className="py-3.5 pr-4 font-mono text-xs">
-                          <div className="text-[var(--nb-text)]">
-                            {item.utmCampaign}
-                          </div>
-                          {item.utmContent && (
-                            <div className="mt-0.5 text-[var(--nb-text-3)]">
-                              {item.utmContent}
-                            </div>
-                          )}
-                        </td>
-                        <td className="max-w-[300px] py-3.5 pr-4">
-                          <div className="flex items-center gap-1.5">
-                            <code
-                              title={url}
-                              className="block truncate rounded border border-[var(--nb-border)] bg-[var(--nb-surface-2)] px-2 py-1 font-mono text-[11px] text-[var(--nb-text-2)]"
-                            >
-                              {url}
-                            </code>
-                            <button
-                              type="button"
-                              onClick={() => void copyText(url, item.id)}
-                              className="shrink-0 rounded-md border border-[var(--nb-border-strong)] px-2 py-1 text-xs font-semibold text-[var(--nb-text)] transition-colors hover:bg-[var(--nb-surface-2)]"
-                            >
-                              {copiedKey === item.id ? "済" : "コピー"}
-                            </button>
-                          </div>
-                        </td>
-                        <td className="py-3.5 pr-4">
+                        <td>
                           <select
                             aria-label={`${item.label} のステータス`}
                             value={item.status}
@@ -1031,21 +968,19 @@ export function NumbersUtmManager() {
                             ))}
                           </select>
                         </td>
-                        <td className="py-3.5 text-right">
-                          <div className="inline-flex items-center gap-1">
+                        <td className="col-span-2 text-right">
+                          <div className="flex items-center justify-end gap-1 whitespace-nowrap">
+                            <button type="button" onClick={() => void copyText(url, item.id)}
+                              className="h-10 flex-1 rounded-lg bg-[var(--nb-text)] px-2 text-xs font-semibold text-[var(--nb-bg)] hover:opacity-80 lg:h-9 lg:flex-none lg:px-4">
+                              {copiedKey === item.id ? "コピー済み" : "URLコピー"}
+                            </button>
+                            <button type="button" className={OUTLINE_BUTTON} onClick={() => handleDuplicate(item)}>複製</button>
                             <button
                               type="button"
                               onClick={() => handleEdit(item)}
                               className={`${GHOST_BASE} h-8 px-2 text-xs`}
                             >
                               編集
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDuplicate(item)}
-                              className={`${GHOST_BASE} h-8 px-2 text-xs`}
-                            >
-                              複製
                             </button>
                             <button
                               type="button"
@@ -1063,6 +998,9 @@ export function NumbersUtmManager() {
               </tbody>
             </table>
           </div>
+          {webLinks.length === 0 && !loading && (
+            <button type="button" className={OUTLINE_BUTTON} disabled={saving} onClick={() => void handleSeedStarters()}>サンプル6件を追加</button>
+          )}
         </Section>
       </div>
 

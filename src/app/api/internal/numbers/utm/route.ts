@@ -87,6 +87,7 @@ export async function GET(request: NextRequest) {
     .select(
       "id, label, link_type, base_path, liff_id, utm_source, utm_medium, utm_campaign, utm_content, note, status, created_by, created_at, updated_at",
     )
+    .eq("link_type", "web")
     .order("created_at", { ascending: false })
     .limit(500);
 
@@ -138,9 +139,9 @@ export async function POST(request: NextRequest) {
     if (err) return json({ error: "invalid", reason: err }, 400);
     rows.push({
       label: item.label!.trim(),
-      link_type: item.linkType ?? "web",
+      link_type: "web",
       base_path: normalizeUtmBasePath(item.basePath ?? "/"),
-      liff_id: item.liffId?.trim() || null,
+      liff_id: null,
       utm_source: item.utmSource!.trim(),
       utm_medium: item.utmMedium!.trim(),
       utm_campaign: item.utmCampaign!.trim(),
@@ -207,9 +208,9 @@ export async function PATCH(request: NextRequest) {
     if (err) return json({ error: "invalid", reason: err }, 400);
     updatePayload = {
       label: input.label!.trim(),
-      link_type: input.linkType ?? "web",
+      link_type: "web",
       base_path: normalizeUtmBasePath(input.basePath ?? "/"),
-      liff_id: input.liffId?.trim() || null,
+      liff_id: null,
       utm_source: input.utmSource!.trim(),
       utm_medium: input.utmMedium!.trim(),
       utm_campaign: input.utmCampaign!.trim(),
@@ -223,6 +224,7 @@ export async function PATCH(request: NextRequest) {
   const { data, error } = await supabaseAdmin
     .from("internal_utm_links")
     .update(updatePayload)
+    .eq("link_type", "web")
     .eq("id", id)
     .select(
       "id, label, link_type, base_path, liff_id, utm_source, utm_medium, utm_campaign, utm_content, note, status, created_by, created_at, updated_at",
@@ -259,6 +261,7 @@ export async function DELETE(request: NextRequest) {
   const { error } = await supabaseAdmin
     .from("internal_utm_links")
     .delete()
+    .eq("link_type", "web")
     .eq("id", id);
 
   if (error) {

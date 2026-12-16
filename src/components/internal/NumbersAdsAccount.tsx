@@ -2,8 +2,9 @@
 
 // 広告のアカウント詳細。アカウント 1 つを、日別の推移・時間別 (期間の合計)・日 × 時間の CPA の升目で見る。
 //   * 時間は日本時間。X の数字は配信の時刻、サイトの数字は診断を終えた時刻で数える (少しずれる)。
-//   * CPA の升目は、目標 (¥4) より安いほど緑、高いほど赤。診断が少ない升は薄くする。
+//   * CPA の升目は、月の推移と共通の目標 より安いほど緑、高いほど赤。診断が少ない升は薄くする。
 import Link from "next/link";
+import { KGI_DAILY_KPI_TARGETS } from "@/lib/internal-numbers-kgi";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -23,17 +24,16 @@ import {
 } from "@/lib/internal-numbers-ads";
 
 import {
+  AdsOverview,
   COHORT_HINT,
-  CPA_HINT,
   METRIC_HEAD,
   METRIC_HINT,
   MetricCells,
   PostCell,
   TABLE_FIRST,
+  unitYen,
   TEXT_CELL,
   TableHead,
-  signedYen,
-  unitYen,
 } from "./NumbersAds";
 import {
   DateButton,
@@ -46,7 +46,6 @@ import {
   Segmented,
   ThemeToggle,
   numberFormat,
-  percent,
   yen,
 } from "./numbers-ui";
 import { useNumbersTheme } from "./use-numbers-theme";
@@ -60,7 +59,7 @@ interface Range {
 }
 
 /** CPA の目標 (円)。升目の色の基準。 */
-const TARGET_CPA = 4;
+const TARGET_CPA = KGI_DAILY_KPI_TARGETS.cpaAd.target;
 /** 升目で、これより診断が少ないときは色を薄くする (数件の差で大きく動くため)。 */
 const CELL_MIN_DIAGNOSES = 10;
 
@@ -270,9 +269,8 @@ export function NumbersAdsAccount({ accountId }: { accountId: string }) {
 
 /* ------------------------------------------------------------------ 中身 */
 
-function AccountBody({ data }: { data: AdsAccountPayload }) {
+export function AccountBody({ data }: { data: AdsAccountPayload }) {
   const total = useMemo(() => sumAdsRows(data.days), [data.days]);
-  const rates = adsRates(total);
   const byHour = useMemo(() => {
     const map = new Map<number, AdsHourCell[]>();
     for (const cell of data.hours) {
@@ -291,21 +289,6 @@ function AccountBody({ data }: { data: AdsAccountPayload }) {
     );
   }
 
-  const tiles = [
-    { label: "広告費", value: yen(Math.round(total.spend)), note: `${data.days.length} 日分` },
-    { label: "CPA", value: unitYen(rates.cpa), note: `診断 ${numberFormat.format(total.diagnosers)}` },
-    {
-      label: "1人あたり売上",
-      value: unitYen(rates.perPerson),
-      note: `課金率 ${percent(rates.purchaseRate, 2)}`,
-    },
-    {
-      label: "差し引き",
-      value: signedYen(rates.margin),
-      note: `友達の回答あり ${percent(rates.friendRate)}`,
-      tone: rates.margin === null ? "" : rates.margin >= 0 ? "up" : "down",
-    },
-  ];
   const hourOrder = Array.from({ length: 24 }, (_, i) => (i + 6) % 24);
   const peakHourSpend = Math.max(
     1,
@@ -316,31 +299,7 @@ function AccountBody({ data }: { data: AdsAccountPayload }) {
 
   return (
     <>
-      <Section title="期間の合計" hint={`${CPA_HINT}${COHORT_HINT}`}>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-8 pt-6 md:grid-cols-4">
-          {tiles.map((tile) => (
-            <div key={tile.label} className="min-w-0">
-              <dt className="text-sm text-[var(--nb-text-2)]">{tile.label}</dt>
-              <dd className="mt-1">
-                <span
-                  className={`block whitespace-nowrap text-[1.625rem] font-semibold leading-[1.2] tracking-[-0.025em] tabular-nums lg:text-[1.875rem] xl:text-[2.125rem] ${
-                    tile.tone === "up"
-                      ? "text-[var(--nb-up)]"
-                      : tile.tone === "down"
-                        ? "text-[var(--nb-down)]"
-                        : ""
-                  }`}
-                >
-                  {tile.value}
-                </span>
-                <div className="mt-1 min-h-5 text-sm leading-snug tabular-nums text-[var(--nb-text-3)]">
-                  {tile.note}
-                </div>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      <AdsOverview total={total} includesToday={data.to >= data.today} accountDays={data.days.length} />
 
       <CpaGrid data={data} />
 
@@ -403,11 +362,17 @@ function AccountBody({ data }: { data: AdsAccountPayload }) {
 
 /** 日 × 時間の CPA の升目。目標より安いほど緑、高いほど赤。 */
 function CpaGrid({ data }: { data: AdsAccountPayload }) {
+  const [period, setPeriod] = useState("all");
+  const [selected, setSelected] = useState<string | null>(null);
   const hourOrder = Array.from({ length: 24 }, (_, i) => (i + 6) % 24);
+  const visibleHours = period === "all" ? hourOrder
+    : hourOrder.filter(hour => Math.floor(hour / 6) === Number(period));
   const daysList = [...new Set(data.hours.map((cell) => cell.day))].sort((a, b) =>
     b.localeCompare(a),
   );
   const cellMap = new Map(data.hours.map((cell) => [`${cell.day}|${cell.hour}`, cell]));
+  const picked = selected ? cellMap.get(selected) : undefined;
+  const pickedTotals = picked ? sumAdsRows([picked]) : null;
   const color = (cpa: number | null, diagnoses: number) => {
     if (cpa === null) return "transparent";
     // 目標の半分〜2 倍を、緑〜赤に。診断が少ない升は薄く。
@@ -418,18 +383,39 @@ function CpaGrid({ data }: { data: AdsAccountPayload }) {
   };
   return (
     <Section
-      title="日 × 時間のCPA"
+      id="ads-hours"
+      title="時間帯別のCPA"
+      note={`3月末の目標 ¥${TARGET_CPA.toFixed(2)}以内（日本時間）`}
       plain
       hint={`升の数字は、その時間のCPA（広告費 ÷ サイトで数えた診断）です。目標の¥${TARGET_CPA}より安いほど緑、高いほど赤で塗っています。診断が${CELL_MIN_DIAGNOSES}件に満たない升は色を薄くしています。サイトの数字は診断を終えた時刻で数えるので、配信の時刻と少しずれます。`}
     >
-      <div className="overflow-x-auto">
-        <table className="border-separate border-spacing-0 text-[13px]">
+      <div className="mt-2 max-w-full overflow-x-auto">
+        <Segmented
+          label="表示する時間帯"
+          value={period}
+          onChange={(next) => { setPeriod(next); setSelected(null); }}
+          options={[
+            { value: "all", label: "全日" },
+            { value: "1", label: "朝" },
+            { value: "2", label: "昼" },
+            { value: "3", label: "夜" },
+            { value: "0", label: "深夜" },
+          ]}
+        />
+      </div>
+      <p aria-live="polite" className="my-3 text-sm leading-6 text-[var(--nb-text-2)]">
+        {picked && pickedTotals
+          ? `${formatNumbersDay(picked.day)} ${picked.hour}時台　広告費 ${yen(pickedTotals.spend)}　診断 ${picked.site ? numberFormat.format(pickedTotals.diagnosers) + "件" : "未確認"}　CPA ${unitYen(adsRates(pickedTotals).cpa)}`
+          : "金額を押すと、その時間の広告費と診断数が分かります。"}
+      </p>
+      <div key={period} className="overflow-x-auto">
+        <table className={`border-separate border-spacing-0 text-xs sm:text-[13px] ${period === "all" ? "" : "w-full sm:w-auto"}`}>
           <thead>
             <tr>
               <th className="sticky left-0 z-[1] bg-[var(--nb-bg)] py-2 pr-3 text-left font-medium text-[var(--nb-text-3)]">
                 日付
               </th>
-              {hourOrder.map((hour) => (
+              {visibleHours.map((hour) => (
                 <th
                   key={hour}
                   scope="col"
@@ -449,7 +435,7 @@ function CpaGrid({ data }: { data: AdsAccountPayload }) {
                 >
                   {formatNumbersDay(day)}
                 </th>
-                {hourOrder.map((hour) => {
+                {visibleHours.map((hour) => {
                   const cell = cellMap.get(`${day}|${hour}`);
                   const totals = cell ? sumAdsRows([cell]) : null;
                   const cpa = totals ? adsRates(totals).cpa : null;
@@ -462,14 +448,20 @@ function CpaGrid({ data }: { data: AdsAccountPayload }) {
                           ? `${hour}時 広告費 ${yen(Math.round(totals.spend))}・診断 ${diagnoses}`
                           : undefined
                       }
-                      className="min-w-[3.25rem] border border-[var(--nb-bg)] px-1 py-1.5 text-center tabular-nums"
+                      className="min-w-10 border border-[var(--nb-bg)] text-center tabular-nums sm:min-w-[3.25rem]"
                       style={{ background: color(cpa, diagnoses) }}
                     >
-                      {cpa === null ? (
-                        <span className="text-[var(--nb-faint)]">–</span>
-                      ) : (
-                        cpa.toFixed(1)
-                      )}
+                      {cell ? (
+                        <button
+                          type="button"
+                          className="min-h-11 w-full px-0.5 aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-[var(--nb-accent)]"
+                          aria-label={`${formatNumbersDay(day)} ${hour}時台 CPA ${unitYen(cpa)}`}
+                          aria-pressed={selected === `${day}|${hour}`}
+                          onClick={() => setSelected(`${day}|${hour}`)}
+                        >
+                          {cpa === null ? "–" : cpa.toFixed(2)}
+                        </button>
+                      ) : <span className="text-[var(--nb-faint)]">–</span>}
                     </td>
                   );
                 })}

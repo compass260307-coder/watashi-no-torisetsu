@@ -39,7 +39,7 @@ export function EconomicsCard({
   onOpenEntry,
 }: {
   payload: NumbersPayload;
-  onOpenEntry: () => void;
+  onOpenEntry?: () => void;
 }) {
   const { meta, day, compare, costs, settings } = payload;
   // 広告費の SQL がまだ入っていない環境では、この欄ごと出さない。
@@ -100,93 +100,96 @@ export function EconomicsCard({
     ) : null;
 
   return (
-    <Section
-      title="採算"
-      note={
-        !spent ? (
-          "広告費が未入力"
-        ) : spent.plan <= 0 ? (
-          "広告費は実績"
+    <div id="day-economics" tabIndex={-1} className="min-w-0 scroll-mt-28">
+      <Section
+        title="採算"
+        note={
+          !spent ? (
+            "広告費が未入力"
+          ) : spent.plan <= 0 ? (
+            "広告費は実績"
+          ) : (
+            <>
+              広告費のうち {signedYen(spent.plan)} は配信計画からの推定
+              {costs.day.actual_through_hour !== null
+                ? `（時間別の実績は${costs.day.actual_through_hour}時台まで）`
+                : "（実績はまだ入っていません）"}
+            </>
+          )
+        }
+        action={onOpenEntry && (
+          <button type="button" onClick={onOpenEntry} className={OUTLINE_BUTTON}>
+            広告費を入れる
+          </button>
+        )}
+      >
+        {now && spent ? (
+          // 利益がどう出たかを、式のまま左から右へ並べる (狭い画面では 2 列に畳む)。
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 pt-5 lg:flex lg:flex-wrap lg:items-start lg:gap-x-0">
+            <Term label="純売上" value={shown?.net ?? null} format={signedYen} />
+            <Operator>−</Operator>
+            <Term label="手数料" value={shown?.fee ?? null} format={signedYen} />
+            <Operator>−</Operator>
+            <Term label="サーバー・AI" value={shownServerAi} format={signedYen} />
+            <Operator>−</Operator>
+            <Term
+              label="広告費"
+              value={shown?.cost ?? null}
+              format={signedYen}
+              notes={[beforeNote(before ? signedYen(before.cost) : null)]}
+            />
+            <Operator>=</Operator>
+            <Term
+              large
+              label="利益"
+              tag={estimated ? "推定" : null}
+              value={shown?.profit ?? null}
+              format={signedYen}
+              // 赤字だけ色で知らせる。黒字は緑にしない (すぐ上の KGI が目標に届いていないのに、
+              // ここだけ緑で「良い」に見えるため)。広告費が推定を含むときは色を付けない。
+              tone={!estimated && now.profit < 0 ? "var(--nb-down)" : undefined}
+              notes={[beforeNote(before ? signedYen(before.profit) : null)]}
+              className="col-span-2"
+            />
+            <div
+              aria-hidden
+              className="mx-9 hidden w-px self-stretch bg-[var(--nb-border)] lg:block"
+            />
+            <Term
+              large
+              label="CPA（広告流入の診断1件）"
+              tag={estimated ? "推定" : null}
+              value={now.cpaAd}
+              format={unitYen}
+              notes={[
+                beforeNote(before ? unitYen(before.cpaAd) : null),
+                `広告経由 ${numberFormat.format(day.until_cut.ad_diagnoses)}件・広告以外 ${numberFormat.format(day.until_cut.diagnoses - day.until_cut.ad_diagnoses)}件`,
+                now.cpaAll !== null ? (
+                  <>
+                    診断全体では{" "}
+                    <span className="text-[var(--nb-text)]">
+                      {unitYen(now.cpaAll)}
+                    </span>
+                  </>
+                ) : null,
+              ]}
+              className="col-span-2"
+            />
+          </div>
         ) : (
-          <>
-            広告費のうち {signedYen(spent.plan)} は配信計画からの推定
-            {costs.day.actual_through_hour !== null
-              ? `（時間別の実績は${costs.day.actual_through_hour}時台まで）`
-              : "（実績はまだ入っていません）"}
-          </>
-        )
-      }
-      action={
-        <button type="button" onClick={onOpenEntry} className={OUTLINE_BUTTON}>
-          広告費を入れる
-        </button>
-      }
-    >
-      {now && spent ? (
-        // 利益がどう出たかを、式のまま左から右へ並べる (狭い画面では 2 列に畳む)。
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 pt-5 lg:flex lg:flex-wrap lg:items-start lg:gap-x-0">
-          <Term label="純売上" value={shown?.net ?? null} format={signedYen} />
-          <Operator>−</Operator>
-          <Term label="手数料" value={shown?.fee ?? null} format={signedYen} />
-          <Operator>−</Operator>
-          <Term label="サーバー・AI" value={shownServerAi} format={signedYen} />
-          <Operator>−</Operator>
-          <Term
-            label="広告費"
-            value={shown?.cost ?? null}
-            format={signedYen}
-            notes={[beforeNote(before ? signedYen(before.cost) : null)]}
-          />
-          <Operator>=</Operator>
-          <Term
-            large
-            label="利益"
-            tag={estimated ? "推定" : null}
-            value={shown?.profit ?? null}
-            format={signedYen}
-            // 赤字だけ色で知らせる。黒字は緑にしない (すぐ上の KGI が目標に届いていないのに、
-            // ここだけ緑で「良い」に見えるため)。広告費が推定を含むときは色を付けない。
-            tone={!estimated && now.profit < 0 ? "var(--nb-down)" : undefined}
-            notes={[beforeNote(before ? signedYen(before.profit) : null)]}
-            className="col-span-2"
-          />
-          <div
-            aria-hidden
-            className="mx-9 hidden w-px self-stretch bg-[var(--nb-border)] lg:block"
-          />
-          <Term
-            large
-            label="CPA（広告流入の診断1件）"
-            tag={estimated ? "推定" : null}
-            value={now.cpaAd}
-            format={unitYen}
-            notes={[
-              beforeNote(before ? unitYen(before.cpaAd) : null),
-              now.cpaAll !== null ? (
-                <>
-                  診断全体では{" "}
-                  <span className="text-[var(--nb-text)]">
-                    {unitYen(now.cpaAll)}
-                  </span>
-                </>
-              ) : null,
-            ]}
-            className="col-span-2"
-          />
-        </div>
-      ) : (
-        <p className="pt-5 text-base leading-relaxed text-[var(--nb-text-2)]">
-          この日の広告費がまだ入っていません。「広告費を入れる」から、X広告マネージャーのエクスポートを置くか、金額や配信計画を入れてください。
-        </p>
-      )}
-      {partialAccounts && (
-        <p className="pt-4 text-sm font-semibold text-[var(--nb-down)]">
-          実績が入っているのは {costs.day.accounts_with_actual}{" "}
-          アカウントです（直近7日は {costs.day.accounts_recent}{" "}
-          アカウントに実績があります）
-        </p>
-      )}
-    </Section>
+          <p className="pt-5 text-base leading-relaxed text-[var(--nb-text-2)]">
+            この日の広告費がまだ入っていません。{onOpenEntry && "「広告費を入れる」から、X広告マネージャーのエクスポートを置くか、金額や配信計画を入れてください。"}
+          </p>
+        )}
+        {partialAccounts && (
+          <p className="pt-4 text-sm font-semibold text-[var(--nb-down)]">
+            実績が入っているのは {costs.day.accounts_with_actual}{" "}
+            アカウントです（直近7日は {costs.day.accounts_recent}{" "}
+            アカウントに実績があります）
+          </p>
+        )}
+      </Section>
+    </div>
   );
 }
 
