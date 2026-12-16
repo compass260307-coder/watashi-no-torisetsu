@@ -379,9 +379,9 @@ export function ThemeToggle({
 }
 
 /** どのページを開いているか。 */
-export type NumbersPage = "day" | "month" | "demographics" | "ads";
+export type NumbersPage = "day" | "month" | "demographics" | "ads" | "utm";
 
-/** 「1日の数字」「月の推移」「属性」「広告」の行き来。選んでいるものに下線を引く。 */
+/** 「1日の数字」「月の推移」「属性」「広告」「UTM」の行き来。選んでいるものに下線を引く。 */
 export function NumbersNav({ current }: { current: NumbersPage }) {
   const items = [
     { key: "day", label: "1日の数字", href: "/internal/numbers" },
@@ -392,6 +392,7 @@ export function NumbersNav({ current }: { current: NumbersPage }) {
       href: "/internal/numbers/demographics",
     },
     { key: "ads", label: "広告", href: "/internal/numbers/ads" },
+    { key: "utm", label: "UTM", href: "/internal/numbers/utm" },
   ] as const;
   return (
     <nav aria-label="数値の見方" className="flex items-stretch gap-6">
