@@ -66,7 +66,7 @@ export async function generateMetadata({
     inviteCode,
     title: "ワタシのトリセツ",
     description: FALLBACK_DESCRIPTION,
-    imageUrl: `${SITE_URL}/ogp-v5.jpg`,
+    imageUrl: `${SITE_URL}/ogp-v6.jpg`,
     imageAlt: "ワタシのトリセツ",
     url: `${SITE_URL}/friend/${encodeURIComponent(inviteCode)}`,
   });

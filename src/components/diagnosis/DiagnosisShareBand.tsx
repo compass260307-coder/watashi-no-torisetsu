@@ -127,7 +127,7 @@ export function DiagnosisShareBand({
     ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(withRef(shareUrl, "facebook"))}`
     : undefined;
   const pinterestUrl = shareUrl
-    ? `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(withRef(shareUrl, "pinterest"))}&media=${encodeURIComponent(new URL(isKo ? KO_DEFAULT_OG_IMAGE_PATH : isEn ? "/characters/keyvisual.webp" : "/ogp-v5.jpg", shareUrl).toString())}&description=${encodeURIComponent(uiText("ワタシのトリセツ｜無料性格診断テスト"))}`
+    ? `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(withRef(shareUrl, "pinterest"))}&media=${encodeURIComponent(new URL(isKo ? KO_DEFAULT_OG_IMAGE_PATH : isEn ? "/characters/keyvisual.webp" : "/ogp-v6.jpg", shareUrl).toString())}&description=${encodeURIComponent(uiText("ワタシのトリセツ｜無料性格診断テスト"))}`
     : undefined;
 
   const handleNativeShare = async () => {

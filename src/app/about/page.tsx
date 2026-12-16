@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     title: "サービスについて｜ワタシのトリセツ",
     description:
       "会う人ごとに、ちがう自分がいる。あなた自身と友達の答えから、真ん中にあるあなたを探す性格診断です。",
-    images: [{ url: "/ogp-v5.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/ogp-v6.jpg", width: 1200, height: 630 }],
   },
 };
 

@@ -67,13 +67,13 @@ export async function generateMetadata({
       title: `${article.title}｜ワタシのトリセツ`,
       description: article.description,
       url: `${BASE_URL}/articles/${article.slug}`,
-      images: [{ url: "/ogp-v5.jpg", width: 1200, height: 630 }],
+      images: [{ url: "/ogp-v6.jpg", width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${article.title}｜ワタシのトリセツ`,
       description: article.description,
-      images: ["/ogp-v5.jpg"],
+      images: ["/ogp-v6.jpg"],
     },
   };
 }
@@ -99,7 +99,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         mainEntityOfPage: url,
         author: { "@id": `${BASE_URL}/#organization` },
         publisher: { "@id": `${BASE_URL}/#organization` },
-        image: `${BASE_URL}/ogp-v5.jpg`,
+        image: `${BASE_URL}/ogp-v6.jpg`,
       },
       {
         "@type": "BreadcrumbList",
