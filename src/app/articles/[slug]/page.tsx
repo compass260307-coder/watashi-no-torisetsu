@@ -62,7 +62,7 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       locale: "ja_JP",
-      alternateLocale: ["ko_KR", "en_US"],
+      alternateLocale: ["ko_KR", "en_US", "id_ID"],
       siteName: GLOBAL_SITE_NAME,
       title: `${article.title}｜ワタシのトリセツ`,
       description: article.description,

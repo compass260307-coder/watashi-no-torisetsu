@@ -36,6 +36,7 @@ export async function generateMetadata({
   const japaneseUrl = `${BASE_URL}/preview/${typeId}`;
   const koreanUrl = `${BASE_URL}/ko/preview/${typeId}`;
   const englishUrl = `${BASE_URL}/en/preview/${typeId}`;
+  const indonesianUrl = `${BASE_URL}/id/preview/${typeId}`;
   const imageUrl = characterShareOgImagePath(thirtyTwoCharacterSlug(id), "ko");
 
   return {
@@ -47,12 +48,13 @@ export async function generateMetadata({
         "ja-JP": japaneseUrl,
         "ko-KR": koreanUrl,
         "en-US": englishUrl,
+        "id-ID": indonesianUrl,
         "x-default": japaneseUrl,
       },
     },
     openGraph: {
       locale: "ko_KR",
-      alternateLocale: ["ja_JP"],
+      alternateLocale: ["ja_JP", "en_US", "id_ID"],
       url: koreanUrl,
       siteName: KO_SITE_NAME,
       title: `${type.essence} | 앨리스 진단`,

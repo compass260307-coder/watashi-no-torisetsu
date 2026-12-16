@@ -1,9 +1,8 @@
-import { GLOBAL_SITE_NAME } from "@/lib/locale-seo";
+import { GLOBAL_SITE_NAME, localizedAlternates, SITE_URL } from "@/lib/locale-seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MeResultPage from "@/components/result/MeResultPage";
 import { ID_RESULT_TYPES } from "@/i18n/id/result";
-import { SITE_URL } from "@/lib/locale-seo";
 import { allThirtyTwoTypeIds, type ThirtyTwoTypeId } from "@/lib/thirty-two-types";
 
 type Props = { params: Promise<{ typeId: string }> };
@@ -21,8 +20,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: type.essence,
     description: type.oneLiner,
-    alternates: { canonical: idPath, languages: { "ja-JP": `/preview/${typeId}`, "ko-KR": `/ko/preview/${typeId}`, "en-US": `/en/preview/${typeId}`, "id-ID": idPath, "x-default": `/preview/${typeId}` } },
-    openGraph: { locale: "id_ID", alternateLocale: ["ja_JP", "ko_KR", "en_US"], url: `${SITE_URL}${idPath}`, title: `${type.essence} | Alice Test`, description: type.oneLiner, siteName: GLOBAL_SITE_NAME, images: ["/characters/keyvisual.webp"] },
+    alternates: localizedAlternates(
+      "id",
+      `/preview/${typeId}`,
+      `/ko/preview/${typeId}`,
+      `/en/preview/${typeId}`,
+      idPath,
+    ),
+    openGraph: {
+      locale: "id_ID",
+      alternateLocale: ["ja_JP", "ko_KR", "en_US"],
+      url: `${SITE_URL}${idPath}`,
+      title: `${type.essence} | ${GLOBAL_SITE_NAME}`,
+      description: type.oneLiner,
+      siteName: GLOBAL_SITE_NAME,
+      images: [{ url: "/characters/keyvisual.webp", width: 1536, height: 1024, alt: `${type.essence} | ${GLOBAL_SITE_NAME}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${type.essence} | ${GLOBAL_SITE_NAME}`,
+      description: type.oneLiner,
+      images: ["/characters/keyvisual.webp"],
+    },
     robots: { index: true, follow: true },
   };
 }
