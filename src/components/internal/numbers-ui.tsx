@@ -399,9 +399,9 @@ export function ThemeToggle({
 }
 
 /** どのページを開いているか。 */
-export type NumbersPage = "day" | "month" | "demographics" | "ads" | "utm";
+export type NumbersPage = "day" | "month" | "demographics" | "ads" | "utm" | "messages";
 
-/** 「1日の数字」「月の推移」「属性」「広告」「UTM」の行き来。選んでいるものに下線を引く。 */
+/** 数値画面の各タブの行き来。選んでいるものに下線を引く。 */
 export function NumbersNav({ current, preview = false }: { current: NumbersPage; preview?: boolean }) {
   const items = [
     { key: "day", label: "1日の数字", href: "/internal/numbers" },
@@ -412,14 +412,22 @@ export function NumbersNav({ current, preview = false }: { current: NumbersPage;
       href: "/internal/numbers/demographics",
     },
     { key: "ads", label: "広告", href: "/internal/numbers/ads" },
+    { key: "messages", label: "友達メッセージ", href: "/internal/numbers/messages" },
     { key: "utm", label: "UTM", href: "/internal/numbers/utm" },
   ] as const;
   return (
-    <nav aria-label="数値の見方" className="flex items-stretch gap-6">
+    <nav aria-label="数値の見方" className="flex flex-wrap items-stretch gap-x-5">
       {items.map((item) => (
         <Link
           key={item.key}
-          href={preview ? (item.key === "utm" ? "/dev/utm-preview" : `/dev/numbers-preview?tab=${item.key}`) : item.href}
+          prefetch={item.key === "messages" ? false : undefined}
+          href={
+            preview && item.key === "messages"
+              ? "/dev/friend-messages"
+              : preview && current !== "messages"
+                ? (item.key === "utm" ? "/dev/utm-preview" : `/dev/numbers-preview?tab=${item.key}`)
+                : item.href
+          }
           aria-current={item.key === current ? "page" : undefined}
           className={`-mb-px flex items-center whitespace-nowrap border-b-2 py-2.5 text-[15px] transition-colors ${
             item.key === current
@@ -554,7 +562,7 @@ export function NumbersHeader({
             <h1 className="flex items-center text-base font-bold leading-tight tracking-[0.02em]">
               数値
             </h1>
-            <div className="hidden sm:flex">
+            <div className="hidden xl:flex">
               <NumbersNav current={current} preview={preview} />
             </div>
             {status && (
@@ -595,7 +603,7 @@ export function NumbersHeader({
           </button>
         </div>
       </header>
-      <div className="border-b border-[var(--nb-border)] px-4 sm:hidden">
+      <div className="border-b border-[var(--nb-border)] px-4 xl:hidden">
         <NumbersNav current={current} preview={preview} />
       </div>
     </>
