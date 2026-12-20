@@ -89,3 +89,22 @@ npm run dev:team
 | 共有状態 | [ドラフトPR #292](https://github.com/compass260307-coder/watashi-no-torisetsu/pull/292)を作成済み。初回pushのCI・Vercel Previewビルドが成功。main統合、DB適用、Vercel設定変更、招待は未実施 |
 
 上表は準備時点の記録です。管理者作業が終わったら、担当者・日付・検証結果を更新してください。秘密値は記録しません。
+
+## 英語版のローカル検証
+
+専用の Git worktree で実行する。開発DBはチーム共用の watashi-dev を使う。自動検証は架空のメールとプレビューを使用する。手動で診断を送信すると開発DBに保存される場合があるため、入力には架空データのみを使う。
+
+1. `npm run dev:en:check` で開発DBの設定形式と不足項目を確認する。リモート認証の成否は判定しない。
+2. `npm run verify:en:sandbox` で安全設定、AI模擬応答、購入権限と復元の模擬検査、決済表示を確認する。続いて専用サーバーを起動し、英語の自己診断・友達診断・ログインページ、確認メール、コード認証、再使用拒否、購入後プレビューをHTTPで検査する。終了時にサーバーも停止する。実際の購入やログインセッションは発生しない。
+3. 手動で見る場合は `npm run dev:en` で起動し、http://127.0.0.1:3476/en を開く。ログインは member@example.test を使い、/dev/login-mail でコードを確認する。new@example.test は新規案内用。受信箱はメモリ内のみで、停止すると消える。
+4. 停止は Ctrl+C。失敗箇所は実行端末の FAIL またはテストのエラーで確認する。ポートを共有しない。型生成とサーバー起動は同時に実行しない。
+
+### 設定の分離
+
+専用 worktree に Next.js が自動で読む .env、.env.local、.env.development、.env.development.local がある場合は起動しない。起動後にも追加しない。既存ファイルは変更せず別の worktree を使う。
+
+通常はメイン作業ディレクトリの .env.local から開発DB用の NEXT_PUBLIC_SUPABASE_URL、NEXT_PUBLIC_SUPABASE_ANON_KEY、SUPABASE_SERVICE_ROLE_KEY だけをメモリに読み込む。専用 worktree の Git 管理外ファイル .env.en.local で指定する場合は3項目をまとめて設定する。キーはログやチャットに貼らない。公開キー形式で所属確認の警告が出た場合は、環境管理者に開発用キーであることを確認する。
+
+通常起動ではStripeを無効にする。テスト決済を行う場合のみ .env.en.local に同一テスト環境の STRIPE_SECRET_KEY、NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY、ローカル転送用 STRIPE_WEBHOOK_SECRET を設定する。必要に応じて STRIPE_PRICE_FULL_ACCESS を指定できる。`npm run dev:en:check -- --checkout` を通し、テスト環境の所有者・価格・転送先を確認してから `npm run dev:en -- --checkout` で起動する。キーの形式チェックでは有効期限やWebhookの所属は確認できない。転送は自動開始しない。
+
+メール外部配信、Google認証、実モデル、外部広告計測は無効。実サービスでの正常系確認は別途行う。
