@@ -101,7 +101,7 @@ export async function generateMetadata({
     description: name
       ? `あなたから見た${name}さんを、30問でこっそり教えて👀`
       : FALLBACK_DESCRIPTION,
-    imageUrl: `${SITE_URL}/og-friend/${slug}.jpg?v=20260825`,
+    imageUrl: `${SITE_URL}/og-friend/${slug}.jpg?v=20261220`,
     imageAlt: title,
     url: `${SITE_URL}/friend/${encodeURIComponent(inviteCode)}`,
   });
