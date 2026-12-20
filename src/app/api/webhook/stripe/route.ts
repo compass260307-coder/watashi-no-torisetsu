@@ -24,6 +24,7 @@
 //   - 差額購入の前提商品が全額返金された場合は、依存する上位購入も冪等に自動返金
 
 import crypto from "crypto";
+import { purchaseMeasurementAllowed } from "@/lib/third-party-measurement";
 import { NextRequest, NextResponse, after } from "next/server";
 import type Stripe from "stripe";
 import { supabaseAdmin } from "@/lib/supabase-server";
@@ -104,6 +105,7 @@ export const maxDuration = 300;
 async function queueServerPurchaseConversions(
   input: ServerPurchaseConversionInput,
 ): Promise<void> {
+  if (!purchaseMeasurementAllowed(input.session.metadata)) return;
   // This required, idempotent queue write completes the replay-safe webhook
   // sequence before Stripe receives 200. Provider I/O runs after the response
   // and may fail without delaying access grants or purchase emails.
@@ -997,6 +999,7 @@ async function recordPurchaseCompletedEvent(
   userId: string,
   paidAt: string,
 ): Promise<void> {
+  if (!purchaseMeasurementAllowed(session.metadata)) return;
   const locale = purchaseLocale(session);
   const product =
     session.metadata?.product ??

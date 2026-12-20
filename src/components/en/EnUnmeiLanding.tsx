@@ -6,8 +6,8 @@ import UnmeiViewTracker from "@/components/uranai/UnmeiViewTracker";
 
 const FEATURES = [
   {
-    title: "A birth-chart wheel made only for you",
-    body: "We recreate the sky at the moment you were born from your birth date, time, and place, then map the planets into a blueprint created just for you.",
+    title: "Your personal birth chart",
+    body: "We use your date, time, and place of birth to show where the planets were when you were born.",
     bg: "#E7DCFB",
     dark: "#6C4EB8",
     icon: (
@@ -22,7 +22,7 @@ const FEATURES = [
   },
   {
     title: "A four-chapter reading written for you",
-    body: "Four chapters explore what you have built, who you are with others, the turning points ahead, and one final message—with a small step you can try tomorrow.",
+    body: "Explore what you’ve learned, how you relate to others, and the choices ahead. The final chapter offers a small step you can try tomorrow.",
     bg: "#BEF2F9",
     dark: "#1D6E86",
     icon: (
@@ -35,7 +35,7 @@ const FEATURES = [
   },
   {
     title: "Your personality and birth chart, read together",
-    body: "We compare your Big Five personality profile with the tendencies reflected in your birth chart, including where they align and where they differ.",
+    body: "See where your Big Five profile and birth chart suggest similar patterns and where they offer different perspectives.",
     bg: "#D8F2C0",
     dark: "#3F7A2E",
     icon: (
@@ -47,7 +47,7 @@ const FEATURES = [
   },
   {
     title: "A starting point you can return to",
-    body: "The stars at the moment of your birth do not change. Keep your Blueprint and return to it whenever you want a clearer sense of direction.",
+    body: "You can revisit your Destiny Blueprint whenever a new situation gives you a reason to reflect.",
     bg: "#FDEFB4",
     dark: "#8F6B14",
     icon: (
@@ -62,19 +62,19 @@ const FEATURES = [
 const FAQS = [
   {
     q: "What can the Destiny Blueprint help me understand?",
-    a: "It explores the qualities you have developed, how you relate to people, and the turning points ahead through your birth chart. Combined with your personality result, it gives you another way to understand yourself.",
+    a: "Your reading explores how you’ve grown, how you relate to others, and the choices ahead. It draws on both your birth chart and your personality profile.",
   },
   {
-    q: "Can I read it without knowing astrology?",
-    a: "Yes. It is written as a clear personal story instead of a list of technical terms. The four chapters also include small steps you can try in everyday life.",
+    q: "Do I need to know anything about astrology?",
+    a: "No. Each chapter explains the ideas in everyday language and suggests something you can try.",
   },
   {
-    q: "What do I do after purchasing?",
-    a: "Enter your birth date, birth time, and birthplace. Your reading is usually created in about a minute, and you can still create it if you do not know your exact birth time.",
+    q: "What happens after I buy it?",
+    a: "Enter your date, time, and place of birth. You can still get a reading if you don’t know the exact time. It’s usually ready in about a minute.",
   },
   {
     q: "Does it predict my future?",
-    a: "The Destiny Blueprint is for entertainment and self-reflection. It does not claim that your future is fixed; it offers another lens for understanding your choices and considering what comes next.",
+    a: "The Destiny Blueprint is for entertainment and self-reflection. It offers questions to consider as you make choices about your future.",
   },
   {
     q: "Can I request a refund?",
@@ -129,7 +129,7 @@ export default function EnUnmeiLanding({
                 </span>
               </h1>
               <p className="mt-3 text-[15px] font-bold leading-relaxed text-[#2E2E5C]/70 md:text-[16px]">
-                Combine your birth chart with your Big Five personality result to create a reading made for you.
+                Explore your personality through your Big Five profile and your birth chart.
               </p>
               <UnmeiPriceCta
                 sessionOwnerToken={ownerToken}

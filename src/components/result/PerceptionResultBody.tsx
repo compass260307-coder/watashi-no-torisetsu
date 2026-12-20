@@ -20,6 +20,7 @@ import { PerceptionMessageCard } from "./PerceptionMessageCard";
 import { PerceptionFoundProse } from "./PerceptionFoundProse";
 import { PERCEPTION_BODY_TEXT_CLASS } from "./body-text";
 import { sceneImageForGroup } from "@/lib/character-image";
+import { enComparison } from "@/lib/en-friend-insights";
 import { gapDetail, gapDir3 } from "@/lib/perception-gap-detail";
 import type { PerceptionView } from "@/lib/perception-view";
 import type { BigFiveScores } from "@/lib/perception-analysis";
@@ -35,9 +36,9 @@ function mutualLabel(pct: number, locale: AppResultLocale): string {
     return "Perbedaan yang besar dapat memperlihatkan beberapa sisi yang tak terduga.";
   }
   if (locale === "en") {
-    if (pct >= 80) return "You are highly in sync and understand each other well.";
-    if (pct >= 60) return "You understand each other in many important ways.";
-    if (pct >= 40) return "There are still new sides of each other to discover.";
+    if (pct >= 80) return "The two descriptions of you are close across the five traits overall.";
+    if (pct >= 60) return "Your ratings overlap in places. Look at each trait to see where the descriptions come closest.";
+    if (pct >= 40) return "Your friend may have pictured a different setting when answering.";
     return "The larger gaps may reveal several unexpected sides of you.";
   }
   if (locale === "ko") {
@@ -226,7 +227,7 @@ export function PerceptionResultBody({
                 L ? "text-base" : "text-sm"
               }`}
             >
-              {isEn ? "Understanding" : isId ? "Keselarasan pandangan" : isKo ? "관점 일치도" : "相互理解度"}
+              {isEn ? "Perspective match" : isId ? "Keselarasan pandangan" : isKo ? "관점 일치도" : "相互理解度"}
             </p>
             <p
               className={`text-[#2E2E5C] font-black leading-none ${
@@ -243,7 +244,7 @@ export function PerceptionResultBody({
               role="progressbar"
               aria-label={
                 isEn
-                  ? `Understanding ${view.mutual}%`
+                  ? `Perspective match ${view.mutual}%`
                   : isId
                     ? `Keselarasan pandangan ${view.mutual}%`
                   : isKo
@@ -308,7 +309,7 @@ export function PerceptionResultBody({
           num={2}
           title={
             isEn
-              ? `Differences with ${personLabel}`
+              ? "Two views of the same five traits"
               : isId
                 ? `Perbedaan dengan ${personLabel}`
               : isKo
@@ -346,7 +347,9 @@ export function PerceptionResultBody({
             const dir = gapDir3(g.selfPercent, g.otherPercent);
             const d = gapDetail[g.key][dir];
             const detail = isEn
-              ? `${personLabel} rated ${g.label.toLowerCase()} at ${g.otherPercent}%, while ${view.displayName}'s self-view was ${g.selfPercent}%. The ${g.diffPoints}-point gap shows where the two perspectives differ most clearly.`
+              ? isIndividual
+                ? enComparison(g).story
+                : enComparison(g).observer
               : isId
                 ? idx < 2
                   ? idGapDetail(g.key, dir).full

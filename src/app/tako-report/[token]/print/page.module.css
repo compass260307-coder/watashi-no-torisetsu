@@ -196,8 +196,7 @@
 
 .leadText,
 .bodyParagraph,
-.endPage > p,
-.messageLead {
+.endPage > p {
   color: #373342;
   font-size: 14px;
   line-height: 1.95;
@@ -205,8 +204,7 @@
 }
 
 .leadText,
-.bodyParagraph,
-.messageLead {
+.bodyParagraph {
   margin: 0 0 5mm;
   orphans: 3;
   widows: 3;
@@ -661,55 +659,6 @@
   font-weight: 800;
 }
 
-.messageChapter {
-  min-height: 250mm;
-}
-
-.messageLead {
-  max-width: 145mm;
-}
-
-.messageList {
-  display: grid;
-  gap: 6mm;
-  margin-top: 10mm;
-}
-
-.messageCard {
-  display: grid;
-  grid-template-columns: 18mm 1fr;
-  align-items: start;
-  gap: 4mm;
-  padding: 6mm;
-  border: 1px solid var(--report-accent-soft);
-  border-radius: 5mm;
-  background: var(--report-accent-wash);
-  break-inside: avoid;
-}
-
-.messageFace {
-  width: 17mm;
-  height: 17mm;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.messageCard p {
-  margin: 0 0 2mm;
-  color: var(--report-accent);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.messageCard blockquote {
-  margin: 0;
-  color: #3f3948;
-  font-size: 13px;
-  line-height: 1.9;
-  white-space: pre-wrap;
-}
-
 .endPage {
   min-height: 250mm;
   text-align: center;
@@ -865,7 +814,6 @@
   .sectionBlock h3,
   .gapQuote,
   .insightList li,
-  .messageCard,
   .compatibilityStatement {
     break-inside: avoid;
   }

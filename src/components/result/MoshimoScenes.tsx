@@ -127,7 +127,7 @@ export function MoshimoScenes({
             ) : (
             <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
               {locale === "en"
-                ? "Unlock the Complete Edition to see how you respond in every moment."
+                ? "Unlock the Complete Edition to explore all 12 scenarios."
                 : isIndonesian
                 ? "Buka Edisi Lengkap untuk melihat responsmu dalam setiap situasi."
                 : isKorean

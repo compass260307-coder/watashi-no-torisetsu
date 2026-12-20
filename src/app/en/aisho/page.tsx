@@ -8,7 +8,7 @@ import {
 } from "@/lib/locale-seo";
 
 const TITLE = `Personality Compatibility Test | ${EN_BRAND_NAME}`;
-const DESCRIPTION = "Compare any two of the 32 Alice Personalities Big Five character types and explore their strengths, balance, and relationship dynamics.";
+const DESCRIPTION = "Choose two of the 32 Alice Personalities types to see how their strengths might complement each other and where they might disagree.";
 const URL = `${SITE_URL}/en/aisho`;
 
 export const metadata: Metadata = {

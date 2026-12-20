@@ -1,5 +1,6 @@
 "use client";
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { useEffect, useState } from "react";
 import { XTrack } from "@/components/XTrack";
 import { wasXPurchaseSent, xPurchaseEventIds } from "@/lib/xPixel";
@@ -68,6 +69,7 @@ export function MetaPurchaseDataLayer({
 }) {
   const [xPurchase, setXPurchase] = useState<ClaimResponse | null>(null);
   useEffect(() => {
+    if (!canMeasure()) return;
     const tiktokKey = tiktokPurchaseStorageKey(product, checkoutSessionId);
     const pendingKey = `${product}:${checkoutSessionId}`;
     if (
@@ -92,7 +94,7 @@ export function MetaPurchaseDataLayer({
         return (await response.json()) as ClaimResponse;
       })
       .then(async (claim) => {
-        if (!claim) return;
+        if (!claim || !canMeasure()) return;
         if (claim.checkoutSessionId !== checkoutSessionId) return;
 
         // Only server-verified live payments, with actual amount and currency.
@@ -107,7 +109,7 @@ export function MetaPurchaseDataLayer({
 
         const target = window as PurchaseTarget;
         let tiktokPushed = false;
-        if (!wasSent(tiktokKey) && (await waitForTikTok(target))) {
+        if (!wasSent(tiktokKey) && (await waitForTikTok(target)) && canMeasure()) {
           target.ttq?.track?.(
             "Purchase",
             {

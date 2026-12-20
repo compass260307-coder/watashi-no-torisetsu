@@ -327,7 +327,7 @@ function RelationsLocked({ locale, lockStyle = "lock" }: { locale: AppResultLoca
         </p>
         <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
           {locale === "en" ? (
-            "Unlock the Complete Edition to see what people in each part of your life may find hard to say."
+            "Unlock the Complete Edition to explore potential misunderstandings with friends, family, partners, and coworkers."
           ) : locale === "id" ? (
             "Buka Edisi Lengkap untuk melihat hal yang mungkin sulit dikatakan orang-orang di setiap bagian hidup Anda."
           ) : locale === "ko" ? (
@@ -368,7 +368,7 @@ export function PartTwoSections({
       {/* ブロック順は 好かれやすい → 嫌われやすい → 武器 → 関係別 (2026-07-14 指示)。 */}
       {/* ── 1. 好かれやすい性格 (無料・未解放でも公開)。カードではなく文章 (段落) ── */}
       <div className="mb-10">
-        <SectionHeading title={isEnglish ? "What people naturally like about you" : isIndonesian ? "Hal yang secara alami disukai orang darimu" : isKorean ? "호감을 얻기 쉬운 성격" : "好かれやすい性格"} />
+        <SectionHeading title={isEnglish ? "What people like about you" : isIndonesian ? "Hal yang secara alami disukai orang darimu" : isKorean ? "호감을 얻기 쉬운 성격" : "好かれやすい性格"} />
         <div className="px-1">
           {data.likable.map((para, i) => (
             <p
@@ -386,7 +386,7 @@ export function PartTwoSections({
           中身（「友達は〜を見ています」で始まる8項目）とそろえた。 */}
       {!(hideLocked && !data.dislikable) && (
       <div className="mb-10">
-        <SectionHeading title={isEnglish ? "What people may misunderstand" : isIndonesian ? "Hal yang mungkin disalahpahami orang" : isKorean ? "오해받기 쉬운 성격" : "友達がちょっと気にしているクセ"} />
+        <SectionHeading title={isEnglish ? "How others might misread you" : isIndonesian ? "Hal yang mungkin disalahpahami orang" : isKorean ? "오해받기 쉬운 성격" : "友達がちょっと気にしているクセ"} />
         {data.dislikable ? (
           <WarnList items={data.dislikable} />
         ) : (
@@ -419,8 +419,8 @@ export function PartTwoSections({
             title={
               isEnglish
                 ? subjectName
-                  ? `${subjectName}’s quietly powerful strengths`
-                  : "Your quietly powerful strengths"
+                  ? `Strengths ${subjectName} may overlook`
+                  : "Strengths you may overlook"
                 : isIndonesian
                 ? subjectName
                   ? `Kekuatan istimewa ${subjectName}`
@@ -444,7 +444,7 @@ export function PartTwoSections({
         <SectionHeading
           title={
             isEnglish
-              ? "What people around you may find hard to say"
+              ? "How to avoid everyday misunderstandings"
               : isIndonesian
               ? "Hal yang mungkin sulit dikatakan orang-orang di sekitarmu"
               : isKorean

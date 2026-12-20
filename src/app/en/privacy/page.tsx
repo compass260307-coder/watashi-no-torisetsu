@@ -1,3 +1,4 @@
+import { MeasurementPreferences } from "@/components/en/MeasurementConsent";
 import type { Metadata } from "next";
 import EnLegalDocument from "@/components/en/EnLegalDocument";
 import { localizedAlternates } from "@/lib/locale-seo";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function EnglishPrivacyPage() {
   return (
-    <EnLegalDocument title="Privacy Policy" lastUpdated="December 2, 2026">
+    <EnLegalDocument title="Privacy Policy" lastUpdated="December 20, 2026">
       <p>
         Ryunosuke Futami / the Alice Personalities Operations Team (“Operator”) handles personal information used in the English version of Alice Personalities (“Service”) as described below.
       </p>
@@ -26,13 +27,18 @@ export default function EnglishPrivacyPage() {
       <h2>2. Information we process</h2>
       <h3>Information you provide</h3>
       <ul>
-        <li>answers to your personality test and friend evaluations;</li>
+        <li>answers to your personality test and friend evaluations, including any optional note you leave for a friend;</li>
         <li>nickname or display name;</li>
         <li>email address used for sign-in links, purchase confirmation, and result restoration;</li>
+        <li>if you sign in with Google, the verified email address Google provides so we can find or link your results and purchases;</li>
         <li>date, time, and region of birth entered for Destiny Blueprint;</li>
         <li>messages sent to Alice and saved conversation history; and</li>
         <li>information you include in support requests.</li>
       </ul>
+      <h3>What your friend can see</h3>
+      <p>
+        When you respond to an invitation in English, we use your answers to create a personality profile of the friend who invited you. Your friend can see that profile, your nickname, and your note in their results. We don’t show them your individual answers, even if they switch languages. The downloadable report includes the profile but leaves out your nickname and note.
+      </p>
       <h3>Purchase information</h3>
       <ul><li>purchase history, amount, currency, status, product, and Stripe transaction identifiers.</li></ul>
       <p>Stripe processes payment-card numbers and authentication information directly. The Operator does not store complete card numbers.</p>
@@ -76,7 +82,7 @@ export default function EnglishPrivacyPage() {
           <tr><td>Supabase Pte. Ltd.</td><td>database and authentication data</td></tr>
           <tr><td>Stripe, Inc.</td><td>payments, fraud prevention, and refunds</td></tr>
           <tr><td>Anthropic PBC</td><td>generation of Destiny Blueprint and Alice responses from relevant inputs</td></tr>
-          <tr><td>Google LLC</td><td>tag management and usage analytics</td></tr>
+          <tr><td>Google LLC</td><td>Google sign-in, tag management, and usage analytics</td></tr>
           <tr><td>Cloudflare, Inc.</td><td>website hosting, content delivery, domain, security, and sign-in and transactional email</td></tr>
           <tr><td>Meta Platforms, Inc. / TikTok Pte. Ltd.</td><td>campaign conversion measurement when the relevant advertising tags are enabled</td></tr>
         </tbody>
@@ -88,12 +94,16 @@ export default function EnglishPrivacyPage() {
       </p>
 
       <h2>8. Sharing</h2>
-      <p>We do not sell personal information. We disclose it only to the service providers above, when required by law, to protect life, safety, property, or legal rights, or as part of a lawful business transfer with appropriate safeguards.</p>
+      <p>When you share your personality type, anyone with the link can see your display name and personality type. Messaging apps and social networks may show both in a link preview. The shared page does not show your individual scores. Keep your private recovery link separate.</p>
+      <p>We do not sell personal information. Apart from the information you choose to share, we disclose personal information only to the service providers above, when required by law, to protect life, safety, property, or legal rights, or as part of a lawful business transfer with appropriate safeguards.</p>
 
       <h2>9. Cookies, analytics, and advertising measurement</h2>
       <p>
-        Cookies and local storage keep sessions, results, preferences, referral details, and security state. Analytics and advertising-measurement tools may process device, page, campaign, and event data. Where required, non-essential tags are activated only after consent. You can manage cookies in your browser, though disabling essential storage may prevent sign-in or restoration features from working.
+        We use essential storage to keep you signed in, restore results, and remember your choices. On the English site, optional analytics and ad measurement stay off until you allow them. These tools may process device, page, campaign, and event data. We save your choice in this browser for 180 days. You can change it below at any time.
       </p>
+
+      <MeasurementPreferences />
+      <p>If you allow ad measurement, we may share a hashed email address with TikTok when you finish a test. If measurement is on when you start checkout, we may send TikTok the product, amount, currency, transaction identifier, and available advertising identifiers. We may also send hashed versions of your checkout email address and user ID. Hashing converts these values into codes that TikTok can use to match a purchase to an ad.</p>
 
       <h2>10. Your rights</h2>
       <p>

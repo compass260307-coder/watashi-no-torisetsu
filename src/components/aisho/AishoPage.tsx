@@ -54,7 +54,7 @@ import { KO_RESULT_TYPES } from "@/i18n/ko/result";
 import { EN_RESULT_TYPES } from "@/i18n/en/result";
 import { ID_RESULT_TYPES } from "@/i18n/id/result";
 import type { AppResultLocale } from "@/i18n/result";
-import { versionCharacterAssetPath } from "@/lib/character-image";
+import { localizedCharacterImage, versionCharacterAssetPath } from "@/lib/character-image";
 
 // 結果ページ (/me) と同じブランドネイビーに統一 (旧 #2A3A5C)。
 const NAVY = "#2E2E5C";
@@ -415,11 +415,11 @@ function matchLabel(v: number, locale: AppResultLocale): string {
 
 // 相性度(%)→ 総評リードの言い回し。「〇〇と〇〇の相性は{これ}」と続く。
 function percentLead(p: number, locale: AppResultLocale): string {
-  if (p >= 90) return aishoText(locale, "文句なしに良好です", "의심할 여지 없이 좋아요", "exceptionally strong", "sangat kuat");
-  if (p >= 75) return aishoText(locale, "かなり良好です", "꽤 좋아요", "very strong", "kuat");
-  if (p >= 60) return aishoText(locale, "なかなか良好です", "제법 좋아요", "naturally compatible", "cocok secara alami");
-  if (p >= 45) return aishoText(locale, "歩み寄り次第でぐっと良くなります", "서로 맞춰 갈수록 훨씬 좋아져요", "stronger with mutual adjustment", "semakin kuat dengan penyesuaian bersama");
-  return aishoText(locale, "一筋縄ではいかないぶん、学びが大きい関係です", "쉽지는 않지만 그만큼 배울 점이 많아요", "challenging, with plenty to learn", "menantang, tetapi memberi banyak pelajaran");
+  if (p >= 90) return aishoText(locale, "文句なしに良好です", "의심할 여지 없이 좋아요", "especially promising", "sangat kuat");
+  if (p >= 75) return aishoText(locale, "かなり良好です", "꽤 좋아요", "promising", "kuat");
+  if (p >= 60) return aishoText(locale, "なかなか良好です", "제법 좋아요", "fairly promising", "cocok secara alami");
+  if (p >= 45) return aishoText(locale, "歩み寄り次第でぐっと良くなります", "서로 맞춰 갈수록 훨씬 좋아져요", "more promising when both people are willing to adjust", "semakin kuat dengan penyesuaian bersama");
+  return aishoText(locale, "一筋縄ではいかないぶん、学びが大きい関係です", "쉽지는 않지만 그만큼 배울 점이 많아요", "challenging, with room to grow", "menantang, tetapi memberi banyak pelajaran");
 }
 
 // ★PR4: SCENE_AXES / sceneVerdict はサーバ (/api/aisho/scenes) へ移設。
@@ -464,7 +464,7 @@ function AishoResultLock({ locale }: { locale: AppResultLocale }) {
   const lockedSections = isKorean
     ? ["궁합 등급", "두 사람의 균형", "두 사람의 좋은 점", "상황별 궁합", "주의할 점"]
     : isEnglish
-      ? ["Compatibility rank", "How you balance each other", "What works well", "Four situations", "What needs care"]
+      ? ["Compatibility rank", "How you balance each other", "What works well", "Four situations", "Where misunderstandings can arise"]
       : isIndonesian
         ? ["Peringkat kecocokan", "Keseimbangan berdua", "Hal yang berjalan baik", "Empat situasi", "Hal yang perlu dijaga"]
     : ["相性ランク", "ふたりのバランス", "ふたりのいいところ", "シーン別の相性", "ここだけ注意"];
@@ -643,7 +643,7 @@ function CompatDetail({
       <div>
         <p className={PROSE}>
           {isEnglish
-            ? `The connection between “${nameA}” and “${nameB}” is ${percentLead(r.percent, locale)}. Their compatibility score is ${r.percent}%, making them ${r.summary.toLowerCase()}. The number reflects several concrete reasons this relationship can keep growing.`
+            ? `For ${nameA} and ${nameB}, the match looks ${percentLead(r.percent, locale)}. Their score of ${r.percent}% suggests ${r.summary.toLowerCase()}. Here’s how that might play out in everyday life.`
             : isKorean
             ? `‘${nameA}’ 유형과 ‘${nameB}’ 유형의 궁합은 ${percentLead(r.percent, locale)}. 궁합 점수는 ${r.percent}%예요. 한마디로 ‘${r.summary}’${r.summary.endsWith("사람") ? "이라고" : "라고"} 할 수 있어요. 숫자만이 아니라 두 사람의 관계에는 오래 이어질 만한 이유가 분명히 있어요.`
             : isIndonesian
@@ -652,7 +652,7 @@ function CompatDetail({
         </p>
         <p className={`${PROSE} mt-4`}>
           {isEnglish
-            ? "Together, they can often feel natural without forcing themselves to match. The five views below—consideration, emotional balance, values, daily rhythm, and social balance—show where that ease comes from and where a little care helps."
+            ? "Think about how you make plans, handle stress, and spend time together. The five areas below can help you spot what comes easily and what might take a conversation."
             : isKorean
             ? "그래서 함께 있을 때 있는 그대로 편안하고, 억지로 맞추지 않아도 좋은 시간이 이어지기 쉬워요. 물론 오래 사이좋게 지내려면 작은 요령도 필요해요. 이제 배려, 정서, 가치관, 생활 리듬, 사교 균형의 다섯 관점에서 두 사람의 궁합을 조금 더 자세히 살펴볼게요."
             : isIndonesian
@@ -734,7 +734,7 @@ function CompatDetail({
         />
         <p className={PROSE}>
           {isEnglish
-            ? `There are clear reasons these two can feel comfortable together. ${r.goods[0]}`
+            ? `Here’s what can help these two feel at ease together. ${r.goods[0]}`
             : isKorean
             ? `두 사람이 함께 있을 때 편안한 데에는 분명한 이유가 있어요. ${r.goods[0]}`
             : isIndonesian
@@ -874,11 +874,11 @@ function CompatDetail({
       <section>
         <SectionHeading
           n={4}
-          title={isKorean ? "이것만은 주의" : isEnglish ? "What needs care" : isIndonesian ? "Hal yang perlu dijaga" : "ここだけ注意"}
+          title={isKorean ? "이것만은 주의" : isEnglish ? "Where misunderstandings can arise" : isIndonesian ? "Hal yang perlu dijaga" : "ここだけ注意"}
         />
         <p className={PROSE}>
           {isEnglish
-            ? `Even a strong match needs care to stay comfortable over time. Close pairs can become so relaxed that they miss small misunderstandings. ${r.caution}`
+            ? `Even people who get along well can miss small signs of tension. ${r.caution}`
             : isKorean
             ? `아무리 궁합이 좋아도 오래 편안하게 지내기 위한 요령은 있어요. 오히려 가까운 두 사람일수록 거리낌이 없어져 작은 엇갈림을 놓치기 쉬워요. ${r.caution}`
             : isIndonesian
@@ -887,7 +887,7 @@ function CompatDetail({
         </p>
         <p className={`${PROSE} mt-3`}>
           {isEnglish
-            ? "Do not store discomfort until it becomes resentment. Naming a small concern early makes it easier to understand each other before it grows. Expecting the other person to notice without being told can slowly create distance; a few honest words usually protect what already works well."
+            ? "If something bothers you, bring it up while it’s still small. “I was hoping we’d have more time together tonight” gives the other person a chance to respond without having to guess what’s wrong."
             : isKorean
             ? "중요한 건 참고 쌓아 두지 않는 거예요. 불편함이 작을 때 “나는 이렇게 느꼈어”라고 가볍게 말해 두면 크게 꼬이기 전에 자연스럽게 풀려요. 반대로 “말하지 않아도 알아줬으면 좋겠어”가 계속되면 아무리 좋은 궁합도 조금씩 어긋날 수 있어요. 이것만 기억해도 두 사람의 장점은 훨씬 자연스럽게 드러날 거예요."
             : isIndonesian
@@ -1180,7 +1180,7 @@ const ANALYZING_COPY: Record<AppResultLocale, { messages: string[] }> = {
       "Loading both types...",
       "Comparing consideration, emotions, and values...",
       "Analyzing daily rhythm and social balance...",
-      "Putting your compatibility together...",
+      "Calculating your compatibility...",
     ],
   },
   id: {
@@ -1374,8 +1374,8 @@ function AishoInner({ locale }: { locale: AppResultLocale }) {
           totalMs={ANALYZING_MS}
           visual={
             <AishoAnalyzingVisual
-              a={{ src: heroImagePath(slotA), name: typeEssence(slotA, locale) }}
-              b={{ src: heroImagePath(slotB), name: typeEssence(slotB, locale) }}
+              a={{ src: localizedCharacterImage(heroImagePath(slotA), locale), name: typeEssence(slotA, locale) }}
+              b={{ src: localizedCharacterImage(heroImagePath(slotB), locale), name: typeEssence(slotB, locale) }}
               axes={AXIS_META_VIEW.map((axis) => ({ label: axis.label[locale], color: axis.color }))}
               totalMs={ANALYZING_MS}
             />
@@ -1511,7 +1511,7 @@ function AishoInner({ locale }: { locale: AppResultLocale }) {
                   opacity: bothFilled ? 1 : 0.35,
                 }}
               >
-                {isKorean ? "궁합 알아보기" : isEnglish ? "See compatibility" : isIndonesian ? "Lihat kecocokan" : "相性を診断する"}
+                {isKorean ? "궁합 알아보기" : isEnglish ? "Check compatibility" : isIndonesian ? "Lihat kecocokan" : "相性を診断する"}
               </button>
             </div>
 

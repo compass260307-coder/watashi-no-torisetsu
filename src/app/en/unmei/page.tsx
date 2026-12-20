@@ -50,27 +50,27 @@ type Reading = {
 const PREVIEW_READING = {
   locale: "en",
   hitokoto:
-    "Your stars hold kindness not merely as a trait, but as the way you connect with the world.",
+    "Your kindness shows in the way you make people feel welcome.",
   sections: [
     {
       id: "haichi",
-      title: "The pattern your stars have formed",
-      body: "The Sun illuminates what you have learned to value as you move through life. Your personality profile and the pattern of your stars arrive by different paths, yet they point toward the same quiet strength.\n\nYou notice what other people need before they have found the words for it. That sensitivity is not fragility; it is a precise way of reading a room and understanding where warmth can change its atmosphere.",
+      title: "What your birth chart suggests",
+      body: "In this reading, the Sun represents what you’ve come to value. One theme runs through both your birth chart and your personality profile. You often notice what someone needs before they ask.\n\nYou might see a guest looking for a familiar face and introduce them to someone who shares an interest. What feels like a small gesture to you can change the course of their evening.",
     },
     {
       id: "kokoro",
-      title: "The weather of your heart",
-      body: "In relationships, you pick up on small changes in tone and emotional temperature. You often become the person who restores ease without making a show of it.\n\nRemember to offer yourself the same reassurance you give so naturally to others. Your inner world becomes clearer when rest is treated as part of your rhythm rather than a reward you must earn.",
+      title: "What you notice in close relationships",
+      body: "You often pick up on small changes in someone’s voice. A friend may sound a little quieter than usual, and you might find a moment to check in privately.\n\nTry giving yourself the same care. After a long day of listening to others, what would help you unwind?",
     },
     {
       id: "chosen",
-      title: "Where your next challenge leads",
-      body: "Your next chapter begins less with a dramatic leap than with choosing by your own standards. The more honestly you name what feels right, the easier it becomes to distinguish devotion from obligation.\n\nSmall decisions made consistently will carry you farther than one perfect answer. Trust the direction that leaves you more present, more curious, and more fully yourself.",
+      title: "Choosing your next step",
+      body: "Think about the last time you said yes when you wanted an evening to yourself. How much of that choice came from wanting to help, and how much came from worrying about letting someone down?\n\nThe next time someone asks a favor, give yourself a moment before answering. “Let me check and get back to you” leaves room for an honest choice.",
     },
     {
       id: "grace",
       title: "One final message",
-      body: "The stars do not describe a fate that has already been decided. They offer a map for understanding the choices that brought you here and the possibilities that are opening now.\n\nYour kindness is strongest when it includes you. Keep that truth close as you step into what comes next.",
+      body: "A birth chart can prompt questions about your choices. It can’t tell you how your future will unfold.\n\nAs you plan the week ahead, save a little of the kindness you offer so freely to others for yourself.",
     },
   ],
 };
@@ -154,7 +154,7 @@ export default async function EnglishDestinyPage({ searchParams }: PageProps) {
         identity={{
           typeName: "Companion",
           catchphrase:
-            "You stay close to people’s hearts while learning about the world.",
+            "You notice what people need as you explore new ideas together.",
           groupLabel: "Ocean",
           groupColor: "#8EC5E8",
         }}

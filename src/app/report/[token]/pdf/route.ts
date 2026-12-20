@@ -70,6 +70,7 @@ export async function GET(req: Request, ctx: RouteContext) {
   const isKo = requestUrl.searchParams.get("locale") === "ko";
   const isEn = requestUrl.searchParams.get("locale") === "en";
   const isId = requestUrl.searchParams.get("locale") === "id";
+  const localePrefix = isKo ? "/ko" : isEn ? "/en" : isId ? "/id" : "";
 
   // ===== プレビュー (開発のみ): ?previewType=<32タイプID> は認可をスキップして
   // PDF生成専用ページのモック描画を PDF 化する =====
@@ -102,7 +103,7 @@ export async function GET(req: Request, ctx: RouteContext) {
     if (isUndiagnosedPlaceholderUser(data)) {
       const current = await getSession();
       return NextResponse.redirect(
-        `${resolveSiteUrl()}${isKo ? "/ko" : isId ? "/id" : ""}${
+        `${resolveSiteUrl()}${localePrefix}${
           current?.id === data.id ? "/diagnosis" : "/login"
         }`,
         303,
@@ -111,7 +112,7 @@ export async function GET(req: Request, ctx: RouteContext) {
     const canDownload = await hasSelfReportAccess(data.id);
     if (!canDownload) {
       return NextResponse.redirect(
-        `${resolveSiteUrl()}${isKo ? "/ko" : isEn ? "/en" : isId ? "/id" : ""}/me/${encodeURIComponent(token)}`,
+        `${resolveSiteUrl()}${localePrefix}/me/${encodeURIComponent(token)}`,
         303,
       );
     }
@@ -182,7 +183,17 @@ export async function GET(req: Request, ctx: RouteContext) {
   try {
     browser = await launchPdfBrowser();
     const page = await browser.newPage();
-    await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
+    const response = await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 45_000 });
+    if (isEn) {
+      if (!response?.ok()) {
+        throw new Error(`English report print request failed (${response?.status() ?? "no response"})`);
+      }
+      // ストリーミング中の空ページを保存しないよう、本文末尾の表示を待つ。
+      await page.waitForSelector('article footer[data-self-report-end="ready"]', {
+        visible: true,
+        timeout: 15_000,
+      });
+    }
     await page.evaluate(async () => {
       const timeout = (ms: number) =>
         new Promise<void>((resolve) => window.setTimeout(resolve, ms));
@@ -204,10 +215,8 @@ export async function GET(req: Request, ctx: RouteContext) {
       format: "A4",
       preferCSSPageSize: true,
       printBackground: true,
-      // 韓国版・英語版・インドネシア語版は表紙1 + 本文15の固定構成。
-      // Chromiumが全裁ちの
-      // 最終要素後に生成する空白ページは配布物へ含めない。
-      pageRanges: isKo || isEn || isId ? "1-16" : undefined,
+      // 韓国版・インドネシア語版のみ表紙1 + 本文15の固定構成。英語版は全ページを出力する。
+      pageRanges: isKo || isId ? "1-16" : undefined,
       margin: { top: "0", bottom: "0", left: "0", right: "0" },
     });
 
@@ -217,7 +226,7 @@ export async function GET(req: Request, ctx: RouteContext) {
     console.error("[/report/pdf] pdf generation failed:", err);
     // 生成失敗時は解放済みの自己診断結果へ案内する。
     return NextResponse.redirect(
-      `${resolveSiteUrl()}${isKo ? "/ko" : isEn ? "/en" : isId ? "/id" : ""}/me/${encodeURIComponent(token)}`,
+      `${resolveSiteUrl()}${localePrefix}/me/${encodeURIComponent(token)}`,
       303,
     );
   } finally {

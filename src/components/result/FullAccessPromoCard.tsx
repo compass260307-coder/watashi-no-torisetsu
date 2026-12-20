@@ -397,7 +397,7 @@ export function FullAccessPromoCard({
                 ...page,
                 img: characterFriendCover,
                 alt: isEnglish
-                  ? `The friends' perspective report cover for ${imageAlt || "your character"}`
+                  ? `Cover of the report on how friends see ${imageAlt || "your character"}`
                   : isKorean
                     ? `${imageAlt || "나"}의 친구 진단 종합 리포트 표지`
                     : `${imageAlt || "あなた"}の友達診断まとめレポート表紙`,

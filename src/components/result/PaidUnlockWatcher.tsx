@@ -169,7 +169,7 @@ export function PaidUnlockWatcher({
             {locale === "ko" ? (
               <>잠금 해제를 반영하고 있어요.<br />완료되면 자동으로 열립니다.</>
             ) : locale === "en" ? (
-              <>We’re unlocking your Complete Edition.<br />This page will open automatically.</>
+              <>We’re getting your Complete Edition ready.<br />This page will open automatically.</>
             ) : (
               <>
                 {product === "self_report"

@@ -208,7 +208,7 @@ export default async function CharacterShareLandingPage({
             : isIndonesian
               ? "ALICE TEST"
             : isEnglish
-              ? "ALICE TEST"
+              ? "Alice Personalities"
               : "ワタシのトリセツ"}
         </p>
         <h1 className="font-black text-2xl" style={{ color: NAVY }}>
@@ -229,7 +229,7 @@ export default async function CharacterShareLandingPage({
             : isIndonesian
               ? "Apa tipemu? Temukan lewat tes gratis."
             : isEnglish
-              ? "Discover your personality type with the free test."
+              ? "Find your personality type with the free test."
               : "あなたは何タイプ？無料で診断できるよ"}
         </p>
         <Link

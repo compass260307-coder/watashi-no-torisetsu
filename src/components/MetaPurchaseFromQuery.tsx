@@ -7,6 +7,7 @@
 // MetaPurchaseDataLayer (DB 一意クレーム → dataLayer push) に委ねる。
 // useSearchParams を使うため、<Suspense> 配下でマウントすること。
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
@@ -35,7 +36,7 @@ export function MetaPurchaseFromQuery() {
   } | null>(null);
 
   useEffect(() => {
-    if (!paid || !isCheckoutSessionId(sessionId)) return;
+    if (!canMeasure() || !paid || !isCheckoutSessionId(sessionId)) return;
     // 送信済み (どの商品でも) なら token 取得の API を打たない (再訪・リロード対策)。
     if (wasAnyTikTokPurchaseSent(sessionId) && wasXPurchaseSent(sessionId)) return;
 

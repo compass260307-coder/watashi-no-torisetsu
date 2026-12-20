@@ -3,7 +3,7 @@ import { EN_BRAND_NAME, EN_DEFAULT_OG_IMAGE } from "@/lib/locale-seo";
 import type { Metadata } from "next";
 
 const TITLE = "Free Big Five Personality Test | Alice Personalities";
-const DESCRIPTION = "Answer 50 questions to discover your Big Five personality profile, match with one of 32 characters, and invite friends to share how they see you.";
+const DESCRIPTION = "Answer 50 questions to explore your Big Five traits, find your personality type, and invite friends to share how they see you.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE }, description: DESCRIPTION,

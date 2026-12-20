@@ -1,0 +1,4590 @@
+{
+  "/aisho/hero-still.webp": {
+    "default": {
+      "path": "/aisho/hero-still.webp",
+      "sha256": "a4523d574722acf8c1f48dc0ff0af55acab44c6ae4a4069b39c328aa6f48260a"
+    }
+  },
+  "/aisho/ranks/A.webp": {
+    "default": {
+      "path": "/aisho/ranks/A.webp",
+      "sha256": "e6c362577af41612cb58c8ac0daa0fc0192cd6889de8e4383709a73f5028b221"
+    }
+  },
+  "/aisho/ranks/B.webp": {
+    "default": {
+      "path": "/aisho/ranks/B.webp",
+      "sha256": "4dba0355d1928de48587ad6d3062b5892795549812f1444fadfeabbc3a2daaad"
+    }
+  },
+  "/aisho/ranks/C.webp": {
+    "default": {
+      "path": "/aisho/ranks/C.webp",
+      "sha256": "cca4e4e07ef4fa9e4984348e0f306d8a7f4276a23d9becf7cb2f97f8f4878a58"
+    }
+  },
+  "/aisho/ranks/S.webp": {
+    "default": {
+      "path": "/aisho/ranks/S.webp",
+      "sha256": "791676bab6a738d703926c79157baa46846955ffa555a25137c9e828d8500bbc"
+    }
+  },
+  "/article-covers/gaikousei-scene.webp": {
+    "default": {
+      "path": "/article-covers/gaikousei-scene.webp",
+      "sha256": "864af399d64ea1890b69e0b4d545467f6becb0fb2acece9626f8eeb30d1c68a8"
+    }
+  },
+  "/article-covers/jiko-hyoka-tasha-hyoka-scene.webp": {
+    "default": {
+      "path": "/article-covers/jiko-hyoka-tasha-hyoka-scene.webp",
+      "sha256": "af291275a9ea08228bb2112803b25ea5012caf81ef50a177f7130478ab9769aa"
+    }
+  },
+  "/article-covers/johari-no-mado-scene.webp": {
+    "default": {
+      "path": "/article-covers/johari-no-mado-scene.webp",
+      "sha256": "6a2ce5d0528d792576597d21a67c8940cb4ad840e3223a39160f558ec2a2e70d"
+    }
+  },
+  "/article-covers/kaihousei-scene.webp": {
+    "default": {
+      "path": "/article-covers/kaihousei-scene.webp",
+      "sha256": "bd997871015fbb00dcd18c56cebd123c9a525f6b8597e2b08cc9c1afcabccd4a"
+    }
+  },
+  "/article-covers/kyouchousei-scene.webp": {
+    "default": {
+      "path": "/article-covers/kyouchousei-scene.webp",
+      "sha256": "a08cbf17a1f853cf94835c93e444ab8995c19fe070f853d6807593aa6dff9a9c"
+    }
+  },
+  "/article-covers/ocean-kekka-yomikata-scene.webp": {
+    "default": {
+      "path": "/article-covers/ocean-kekka-yomikata-scene.webp",
+      "sha256": "b38be585c3e534e15280edd0730a61507c60d361b64f9ec5f410d7a5a57652bf"
+    }
+  },
+  "/article-covers/ocean-shindan-scene.webp": {
+    "default": {
+      "path": "/article-covers/ocean-shindan-scene.webp",
+      "sha256": "b6c6a270e0923bc8be0edc745068ac81010a5d0a870e66148b0040e9842400d3"
+    }
+  },
+  "/article-covers/seijitsusei-scene.webp": {
+    "default": {
+      "path": "/article-covers/seijitsusei-scene.webp",
+      "sha256": "be668cf24576f4e0252024fbe11c099ae90de452cda462b25e759d055733cd94"
+    }
+  },
+  "/article-covers/seikaku-aisho-scene.webp": {
+    "default": {
+      "path": "/article-covers/seikaku-aisho-scene.webp",
+      "sha256": "ab333321f6f64a9b66ca237b8566a0798e3d96a15390b887ef35cd1262df8418"
+    }
+  },
+  "/article-covers/shinkeisho-keiko-scene.webp": {
+    "default": {
+      "path": "/article-covers/shinkeisho-keiko-scene.webp",
+      "sha256": "8564b2074ddc0e9f7be16a9b40da678aba3bb647ab989dbb2f337cbe6ef47236"
+    }
+  },
+  "/article-covers/sixteen-types-vs-ocean-scene.webp": {
+    "default": {
+      "path": "/article-covers/sixteen-types-vs-ocean-scene.webp",
+      "sha256": "49d2c954d5eeace9ef7e8e93be15935bf44513525bce477d13b373691da59629"
+    }
+  },
+  "/article-covers/tako-bunseki-scene.webp": {
+    "default": {
+      "path": "/article-covers/tako-bunseki-scene.webp",
+      "sha256": "1c96532c2065378cc661ae04fedce63457e3cd9eab7f6adc65bb1cbe8793386e"
+    }
+  },
+  "/article-covers/tomodachi-kotowarikata-scene.webp": {
+    "default": {
+      "path": "/article-covers/tomodachi-kotowarikata-scene.webp",
+      "sha256": "c4389ea58fefba24a0053d162633e0fe81bc471be2eb30310e67340d7ac3e9bb"
+    }
+  },
+  "/article-covers/torisetsu-tsukurikata-scene.webp": {
+    "default": {
+      "path": "/article-covers/torisetsu-tsukurikata-scene.webp",
+      "sha256": "693adb990ae044ecb350757eca2dfe1a29c713001524db2819d88cc024e3c6a3"
+    }
+  },
+  "/article-scenes/bigfive-culture.webp": {
+    "default": {
+      "path": "/article-scenes/bigfive-culture.webp",
+      "sha256": "dc41e2dadc13cf8696083be9ac6871f81c8d3c7c61110d0b6042add763308ac4"
+    }
+  },
+  "/article-scenes/bigfive-factors.webp": {
+    "default": {
+      "path": "/article-scenes/bigfive-factors.webp",
+      "sha256": "79bc0c4dd7ff8729fa1c3e75e83d9d849b8544c81de0e300eb2119045123ed52"
+    }
+  },
+  "/article-scenes/bigfive-lexical.webp": {
+    "default": {
+      "path": "/article-scenes/bigfive-lexical.webp",
+      "sha256": "422c5c6e57249c30e8961311f74d4c1dd7e80c05bfe98f9631028e74b7b9d06e"
+    }
+  },
+  "/article-scenes/bigfive-measurement.webp": {
+    "default": {
+      "path": "/article-scenes/bigfive-measurement.webp",
+      "sha256": "0b1f527639ce9d807c6e342a3ec17bdd0944692d86add34efbf42146bbdb4ba4"
+    }
+  },
+  "/article-scenes/bigfive-types.webp": {
+    "default": {
+      "path": "/article-scenes/bigfive-types.webp",
+      "sha256": "0cc90d8f9044e21969e94f98f915d6c5e166ddc0c6bdd22ab75d201a9b0610a4"
+    }
+  },
+  "/article-scenes/bigfive-validation.webp": {
+    "default": {
+      "path": "/article-scenes/bigfive-validation.webp",
+      "sha256": "d527936e78f373dc333d91a93695b29f40bcd49c1795a6017d98a9e9d6481dbf"
+    }
+  },
+  "/article-scenes/gaikousei-core.webp": {
+    "default": {
+      "path": "/article-scenes/gaikousei-core.webp",
+      "sha256": "f3c868239a0dcd9ea5b0f09856840ee7a4bc5648c4eb6e730beab36d2c671790"
+    }
+  },
+  "/article-scenes/gaikousei-history.webp": {
+    "default": {
+      "path": "/article-scenes/gaikousei-history.webp",
+      "sha256": "eb89e57716e2f65753b52991f534e244681912515529d31e0ed43813bd5f4c68"
+    }
+  },
+  "/article-scenes/gaikousei-measurement.webp": {
+    "default": {
+      "path": "/article-scenes/gaikousei-measurement.webp",
+      "sha256": "9f4f6b4b1cc9ed18862b672b779fba6056a9bdeec5d6c2a48a36eb4b31f8577b"
+    }
+  },
+  "/article-scenes/gaikousei-outcomes.webp": {
+    "default": {
+      "path": "/article-scenes/gaikousei-outcomes.webp",
+      "sha256": "7c26ce341c7e0132120c515436ab905fc1544c33a9d614fff1284957c433b37b"
+    }
+  },
+  "/article-scenes/gaikousei-self-other.webp": {
+    "default": {
+      "path": "/article-scenes/gaikousei-self-other.webp",
+      "sha256": "245dd57be9cfb771ebe1ebf94ca87c7bfc6d744244b487e99312423e4b9759e1"
+    }
+  },
+  "/article-scenes/gaikousei-variability.webp": {
+    "default": {
+      "path": "/article-scenes/gaikousei-variability.webp",
+      "sha256": "fa1697834bdce4ad514f0ac6b43b2eb77631cced8f48c635ebd12abee40e496a"
+    }
+  },
+  "/article-scenes/johari-no-mado-1.webp": {
+    "default": {
+      "path": "/article-scenes/johari-no-mado-1.webp",
+      "sha256": "b02c81672527aa72640e235fc152eb316145a71fd2ace722a723d02bbfd00d24"
+    }
+  },
+  "/article-scenes/johari-no-mado-2.webp": {
+    "default": {
+      "path": "/article-scenes/johari-no-mado-2.webp",
+      "sha256": "005a2bbe9cd0aa1a29b1147ee05fafa585fc11eb642c19c1a723b6eab8c4ac38"
+    }
+  },
+  "/article-scenes/johari-no-mado-3.webp": {
+    "default": {
+      "path": "/article-scenes/johari-no-mado-3.webp",
+      "sha256": "2d4543317d2980fd3e2bb56588592e99f06d7e215a182e95cb98ac22bbf39d23"
+    }
+  },
+  "/article-scenes/johari-no-mado-4.webp": {
+    "default": {
+      "path": "/article-scenes/johari-no-mado-4.webp",
+      "sha256": "55dc8f4600fb6c1340626d802b822a91bbfa3b220446e8e39b34cc823d0b851a"
+    }
+  },
+  "/article-scenes/johari-no-mado-5.webp": {
+    "default": {
+      "path": "/article-scenes/johari-no-mado-5.webp",
+      "sha256": "6d01528551e55ee947fa67ac48585f47f5a7ab8beb8a87b174e59147b34ea294"
+    }
+  },
+  "/article-scenes/johari-no-mado-6.webp": {
+    "default": {
+      "path": "/article-scenes/johari-no-mado-6.webp",
+      "sha256": "6b340509b00468c733897de1f5712b19b46b29f7bcbd430a2d7812f42880368d"
+    }
+  },
+  "/article-scenes/tako-bunseki-1.webp": {
+    "default": {
+      "path": "/article-scenes/tako-bunseki-1.webp",
+      "sha256": "d09b67702212f215315baf79cdd32ea2dc9c63afb95d12c84b2355dd80c527aa"
+    }
+  },
+  "/article-scenes/tako-bunseki-2.webp": {
+    "default": {
+      "path": "/article-scenes/tako-bunseki-2.webp",
+      "sha256": "4a91db9a7f045addf11be7cdcf9d2be196c07cabb61d1b0aa7b8345a9f5fd48a"
+    }
+  },
+  "/article-scenes/tako-bunseki-3.webp": {
+    "default": {
+      "path": "/article-scenes/tako-bunseki-3.webp",
+      "sha256": "1e1dc6d27d78be9548e80f43165d878318caaeafc1ac170aea8a098c83da9854"
+    }
+  },
+  "/article-scenes/tako-bunseki-4.webp": {
+    "default": {
+      "path": "/article-scenes/tako-bunseki-4.webp",
+      "sha256": "2c7fe0b14c90c2ab7a2f617f0b63dab76f356bd266b57880ab36b70c7da71a26"
+    }
+  },
+  "/article-scenes/tako-bunseki-5.webp": {
+    "default": {
+      "path": "/article-scenes/tako-bunseki-5.webp",
+      "sha256": "a6d627344a1eac00974fdbc49790120d8aea8de7e76168cadc25372e74046377"
+    }
+  },
+  "/characters/cut/angel_N.webp": {
+    "default": {
+      "path": "/characters/cut/angel_N.webp",
+      "sha256": "a62fef7c740a31a28a212d6eded8766660c7affe5e23c36cc5d9aa5f8be4114f"
+    }
+  },
+  "/characters/cut/bear_R.webp": {
+    "default": {
+      "path": "/characters/cut/bear_R.webp",
+      "sha256": "c8aa679251f7dc2e3ad756f6ae07882be54fbfa93a95f25007fdbfd0c7f9978b"
+    }
+  },
+  "/characters/cut/cheetah_N.webp": {
+    "default": {
+      "path": "/characters/cut/cheetah_N.webp",
+      "sha256": "645e36fd9865b4c6d216d7d2419a2db0d9143359edb54105c17ff8942fa64577"
+    }
+  },
+  "/characters/cut/clownfish_N.webp": {
+    "default": {
+      "path": "/characters/cut/clownfish_N.webp",
+      "sha256": "b654d1d2225889bd73798bf7ae3bb1509d12b00b7a2e8c58010b3d61f522d441"
+    }
+  },
+  "/characters/cut/crow_N.webp": {
+    "default": {
+      "path": "/characters/cut/crow_N.webp",
+      "sha256": "c1dc16fedf90f8d91941108cb8c9653513cd2beaaab844f1ce76a7fe79fec45c"
+    }
+  },
+  "/characters/cut/dog_R.webp": {
+    "default": {
+      "path": "/characters/cut/dog_R.webp",
+      "sha256": "07208de28ac17f13948b0044e51bd3eeff73f034b578e3dd787abade9f8b33fb"
+    }
+  },
+  "/characters/cut/dolphin_R.webp": {
+    "default": {
+      "path": "/characters/cut/dolphin_R.webp",
+      "sha256": "7176d19de786e9fa6d5012bf8867bb22d9d279bff235557d9f29e90c508980ce"
+    }
+  },
+  "/characters/cut/dragon_R.webp": {
+    "default": {
+      "path": "/characters/cut/dragon_R.webp",
+      "sha256": "cf6cf2bf311e37723ff846e26553000f3b43f173a3b1516948f7a45e17252522"
+    }
+  },
+  "/characters/cut/eagle_R.webp": {
+    "default": {
+      "path": "/characters/cut/eagle_R.webp",
+      "sha256": "3e17e1a683565c4ff16c3980f54c9e8b0a79aee9fad7a87315f04b36cf0dcf29"
+    }
+  },
+  "/characters/cut/elephant_N.webp": {
+    "default": {
+      "path": "/characters/cut/elephant_N.webp",
+      "sha256": "0cd180912c1ef630b3268ad338b5813b2f94dfca66f58152ebadfcbebab4495f"
+    }
+  },
+  "/characters/cut/fox_N.webp": {
+    "default": {
+      "path": "/characters/cut/fox_N.webp",
+      "sha256": "9238a3374dd1d2ab91b6b06cbb001050e5989cf3b5f0fd0d55775b05842fa014"
+    }
+  },
+  "/characters/cut/ghost_N.webp": {
+    "default": {
+      "path": "/characters/cut/ghost_N.webp",
+      "sha256": "c5600948a8784cc1e6ad9f480e9dc5d26be13ee28ef2553233f8f327057e80d8"
+    }
+  },
+  "/characters/cut/golem_R.webp": {
+    "default": {
+      "path": "/characters/cut/golem_R.webp",
+      "sha256": "cc822e747a4e6264a3ac586b12ec7abd45f65103b58c48bb58d1f194253c2e49"
+    }
+  },
+  "/characters/cut/hawk_R.webp": {
+    "default": {
+      "path": "/characters/cut/hawk_R.webp",
+      "sha256": "eb39e4a738ebb788324b68baa3ead1b725d4182ec75d8986c538be248f09906f"
+    }
+  },
+  "/characters/cut/jellyfish_N.webp": {
+    "default": {
+      "path": "/characters/cut/jellyfish_N.webp",
+      "sha256": "dba8d919ee6df4418c043b5df88d183d78b9d49408ad99346a3c3ad500cc4394"
+    }
+  },
+  "/characters/cut/octopus_N.webp": {
+    "default": {
+      "path": "/characters/cut/octopus_N.webp",
+      "sha256": "5691e1fa278cd537140a0df26b342ee1331038b691cc2ee6fa106c9b2ead8904"
+    }
+  },
+  "/characters/cut/orca_R.webp": {
+    "default": {
+      "path": "/characters/cut/orca_R.webp",
+      "sha256": "ea4c6c77022984f60a3eed140c5d0d376e4af2188b42fd58a549bdab855a0cff"
+    }
+  },
+  "/characters/cut/parakeet_N.webp": {
+    "default": {
+      "path": "/characters/cut/parakeet_N.webp",
+      "sha256": "7c2dee01b4b3bfce433941b9b1b81433f0ad546c1c510be41b4b89bb8828a117"
+    }
+  },
+  "/characters/cut/pegasus_N.webp": {
+    "default": {
+      "path": "/characters/cut/pegasus_N.webp",
+      "sha256": "019b90d3af6dde924308566d2e45c63f771c99aa439515224b5b933b6ac23091"
+    }
+  },
+  "/characters/cut/pelican_R.webp": {
+    "default": {
+      "path": "/characters/cut/pelican_R.webp",
+      "sha256": "291b7c328a72eef0a311f7fee3582c5f118f46f05e4fc1b2bf2d55bfbea94dc6"
+    }
+  },
+  "/characters/cut/penguin_N.webp": {
+    "default": {
+      "path": "/characters/cut/penguin_N.webp",
+      "sha256": "f8d98176ecd28de4e47705de485891fca9b59f10b17a26f4939a928d10041339"
+    }
+  },
+  "/characters/cut/phoenix_R.webp": {
+    "default": {
+      "path": "/characters/cut/phoenix_R.webp",
+      "sha256": "bfc27b9cdb0c54a826643d6489cf56656c8cdae513f94baf2cd597c2fb0320c7"
+    }
+  },
+  "/characters/cut/rabbit_N.webp": {
+    "default": {
+      "path": "/characters/cut/rabbit_N.webp",
+      "sha256": "c402a161d165b907023abce79c8d2c8c582448f7bff00b047e8140a72b962e53"
+    }
+  },
+  "/characters/cut/seal_R.webp": {
+    "default": {
+      "path": "/characters/cut/seal_R.webp",
+      "sha256": "7aeae3dc4be598397bdf8c9576b12cfcb2332ad2b05c78c02c3504fe3f2eb1cb"
+    }
+  },
+  "/characters/cut/shark_R.webp": {
+    "default": {
+      "path": "/characters/cut/shark_R.webp",
+      "sha256": "ef9a554e62b810f6e03d63337a5d5de59e5c408b17a6ddff0ab4c7319c226755"
+    }
+  },
+  "/characters/cut/skeleton_R.webp": {
+    "default": {
+      "path": "/characters/cut/skeleton_R.webp",
+      "sha256": "1c72e0eaacace85aa03b2f38c05c953e99eb4e7f54a42ad46781d93db7c284a6"
+    }
+  },
+  "/characters/cut/squirrel_R.webp": {
+    "default": {
+      "path": "/characters/cut/squirrel_R.webp",
+      "sha256": "9ce4d0e6c34692bc59a1bcac88715e0ccd167cad04b7bd3853ab87c061dbd4af"
+    }
+  },
+  "/characters/cut/swallow_N.webp": {
+    "default": {
+      "path": "/characters/cut/swallow_N.webp",
+      "sha256": "f1cb510c92b68064e40daeea73a0551e4a3e7126a82a78ddcf52d3bc79671e41"
+    }
+  },
+  "/characters/cut/swan_R.webp": {
+    "default": {
+      "path": "/characters/cut/swan_R.webp",
+      "sha256": "6e8593db30277416cd336705b55b6d959b9797dd0a686eb5dae968dd413d2ad1"
+    }
+  },
+  "/characters/cut/swordfish_N.webp": {
+    "default": {
+      "path": "/characters/cut/swordfish_N.webp",
+      "sha256": "324de07de805fad01b55a89ef52aaf59ee8497bb9ac4dbf76259bd0bb33ef30e"
+    }
+  },
+  "/characters/cut/tiger_R.webp": {
+    "default": {
+      "path": "/characters/cut/tiger_R.webp",
+      "sha256": "a5aedaf33a13539016fe7563f22b41048338e8a0c0ee507c3eedef50e7a0a633"
+    }
+  },
+  "/characters/cut/unicorn_N.webp": {
+    "default": {
+      "path": "/characters/cut/unicorn_N.webp",
+      "sha256": "5587b854961d44c1cfd2102f4a74e7f138bb6981d4da3e3dd8eb9e4f19a31762"
+    }
+  },
+  "/characters/face/angel_N.webp": {
+    "default": {
+      "path": "/characters/face/angel_N.webp",
+      "sha256": "557c57236ded15c8bc8706077eed7cd7f604e190165f627ea0fe7a41a772b30a"
+    }
+  },
+  "/characters/face/bear_R.webp": {
+    "default": {
+      "path": "/characters/face/bear_R.webp",
+      "sha256": "f992a87ffcd2a3762688737899bd9e67f69cafcefe807f5e6e444c5b7f918c46"
+    }
+  },
+  "/characters/face/cheetah_N.webp": {
+    "default": {
+      "path": "/characters/face/cheetah_N.webp",
+      "sha256": "283d9d662c102b6488f34aaf1b53ec509d20247e3b3c07c3236949da0b2a68e5"
+    }
+  },
+  "/characters/face/clownfish_N.webp": {
+    "default": {
+      "path": "/characters/face/clownfish_N.webp",
+      "sha256": "e81d426e30303a46faf13d96d487f545e34fdce5aba3fa59e3a5745caeb95ed3"
+    }
+  },
+  "/characters/face/crow_N.webp": {
+    "default": {
+      "path": "/characters/face/crow_N.webp",
+      "sha256": "0d0e8c9875b18157923e6f59ae7c2f4fb4cd3cbc8e2626395d6b6d18540cd094"
+    }
+  },
+  "/characters/face/dog_R.webp": {
+    "default": {
+      "path": "/characters/face/dog_R.webp",
+      "sha256": "6d7a9297e2e9c66fc708f3a31d1112c3ab240de135a38ba2836d445e2f906ef0"
+    }
+  },
+  "/characters/face/dolphin_R.webp": {
+    "default": {
+      "path": "/characters/face/dolphin_R.webp",
+      "sha256": "75b191c8c1a632d419a3b6a95ce9a98f08c6cc957b929f2f7257f330141a78e1"
+    }
+  },
+  "/characters/face/dragon_R.webp": {
+    "default": {
+      "path": "/characters/face/dragon_R.webp",
+      "sha256": "aeeb955f1d8e80a6319234a28f1563943c747e6e98952f4814483aee4897f748"
+    }
+  },
+  "/characters/face/eagle_R.webp": {
+    "default": {
+      "path": "/characters/face/eagle_R.webp",
+      "sha256": "6406dea94d72f3cac3712e4c868d2cef2efd6b872bd04a8376594ee10e3c153e"
+    }
+  },
+  "/characters/face/elephant_N.webp": {
+    "default": {
+      "path": "/characters/face/elephant_N.webp",
+      "sha256": "f64e6f1999553cec5e8bc7f133fd7ae4065feaf791aaa027feb9cd36a7742cb3"
+    }
+  },
+  "/characters/face/fox_N.webp": {
+    "default": {
+      "path": "/characters/face/fox_N.webp",
+      "sha256": "f941add336790c9e77c19e87c68da71f66856909a2ddf168740162302eb797fe"
+    }
+  },
+  "/characters/face/ghost_N.webp": {
+    "default": {
+      "path": "/characters/face/ghost_N.webp",
+      "sha256": "dd55573893edf359ccdef1cc704a5556e80ebae7c2bf9a831e7e127e832c63dd"
+    }
+  },
+  "/characters/face/golem_R.webp": {
+    "default": {
+      "path": "/characters/face/golem_R.webp",
+      "sha256": "78ffdbac46cbac02d2bc4776fc154071efaaeb1f62671a01d35bf809f539e054"
+    }
+  },
+  "/characters/face/hawk_R.webp": {
+    "default": {
+      "path": "/characters/face/hawk_R.webp",
+      "sha256": "cace565e521b61fc11c4a40edb13ec4d124cdabcd9070c1f83e2a3966e1a807d"
+    }
+  },
+  "/characters/face/jellyfish_N.webp": {
+    "default": {
+      "path": "/characters/face/jellyfish_N.webp",
+      "sha256": "7412183e7bc4e595998961bf5c1d5b4719577e91e942031328657ff50f27d4f5"
+    }
+  },
+  "/characters/face/octopus_N.webp": {
+    "default": {
+      "path": "/characters/face/octopus_N.webp",
+      "sha256": "68eda6fba49802684dc3c07d17b943255462ba8361c21ca775b4f70cb07dcdc1"
+    }
+  },
+  "/characters/face/orca_R.webp": {
+    "default": {
+      "path": "/characters/face/orca_R.webp",
+      "sha256": "4282661452c6f2c848fa1e230db06fea53fc34f0f5324640dcfa611e9d0b02cd"
+    }
+  },
+  "/characters/face/parakeet_N.webp": {
+    "default": {
+      "path": "/characters/face/parakeet_N.webp",
+      "sha256": "8f4722babc502b1c867ee793416fc0b4336cac93f191c89c2a37d128be28079d"
+    }
+  },
+  "/characters/face/pegasus_N.webp": {
+    "default": {
+      "path": "/characters/face/pegasus_N.webp",
+      "sha256": "7695b4aa83c42bc78d5150c95688038bfcd9e6d4e780dec0c893e235feb73216"
+    }
+  },
+  "/characters/face/pelican_R.webp": {
+    "default": {
+      "path": "/characters/face/pelican_R.webp",
+      "sha256": "1c772cc2981023448287d0acb668366227374b146c29c7f1de6e7ff7e3f151b9"
+    }
+  },
+  "/characters/face/penguin_N.webp": {
+    "default": {
+      "path": "/characters/face/penguin_N.webp",
+      "sha256": "52ef4f595a1bccb62ce3dba7d6a60132cdb304ec0b5d95dc10ba5ae538315d83"
+    }
+  },
+  "/characters/face/phoenix_R.webp": {
+    "default": {
+      "path": "/characters/face/phoenix_R.webp",
+      "sha256": "5c3fd8b5621919efe995dfc2ae4e79ec81a1dda9c8951098aa8a26b8eff9da91"
+    }
+  },
+  "/characters/face/rabbit_N.webp": {
+    "default": {
+      "path": "/characters/face/rabbit_N.webp",
+      "sha256": "f49bdf98bd6f4eca0d180d4d5316c6bbd1e37fcbd2648321d4e56c9eaa377f64"
+    }
+  },
+  "/characters/face/seal_R.webp": {
+    "default": {
+      "path": "/characters/face/seal_R.webp",
+      "sha256": "7dcf5d7b998e78f9332877dc6528c1a1339b1b9429ab552e24d21d7c5abb3bf6"
+    }
+  },
+  "/characters/face/shark_R.webp": {
+    "default": {
+      "path": "/characters/face/shark_R.webp",
+      "sha256": "b8e0bc8fcbe8bb65168eaee6d5a106e18bbe909da0336d19a0ffd79823bb01f3"
+    }
+  },
+  "/characters/face/skeleton_R.webp": {
+    "default": {
+      "path": "/characters/face/skeleton_R.webp",
+      "sha256": "bab204dd7c30138ec0372828b711781a3d09d7d8a0af96dd921e7b35b502d1f3"
+    }
+  },
+  "/characters/face/squirrel_R.webp": {
+    "default": {
+      "path": "/characters/face/squirrel_R.webp",
+      "sha256": "fc1692150feb10afe3d7ecc69b06df2b511af27c6b591e7c5f0858ccca2f3ae6"
+    }
+  },
+  "/characters/face/swallow_N.webp": {
+    "default": {
+      "path": "/characters/face/swallow_N.webp",
+      "sha256": "c91bdf12ee7a909c5ca44cd5e6fee99feb0ad2bf1f8c55854e72fa8b3b89875f"
+    }
+  },
+  "/characters/face/swan_R.webp": {
+    "default": {
+      "path": "/characters/face/swan_R.webp",
+      "sha256": "f617c8bed710fc3023798c8abb08c89d9430659b689f7da2822081ec089a3aab"
+    }
+  },
+  "/characters/face/swordfish_N.webp": {
+    "default": {
+      "path": "/characters/face/swordfish_N.webp",
+      "sha256": "bd01c85ea0aee0bd875941b0a27841118a9b6f74fca05660e1d48c2c90b2b8f9"
+    }
+  },
+  "/characters/face/tiger_R.webp": {
+    "default": {
+      "path": "/characters/face/tiger_R.webp",
+      "sha256": "6e80c1b92884d0c3eadee848e9678e04d7ea657c89dbd0315b0f538bedf60693"
+    }
+  },
+  "/characters/face/unicorn_N.webp": {
+    "default": {
+      "path": "/characters/face/unicorn_N.webp",
+      "sha256": "4257335df13255782f989298c0c3a86c2a8be9beb222001c5e03778f29faab44"
+    }
+  },
+  "/characters/keyvisual-mobile.webp": {
+    "default": {
+      "path": "/characters/keyvisual-mobile.webp",
+      "sha256": "d9fb2e559f7aa8eacc355922c71640983466c7944aae6dc705866ce28755478b"
+    }
+  },
+  "/characters/keyvisual.webp": {
+    "default": {
+      "path": "/characters/keyvisual.webp",
+      "sha256": "dc8b8e4416c1658aedd11102855a24eab6c18a1c7b5aa3f35e85b7da883e5ea3"
+    }
+  },
+  "/characters/scenes/land_hidden.webp": {
+    "default": {
+      "path": "/characters/scenes/land_hidden.webp",
+      "sha256": "b556dfdfb86d12440fe2098760482749553b95fe1cc382bf4dc0af4074a67e3c"
+    }
+  },
+  "/characters/scenes/land_love.webp": {
+    "default": {
+      "path": "/characters/scenes/land_love.webp",
+      "sha256": "a2ddb4046a008ed62acdd6d119dab6f9a94e98b394e209b96ec42a834fa8419f"
+    }
+  },
+  "/characters/scenes/land_moshimo.webp": {
+    "default": {
+      "path": "/characters/scenes/land_moshimo.webp",
+      "sha256": "70e1374afedb4b6983484a572cb045bd16783bd089e809eb2ae1d0f175b8372b"
+    }
+  },
+  "/characters/scenes/land_normal1.webp": {
+    "default": {
+      "path": "/characters/scenes/land_normal1.webp",
+      "sha256": "acd31e66ddc75f2b5f4897609784021dfffda4cd698a022e2b5ad1c1805cb309"
+    }
+  },
+  "/characters/scenes/land_normal2.webp": {
+    "default": {
+      "path": "/characters/scenes/land_normal2.webp",
+      "sha256": "193ca39deb9648253ae6072a5225e3ef1cfe5276abccda696aa725d3127e3637"
+    }
+  },
+  "/characters/scenes/land_school.webp": {
+    "default": {
+      "path": "/characters/scenes/land_school.webp",
+      "sha256": "da7bd9b32c45a52c2f99032be40b7680b84fe38c771289809567e0bc9a1786a5"
+    }
+  },
+  "/characters/scenes/land_work.webp": {
+    "default": {
+      "path": "/characters/scenes/land_work.webp",
+      "sha256": "4e26c6401014165f53daace75a4ead3c76b12f1c2c7f1da77c62ec7f37af48bd"
+    }
+  },
+  "/characters/scenes/sea_hidden.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_hidden.webp",
+      "sha256": "d7cb3f2805896cc81b3aa3cd6c401c31645e31343a5a07226995a572f0ad5794"
+    }
+  },
+  "/characters/scenes/sea_love.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_love.webp",
+      "sha256": "780960bdbd0e22cd28eaf9be4b228f536c9968c1493b76e0556aaecad5a38aa8"
+    }
+  },
+  "/characters/scenes/sea_moshimo.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_moshimo.webp",
+      "sha256": "1a9989c00a455a9400ae3612cb4b52e15fa2012e9a493448e433617cfb86d1c3"
+    }
+  },
+  "/characters/scenes/sea_normal1.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_normal1.webp",
+      "sha256": "f116877e6c4854207c8def26d5692a4e965fb8b42630631f05bfb488919d01a6"
+    }
+  },
+  "/characters/scenes/sea_normal2.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_normal2.webp",
+      "sha256": "a7bab8c7cd916d83cfac7b625430bb48475522438990f8b1727813e75e4eb11e"
+    }
+  },
+  "/characters/scenes/sea_school.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_school.webp",
+      "sha256": "1e3ea4d65cacd0eb8e5b50aaa576798c3e151ff502267a9e048653b2d466e4f6"
+    }
+  },
+  "/characters/scenes/sea_work.webp": {
+    "default": {
+      "path": "/characters/scenes/sea_work.webp",
+      "sha256": "22fa0276d30d24c4e9bf2953101a0a222ab936147baa50e1e54f98a76c4f49e3"
+    }
+  },
+  "/characters/scenes/sky_hidden.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_hidden.webp",
+      "sha256": "5a489ee5f74cb31f2b63e77f4b294c1e07e94c3312d7c6c382fc99097aeef153"
+    }
+  },
+  "/characters/scenes/sky_love.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_love.webp",
+      "sha256": "179e3cb6dc9a01e739c96b96c761bd6d521226a1907cdc02121e69f183a0bd0f"
+    }
+  },
+  "/characters/scenes/sky_moshimo.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_moshimo.webp",
+      "sha256": "01acfbd2a891d29a15c8e66a3f084bc418f4bb50126e6d800404b91b2ac5b40c"
+    }
+  },
+  "/characters/scenes/sky_normal1.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_normal1.webp",
+      "sha256": "3a255080b7180f9ea98dc63c72178f45a63b040047fe37fc59a86df0fb0ac318"
+    }
+  },
+  "/characters/scenes/sky_normal2.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_normal2.webp",
+      "sha256": "dfbbf295fa4b5fd1dd44830569c49dabc904fff7119291ec6dd72c91ebc72af0"
+    }
+  },
+  "/characters/scenes/sky_school.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_school.webp",
+      "sha256": "2458c834eaca2169df3ef994994d74ddf3b47c531fc77e1ac69eaf8166aa1cef"
+    }
+  },
+  "/characters/scenes/sky_work.webp": {
+    "default": {
+      "path": "/characters/scenes/sky_work.webp",
+      "sha256": "a049331e7ac91694c13a642f29a0db3f40a78f627569c769ed57019113021d14"
+    }
+  },
+  "/characters/scenes/unknown_hidden.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_hidden.webp",
+      "sha256": "3c0a98966a7f6333b67ebb05251b4b75292fcad8abd3aa18ca087ed3062cf7ab"
+    }
+  },
+  "/characters/scenes/unknown_love.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_love.webp",
+      "sha256": "9a3ea50e5f376de60884f343fc408470495434eb86ad71f5f8008c2ff805d831"
+    }
+  },
+  "/characters/scenes/unknown_moshimo.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_moshimo.webp",
+      "sha256": "cd3cf93f1c10ed405aea8ace4d5bf82a925e9493dd4cfb5c984396e63365fa5f"
+    }
+  },
+  "/characters/scenes/unknown_normal1.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_normal1.webp",
+      "sha256": "61bccd540338ac5437d8fe419d258494eaf97840c56cf1a80706b6e20116faf3"
+    }
+  },
+  "/characters/scenes/unknown_normal2.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_normal2.webp",
+      "sha256": "fd7c788573f2de3b5a7bc9024547c1e0df756713a4e991d0a5c9434462c2681a"
+    }
+  },
+  "/characters/scenes/unknown_school.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_school.webp",
+      "sha256": "4091e742441c0bb091fe799645ee087a9cd69e7fec03921a0692504ae4786ee1"
+    }
+  },
+  "/characters/scenes/unknown_work.webp": {
+    "default": {
+      "path": "/characters/scenes/unknown_work.webp",
+      "sha256": "022edd1aa7e8548cfe76d0943b7c385bf8a41b703c1b54da9df42efc68ff3bc8"
+    }
+  },
+  "/characters/solo/angel_N.webp": {
+    "default": {
+      "path": "/characters/solo/angel_N.webp",
+      "sha256": "c01760dfa25e0e9e2c7cb685314b2a17e2302b15b4bd41f0e0a0a6ee3a76185e"
+    }
+  },
+  "/characters/solo/bear_R.webp": {
+    "default": {
+      "path": "/characters/solo/bear_R.webp",
+      "sha256": "af05478c4f24608c144bdedd4d25ed148b0709fa8b22c96fd2d1bed5ec3d3465"
+    }
+  },
+  "/characters/solo/cheetah_N.webp": {
+    "default": {
+      "path": "/characters/solo/cheetah_N.webp",
+      "sha256": "c2d18f19ae80a7f44fac742c471e3a87e914116be160d9d51179b812948b6abb"
+    }
+  },
+  "/characters/solo/clownfish_N.webp": {
+    "default": {
+      "path": "/characters/solo/clownfish_N.webp",
+      "sha256": "ee951d5d7d5124d09a67dcafae1d26fe10a11a83b15301883686f8c327337008"
+    }
+  },
+  "/characters/solo/crow_N.webp": {
+    "default": {
+      "path": "/characters/solo/crow_N.webp",
+      "sha256": "5effdb3d24f12db3245cb2ccf0dd93b83d17da31b16ca98dd2df135f58d72272"
+    }
+  },
+  "/characters/solo/dog_R.webp": {
+    "default": {
+      "path": "/characters/solo/dog_R.webp",
+      "sha256": "beda083f24932f5f127aab5b6196e781f7aafa203ffe735cdb5acdd103496fc6"
+    }
+  },
+  "/characters/solo/dolphin_R.webp": {
+    "default": {
+      "path": "/characters/solo/dolphin_R.webp",
+      "sha256": "7bc654f2f42600076926d1c94c547edfcdd98317a047b0b5e428f09686c33b98"
+    }
+  },
+  "/characters/solo/dragon_R.webp": {
+    "default": {
+      "path": "/characters/solo/dragon_R.webp",
+      "sha256": "55136bc35a042a62cc25f2b23a30c517aaa1bebfab16ede0945f3cff0554f9fe"
+    }
+  },
+  "/characters/solo/eagle_R.webp": {
+    "default": {
+      "path": "/characters/solo/eagle_R.webp",
+      "sha256": "cb185e9115a2ff218472932a7cc8068ba5703968977aca10d9f8eb872144de3a"
+    }
+  },
+  "/characters/solo/elephant_N.webp": {
+    "default": {
+      "path": "/characters/solo/elephant_N.webp",
+      "sha256": "54473a5ecbc642b9b7a527dfc8bfad8c193358e95e9e0fe50b8352b5b1055e81"
+    }
+  },
+  "/characters/solo/fox_N.webp": {
+    "default": {
+      "path": "/characters/solo/fox_N.webp",
+      "sha256": "c5dbebd6434d575c20dcfc3d4d48cf253721a6e0662ecd86f1a7492e157c7788"
+    }
+  },
+  "/characters/solo/ghost_N.webp": {
+    "default": {
+      "path": "/characters/solo/ghost_N.webp",
+      "sha256": "cabb591201eb0015e3f72905fd0fecd18d3eca9f61301791c65797c0cf925674"
+    }
+  },
+  "/characters/solo/golem_R.webp": {
+    "default": {
+      "path": "/characters/solo/golem_R.webp",
+      "sha256": "45cca4ffaadf08dd672282709dc04fa0de610e5b0195bf1d6f904d319285d44b"
+    }
+  },
+  "/characters/solo/hawk_R.webp": {
+    "default": {
+      "path": "/characters/solo/hawk_R.webp",
+      "sha256": "b6c89afb8cb8cb52b992523b895bcfc81c3aa3f1fcc87608a2e10146b40c2318"
+    }
+  },
+  "/characters/solo/jellyfish_N.webp": {
+    "default": {
+      "path": "/characters/solo/jellyfish_N.webp",
+      "sha256": "b5a64015e3994e5ddc05ef253542d8aa32ec9f7afef4782c01391657e97936a4"
+    }
+  },
+  "/characters/solo/octopus_N.webp": {
+    "default": {
+      "path": "/characters/solo/octopus_N.webp",
+      "sha256": "343f2f6bbe346e1c84f8116120081f29c01983017ad9372bb5a228a912e4aa5d"
+    }
+  },
+  "/characters/solo/orca_R.webp": {
+    "default": {
+      "path": "/characters/solo/orca_R.webp",
+      "sha256": "4d7b71483a371ddae7bd719e470bc7586ed3c536b9df1f51f4aaece1a595dfac"
+    }
+  },
+  "/characters/solo/parakeet_N.webp": {
+    "default": {
+      "path": "/characters/solo/parakeet_N.webp",
+      "sha256": "bc0bc73d66914eba3c3b4e19fd02677bb1da404594734ff01bde21ecbbba9470"
+    }
+  },
+  "/characters/solo/pegasus_N.webp": {
+    "default": {
+      "path": "/characters/solo/pegasus_N.webp",
+      "sha256": "1fbd303e7a647cf36330ee90748551c071dad8bf4d5d8a6c6141526d89600089"
+    }
+  },
+  "/characters/solo/pelican_R.webp": {
+    "default": {
+      "path": "/characters/solo/pelican_R.webp",
+      "sha256": "970d1403adffca7f2384921fb1f331a5f2ec8ae93dc2b8ba799ae385c0888e65"
+    }
+  },
+  "/characters/solo/penguin_N.webp": {
+    "default": {
+      "path": "/characters/solo/penguin_N.webp",
+      "sha256": "22403c19ae4fab0fd9c950ed28a9ee5870847645db614611fbad958c6bfe4df1"
+    }
+  },
+  "/characters/solo/phoenix_R.webp": {
+    "default": {
+      "path": "/characters/solo/phoenix_R.webp",
+      "sha256": "5816b6ef5e8d56a09974f549bcc67a3bc766b5a3f702e1c68e156fb5ce7b2ea8"
+    }
+  },
+  "/characters/solo/rabbit_N.webp": {
+    "default": {
+      "path": "/characters/solo/rabbit_N.webp",
+      "sha256": "193ffbe95350a3584feb1f20a609f21b0e73cc9970529cdd7192c7c12a3ab488"
+    }
+  },
+  "/characters/solo/seal_R.webp": {
+    "default": {
+      "path": "/characters/solo/seal_R.webp",
+      "sha256": "1598d4ac076f853127a9bc02e27b0f3767044262d23d68adb2089c451e8b306f"
+    }
+  },
+  "/characters/solo/shark_R.webp": {
+    "default": {
+      "path": "/characters/solo/shark_R.webp",
+      "sha256": "c410f559b2bdeb13c69312b49dfe00000dde5c133a1edebbbbbcf11e108d71f1"
+    }
+  },
+  "/characters/solo/skeleton_R.webp": {
+    "default": {
+      "path": "/characters/solo/skeleton_R.webp",
+      "sha256": "0f24bfa329cbbcab8d48214d1bfc978c7caac268b980a6f98f52a344a40867f5"
+    }
+  },
+  "/characters/solo/squirrel_R.webp": {
+    "default": {
+      "path": "/characters/solo/squirrel_R.webp",
+      "sha256": "c69eaf2ba66aaf309f83f1a96b9a21c8bdee9051bb838f0224b42de89f611a24"
+    }
+  },
+  "/characters/solo/swallow_N.webp": {
+    "default": {
+      "path": "/characters/solo/swallow_N.webp",
+      "sha256": "ff3b9ac5da2ae16cc5207ea9812a68d499a5629714ae95ae287fa05dfad2dde8"
+    }
+  },
+  "/characters/solo/swan_R.webp": {
+    "default": {
+      "path": "/characters/solo/swan_R.webp",
+      "sha256": "f32b8dfbaf804c5b0aa7cf343d7752bb105617219d455b5e046e9c5b54888d55"
+    }
+  },
+  "/characters/solo/swordfish_N.webp": {
+    "default": {
+      "path": "/characters/solo/swordfish_N.webp",
+      "sha256": "60b2655a54e16ab0acbadc35928ed642b09d7be7d1ff9e5345ccf10b242d2e6b"
+    }
+  },
+  "/characters/solo/tiger_R.webp": {
+    "default": {
+      "path": "/characters/solo/tiger_R.webp",
+      "sha256": "05b1ea77ed83ffb9f73f3d3f51edf7eea15ba5cb0f6347b2bc46bd1c1e752c04"
+    }
+  },
+  "/characters/solo/unicorn_N.webp": {
+    "default": {
+      "path": "/characters/solo/unicorn_N.webp",
+      "sha256": "e16f76bcc3a563f13cac72f7f40d7eb7b74a59be7e15354db1fa6b5b2722623b"
+    }
+  },
+  "/characters/top-felt-ja-desktop.webp": {
+    "default": {
+      "path": "/characters/top-felt-ja-desktop.webp",
+      "sha256": "8bf4600ee0d63934b8f238b1b1f47cccfc0ab1cf06eee2e261c172d4b04271b4"
+    }
+  },
+  "/characters/top-felt-ja.webp": {
+    "default": {
+      "path": "/characters/top-felt-ja.webp",
+      "sha256": "5b62197113836f9a6c71a2c543936c03127ceca5ab45fa58c2c5d0d47bf753b9"
+    }
+  },
+  "/characters/v3/angel_N.webp": {
+    "default": {
+      "path": "/characters/v3/angel_N.webp",
+      "sha256": "fbd43cd4e7b0a5ae91c300182475e7e2915ac866d4f054b9a5a5639e1014e4e3"
+    }
+  },
+  "/characters/v3/bear_R.webp": {
+    "default": {
+      "path": "/characters/v3/bear_R.webp",
+      "sha256": "8ab68f09bcc9c62d908d495f46082ebe7e0121e955bb363c5b3070497dfa1a37"
+    }
+  },
+  "/characters/v3/cheetah_N.webp": {
+    "default": {
+      "path": "/characters/v3/cheetah_N.webp",
+      "sha256": "e3f49a9d57f111d992c2e151d44da1164957ef3225f703f4ffd74230b42578da"
+    }
+  },
+  "/characters/v3/clownfish_N.webp": {
+    "default": {
+      "path": "/characters/v3/clownfish_N.webp",
+      "sha256": "c07fa2572655522e15d7ecd503367ef1b4a40482826a7dd4c4665e8a67e4ccd6"
+    }
+  },
+  "/characters/v3/crow_N.webp": {
+    "default": {
+      "path": "/characters/v3/crow_N.webp",
+      "sha256": "eba8b4ce0c72f9c01912d14fef7329f74878e3aa2612941c7d58d6ff9f7cff72"
+    }
+  },
+  "/characters/v3/dog_R.webp": {
+    "default": {
+      "path": "/characters/v3/dog_R.webp",
+      "sha256": "415f5be75ef6dd39ba7ee8bab3189776b34dd91e89848ff053d83da3b3b3d5cb"
+    }
+  },
+  "/characters/v3/dolphin_R.webp": {
+    "default": {
+      "path": "/characters/v3/dolphin_R.webp",
+      "sha256": "25a47b2d5c0875892c1ea116c75c8c91365392d30e2ca04f6f4e1322d5e35571"
+    }
+  },
+  "/characters/v3/dragon_R.webp": {
+    "default": {
+      "path": "/characters/v3/dragon_R.webp",
+      "sha256": "1b51ab044b56982c0ea7352b14f185727f2701ddcbf136b949c94944692935a1"
+    }
+  },
+  "/characters/v3/eagle_R.webp": {
+    "default": {
+      "path": "/characters/v3/eagle_R.webp",
+      "sha256": "64f9dceb51c072143a67040ea75c96091695f4a42e11fb1353105fd429fb7e92"
+    }
+  },
+  "/characters/v3/elephant_N.webp": {
+    "default": {
+      "path": "/characters/v3/elephant_N.webp",
+      "sha256": "c0d4a39c4f4140d89b69051848fa7fa817ea2e5950e80bd949e1c6da7c0ece22"
+    }
+  },
+  "/characters/v3/fox_N.webp": {
+    "default": {
+      "path": "/characters/v3/fox_N.webp",
+      "sha256": "89931f6235034b5ee58afeb540df864e096d06e7b7438b3f6b6ed6b0dd1bdb23"
+    }
+  },
+  "/characters/v3/ghost_N.webp": {
+    "default": {
+      "path": "/characters/v3/ghost_N.webp",
+      "sha256": "0a093e261275e7214bc0def9f14f308f6bb1c9072cf92beeafc7a85683de2891"
+    }
+  },
+  "/characters/v3/golem_R.webp": {
+    "default": {
+      "path": "/characters/v3/golem_R.webp",
+      "sha256": "26272eb48abbb94b9efe7a8e91911b0f17f191cd7cc17371dda525c961a31d7e"
+    }
+  },
+  "/characters/v3/hawk_R.webp": {
+    "default": {
+      "path": "/characters/v3/hawk_R.webp",
+      "sha256": "c02a4f3c90254bf11be2ff9d4d8cc92eb2fd9ea477753b0f47ebb9bf97ff2611"
+    }
+  },
+  "/characters/v3/jellyfish_N.webp": {
+    "default": {
+      "path": "/characters/v3/jellyfish_N.webp",
+      "sha256": "d6da9b0241d66d91bd324953438ff23d5c65889fff11a370761dc26c331e277f"
+    }
+  },
+  "/characters/v3/octopus_N.webp": {
+    "default": {
+      "path": "/characters/v3/octopus_N.webp",
+      "sha256": "8f71d93a88bf3e8ae9c20dc52b5447106b1b7f00ab5b7a4375b78c781de120ea"
+    }
+  },
+  "/characters/v3/orca_R.webp": {
+    "default": {
+      "path": "/characters/v3/orca_R.webp",
+      "sha256": "535b10bb1fd92c78f0406ecd062e91e46d6f5842ef64beb2ef2e1c1d89fb2fcd"
+    }
+  },
+  "/characters/v3/parakeet_N.webp": {
+    "default": {
+      "path": "/characters/v3/parakeet_N.webp",
+      "sha256": "b57cfb47f4292d65f589a7fdafae585471d290615a6fa55e5c955635f982390f"
+    }
+  },
+  "/characters/v3/pegasus_N.webp": {
+    "default": {
+      "path": "/characters/v3/pegasus_N.webp",
+      "sha256": "4b8319c18bd99ca638092b696e1334df18c911ccf0ed023ebc2b30f7bd0b9bd5"
+    }
+  },
+  "/characters/v3/pelican_R.webp": {
+    "default": {
+      "path": "/characters/v3/pelican_R.webp",
+      "sha256": "5df5921045a46009fe51af8ad471c2696650e26208f028e16e4b21ba4762eb39"
+    }
+  },
+  "/characters/v3/penguin_N.webp": {
+    "default": {
+      "path": "/characters/v3/penguin_N.webp",
+      "sha256": "e88b741d199c8afc20e1da0cce5170bace8ffbe6b5e9d806c1ffb11636f5ca23"
+    }
+  },
+  "/characters/v3/phoenix_R.webp": {
+    "default": {
+      "path": "/characters/v3/phoenix_R.webp",
+      "sha256": "33d397a13cfff7fc31b409080fecb897e6f3058f86045cf26ef4ebb45ffe70d8"
+    }
+  },
+  "/characters/v3/rabbit_N.webp": {
+    "default": {
+      "path": "/characters/v3/rabbit_N.webp",
+      "sha256": "08a53f8d441666a33c8ef75874e799375b08d0e5747f6c0dca25b96dcb58cf26"
+    }
+  },
+  "/characters/v3/seal_R.webp": {
+    "default": {
+      "path": "/characters/v3/seal_R.webp",
+      "sha256": "2c9fb838755dcdd4fd73bf58143e0a60a7952bc24904281aa4d9d7c76861c2b4"
+    }
+  },
+  "/characters/v3/shark_R.webp": {
+    "default": {
+      "path": "/characters/v3/shark_R.webp",
+      "sha256": "b2f31780148d75b0539ea85dac7934b848c674460072204fbbe7b05392d798aa"
+    }
+  },
+  "/characters/v3/skeleton_R.webp": {
+    "default": {
+      "path": "/characters/v3/skeleton_R.webp",
+      "sha256": "89ea3ad7ae29dec376ab1897a943181823d8924fa579571a7d5c657366b95dce"
+    }
+  },
+  "/characters/v3/squirrel_R.webp": {
+    "default": {
+      "path": "/characters/v3/squirrel_R.webp",
+      "sha256": "67ab184fb2a11d939e681739b2d174159288302c075cfb5c2f8620ba393f35b3"
+    }
+  },
+  "/characters/v3/swallow_N.webp": {
+    "default": {
+      "path": "/characters/v3/swallow_N.webp",
+      "sha256": "1bf1ca6cc55aae204b67df2ded58145c3afe5e5a8475ce4378f77d1b1731e0d1"
+    }
+  },
+  "/characters/v3/swan_R.webp": {
+    "default": {
+      "path": "/characters/v3/swan_R.webp",
+      "sha256": "e1bd0b7243e7dfe43f8c928d1fa565423cbf7d1e108c5f26eb2a67e167e8b28d"
+    }
+  },
+  "/characters/v3/swordfish_N.webp": {
+    "default": {
+      "path": "/characters/v3/swordfish_N.webp",
+      "sha256": "e296b0c321683546d4f415a786807ee4749996b4f25a6a56cc1891e5582f5dd6"
+    }
+  },
+  "/characters/v3/tiger_R.webp": {
+    "default": {
+      "path": "/characters/v3/tiger_R.webp",
+      "sha256": "3679a9d65d5085270dbce5a74b0055679575bb5da4b43e930f064e4278ae4b61"
+    }
+  },
+  "/characters/v3/unicorn_N.webp": {
+    "default": {
+      "path": "/characters/v3/unicorn_N.webp",
+      "sha256": "4a3bbe285173b406bdb13a1c3af63fa6c49f6a85a0bde80a5eb637e2db1d253a"
+    }
+  },
+  "/checkout-fullaccess.png": {
+    "default": {
+      "path": "/checkout-fullaccess.png",
+      "sha256": "5c3dd864853b2523c38d5dd9ab4f248d92ed02ba2d217728c61530f83dee8e00"
+    }
+  },
+  "/checkout/full-access-perks-wide-v2.webp": {
+    "default": {
+      "path": "/checkout/full-access-perks-wide-v2.webp",
+      "sha256": "ce9aaac9c6966371f2e17f4a406f323ccf5b743c84affd3947721b521a0d70f5"
+    }
+  },
+  "/checkout/result-upgrade-alice-rabbit.webp": {
+    "default": {
+      "path": "/checkout/result-upgrade-alice-rabbit.webp",
+      "sha256": "32e63e228256ab1dd192aee6edb95f5ce117fd90537bcd9c6aa9068289598760"
+    }
+  },
+  "/checkout/result-upgrade-gifts.webp": {
+    "default": {
+      "path": "/checkout/result-upgrade-gifts.webp",
+      "sha256": "ef01c6dcf668fe880444b2d1b7bb464d82ee3ab17d4c2dd316f32ad82b377a3c"
+    }
+  },
+  "/decorations/flower-yellow.webp": {
+    "default": {
+      "path": "/decorations/flower-yellow.webp",
+      "sha256": "1b09bb92c5d148354422f506f9787cdd21e4188fde427dd7ab783e926d55a4d3"
+    }
+  },
+  "/decorations/heart-pink.webp": {
+    "default": {
+      "path": "/decorations/heart-pink.webp",
+      "sha256": "722be962db71a2016e469caacc07161eeb7c427b663e335533f5d18b5e4db5db"
+    }
+  },
+  "/empty-states/tako-friends-waiting-felt.png": {
+    "default": {
+      "path": "/empty-states/tako-friends-waiting-felt.png",
+      "sha256": "b0bf8b145fe0394f8f19d3c5b59e9586605ce071dc5426451ddf3a6cfdcc0955"
+    }
+  },
+  "/empty-states/tako-invite-challenge-envelope.webp": {
+    "default": {
+      "path": "/empty-states/tako-invite-challenge-envelope.webp",
+      "sha256": "5ece4b261c39d9bf836196840ed7fae76086f51303a6978849bfdf25b675e325"
+    }
+  },
+  "/icon-v2.png": {
+    "default": {
+      "path": "/icon-v2.png",
+      "sha256": "17306137f235599c04d1ad31540e55b2845cf37d30b4a3c416b2ff3335c1fa24"
+    }
+  },
+  "/icon.png": {
+    "default": {
+      "path": "/icon.png",
+      "sha256": "57a49ee0f4410e99c83606b67466d9c1ceaf249605af95a662a600208e3c2eea"
+    }
+  },
+  "/line/alice-menu-hero-front-v1.png": {
+    "default": {
+      "path": "/line/alice-menu-hero-front-v1.png",
+      "sha256": "e7193a2fe53c48eebc66ad1cee765f2e35e0d32a7e00d02bf75fadc1a513ed71"
+    }
+  },
+  "/line/alice-plus-hero-v2.webp": {
+    "default": {
+      "path": "/line/alice-plus-hero-v2.webp",
+      "sha256": "ef3fd79afadace423cefb1e6e401576473d8cd995953ce9d83a7f68ab2ad95c8"
+    }
+  },
+  "/line/alice-plus-hero.webp": {
+    "default": {
+      "path": "/line/alice-plus-hero.webp",
+      "sha256": "52a00c12dbb13f52e39a7b890ecf63fd32bbb34e1cd26aa8b988ad6b6fb053a0"
+    }
+  },
+  "/line/alice-rich-menu-love-art-v5.png": {
+    "default": {
+      "path": "/line/alice-rich-menu-love-art-v5.png",
+      "sha256": "3bec816c5e1e263421bb9faf1486aaad093bf1efda933e12a1a7e76263df64f4"
+    }
+  },
+  "/line/alice-rich-menu-love-v5.jpg": {
+    "default": {
+      "path": "/line/alice-rich-menu-love-v5.jpg",
+      "sha256": "fe26f6d9c3314e7dc474b3a7361ec7529c3e74e14c19db296c8d79fb709d021c"
+    }
+  },
+  "/line/love-footprints-hero-v2.webp": {
+    "default": {
+      "path": "/line/love-footprints-hero-v2.webp",
+      "sha256": "a88efd05aa96f3062257a71ff632556628ce20173ef3b1174cddcc51c7a16e43"
+    }
+  },
+  "/line/mission-01.webp": {
+    "default": {
+      "path": "/line/mission-01.webp",
+      "sha256": "a95fa033bf79adf1f8731311baa833cdaa5ff64a11cc0a486a985641d4b6d770"
+    }
+  },
+  "/line/mission-02.webp": {
+    "default": {
+      "path": "/line/mission-02.webp",
+      "sha256": "b11582c56a626e0542e630e96369f922f42ee736cb2b7437a0523d34aff13507"
+    }
+  },
+  "/line/mission-03.webp": {
+    "default": {
+      "path": "/line/mission-03.webp",
+      "sha256": "e87802d3d3f37b8c2cd030fb53c2aff11296e5722ce6e415ec59be7634ef29c1"
+    }
+  },
+  "/line/mission-04.webp": {
+    "default": {
+      "path": "/line/mission-04.webp",
+      "sha256": "3256d44c01404db0123c3480870f0aec5031bb7de5fca2abc52e0f073af4c27d"
+    }
+  },
+  "/line/mission-05.webp": {
+    "default": {
+      "path": "/line/mission-05.webp",
+      "sha256": "7fa7e1622508189e0cca284c516ba4ffb9c25e11e036c1fae445bf9dadde0bc5"
+    }
+  },
+  "/line/mission-06.webp": {
+    "default": {
+      "path": "/line/mission-06.webp",
+      "sha256": "ea01a05a64ee918f011adc26cbbcb875781c8ebf8a480e64807f963cff63f901"
+    }
+  },
+  "/line/mission-07.webp": {
+    "default": {
+      "path": "/line/mission-07.webp",
+      "sha256": "4b03123a1c12e2e989560b4d0a2d5ccbc5d692328a298c8877dd35123880ee3d"
+    }
+  },
+  "/line/mission-08.webp": {
+    "default": {
+      "path": "/line/mission-08.webp",
+      "sha256": "40234a3d5885b495c36cf3dfa4bcb9cb5be839bc877cba4ad47fae43b299d319"
+    }
+  },
+  "/line/plus-promo.webp": {
+    "default": {
+      "path": "/line/plus-promo.webp",
+      "sha256": "00a2622dca9bebe5f2d9353145bdd8719fa10bb8509ed8c6a2cc6f54101fe37d"
+    }
+  },
+  "/logo.png": {
+    "default": {
+      "path": "/logo.png",
+      "sha256": "0b839966b1c139e26e7eea93204e683eb66322ffc9e057baa0e4d99b46862c75"
+    }
+  },
+  "/mascot/analyzing-loop-cutout-v2-poster.webp": {
+    "default": {
+      "path": "/mascot/analyzing-loop-cutout-v2-poster.webp",
+      "sha256": "5a1342d2fd663d68d19d0191518997b20f24ec426f1de3b3e1a001e05ddad045"
+    }
+  },
+  "/mascot/analyzing-loop-cutout-v2.mp4": {
+    "default": {
+      "path": "/mascot/analyzing-loop-cutout-v2.mp4",
+      "sha256": "afc407ba52e383401f4e7a2696593f78e5b2ce210b7ee1d00468aca35c57b1c4"
+    }
+  },
+  "/mascot/analyzing-loop-cutout-v2.webm": {
+    "default": {
+      "path": "/mascot/analyzing-loop-cutout-v2.webm",
+      "sha256": "bc137814bb0563471639e06165064462ec2172319cb9350f7ba6e1a0e0ec07cf"
+    }
+  },
+  "/mascot/diagnosis-hero.png": {
+    "default": {
+      "path": "/mascot/diagnosis-hero.png",
+      "sha256": "f5a60870bdb11137f362bd314b72ddfaa5c480b64a95cfeb8d866a04e011f622"
+    }
+  },
+  "/mascot/diagnosis-step-1.webp": {
+    "default": {
+      "path": "/mascot/diagnosis-step-1.webp",
+      "sha256": "4922373aac237d319dab0d02056ad7de214acfa0e3cd44e498a1b58577b90cf0"
+    }
+  },
+  "/mascot/diagnosis-step-2.webp": {
+    "default": {
+      "path": "/mascot/diagnosis-step-2.webp",
+      "sha256": "cb9c9c3cde19ff7c4599305ce6c548e91a41a812075cca048becea7d800381de"
+    }
+  },
+  "/mascot/diagnosis-step-3.webp": {
+    "default": {
+      "path": "/mascot/diagnosis-step-3.webp",
+      "sha256": "6bc41202403fc2e7e9e942b9e572be139f3257b393a6f5e4072b6da9f8002d02"
+    }
+  },
+  "/mascot/friend-hero.png": {
+    "default": {
+      "path": "/mascot/friend-hero.png",
+      "sha256": "60822e4d79f11b3467561d64e816ee83e7bc99a021d95f012cfe6938fdcf4a42"
+    }
+  },
+  "/mascot/hoshiyomi-alice-avatar-128.webp": {
+    "default": {
+      "path": "/mascot/hoshiyomi-alice-avatar-128.webp",
+      "sha256": "20cee052756929e40ce6baa048d15c62a1ae76a8a97106182b332e921b91366d"
+    }
+  },
+  "/mascot/hoshiyomi-alice-avatar-transparent.png": {
+    "default": {
+      "path": "/mascot/hoshiyomi-alice-avatar-transparent.png",
+      "sha256": "41eab69d471620e556eebe6b6afb2a16a0bbf0a83bf203a5cb8274e72acae45d"
+    }
+  },
+  "/mascot/hoshiyomi-alice-writing-email.png": {
+    "default": {
+      "path": "/mascot/hoshiyomi-alice-writing-email.png",
+      "sha256": "a7b8646b4bcfce1fedbaa10e5340f5bd12f3d0803d01782cfe43ddda98d36d67"
+    }
+  },
+  "/mascot/hoshiyomi-alice-writing-transparent.png": {
+    "default": {
+      "path": "/mascot/hoshiyomi-alice-writing-transparent.png",
+      "sha256": "e7064b6e9bc44c5c0677ebfc7c304937ca4c4ff09e6f0ef2fb0c0be909eedf75"
+    }
+  },
+  "/mascot/hoshiyomi-guide.png": {
+    "default": {
+      "path": "/mascot/hoshiyomi-guide.png",
+      "sha256": "a0a4f96157d1283945396f8896e9e83ccaa0ca283efbbabe83a19b7bfcf0c4b9"
+    }
+  },
+  "/mascot/result-upgrade-cover-alice-v1.webp": {
+    "default": {
+      "path": "/mascot/result-upgrade-cover-alice-v1.webp",
+      "sha256": "b630a2e1498b7c5d79ee2676b4a4ed2e05ed6a4dfbc9b5878a4d2d19e6e7f832"
+    }
+  },
+  "/mascot/tarot-alice-cut-room-v1.webp": {
+    "default": {
+      "path": "/mascot/tarot-alice-cut-room-v1.webp",
+      "sha256": "b830c2a7622afe7d6ae1121c65517d3b2ae44c268e34994e3e2248874e9e0508"
+    }
+  },
+  "/mascot/tarot-alice-desk-hero-v2.webp": {
+    "default": {
+      "path": "/mascot/tarot-alice-desk-hero-v2.webp",
+      "sha256": "5bdebcb07d2580bce986b49aa4d73660ad97aac0a53a9be1fd4a96c09480a669"
+    }
+  },
+  "/mascot/tarot-alice-front-room-v1.webp": {
+    "default": {
+      "path": "/mascot/tarot-alice-front-room-v1.webp",
+      "sha256": "a831ea8eec842c6342eb327f4b5934aa8809f4f8a037e6d6f8c13d53e62558ac"
+    }
+  },
+  "/mascot/tarot-alice-select-room-v1.webp": {
+    "default": {
+      "path": "/mascot/tarot-alice-select-room-v1.webp",
+      "sha256": "d01401c1bc1a4e0b5f479a20671ed12e71c633a4d2bbdc8dbca86d37c7a834d4"
+    }
+  },
+  "/mascot/tarot-alice-shuffle-room-v2.webp": {
+    "default": {
+      "path": "/mascot/tarot-alice-shuffle-room-v2.webp",
+      "sha256": "33c47107858fa146997f3041c58098ae7d1a20d607a30db88b4ae2c6eff70696"
+    }
+  },
+  "/mascot/unmei-alice-complete-room-v1.webp": {
+    "default": {
+      "path": "/mascot/unmei-alice-complete-room-v1.webp",
+      "sha256": "6003e92c35b7765ff1415dbe17674ca7c25ca8d98664c582c89b9aa6fe75a849"
+    }
+  },
+  "/mascot/unmei-alice-looking-room-v1.webp": {
+    "default": {
+      "path": "/mascot/unmei-alice-looking-room-v1.webp",
+      "sha256": "82f8ddd176b8c9aa11e56ab0fd6b6954c48d54f6280d0ee8a37f37a9d9faf138"
+    }
+  },
+  "/mascot/unmei-alice-reading-room-v1.webp": {
+    "default": {
+      "path": "/mascot/unmei-alice-reading-room-v1.webp",
+      "sha256": "f820a8fb862894bb36b3d9e4806138346d8ca74e3ce0d9fb7236d6863df1df53"
+    }
+  },
+  "/mascot/unmei-alice-writing-room-v1.webp": {
+    "default": {
+      "path": "/mascot/unmei-alice-writing-room-v1.webp",
+      "sha256": "a22c0cc733000f3ab63a71bce866b2a711ec7c5b45a22d5ffede4b50de4b9ea3"
+    }
+  },
+  "/mascot/unmei-guide.webp": {
+    "default": {
+      "path": "/mascot/unmei-guide.webp",
+      "sha256": "cb44dd582426d5ca0292c4a976a600bcb7af8e4fe8d7c1bb5c1d42ce9785be9b"
+    }
+  },
+  "/mascot/unmei-hero-alice-transparent.png": {
+    "default": {
+      "path": "/mascot/unmei-hero-alice-transparent.png",
+      "sha256": "eaca84ed2a716089146cc68bd7b83828db8500f9ffcad2cf5d37a32bd11872fa"
+    }
+  },
+  "/mascot/unmei-hero-email.jpg": {
+    "default": {
+      "path": "/mascot/unmei-hero-email.jpg",
+      "sha256": "606b446a2c8a9b1c23dbef3335c7da369876b4a74205e58b827dedc88440d5f7"
+    }
+  },
+  "/mascot/unmei-hero.png": {
+    "default": {
+      "path": "/mascot/unmei-hero.png",
+      "sha256": "a0cf7ced13226fe4c08deab8d81b5aaa38efb0584cc3c59671309ff7ff6fced1"
+    }
+  },
+  "/og-characters/angel_N.jpg": {
+    "default": {
+      "path": "/og-characters/angel_N.jpg",
+      "sha256": "3fce179d1b3e10134be2a2b03c66ddc1ddece0ec0792a86efaded44ad5b6093e"
+    },
+    "en": {
+      "path": "/og-characters/en/angel_N.jpg",
+      "sha256": "aaacaa0db87576ec2cb6524794eb6619f0eaae56fa6fc4f9bc54b40e526bc820"
+    },
+    "ko": {
+      "path": "/og-characters/ko/angel_N.jpg",
+      "sha256": "720042ad5c85539d08653c776a689330f69df09945ed14208165e845a2cf9b9c"
+    }
+  },
+  "/og-characters/bear_R.jpg": {
+    "default": {
+      "path": "/og-characters/bear_R.jpg",
+      "sha256": "be3ac88111dd6f7cfafd3776ef9a9f1e59d1f9f0f05bc945db86eb76f63140ef"
+    },
+    "en": {
+      "path": "/og-characters/en/bear_R.jpg",
+      "sha256": "fe9a3411e9929b37c188177e082074fe60f7bf30240fd8de9114868c18cb2921"
+    },
+    "ko": {
+      "path": "/og-characters/ko/bear_R.jpg",
+      "sha256": "3819dae0aca3f2010acbf3afb38d281e4145187d2ded007c045a9a2039c120b6"
+    }
+  },
+  "/og-characters/cheetah_N.jpg": {
+    "default": {
+      "path": "/og-characters/cheetah_N.jpg",
+      "sha256": "23fc9dd443638cebe4615e4a60a7a7e356478697102d57425295a235f88debe7"
+    },
+    "en": {
+      "path": "/og-characters/en/cheetah_N.jpg",
+      "sha256": "945ad9b2c3569bcff1cffee7fb18a099be341fa29b6beac918d50f0ee53627b0"
+    },
+    "ko": {
+      "path": "/og-characters/ko/cheetah_N.jpg",
+      "sha256": "46380f6454b05b98642c6e0887ec087abfcc650d2d06f7e064e16bdd511ef9cd"
+    }
+  },
+  "/og-characters/clownfish_N.jpg": {
+    "default": {
+      "path": "/og-characters/clownfish_N.jpg",
+      "sha256": "64bc3b8fd652a3ee861e4c9ad412dac93af3cf991476d368d4c0b71803fa8705"
+    },
+    "en": {
+      "path": "/og-characters/en/clownfish_N.jpg",
+      "sha256": "faed051d94b896ef89e6310c493830b1eb704facde1d1ae3ef83985367c16c9c"
+    },
+    "ko": {
+      "path": "/og-characters/ko/clownfish_N.jpg",
+      "sha256": "518e4b7f7d6e0309f7341b49cb4b3efc78e3afab8aa596d30e1796f7f5178e17"
+    }
+  },
+  "/og-characters/crow_N.jpg": {
+    "default": {
+      "path": "/og-characters/crow_N.jpg",
+      "sha256": "29597fc03a78e71650ecb9fccf6cca30ac713fca8f9260ed0632c741e4b8b731"
+    },
+    "en": {
+      "path": "/og-characters/en/crow_N.jpg",
+      "sha256": "931210b13ca19c3c2580303dc279a773a34f727fcab7ece9094d6325fc48dd0f"
+    },
+    "ko": {
+      "path": "/og-characters/ko/crow_N.jpg",
+      "sha256": "02c325d7d7d14ced53b74fcfe6b76c35834b4bec17b347eba2af1bd8d65ee314"
+    }
+  },
+  "/og-characters/dog_R.jpg": {
+    "default": {
+      "path": "/og-characters/dog_R.jpg",
+      "sha256": "05b45239d8a444cdbf68615841498aa42a7d13712e44f667cbbfcbcef2d6414d"
+    },
+    "en": {
+      "path": "/og-characters/en/dog_R.jpg",
+      "sha256": "869755a608d36464c4708fa600cbfa2f1be765f00ece5a0aabeeca940497c1eb"
+    },
+    "ko": {
+      "path": "/og-characters/ko/dog_R.jpg",
+      "sha256": "7182d75b4e13de01ced25156f14b39c0c099c8e9728085196b655c3027768237"
+    }
+  },
+  "/og-characters/dolphin_R.jpg": {
+    "default": {
+      "path": "/og-characters/dolphin_R.jpg",
+      "sha256": "44b16e8964fe29d4ac41f371ebf934001298a480918256e0e4f2b2890677257f"
+    },
+    "en": {
+      "path": "/og-characters/en/dolphin_R.jpg",
+      "sha256": "841df4da4eb8f8a026d453dd5ccf8e0309f8e0e781923eca0c6cf76e0d350caa"
+    },
+    "ko": {
+      "path": "/og-characters/ko/dolphin_R.jpg",
+      "sha256": "847eef70dfdfd13dda4f8c42ae305314b07e95e6f32a90e3497b54a8910ca140"
+    }
+  },
+  "/og-characters/dragon_R.jpg": {
+    "default": {
+      "path": "/og-characters/dragon_R.jpg",
+      "sha256": "be6f90051399e9889f2c721f0daaeac52e0249a3660c06dc998a4d56f2e54a32"
+    },
+    "en": {
+      "path": "/og-characters/en/dragon_R.jpg",
+      "sha256": "4c7fd399afd751812af997cfb1c41dc73fed2ca8ba6d2b2688984e3727484b03"
+    },
+    "ko": {
+      "path": "/og-characters/ko/dragon_R.jpg",
+      "sha256": "6a0abe274e7c89e60aceecadd3c9fd54b316db306137a1ba395e57a69d7b32e4"
+    }
+  },
+  "/og-characters/eagle_R.jpg": {
+    "default": {
+      "path": "/og-characters/eagle_R.jpg",
+      "sha256": "5e362c7fcbf9874c566e2f1fc7048628ef8bbbb5c83c1982d1161456b5c5ea21"
+    },
+    "en": {
+      "path": "/og-characters/en/eagle_R.jpg",
+      "sha256": "0431106aabcebbfe015602ed219090b73e09d0a5ac546308bf8cfd97b39d0d46"
+    },
+    "ko": {
+      "path": "/og-characters/ko/eagle_R.jpg",
+      "sha256": "7ef43ce4460e2bcfb0cf5ece8c0810cae608faef505f741f339df6344ceeaaa7"
+    }
+  },
+  "/og-characters/elephant_N.jpg": {
+    "default": {
+      "path": "/og-characters/elephant_N.jpg",
+      "sha256": "89b8a40a9b42d481978543900ed449e2b1402d5009b526a42f8d1fdc6f088dee"
+    },
+    "en": {
+      "path": "/og-characters/en/elephant_N.jpg",
+      "sha256": "9930387fe9f4bfd645a05781f4aaa5140078391c61f8f7d767826a7cfe40ba62"
+    },
+    "ko": {
+      "path": "/og-characters/ko/elephant_N.jpg",
+      "sha256": "9dd81be4daea947e4c0de48db2b75cc62b7362cbf97ea42b78460abf4ed9e1e2"
+    }
+  },
+  "/og-characters/fox_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/fox_N.jpg",
+      "sha256": "f6153ef6dfc6c235e7c3f51662e65faaba7b7cf61347d6932cdfb57fcda8d389"
+    },
+    "default": {
+      "path": "/og-characters/fox_N.jpg",
+      "sha256": "649e7dce9c182569ca22e75a3584d89f09f391f1813469f7a1082d24f61e00bd"
+    },
+    "ko": {
+      "path": "/og-characters/ko/fox_N.jpg",
+      "sha256": "88361be21047c1f557946eb05b20272acdb6dda89767a3090fe57efe5b0d68aa"
+    }
+  },
+  "/og-characters/ghost_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/ghost_N.jpg",
+      "sha256": "bc8522c8cd6137454797c790b530b42c54c84e844d48cbb18883a0b9d2ac8043"
+    },
+    "default": {
+      "path": "/og-characters/ghost_N.jpg",
+      "sha256": "65abedd5a72523e1828a43f2be1ae3e50dc530a522c45e7b5c7e3a71f2a23939"
+    },
+    "ko": {
+      "path": "/og-characters/ko/ghost_N.jpg",
+      "sha256": "a475574093522604cfae870861221b83c02ed75739589656c8653c9287a6cdcd"
+    }
+  },
+  "/og-characters/golem_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/golem_R.jpg",
+      "sha256": "ff5a0f6f142b1874e1da4decb801e35cf878bf2cbf59d87a040f20893de47032"
+    },
+    "default": {
+      "path": "/og-characters/golem_R.jpg",
+      "sha256": "52f890f8d393ae61e0671e87878f2ccb65b3bbafeb3427b4101cb290d39bb2a7"
+    },
+    "ko": {
+      "path": "/og-characters/ko/golem_R.jpg",
+      "sha256": "bafb86e20cc92ce16210a18180ae07b1ff26f5c68e101769b2b7ac0a74639db4"
+    }
+  },
+  "/og-characters/hawk_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/hawk_R.jpg",
+      "sha256": "3867c57addc84c5ffb4d08f3b1cd9891700f6571a3fe145fae956de4c6356840"
+    },
+    "default": {
+      "path": "/og-characters/hawk_R.jpg",
+      "sha256": "00786c1a9159294e9d83a1366cb114cbd506dbd8412c4a13177b11789ae89837"
+    },
+    "ko": {
+      "path": "/og-characters/ko/hawk_R.jpg",
+      "sha256": "77cdc6942d7f7639e039c7044703f0fceda7b36456a3f94cd33a26ff1720e50f"
+    }
+  },
+  "/og-characters/jellyfish_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/jellyfish_N.jpg",
+      "sha256": "5fc1b5478f646e5f8ea1f29e5fc3f821d2a5b715d37b28f5c491ee977e03b000"
+    },
+    "default": {
+      "path": "/og-characters/jellyfish_N.jpg",
+      "sha256": "3674ca5448b9ad940969995e28e7156df31deddf16731ba24f8082b3b3b750d9"
+    },
+    "ko": {
+      "path": "/og-characters/ko/jellyfish_N.jpg",
+      "sha256": "d07d022fca445f313764e43f3f062b6eb6a671d1aace0a1cbd233c5c9e707da4"
+    }
+  },
+  "/og-characters/octopus_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/octopus_N.jpg",
+      "sha256": "2aec0ed2ec7315b11f10fc176ec8b08ab4843a0c48bae2aee1c47b3e6da1124a"
+    },
+    "ko": {
+      "path": "/og-characters/ko/octopus_N.jpg",
+      "sha256": "b18e59eaab0bbb0f333c222b8b1be98cdbcd6d8db55b4e1953b45e86ca04196c"
+    },
+    "default": {
+      "path": "/og-characters/octopus_N.jpg",
+      "sha256": "4f064b2f55984a2941f29e223a369f02c141131b71ff75a7591467ddb0fc41d2"
+    }
+  },
+  "/og-characters/orca_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/orca_R.jpg",
+      "sha256": "5ec7042bbcc862e3aba6ba588f668a088dbf9bdc2ff4496e3edddaaf6dedb05b"
+    },
+    "ko": {
+      "path": "/og-characters/ko/orca_R.jpg",
+      "sha256": "a14b47cb6adf1a741a0bb9dcfa8d6730d028f1da756b80c26b44dc21ccacafcd"
+    },
+    "default": {
+      "path": "/og-characters/orca_R.jpg",
+      "sha256": "7538d019523a68bf6d0f8cc91011d6aedd19623e626484d42628c1fda5c4aa84"
+    }
+  },
+  "/og-characters/parakeet_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/parakeet_N.jpg",
+      "sha256": "9b29e7e5857c88d43c13502e5f435c456732b868e85f1e9da4d381275ebf507d"
+    },
+    "ko": {
+      "path": "/og-characters/ko/parakeet_N.jpg",
+      "sha256": "990eabb8b1bd9d06a9b467559df0944e092f192328451d0350d90a03a92605d5"
+    },
+    "default": {
+      "path": "/og-characters/parakeet_N.jpg",
+      "sha256": "2f632490591202172e1f091180ea85bc4ed77d9b46962edf806cd01d06474bde"
+    }
+  },
+  "/og-characters/pegasus_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/pegasus_N.jpg",
+      "sha256": "cd91304e7361fabd48eee4c4c2dde64f1465b52166ab2e66077d9ce2f0ca0972"
+    },
+    "ko": {
+      "path": "/og-characters/ko/pegasus_N.jpg",
+      "sha256": "f031e085d30cb5335cffae86ee8cb0276fedd4bf94a7ed6dbd6812a58c07437b"
+    },
+    "default": {
+      "path": "/og-characters/pegasus_N.jpg",
+      "sha256": "8eebdaf408b04e35208e14e98d7f12148d88f5d8749bb4d804c65089a36bf9d9"
+    }
+  },
+  "/og-characters/pelican_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/pelican_R.jpg",
+      "sha256": "16af9ece7db47b466d70fef64e4c12624b99c80467831dc2309ba87bea317175"
+    },
+    "ko": {
+      "path": "/og-characters/ko/pelican_R.jpg",
+      "sha256": "c6dd67f6db723f38b44000863ca1b1764ac47de62237be482f05b98f89f716a0"
+    },
+    "default": {
+      "path": "/og-characters/pelican_R.jpg",
+      "sha256": "2e47c85c1c4d19c9d874d4d210e59727689a7e58366e88ffe299ee0b9b06dafe"
+    }
+  },
+  "/og-characters/penguin_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/penguin_N.jpg",
+      "sha256": "f513e6c81bb966a6224d480a796d1e1fe1437fe85f6888d73ef97f66e8938dc5"
+    },
+    "ko": {
+      "path": "/og-characters/ko/penguin_N.jpg",
+      "sha256": "0e87c111ac839ba695f8189a50eca14c0fd8b04c94978ad17679acce1991da03"
+    },
+    "default": {
+      "path": "/og-characters/penguin_N.jpg",
+      "sha256": "9ab7a2b1e6d37a0ca21e309768fefc34d5a304d7b0b3f2cc5e162fd2ded03275"
+    }
+  },
+  "/og-characters/phoenix_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/phoenix_R.jpg",
+      "sha256": "e39b95d423060aff8d5ffefbf767238fe5af0fbbaacd9ea6bbce2098a2d5fbb6"
+    },
+    "ko": {
+      "path": "/og-characters/ko/phoenix_R.jpg",
+      "sha256": "aad59dd2557cbaa9a5493fafde511dd0f82136f4092239dffff6fed5ef834782"
+    },
+    "default": {
+      "path": "/og-characters/phoenix_R.jpg",
+      "sha256": "d43f95d0d0d335107667f972374b95ed9beae4112b6c0bc663a5160874ee3cc0"
+    }
+  },
+  "/og-characters/rabbit_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/rabbit_N.jpg",
+      "sha256": "8bf0b8829a06fd5433e3764634659041078541b6c5438f117d63c1d7085e80f5"
+    },
+    "ko": {
+      "path": "/og-characters/ko/rabbit_N.jpg",
+      "sha256": "1c566f70ed125fa9b0e792e43bb9fb504dfa49751dfc61a60e4260fdaf5ce78b"
+    },
+    "default": {
+      "path": "/og-characters/rabbit_N.jpg",
+      "sha256": "e913922ac1af04336867e16603d7dd407527a4a8b992c01a7416b4bce5904c0b"
+    }
+  },
+  "/og-characters/seal_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/seal_R.jpg",
+      "sha256": "bb972badb9dbc13d93c52202809a4a093ae52862a1714e2bea4f4bd34f69c48a"
+    },
+    "ko": {
+      "path": "/og-characters/ko/seal_R.jpg",
+      "sha256": "eea91849ef0d3df0bed55d3dda6b9a6d16409224f59bbf09baf53618cc8bb1b3"
+    },
+    "default": {
+      "path": "/og-characters/seal_R.jpg",
+      "sha256": "98586d11acf2701dd96241014e1a9dcc930f41d45d789eeffa5047af63bfc4c3"
+    }
+  },
+  "/og-characters/shark_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/shark_R.jpg",
+      "sha256": "f8818edcafd55e14d89f9535969b7e8dbe876f344460346cd47b7d10eeef8f74"
+    },
+    "ko": {
+      "path": "/og-characters/ko/shark_R.jpg",
+      "sha256": "3503a1d7cddaa21b226e017eb9540f4637b74486f550186ce02298e3ac5cb6b7"
+    },
+    "default": {
+      "path": "/og-characters/shark_R.jpg",
+      "sha256": "031179f3a404ee020ff4fc752973b74778ea9e479bc23b6ed44326ab91f28fbd"
+    }
+  },
+  "/og-characters/skeleton_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/skeleton_R.jpg",
+      "sha256": "caa9bb706628aab6133a8c88f0fd06d42da7298b55921a5b551d1a277e5dfebe"
+    },
+    "ko": {
+      "path": "/og-characters/ko/skeleton_R.jpg",
+      "sha256": "077cb0fda77d27d088a39d66c61e3ce5116662ab436ea79368d2596776fac2a2"
+    },
+    "default": {
+      "path": "/og-characters/skeleton_R.jpg",
+      "sha256": "ba2386bda2b6aafa0975f39fd66f7ffda2ab9399a11c0e9bed8371ed3b5f1c09"
+    }
+  },
+  "/og-characters/squirrel_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/squirrel_R.jpg",
+      "sha256": "fe987712a4a23e5b53dd1390a91968322d1eee747115072d2b97986007967ef6"
+    },
+    "ko": {
+      "path": "/og-characters/ko/squirrel_R.jpg",
+      "sha256": "978165713a5f03cf916c92655b3c46ff3e18c7a2bf33d8ab1b9061fac1ea93a2"
+    },
+    "default": {
+      "path": "/og-characters/squirrel_R.jpg",
+      "sha256": "ec7d23d5fe41579b16ee2fa2b3896280fbfbb7c2fa2480e0a8e26e8fa400a296"
+    }
+  },
+  "/og-characters/swallow_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/swallow_N.jpg",
+      "sha256": "87dda2a08dca63b68a4d2e27de0a5cbc28e46aae20608667e8c97159fd016c59"
+    },
+    "ko": {
+      "path": "/og-characters/ko/swallow_N.jpg",
+      "sha256": "a7796a5c8a1dd8b5260d91510e56b3738acd8593ef59e64c246a010272d2da75"
+    },
+    "default": {
+      "path": "/og-characters/swallow_N.jpg",
+      "sha256": "f35fa2675d1df84906c481454a0504dd864e176706a36e29810e2de0eb3fd729"
+    }
+  },
+  "/og-characters/swan_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/swan_R.jpg",
+      "sha256": "c8516ced4c758702f01a3d01df91902ed68e6f4088c2e8571bc1b73712b7dabc"
+    },
+    "ko": {
+      "path": "/og-characters/ko/swan_R.jpg",
+      "sha256": "ea57a7d6c41e7c9ea061553b78f1ae4aa011497e442463e7c0b8853cffb41bb3"
+    },
+    "default": {
+      "path": "/og-characters/swan_R.jpg",
+      "sha256": "2f4fcab051500d0390069ff804ba1c249ecc644117f2f3321cbdb1bbf5cbe5b0"
+    }
+  },
+  "/og-characters/swordfish_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/swordfish_N.jpg",
+      "sha256": "8f38b56b7544efee8c8dc4f40dd0a8f27e49e8b602176e1aa3733115e7e20db2"
+    },
+    "ko": {
+      "path": "/og-characters/ko/swordfish_N.jpg",
+      "sha256": "437202923ba3dc0359c0a173048a01e131b85b7b22f92f55627999f04d5d3090"
+    },
+    "default": {
+      "path": "/og-characters/swordfish_N.jpg",
+      "sha256": "49a82aee67f72f41216a94ad8962849a8108bf6f521d43841ece7c8a07b2e15c"
+    }
+  },
+  "/og-characters/tiger_R.jpg": {
+    "en": {
+      "path": "/og-characters/en/tiger_R.jpg",
+      "sha256": "d521f7c7d75c7c4ac89047d27cff50c2f272c57b8a8f83714c285977a2b461d3"
+    },
+    "ko": {
+      "path": "/og-characters/ko/tiger_R.jpg",
+      "sha256": "5cd93245f5479d812ebfdd1ec43e3f669a9cc72fbb80203f026df2ce29a3d2e9"
+    },
+    "default": {
+      "path": "/og-characters/tiger_R.jpg",
+      "sha256": "f3f6caf5cf508ea6ca430d5c7a4914011f4175562bb1ea5ffd14d7d097938c3c"
+    }
+  },
+  "/og-characters/unicorn_N.jpg": {
+    "en": {
+      "path": "/og-characters/en/unicorn_N.jpg",
+      "sha256": "faa751d58d507c1f6803a3f07bd438f7a45e811235b501b66ca72d8d9666ad62"
+    },
+    "ko": {
+      "path": "/og-characters/ko/unicorn_N.jpg",
+      "sha256": "f76ebf84e83b27ecb216d445b9758fcff1230a5abbf3ae70c97e1885e51d6e11"
+    },
+    "default": {
+      "path": "/og-characters/unicorn_N.jpg",
+      "sha256": "bcd16b376ca996e8722e6c47f119a7ffa77c85e4976605d744e1127299855482"
+    }
+  },
+  "/og-friend/angel_N.jpg": {
+    "default": {
+      "path": "/og-friend/angel_N.jpg",
+      "sha256": "ad193c56e7a1c24142fe0d6c7f72ec8a9fa4e000f0b40e76aac9e533e205af08"
+    }
+  },
+  "/og-friend/bear_R.jpg": {
+    "default": {
+      "path": "/og-friend/bear_R.jpg",
+      "sha256": "02677a57e7ba3b9e1c6a8a0d7ba87c22ab2487fcdb8fa95330375635869aa8af"
+    }
+  },
+  "/og-friend/cheetah_N.jpg": {
+    "default": {
+      "path": "/og-friend/cheetah_N.jpg",
+      "sha256": "9afdacc7f51cc106467793bf1926630aa3b5564a72ddeea3096aab6f571a494c"
+    }
+  },
+  "/og-friend/clownfish_N.jpg": {
+    "default": {
+      "path": "/og-friend/clownfish_N.jpg",
+      "sha256": "a24e57575b04dd64e7d2d1c90bd7982e417078c32035d1962a90bde294063483"
+    }
+  },
+  "/og-friend/crow_N.jpg": {
+    "default": {
+      "path": "/og-friend/crow_N.jpg",
+      "sha256": "62314d8476e785eaf990d885b377cc6db7239f51723ebb4953c79f923b96703c"
+    }
+  },
+  "/og-friend/dog_R.jpg": {
+    "default": {
+      "path": "/og-friend/dog_R.jpg",
+      "sha256": "4a42a04d9cb1d699354f7d7e5057185b2facf49fe019dc7ac9fe263293857f40"
+    }
+  },
+  "/og-friend/dolphin_R.jpg": {
+    "default": {
+      "path": "/og-friend/dolphin_R.jpg",
+      "sha256": "87fb874f7d85ae431f08284f222e30e309468e3287189606d597a71c4080c3eb"
+    }
+  },
+  "/og-friend/dragon_R.jpg": {
+    "default": {
+      "path": "/og-friend/dragon_R.jpg",
+      "sha256": "8681ba6a68cb6e5b29f00508bd46eb7a11fb3267c39f6d64e87581779b2b2e75"
+    }
+  },
+  "/og-friend/eagle_R.jpg": {
+    "default": {
+      "path": "/og-friend/eagle_R.jpg",
+      "sha256": "9017e6606c1364803b03cd00638ea135396b8e0b387266237a5123323ce0fc97"
+    }
+  },
+  "/og-friend/elephant_N.jpg": {
+    "default": {
+      "path": "/og-friend/elephant_N.jpg",
+      "sha256": "814297cabfa20f6c2e2b335dd113a84580f764b73d21411b811d84dc7ae78049"
+    }
+  },
+  "/og-friend/fox_N.jpg": {
+    "default": {
+      "path": "/og-friend/fox_N.jpg",
+      "sha256": "dac354a46034ee8a87bfe262c58882e3e9db4995c6a9bc1544a998c11852df14"
+    }
+  },
+  "/og-friend/ghost_N.jpg": {
+    "default": {
+      "path": "/og-friend/ghost_N.jpg",
+      "sha256": "36fae0e8bee14968108765ac58b3def81f2b5cb318172b99d93daa5dbf28df88"
+    }
+  },
+  "/og-friend/golem_R.jpg": {
+    "default": {
+      "path": "/og-friend/golem_R.jpg",
+      "sha256": "1c4f16caab5c846237712b1c1fe46fca8609fb72b601ed00b0d25d0f4a9bc8b3"
+    }
+  },
+  "/og-friend/hawk_R.jpg": {
+    "default": {
+      "path": "/og-friend/hawk_R.jpg",
+      "sha256": "cae9ea6da507890d2120061b98425dfff4b9f3d5643162f4cc24206dae51c28f"
+    }
+  },
+  "/og-friend/jellyfish_N.jpg": {
+    "default": {
+      "path": "/og-friend/jellyfish_N.jpg",
+      "sha256": "25c5a47607f3ec737713ce4d40201af954cdc151da71fcd8c56262629e732033"
+    }
+  },
+  "/og-friend/octopus_N.jpg": {
+    "default": {
+      "path": "/og-friend/octopus_N.jpg",
+      "sha256": "a0510d5e2b20d6f4059782260df8bf1769de6b1fe752c8c20c0981bb581afa5c"
+    }
+  },
+  "/og-friend/orca_R.jpg": {
+    "default": {
+      "path": "/og-friend/orca_R.jpg",
+      "sha256": "ffe9b8d596688126c419fa8dab2ddadf4cfec136cb6c0918574ef400b8e788f8"
+    }
+  },
+  "/og-friend/parakeet_N.jpg": {
+    "default": {
+      "path": "/og-friend/parakeet_N.jpg",
+      "sha256": "f3f01e31c8c38e658f8e8f193bc67996dacfe7111572b5cbcd924773c0c19ce1"
+    }
+  },
+  "/og-friend/pegasus_N.jpg": {
+    "default": {
+      "path": "/og-friend/pegasus_N.jpg",
+      "sha256": "3d2f9363dc04db19e8020710a757bbfdc8b80973964046d0d9556104bd7fb6ee"
+    }
+  },
+  "/og-friend/pelican_R.jpg": {
+    "default": {
+      "path": "/og-friend/pelican_R.jpg",
+      "sha256": "92390c5615a771c2a44acf79b9ea650d11e0aeaddafd1fd79b23f1b2263dc1d4"
+    }
+  },
+  "/og-friend/penguin_N.jpg": {
+    "default": {
+      "path": "/og-friend/penguin_N.jpg",
+      "sha256": "35337e264260ae60e24db0a12a7689b0afdbb8973b5e02abeb8897ccad2656ff"
+    }
+  },
+  "/og-friend/phoenix_R.jpg": {
+    "default": {
+      "path": "/og-friend/phoenix_R.jpg",
+      "sha256": "823f6776de89e1c5a08e2134e52faaf65354d3dd79bbd7e4f40778b16731650c"
+    }
+  },
+  "/og-friend/rabbit_N.jpg": {
+    "default": {
+      "path": "/og-friend/rabbit_N.jpg",
+      "sha256": "421c41e58cdc822373e71b1bb9dcec45dc586ec41a9eda68db745ae3c7c7fe19"
+    }
+  },
+  "/og-friend/seal_R.jpg": {
+    "default": {
+      "path": "/og-friend/seal_R.jpg",
+      "sha256": "987c0f3afec5044858cc3e70eeae335a1c0257c55165f2a8cbe8b234a340110b"
+    }
+  },
+  "/og-friend/shark_R.jpg": {
+    "default": {
+      "path": "/og-friend/shark_R.jpg",
+      "sha256": "4862a0c4855e457eb7ff4a80796892e72e5798df1ae6e1740e4acd329aac01ef"
+    }
+  },
+  "/og-friend/skeleton_R.jpg": {
+    "default": {
+      "path": "/og-friend/skeleton_R.jpg",
+      "sha256": "38db9146a2f8483ae51c11e9fffd3056ae8acc5a35b3493eab481f01c2312e42"
+    }
+  },
+  "/og-friend/squirrel_R.jpg": {
+    "default": {
+      "path": "/og-friend/squirrel_R.jpg",
+      "sha256": "9d97dcabe4b299fc943b4f00dde76cad1d53912aa3701ed87a5ad7d561d0fe9b"
+    }
+  },
+  "/og-friend/swallow_N.jpg": {
+    "default": {
+      "path": "/og-friend/swallow_N.jpg",
+      "sha256": "7c0d1a5b36b50539cc30788f270637e4c290e483b01ad208909ad55a1b911f98"
+    }
+  },
+  "/og-friend/swan_R.jpg": {
+    "default": {
+      "path": "/og-friend/swan_R.jpg",
+      "sha256": "77c8b0a938d3334c1ec6122220589c5789d4a8981f86c1f298f54594e69dee89"
+    }
+  },
+  "/og-friend/swordfish_N.jpg": {
+    "default": {
+      "path": "/og-friend/swordfish_N.jpg",
+      "sha256": "869afc00a72e31d8dc9292fb99944897ff1d77974e9ea8be39633076276da132"
+    }
+  },
+  "/og-friend/tiger_R.jpg": {
+    "default": {
+      "path": "/og-friend/tiger_R.jpg",
+      "sha256": "06f6d87b340ff0ee765d92859516e9c92097a5f41f6ec844406255e0aad85c63"
+    }
+  },
+  "/og-friend/unicorn_N.jpg": {
+    "default": {
+      "path": "/og-friend/unicorn_N.jpg",
+      "sha256": "aa84bc0f153975c95b6dfd0b792741b9138ddcb5689965b616042e601a9a6a96"
+    }
+  },
+  "/ogp-ko-v2.jpg": {
+    "ko": {
+      "path": "/ogp-ko-v2.jpg",
+      "sha256": "f5affd1f8473c7cfcd91fbc27c03d36b51c2d635427a4992062d2764f9758586"
+    }
+  },
+  "/ogp-v5.jpg": {
+    "default": {
+      "path": "/ogp-v5.jpg",
+      "sha256": "c57b23571e8bfa7d61f590c389d65e39c98045b4fed526176cb5ed2fca97ae36"
+    }
+  },
+  "/ogp-v6.jpg": {
+    "default": {
+      "path": "/ogp-v6.jpg",
+      "sha256": "c476eefc8b08610a723d12e54427f6cd00238c4f673ac5259aa70135ecb4fabb"
+    }
+  },
+  "/paywall-peek/aisho-result-balance-screen-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/aisho-result-balance-screen-2026.webp",
+      "sha256": "2e76e7d337484a8d37836ad162f6cb8769612efe7c69e5ea18009f1666c81e71"
+    }
+  },
+  "/paywall-peek/aisho-result-summary-screen-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/aisho-result-summary-screen-2026.webp",
+      "sha256": "85734fedda8fe34545f7d739d6fa5b337e07bca06ec9d199dd067a67cbaa0a17"
+    }
+  },
+  "/paywall-peek/alice-scene-0.webp": {
+    "default": {
+      "path": "/paywall-peek/alice-scene-0.webp",
+      "sha256": "c97149b58dbfcdb3d4b13e9331f71f30aed69e6dc7437308e80db4e69b784ce3"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-alice-scene-0.webp",
+      "sha256": "ba76cd19f299dec05f554e890e0685abacd86ee2d68470678470968772b98de5"
+    }
+  },
+  "/paywall-peek/alice-scene-1.webp": {
+    "default": {
+      "path": "/paywall-peek/alice-scene-1.webp",
+      "sha256": "06de889d52f4acf1a2e96da7b98e8a8130beead2dcf23dcd2e99d1b326f3e6ec"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-alice-scene-1.webp",
+      "sha256": "b48ade873472f58b981ebd80bc652285569a3369404c389bb85b78d836f7ee70"
+    }
+  },
+  "/paywall-peek/alice-scene-3.webp": {
+    "default": {
+      "path": "/paywall-peek/alice-scene-3.webp",
+      "sha256": "f3455e4e77731214a1cb20ececc08fa450360acbdd7fc3db3dfcc5787b6e4cfe"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-alice-scene-3.webp",
+      "sha256": "6e33bf73b2a05b21e39544f553cb8562a3053a831a71ef842a480ac2def3e6aa"
+    }
+  },
+  "/paywall-peek/en-actual-aisho-balance.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-aisho-balance.webp",
+      "sha256": "dc22b5bb41d2b47eca8c100a0fbbb692db2dcfeedf4bde97c60915c47b44ce2b"
+    }
+  },
+  "/paywall-peek/en-actual-aisho-summary.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-aisho-summary.webp",
+      "sha256": "fb5306292dcf032ae2f1a592dcf645fb3902ca5adaf98b2810869ae06297028d"
+    }
+  },
+  "/paywall-peek/en-actual-alice-chat-1.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-alice-chat-1.webp",
+      "sha256": "2c01e2351ca4e4b76fb1e9ebf08f3fc15bc2cc6f833b1b51d1dd9f03046628d5"
+    }
+  },
+  "/paywall-peek/en-actual-alice-chat-2.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-alice-chat-2.webp",
+      "sha256": "2dc1119042271091dfb09f94449110d9e63d05c5ca92d7e13ae07c925521738f"
+    }
+  },
+  "/paywall-peek/en-actual-alice-chat-3.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-alice-chat-3.webp",
+      "sha256": "57e6a55c86076405d4b5660dd61fcd900b09984378127d574982fed3520ed7b8"
+    }
+  },
+  "/paywall-peek/en-actual-ebook-cover.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-ebook-cover.webp",
+      "sha256": "ed8444d4089b5298918ff53ca0128b87e0f0fca1c249a045ca94ef852a5b15bf"
+    }
+  },
+  "/paywall-peek/en-actual-ebook-page.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-ebook-page.webp",
+      "sha256": "5335c0f4784fe9823b2c11d0af56cbe133ef76b6814310203731b501dd3e0a1e"
+    }
+  },
+  "/paywall-peek/en-actual-friends-cover.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-friends-cover.webp",
+      "sha256": "468821eba8fbe4788b22134e18f4a70deac4aebc7a7f46c439d55670c1d768bc"
+    }
+  },
+  "/paywall-peek/en-actual-friends-summary.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-friends-summary.webp",
+      "sha256": "cdcb5908f8869e81a068959fde165e77cab96cef8bc842f9c4417769e7b6373a"
+    }
+  },
+  "/paywall-peek/en-actual-tarot-result.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-tarot-result.webp",
+      "sha256": "a2d2b673fc37059198da1b6c60db13f51eb764ff109520c920142ba01c42e6bc"
+    }
+  },
+  "/paywall-peek/en-actual-unmei-chart.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-unmei-chart.webp",
+      "sha256": "d4cb46dde1de2179ad47c4ea4c36d7840c86c2d51045cab3e1b3e62cfca3a411"
+    }
+  },
+  "/paywall-peek/en-actual-unmei-reading.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-unmei-reading.webp",
+      "sha256": "a3df7178a7acef2eac9f12639a4f030dbc0b92cd9cbf7465e56526e2ee4ef055"
+    }
+  },
+  "/paywall-peek/en-actual-unmei-turning.webp": {
+    "en": {
+      "path": "/paywall-peek/en-actual-unmei-turning.webp",
+      "sha256": "a87a5275f7d2853cdccd4672f9d81ea487d17a47633322379acd6bbbc7ec3a61"
+    }
+  },
+  "/paywall-peek/friends-ch1.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-ch1.webp",
+      "sha256": "eb89e19caafc4fc9eac62076173248176fd06bd370aaed70267dd2fe2f03ede4"
+    }
+  },
+  "/paywall-peek/friends-cover-angel_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-angel_N-2026.webp",
+      "sha256": "947735f36f11bc36abf39df3c9e367bf7177acc076c52943bb7e007300a7009c"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-angel_N-2026.webp",
+      "sha256": "38ba1ec30aa59044fb54571b761269d50492e3f93071d3a95cf7ad500bcae73a"
+    }
+  },
+  "/paywall-peek/friends-cover-bear_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-bear_R-2026.webp",
+      "sha256": "64a196825daded8d3a98ea588a94148e5958048a011183da0a50304ebe1e1565"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-bear_R-2026.webp",
+      "sha256": "7b74c3bffd5a80ac5d1965327eb43d3fe7f06ceb0e6f48dc5bf828cdec4990ca"
+    }
+  },
+  "/paywall-peek/friends-cover-cheetah_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-cheetah_N-2026.webp",
+      "sha256": "64c5300f8e4277f7a6803c35cd24b8efec716b48d382c1bda5dd08261fee7ddf"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-cheetah_N-2026.webp",
+      "sha256": "81d0c8802a8319aee226be38910475215f5ec85a45656591103438974722cd41"
+    }
+  },
+  "/paywall-peek/friends-cover-clownfish_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-clownfish_N-2026.webp",
+      "sha256": "523874ec8f5dc0a5fcba4b24b56aa86702b3d72fc93501cd034cbb35a197e2f8"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-clownfish_N-2026.webp",
+      "sha256": "80e43f5a3f44a2a29b2a01a53950ea70bb779002b3b260cbef84e1d387f57e98"
+    }
+  },
+  "/paywall-peek/friends-cover-crow_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-crow_N-2026.webp",
+      "sha256": "c9db3723928e7a8aaebe052597a883bfffcbb05cbc9dafef84cfc4f64d3e8d9d"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-crow_N-2026.webp",
+      "sha256": "fb225f078e5acbf69858fc682b930620f9dbbb11d97370a06af69d98656bff13"
+    }
+  },
+  "/paywall-peek/friends-cover-dog_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-dog_R-2026.webp",
+      "sha256": "28947838bdc31533d0490641008638e108c9e8ebb2a49e45593c2a35d6de2a49"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-dog_R-2026.webp",
+      "sha256": "4e3cfc7f8758467131ebe3e07567ca1cede1063145f3fbf633973ea16b59b601"
+    }
+  },
+  "/paywall-peek/friends-cover-dolphin_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-dolphin_R-2026.webp",
+      "sha256": "c72cd20a476ecb97241012cc735e34793283046be7ef1c424a6235d732334a17"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-dolphin_R-2026.webp",
+      "sha256": "3e20d7fe9a1909701c6afa97c3a55b73dc2c89f5e0ae31af6ac6b32425380660"
+    }
+  },
+  "/paywall-peek/friends-cover-dragon_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-dragon_R-2026.webp",
+      "sha256": "cbfc7817525b7cbe0582a0949da005abc878d3001338ce0a8bf22cceb4d97199"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-dragon_R-2026.webp",
+      "sha256": "9a7ac1ae70aee7449f49ff971bc246ceebca37ab9fcc6c1ff03fba7fd60ad821"
+    }
+  },
+  "/paywall-peek/friends-cover-eagle_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-eagle_R-2026.webp",
+      "sha256": "5e3126e6a061a380664cd5eb13679bd41640b8cad963ab5e436b7aa149007b93"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-eagle_R-2026.webp",
+      "sha256": "ec18bdb184b0eae2b4a2c61e4a330fda90d825267b56bc3455c1defe4db02496"
+    }
+  },
+  "/paywall-peek/friends-cover-elephant_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-elephant_N-2026.webp",
+      "sha256": "8856cab825ef3b12e5125a3cfd4e7aefeae97c6478faf869206532a38742505d"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-elephant_N-2026.webp",
+      "sha256": "1c77eb22c8356581ce91653616e1edecefceafa9fcc7c686371345fc91c7765a"
+    }
+  },
+  "/paywall-peek/friends-cover-fox_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-fox_N-2026.webp",
+      "sha256": "3c1860511bef97d4c71fcc6f3544e83ee14780b0d4b9df6d83f00e71bbd41fe8"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-fox_N-2026.webp",
+      "sha256": "312dd1ea4640bd30780df8cbafc812e48df1d4ee1bf0050ea949ede84ff4e34a"
+    }
+  },
+  "/paywall-peek/friends-cover-ghost_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-ghost_N-2026.webp",
+      "sha256": "a27403f50095e04b1f6b6d851f81de48ded09ce63f3fae07901b60e6d3d887d5"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-ghost_N-2026.webp",
+      "sha256": "fb66d1bc8045a0b95413f01140aac995332b80b10a11c1635c3591ebf03c595a"
+    }
+  },
+  "/paywall-peek/friends-cover-golem_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-golem_R-2026.webp",
+      "sha256": "7260636b128ae09f4d84a109175b648d11ddaa1215a4bcdf56f773e99122c06d"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-golem_R-2026.webp",
+      "sha256": "9cd0e8f12bdfdc4df12409018544a7673b75b00dcacdc27b3e700c7dae753e36"
+    }
+  },
+  "/paywall-peek/friends-cover-hawk_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-hawk_R-2026.webp",
+      "sha256": "987672da5a81cde32c7ee739a66ebe0b82148b21527561c55c8b5deb27f7630e"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-hawk_R-2026.webp",
+      "sha256": "024ab9405de8997d66c9ff99422652b82c98243f220e298bf35fb8099b67959b"
+    }
+  },
+  "/paywall-peek/friends-cover-jellyfish_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-jellyfish_N-2026.webp",
+      "sha256": "e9925d551a124d7fe8aff28e0829e9cf0b4ae063e9ac0b02dad1f1fe74a99f50"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-jellyfish_N-2026.webp",
+      "sha256": "99bb181c76e20310b679b38e0a1ac2635406959edefa011d68864e34bc7b7068"
+    }
+  },
+  "/paywall-peek/friends-cover-octopus_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-octopus_N-2026.webp",
+      "sha256": "80ff585af9b5094f8630120e71be837447482f22140eeaa8cf02c1a49b29d19f"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-octopus_N-2026.webp",
+      "sha256": "b92a8195027a7a950c9c8bcc9acad9371c1e6faf3dea8c3c4f849da2df352009"
+    }
+  },
+  "/paywall-peek/friends-cover-orca_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-orca_R-2026.webp",
+      "sha256": "d182de090c4bde546ed0759687a38d81d0ae0dff6f0dd81f1583b4c8ba21332b"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-orca_R-2026.webp",
+      "sha256": "3905051afb75d373f3e25071fd9cdf3b5c79b1182f37e8af7ab317cd7afaed4f"
+    }
+  },
+  "/paywall-peek/friends-cover-parakeet_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-parakeet_N-2026.webp",
+      "sha256": "101a6e881dacd337ecb9e90a4afd016b84c34bbf3c130a0fe553a51925c9f57e"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-parakeet_N-2026.webp",
+      "sha256": "d61f9d87f4f79fe8fdb515f0e903e837504e19219c9586949f2bd3c6c7708752"
+    }
+  },
+  "/paywall-peek/friends-cover-pegasus_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-pegasus_N-2026.webp",
+      "sha256": "a80f0f04943bb14a236910f9da9e37d3f8b4a5009a2a01e9c9ce9ee5a13198ca"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-pegasus_N-2026.webp",
+      "sha256": "e99dded5bfdda7bd8e953bdafe427ab65c5a072567330902e755561dc798b23d"
+    }
+  },
+  "/paywall-peek/friends-cover-pelican_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-pelican_R-2026.webp",
+      "sha256": "2d6ba54305f5ca02208d2b5a87a50dd062469e91c6019312ba93984c3a13bd3c"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-pelican_R-2026.webp",
+      "sha256": "4e30252c94cfd2b55a80b75cfb8d9a06f203e03a54f3cf879c734c285a3d0706"
+    }
+  },
+  "/paywall-peek/friends-cover-penguin_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-penguin_N-2026.webp",
+      "sha256": "5084b55f953779d2b2ea6447abae7eb72221f1108a8311ccaa9d82a198a9e49f"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-penguin_N-2026.webp",
+      "sha256": "d54e0762504d476fdcce5c4064b19f6c90aa7a2ff835471686935bfaf99d66b6"
+    }
+  },
+  "/paywall-peek/friends-cover-phoenix_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-phoenix_R-2026.webp",
+      "sha256": "e5b0eca851a04eb35219bf6f573474b507c31cc20df49ec8b6da5da85712052b"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-phoenix_R-2026.webp",
+      "sha256": "55e83a7eb482e2e09d3340918a31518eb01527d6196e5801c9ca0c4b6b16f2c5"
+    }
+  },
+  "/paywall-peek/friends-cover-rabbit_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-rabbit_N-2026.webp",
+      "sha256": "3c343d113f4583ead80c3a48fc8fd94164524c218e5104740942aa0a83e190c9"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-rabbit_N-2026.webp",
+      "sha256": "a08ffdcff40cc96b9363e81d025916347ff20b7f6dd9c6d6daf847e690a3454c"
+    }
+  },
+  "/paywall-peek/friends-cover-seal_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-seal_R-2026.webp",
+      "sha256": "be1c2bdd54ee7cb616e097708d5fd9bbf52de6b48e546b1f3f8e325f0d57bb3f"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-seal_R-2026.webp",
+      "sha256": "9fbe246b4b3a71ecc92dbb331e9d6e19ab6b77295d6b34fb74af27ec39ca2a4a"
+    }
+  },
+  "/paywall-peek/friends-cover-shark_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-shark_R-2026.webp",
+      "sha256": "f9554b4fedba43d0890121207a71713e268d05a932bb46f42baa4bec0571cfdd"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-shark_R-2026.webp",
+      "sha256": "7392eddbe0c3102f0e71503a5823665328ca0dff4814a4e95a75a367d37fcc45"
+    }
+  },
+  "/paywall-peek/friends-cover-skeleton_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-skeleton_R-2026.webp",
+      "sha256": "45e14595823b736a9316efc6b6bb8413e1ac8fe79c1f740f3150003e5f65b995"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-skeleton_R-2026.webp",
+      "sha256": "02fd10e3d7d0f770adac1e90bed6ccb9c314559b696179a16ba5868745474305"
+    }
+  },
+  "/paywall-peek/friends-cover-sky-full-bleed-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-sky-full-bleed-2026.webp",
+      "sha256": "7fcb05215776bfcd22ec422eff2316b01fb5d0fbb2975b2eae55ae449aa52753"
+    }
+  },
+  "/paywall-peek/friends-cover-squirrel_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-squirrel_R-2026.webp",
+      "sha256": "e3f14ae0b194287ac90ae4c01497fb09af5a2ccd53844ce33e23d6fd4057db24"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-squirrel_R-2026.webp",
+      "sha256": "1ee2eb083e0ee3933d47d590791a9037045395f544d8f64390da8444f3316ab8"
+    }
+  },
+  "/paywall-peek/friends-cover-swallow_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-swallow_N-2026.webp",
+      "sha256": "f7e638813ea39d2abfa09ab77b820d3512adb05957a4552841e70612a65d2bd4"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-swallow_N-2026.webp",
+      "sha256": "4cf15ba12ca822c3f1237fcef2f55003f97beb56750b1b447f3df914e4f9e302"
+    }
+  },
+  "/paywall-peek/friends-cover-swan_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-swan_R-2026.webp",
+      "sha256": "60d63c7ee12510784abb8aeab19bcaaa5fd37ee13db6420404c8f12c78b11d39"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-swan_R-2026.webp",
+      "sha256": "3e4eac63db8d4e1dd2f550b23808b967bf8c513fe6216d7515213179925802db"
+    }
+  },
+  "/paywall-peek/friends-cover-swordfish_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-swordfish_N-2026.webp",
+      "sha256": "ba47688839e8078f4086bfd83214e3b7c5bcb4883041b938ab0175a8783bcb02"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-swordfish_N-2026.webp",
+      "sha256": "ad4b8f1d565ccc23ad9a56b410d211c928fda38e705309bd155ad659cc6b4406"
+    }
+  },
+  "/paywall-peek/friends-cover-tiger_R-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-tiger_R-2026.webp",
+      "sha256": "e7a92710c22c05f7921d829f8fbaea267467306f77b23262266804d703c1f651"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-tiger_R-2026.webp",
+      "sha256": "abd4565959dcf0ebca6a3402b450db27d2a8d4126c8fe1394115ddf09e9c2839"
+    }
+  },
+  "/paywall-peek/friends-cover-unicorn_N-2026.webp": {
+    "default": {
+      "path": "/paywall-peek/friends-cover-unicorn_N-2026.webp",
+      "sha256": "eac93e4446c748a2b184d8d34e6f0965e7b5a0854527b198e91ecbc8723c6be8"
+    },
+    "ko": {
+      "path": "/paywall-peek/ko-friends-cover-unicorn_N-2026.webp",
+      "sha256": "4acfd3a202c1825cf0ba0a916ad2e6d7b99bebcbe7b05c772de72a1ef718653e"
+    }
+  },
+  "/paywall-peek/ko-aisho-balance-complete-20261018.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-aisho-balance-complete-20261018.webp",
+      "sha256": "2fef52e366b921b3b357202c6a346b648f2bec391e635c1fd6b0655a91a1ad3a"
+    }
+  },
+  "/paywall-peek/ko-aisho-summary-complete-20261018.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-aisho-summary-complete-20261018.webp",
+      "sha256": "02b0a7bffbefa3a6659fce7f418f5a75c71f820fde6bdeb2f1e436e6da8833ab"
+    }
+  },
+  "/paywall-peek/ko-fortune-chart-20261017.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-fortune-chart-20261017.webp",
+      "sha256": "ce477a61285552db6d44da3536fa131494f4d7beb24aa0324f82731c3e74b227"
+    }
+  },
+  "/paywall-peek/ko-fortune-identity-20261017.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-fortune-identity-20261017.webp",
+      "sha256": "876cc47a45a0a70da295d05cc5019fc7eb30ad540a022bf7d87357009cb4a3e5"
+    }
+  },
+  "/paywall-peek/ko-fortune-tarot-20261017.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-fortune-tarot-20261017.webp",
+      "sha256": "cfa014e5bffc91380d5439cff4ea594a452eaa50a74dc2a678bcb30109bccf1c"
+    }
+  },
+  "/paywall-peek/ko-friends-ch1-jellyfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-friends-ch1-jellyfish_N-2026.webp",
+      "sha256": "39019a4a44c1d0b557c821d0819eb2a052a6c863d632c788cee74fa85eaf785d"
+    }
+  },
+  "/paywall-peek/self-cover-angel_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-angel_N-2026.webp",
+      "sha256": "6319552bca5497adbd9f27e7e028210518418f657d249a203ac128fb303b4808"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-angel_N-2026.webp",
+      "sha256": "ca7f8a24f1db5fcb102762f5b0c079e6ceee5aae4520ff85d5a8f219acb0e1db"
+    }
+  },
+  "/paywall-peek/self-cover-bear_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-bear_R-2026.webp",
+      "sha256": "3437154fa442f572d77e3d0469f299c7d18433379500bdcfe1964c04caeb0740"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-bear_R-2026.webp",
+      "sha256": "4bf38e2e4767ab0035c2caa810bf8278f17b3408e45961f580a79072ad1fd0a1"
+    }
+  },
+  "/paywall-peek/self-cover-cheetah_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-cheetah_N-2026.webp",
+      "sha256": "487b5e9258317f846d42c9298d5f9ec023e9f05666bba525e9b79babc000e47e"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-cheetah_N-2026.webp",
+      "sha256": "1d34b187d5685786c1c5265b7a70b230a03c7cc97cd4893918a196be9692dbab"
+    }
+  },
+  "/paywall-peek/self-cover-clownfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-clownfish_N-2026.webp",
+      "sha256": "39cdc868c98479a848f4e2080833e9a57a9bef648d6a5cdc5151e9984b450cdf"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-clownfish_N-2026.webp",
+      "sha256": "ba2bfe8e028651528129d2039cf4fcc8fe1cacc3d433b0374d1864eda1dd820d"
+    }
+  },
+  "/paywall-peek/self-cover-crow_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-crow_N-2026.webp",
+      "sha256": "ca200b771528772618ea1f18f88cc129b6516307ecd67df7f5b77c1e6448432f"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-crow_N-2026.webp",
+      "sha256": "3068b73f8f6a158044cf668c53ee9afa4b55cc04a7dfc23486f554b9ecdefef5"
+    }
+  },
+  "/paywall-peek/self-cover-dog_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-dog_R-2026.webp",
+      "sha256": "bd9a2e74ba822d51f142bb1508993c0e56989ca7a0d318166eaea221794de3e9"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-dog_R-2026.webp",
+      "sha256": "c5205c46169395f630f4687f6df906af8c1990e0bbd56b7cedcca4e48f621c80"
+    }
+  },
+  "/paywall-peek/self-cover-dolphin_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-dolphin_R-2026.webp",
+      "sha256": "64410d4b98f8a2a09d36942a1f0554ef4ceee3e06c67ef71dbbccfc728a8deab"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-dolphin_R-2026.webp",
+      "sha256": "49296812e3cd37b2d36cf229d0716b0743c89397b493de0e14c5865585a0f0d3"
+    }
+  },
+  "/paywall-peek/self-cover-dragon_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-dragon_R-2026.webp",
+      "sha256": "ef53fb08cbd4aaf14a8f910a76924547db03d6a804a812cdc82c9d6e3d159696"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-dragon_R-2026.webp",
+      "sha256": "e14865b57047324538d688caf876df80047af83768ebeef669ec92b443b42579"
+    }
+  },
+  "/paywall-peek/self-cover-eagle_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-eagle_R-2026.webp",
+      "sha256": "2a70eea87d711e5e483dfca6d020af266d03b907cd5feac5d3a19b4c9e086ced"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-eagle_R-2026.webp",
+      "sha256": "dd45025b1b1af244ce48a401a506e69b94057e6b70b8666738bae25e5afe7bc1"
+    }
+  },
+  "/paywall-peek/self-cover-elephant_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-elephant_N-2026.webp",
+      "sha256": "c7fa7c3cabf92d3bf7ea9af57389b9568d51a8b4e92bd218c8bc50388ce5d5de"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-elephant_N-2026.webp",
+      "sha256": "8b49a5a983d32a19e74939927d7abe21efe55adab5382b47280f3671c4aebec5"
+    }
+  },
+  "/paywall-peek/self-cover-fox_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-fox_N-2026.webp",
+      "sha256": "5fab376c0936fd35b33401898abecfa074bfb6fa37f6c039bd0df94881fe7bc1"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-fox_N-2026.webp",
+      "sha256": "5d8092b6fda8ab7adf4fe331991701e503135943adaac331f30714f700b22b44"
+    }
+  },
+  "/paywall-peek/self-cover-ghost_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-ghost_N-2026.webp",
+      "sha256": "91ae31064ab1d98e0ce2bf9309c6a5f4209b2b19c94bcbf1a829cd5b59c8e3a4"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-ghost_N-2026.webp",
+      "sha256": "2ba57b78d189b7fe705641a6d9a2c09d410faf886358e91a6cc056018ed06252"
+    }
+  },
+  "/paywall-peek/self-cover-golem_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-golem_R-2026.webp",
+      "sha256": "73e47d881601ed00042521f56c09ab3dffb9dc0343e054cf2c88511cff4f39b3"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-golem_R-2026.webp",
+      "sha256": "869815a620d0403f86b9da3b14a20987deb32403421ed4d65069b719f91d62bb"
+    }
+  },
+  "/paywall-peek/self-cover-hawk_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-hawk_R-2026.webp",
+      "sha256": "394fa238e7320ae4f15f1c7847815c9c29883f64be9db9b6b629970193e15744"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-hawk_R-2026.webp",
+      "sha256": "15941dacba59451be7e95c6c76f6fc72956820a431001931432859c89a8672c0"
+    }
+  },
+  "/paywall-peek/self-cover-jellyfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-jellyfish_N-2026.webp",
+      "sha256": "8b77aeed457080031ed7e6f327829cf4456fbf533241aa4209067bf56aa719eb"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-jellyfish_N-2026.webp",
+      "sha256": "162dff700f60f377a932086de95562cb2bc66cbfa3394d3356c3f180bbff5cb7"
+    }
+  },
+  "/paywall-peek/self-cover-octopus_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-octopus_N-2026.webp",
+      "sha256": "55fce53923401dd49bb82d7348bcb313088e83c2040df783dcd0ba3ae135bd54"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-octopus_N-2026.webp",
+      "sha256": "8ca25346883169ee3539e19aab599b40e0a415097ab74065536498d23b990fc8"
+    }
+  },
+  "/paywall-peek/self-cover-orca_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-orca_R-2026.webp",
+      "sha256": "00e845e5875f2ca78e74b53997f65842a304de3bad989bdd05503e74345b4ce1"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-orca_R-2026.webp",
+      "sha256": "3ad9a9797bc44dcb7ad61f099f1ee1de8532386ee47f3ce7dabe8b60ee13c7b6"
+    }
+  },
+  "/paywall-peek/self-cover-parakeet_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-parakeet_N-2026.webp",
+      "sha256": "96b347b717504c4c63427bfc814bee9129b1c78a24cced9a7847575029014de3"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-parakeet_N-2026.webp",
+      "sha256": "fa68495e2b1da20b92b085790e7a33cddab69ad780245f9f10a4b7eb85374f7c"
+    }
+  },
+  "/paywall-peek/self-cover-pegasus_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-pegasus_N-2026.webp",
+      "sha256": "2d17c4a75894a2f5ced64b9bf30a1bcb31cc0b64d76b6d16f76334d57c9ca071"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-pegasus_N-2026.webp",
+      "sha256": "60a8485618d5b2392853fd9ad3a36b331c27b2095136dcb5ffb419fbada179cc"
+    }
+  },
+  "/paywall-peek/self-cover-pelican_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-pelican_R-2026.webp",
+      "sha256": "20d0bfa80d675d25582013cec1fe2753969a8bddf0e821c5486a4b4f1cbf3f75"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-pelican_R-2026.webp",
+      "sha256": "5a861d7a45aeb2a12e872033dca2f7b20ab9539cffe40dab86eeabc4e3de403e"
+    }
+  },
+  "/paywall-peek/self-cover-penguin_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-penguin_N-2026.webp",
+      "sha256": "1ce35ed65532c2ce608caa176bec9c85471161261bb00559346ba9be5a1f5934"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-penguin_N-2026.webp",
+      "sha256": "9f93c1597d2f030f12db7443390c2ba4557eed9baaf54eaf72bc66fec9fa4fa5"
+    }
+  },
+  "/paywall-peek/self-cover-phoenix_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-phoenix_R-2026.webp",
+      "sha256": "16ac1cc71b126ceb4c08b9a8508bb0e51a98bb5fb2b008f265e314f2c90734e2"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-phoenix_R-2026.webp",
+      "sha256": "cc1285d8f91666c883826a13654213a41d9f16dce8d2b3fd547da2a709c2aed6"
+    }
+  },
+  "/paywall-peek/self-cover-rabbit_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-rabbit_N-2026.webp",
+      "sha256": "496ef332ef29fab63a6aec5022340539d003f8b8c0425162f98413e61b8358f7"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-rabbit_N-2026.webp",
+      "sha256": "1e6d6cbdf085cb944fba1467349f1537abfead7fcc0e62cc102db24cb9b46757"
+    }
+  },
+  "/paywall-peek/self-cover-seal_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-seal_R-2026.webp",
+      "sha256": "9f204bb3e777ca92ef94be589c46f037e9fcf623cb82b71dbf381535125fb719"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-seal_R-2026.webp",
+      "sha256": "294e185b719e87a244f0967e73fb03ffa34db14dc1223cd69350e84fc1b74da2"
+    }
+  },
+  "/paywall-peek/self-cover-shark_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-shark_R-2026.webp",
+      "sha256": "28e8db51ce7ae487b37f53497ce250a6d329c5a0bbc2b02cb09a35fa8dfd2f16"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-shark_R-2026.webp",
+      "sha256": "ec85874ed52bcba223b5e143d32d4b20dc2ce52c418dd8bb7d4a4e5e132b5e53"
+    }
+  },
+  "/paywall-peek/self-cover-skeleton_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-skeleton_R-2026.webp",
+      "sha256": "43f9959a5b83ebed232c4f5b62b30c54ccd2e2b945c2004ab26523145b948169"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-skeleton_R-2026.webp",
+      "sha256": "ea2204e3df08b7d07e08f47bb01f7dd605e1e6ae99637bb261fb2da4d256e686"
+    }
+  },
+  "/paywall-peek/self-cover-squirrel_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-squirrel_R-2026.webp",
+      "sha256": "c9bce9d19f6d03ed7c5e2990625fc1920a4307867c91e8c01bad1efa97ca8123"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-squirrel_R-2026.webp",
+      "sha256": "a72459d83eb883afd0c5501e1b56b22ee877500ef52c35f042f8c8085a8dc3f6"
+    }
+  },
+  "/paywall-peek/self-cover-swallow_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-swallow_N-2026.webp",
+      "sha256": "ad4bfe98eef2d5c2918ea28e8e38e282d2ce877e52e072b832d6d6c6f0ec790a"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-swallow_N-2026.webp",
+      "sha256": "ddf4075bd7878459f3451c48d3e7d6f1ea1fc5c0aae5a1236be9ea710a128565"
+    }
+  },
+  "/paywall-peek/self-cover-swan_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-swan_R-2026.webp",
+      "sha256": "8b224e94dae8eedd6b65740224d46fdedf993bef4bf98fdceb59c3dbba6f56a5"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-swan_R-2026.webp",
+      "sha256": "1712e6ab8fb476d47ea73d4df2bd6feedf505555ed08b37df05ffa25d18145b8"
+    }
+  },
+  "/paywall-peek/self-cover-swordfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-swordfish_N-2026.webp",
+      "sha256": "4bbf3e0405abc764d9099e4c5d5994f13386886e32b07c1c0991115414b14fcd"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-swordfish_N-2026.webp",
+      "sha256": "95ca731fad03bbafd0271b03f89e790ad8fbb84b9a6b57464ff1919fc0d419bb"
+    }
+  },
+  "/paywall-peek/self-cover-tiger_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-tiger_R-2026.webp",
+      "sha256": "f1825509811ec27755acac0b25ff6b47ee2ca769061520e4258bc8f21d094ca6"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-tiger_R-2026.webp",
+      "sha256": "e4ecbc4fcb0932879a204d6fb20774a6229b8ff9fa2f7b3596ed1a6eac3127c8"
+    }
+  },
+  "/paywall-peek/self-cover-unicorn_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-cover-unicorn_N-2026.webp",
+      "sha256": "72859d105ead214854d1ca4824f72375a41a79152b9b1a0d27f5d51bc4ad8ba9"
+    },
+    "default": {
+      "path": "/paywall-peek/self-cover-unicorn_N-2026.webp",
+      "sha256": "eb555457d061947541ee3a88a57117deb46653674b650fec69fa07291cb126d7"
+    }
+  },
+  "/paywall-peek/self-story-page-angel_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-angel_N-2026.webp",
+      "sha256": "023ba788c1039d28f115e66e514c826a7114c13f5c423b0f519f79e0d63aa5cb"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-angel_N-2026.webp",
+      "sha256": "a7987f15a33a06a4379380f308cc49d62200b98b74a936ceefaefe4935f3c70a"
+    }
+  },
+  "/paywall-peek/self-story-page-bear_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-bear_R-2026.webp",
+      "sha256": "6d6d2531b009edb89478abba5e31b24333f0072a9b7b9ec2c6986a0e82901012"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-bear_R-2026.webp",
+      "sha256": "7651d5509c7f843da10db585e2a19f61fdbcc4c5edb6eb5a9be68af86f4c92a6"
+    }
+  },
+  "/paywall-peek/self-story-page-cheetah_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-cheetah_N-2026.webp",
+      "sha256": "42063866bc29139e5aad89a3ce6049f191f83fc1521bd71a16db3800ed62bfe0"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-cheetah_N-2026.webp",
+      "sha256": "8b1cdd090ac42c1f0a26ccd3f464979ecb9c07448b8e8223f29a73d5d4b3d77f"
+    }
+  },
+  "/paywall-peek/self-story-page-clownfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-clownfish_N-2026.webp",
+      "sha256": "031948a383221b9556bd1ee59a4e5f058075db015178b3cc9792cbd215ee85a3"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-clownfish_N-2026.webp",
+      "sha256": "b0800ccffe9e3787ff27b40c1fc5a593c3b6cc0463d8978b830795e760a5406c"
+    }
+  },
+  "/paywall-peek/self-story-page-crow_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-crow_N-2026.webp",
+      "sha256": "c06062c12aad5c51d8a48a48ce46c027e39cc3a37f7d29f4f42dca8c28945d49"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-crow_N-2026.webp",
+      "sha256": "4d4b08d1145e48f15e8560de59602782b23fa7332f87da9d492225e832f25a18"
+    }
+  },
+  "/paywall-peek/self-story-page-dog_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-dog_R-2026.webp",
+      "sha256": "f9eed6bcefc6f5debd425f4828c15ddb71d32d4f0eb47457957f24d949f9ecbb"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-dog_R-2026.webp",
+      "sha256": "48be38c1b49df45e7f9d8bf1c507c54c647f8959e46ac4aaa9b479231f3525f9"
+    }
+  },
+  "/paywall-peek/self-story-page-dolphin_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-dolphin_R-2026.webp",
+      "sha256": "aabd870434afbba30f655e0bcb847cdfb4d5623baebec12da613d76e9f15c5d2"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-dolphin_R-2026.webp",
+      "sha256": "6ec72e7de92d48e9e35069b3c3a9fd7b096dec8cd7c47d6698c0f113da32419b"
+    }
+  },
+  "/paywall-peek/self-story-page-dragon_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-dragon_R-2026.webp",
+      "sha256": "26174ee0e15f6738c65df1097905e38aca4e709f292b4a9893179f4229c096bb"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-dragon_R-2026.webp",
+      "sha256": "273e9669d0062e2c5be7076c876b7d555ef70f32eef3ef63575f0abbf7437493"
+    }
+  },
+  "/paywall-peek/self-story-page-eagle_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-eagle_R-2026.webp",
+      "sha256": "98d75282a50e5fdd5d97780028c08302b067cd52a4d3975e288214cfa36551b4"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-eagle_R-2026.webp",
+      "sha256": "a7f81b4d86933f55e67927db792945fb1a5d365f2786542eab0666a657dd32f0"
+    }
+  },
+  "/paywall-peek/self-story-page-elephant_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-elephant_N-2026.webp",
+      "sha256": "5b3148a88d1fc5633f3e2d4281c411959ff4703832f8ff355dbdb51b6cabfa6a"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-elephant_N-2026.webp",
+      "sha256": "1ca12a80d07108f4ae5b7e9d862358cc8d8e80cb6b0f3158bedc29eed62e1659"
+    }
+  },
+  "/paywall-peek/self-story-page-fox_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-fox_N-2026.webp",
+      "sha256": "e00a6a52d6bf579b1ad997e70b95c0d3ff3a46b52bcffe68f4549322b04a7f9b"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-fox_N-2026.webp",
+      "sha256": "dcc1970b1639c81364b6d185a85ee7b222d9ce92b2f6f61b091439b0b64db369"
+    }
+  },
+  "/paywall-peek/self-story-page-ghost_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-ghost_N-2026.webp",
+      "sha256": "a785828a29dc1a5c00786a3f685e9bbf58f84493009d7a398182aab2e7e927da"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-ghost_N-2026.webp",
+      "sha256": "9067c52ded1e5c3b613252c427d2c1fa69aa62cca8bf0b3213fa73892dba6549"
+    }
+  },
+  "/paywall-peek/self-story-page-golem_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-golem_R-2026.webp",
+      "sha256": "564d3bafb8cc2048ba3eb78837e98a90eb8e3aa569c34d0431d4e1221b8fe7a6"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-golem_R-2026.webp",
+      "sha256": "85d1a0e12bafff35006b2b899f2f59d784941a8c76e0d8e75453200631e24533"
+    }
+  },
+  "/paywall-peek/self-story-page-hawk_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-hawk_R-2026.webp",
+      "sha256": "8c6ba273f7fa1264208cb932c0ff311ac776d7122b47d4dca070e6453bbc7aef"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-hawk_R-2026.webp",
+      "sha256": "4abd8b78bf161291cda4a6427e503caf1eddc977c47a7e00d8c899eb43563ddd"
+    }
+  },
+  "/paywall-peek/self-story-page-jellyfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-jellyfish_N-2026.webp",
+      "sha256": "cdf9aa2a2e52d9f201b1f501e4f01088bf1e17125b98c7d6e20e95967a093035"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-jellyfish_N-2026.webp",
+      "sha256": "b7dea177d146aa0c683c26ca355db0376cb810c92471b17adc462505ca2d758f"
+    }
+  },
+  "/paywall-peek/self-story-page-octopus_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-octopus_N-2026.webp",
+      "sha256": "06c1e224cd77fa52d8b559d59d6f4a8285cb4a8f8a77925be88ab3833d778834"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-octopus_N-2026.webp",
+      "sha256": "5e77a9b43727e82f9f85b53943ce3b6d9d9815666e81d0e8e73abe293313244d"
+    }
+  },
+  "/paywall-peek/self-story-page-orca_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-orca_R-2026.webp",
+      "sha256": "be3f812221bdab8d6199f6b548b370d1fce6dc8c59b67d486f30dc2f0a7eb27f"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-orca_R-2026.webp",
+      "sha256": "e73425f23d41ddb61fe00cab1393cbdf2de7e253438fb9d493f62943fd04decf"
+    }
+  },
+  "/paywall-peek/self-story-page-parakeet_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-parakeet_N-2026.webp",
+      "sha256": "21b41b60f33ba92d8283ab66828e6422b467b4dc52a892e55658679f90522ad4"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-parakeet_N-2026.webp",
+      "sha256": "070cc143f1d8ca48b8f28f58fdf59187c8a1091100825533347ae818202e35dd"
+    }
+  },
+  "/paywall-peek/self-story-page-pegasus_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-pegasus_N-2026.webp",
+      "sha256": "02ca3634dcb890a36f27306262904d2128a83c80462d768790a9531d5201ba03"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-pegasus_N-2026.webp",
+      "sha256": "efcbf18943af7781fc78469bd3e1adfc3994e136a8852672e9aa8050cd150037"
+    }
+  },
+  "/paywall-peek/self-story-page-pelican_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-pelican_R-2026.webp",
+      "sha256": "93ea27e922e12d6d648295fc04805a4401d5452f56263f5689df4e497b9bfffe"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-pelican_R-2026.webp",
+      "sha256": "85c990d50206c13897a44c9fb724c21b0c94d48b63c6dc741ec5517b554b1094"
+    }
+  },
+  "/paywall-peek/self-story-page-penguin_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-penguin_N-2026.webp",
+      "sha256": "2ae26cdbd48fec38afeefd31de7fac0db17736b4da7589ebf14c24993ff88645"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-penguin_N-2026.webp",
+      "sha256": "0b147112766b540aa3021b90f94f3b22d29daa710be682c937933f12ed29d13c"
+    }
+  },
+  "/paywall-peek/self-story-page-phoenix_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-phoenix_R-2026.webp",
+      "sha256": "282a5dcebe22bfb379c17ef4d30c2d9648d305b8479aaa2a1139da2788f32cf0"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-phoenix_R-2026.webp",
+      "sha256": "32f238ac508c2ea77fa33fe3bec239e13e6e6152ff06f701d01767d40798d66f"
+    }
+  },
+  "/paywall-peek/self-story-page-rabbit_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-rabbit_N-2026.webp",
+      "sha256": "ebe50eff21a7527a2527a9f7acc14dadc03bda97092f4a597607e33497cb78f2"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-rabbit_N-2026.webp",
+      "sha256": "61907665b88394229e3ab01ade374ca1ae178dfcd308a34e347f623e8fc8d680"
+    }
+  },
+  "/paywall-peek/self-story-page-seal_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-seal_R-2026.webp",
+      "sha256": "3d493833a9b2458e36bdb4979c5c076ea7819fe239be5376c4e5aa5617b6fb32"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-seal_R-2026.webp",
+      "sha256": "3057df7f6424026ecda3464ced21b979f6d591901c5e5154cb6cba2e6a114967"
+    }
+  },
+  "/paywall-peek/self-story-page-shark_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-shark_R-2026.webp",
+      "sha256": "7c7a8d23006301d930ef0208acb82235fedaf812e27e7fd00f944530041fd9fa"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-shark_R-2026.webp",
+      "sha256": "53d9c86ef916cf4e7caf1c1eff112f1b68e142687f424c22b02cbcbe3ab0442e"
+    }
+  },
+  "/paywall-peek/self-story-page-skeleton_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-skeleton_R-2026.webp",
+      "sha256": "4eb53f906f92c1c797fc72e9ce34607c216b2d961ffa8e2a4774b24fda487f79"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-skeleton_R-2026.webp",
+      "sha256": "663e95dcb92055245eed3ced467f7c7be40cba0b5eba4faa70295344151af6d2"
+    }
+  },
+  "/paywall-peek/self-story-page-squirrel_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-squirrel_R-2026.webp",
+      "sha256": "1ce53ae374fcfd8ad6fb9c8f1e161e4a8c902313b4f41500713339d14ff2f2c1"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-squirrel_R-2026.webp",
+      "sha256": "c9ac6f919c1bf995996eb11ff9a3555d4f4324bec94b37fe7c35d95d5f2cac23"
+    }
+  },
+  "/paywall-peek/self-story-page-swallow_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-swallow_N-2026.webp",
+      "sha256": "14b2f8aa89df45ffa5cee2008b0a300c90ff24783b55133bbf4058d346cb755c"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-swallow_N-2026.webp",
+      "sha256": "4e45906610c7550f9e51594a78c5f25c23e3b077ee74bdefc3cdcd3d99b616b1"
+    }
+  },
+  "/paywall-peek/self-story-page-swan_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-swan_R-2026.webp",
+      "sha256": "611716e5bd7b037e5e2e091bff4970f163d5c2721aaca0b8d440fa2f35b09db4"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-swan_R-2026.webp",
+      "sha256": "01d3c0084a89b3efbce909efad24e1d5ae2c1d819dc8758016aa306c88632d79"
+    }
+  },
+  "/paywall-peek/self-story-page-swordfish_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-swordfish_N-2026.webp",
+      "sha256": "09a51f9489f672c5fd9b0a1b53af7e46ea4bd67737cd14af1d9ab8d3bcc9ac30"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-swordfish_N-2026.webp",
+      "sha256": "86cad5c9005b60b767cc1ad9a477879c93fca51f8012f83848d3c260439b7594"
+    }
+  },
+  "/paywall-peek/self-story-page-tiger_R-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-tiger_R-2026.webp",
+      "sha256": "7cea91fc4d05849f68fd7884fe951467c8e17edd1e6f7759f262235fd566c708"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-tiger_R-2026.webp",
+      "sha256": "73694548840606348957106a55b66cea47099a73a939e4c9357c3b52470b9bb5"
+    }
+  },
+  "/paywall-peek/self-story-page-unicorn_N-2026.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-self-story-page-unicorn_N-2026.webp",
+      "sha256": "22a2279180347a5bdce6a78ffe6d8bc682122fd196d94b323730bf914b0f2f73"
+    },
+    "default": {
+      "path": "/paywall-peek/self-story-page-unicorn_N-2026.webp",
+      "sha256": "f0563de016a550abf83636395b8ff8685ea23a7922bbd85ed06fd4a93bc6d261"
+    }
+  },
+  "/paywall-peek/unmei-scene-0.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-unmei-scene-0.webp",
+      "sha256": "d7da5c8a5a761684f6d338fe14b72062b7433bfd35ec4bc1a1c3ea83a72413aa"
+    },
+    "default": {
+      "path": "/paywall-peek/unmei-scene-0.webp",
+      "sha256": "6e763f98101809bb916bec5421447ee04bc26baee44a14d3a171d26a870c3fcc"
+    }
+  },
+  "/paywall-peek/unmei-scene-1.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-unmei-scene-1.webp",
+      "sha256": "014f02e82b3ff69d93fd734434d7eafddf7cd92cd69437dfd8ac683481704fe7"
+    },
+    "default": {
+      "path": "/paywall-peek/unmei-scene-1.webp",
+      "sha256": "ab0c2ed079adc0570e459684ebece85a9b5c52e0d11120ef188bdc8146d67e2b"
+    }
+  },
+  "/paywall-peek/unmei-scene-2.webp": {
+    "ko": {
+      "path": "/paywall-peek/ko-unmei-scene-2.webp",
+      "sha256": "3d547b9c5991d3fcf7ae1eacb7621b5cdec076ed735afbbe03d3cc20e41c6e33"
+    },
+    "default": {
+      "path": "/paywall-peek/unmei-scene-2.webp",
+      "sha256": "77206fc857390cb621e8bd266ed7fcb5f0b99dce44e8115c4d90c373c3887c6b"
+    }
+  },
+  "/paywall-peek/tarot-reading-result.jpg": {
+    "default": {
+      "path": "/paywall-peek/tarot-reading-result.jpg",
+      "sha256": "32eb9d3c0684fe8f29a1956e9d3cc7d985bcbb96c8ba30952661039093013008"
+    }
+  },
+  "/pricing/full-access-connection-felt-transparent.png": {
+    "default": {
+      "path": "/pricing/full-access-connection-felt-transparent.png",
+      "sha256": "bc1761767052681d471b055e03ee14e9956dab405991d4258bc3dbb14da1fd08"
+    }
+  },
+  "/pricing/premium-destiny-felt-transparent.png": {
+    "default": {
+      "path": "/pricing/premium-destiny-felt-transparent.png",
+      "sha256": "47652ded41b860747cb66e369714a4e04439161c7d61c5a5a8a6792ab82ce210"
+    }
+  },
+  "/pricing/self-report-felt-transparent.png": {
+    "default": {
+      "path": "/pricing/self-report-felt-transparent.png",
+      "sha256": "9cc997c01dd61fa69ff36a037ac80858713c5bc197016d6d0acddce0c836e478"
+    }
+  },
+  "/proof-faces/face-1.webp": {
+    "default": {
+      "path": "/proof-faces/face-1.webp",
+      "sha256": "e55e35e5c52e12173e57dba17b24f7054711b8cc091fe81eccd4eb5ca8dbf9fa"
+    }
+  },
+  "/proof-faces/face-2.webp": {
+    "default": {
+      "path": "/proof-faces/face-2.webp",
+      "sha256": "209d34fa801cbd18bd1180d8a8737e08e8fc5b5f0d230addf588363d7a87b68e"
+    }
+  },
+  "/proof-faces/face-3.webp": {
+    "default": {
+      "path": "/proof-faces/face-3.webp",
+      "sha256": "aafdc9f14dd446fb10e3f7d02a98ef3fa0ef61015c04f16e2f8f4f48bd562a40"
+    }
+  },
+  "/proof-faces/face-4.webp": {
+    "default": {
+      "path": "/proof-faces/face-4.webp",
+      "sha256": "be184c7f0fb3d6b8f24dbcf9fcc6578acedca950f07e410a281a29ea22cb82c1"
+    }
+  },
+  "/proof-faces/face-5.webp": {
+    "default": {
+      "path": "/proof-faces/face-5.webp",
+      "sha256": "5ea3c47adafd38a8c2c78fc83ec040dea022467925f6c766fda659cd5972ab09"
+    }
+  },
+  "/proof-faces/face-6.webp": {
+    "default": {
+      "path": "/proof-faces/face-6.webp",
+      "sha256": "6f6e3904f887c5822074a2bd640dff28ebd3f428ad2406ffd2deea910cbcdf8f"
+    }
+  },
+  "/proof-faces/face-7.webp": {
+    "default": {
+      "path": "/proof-faces/face-7.webp",
+      "sha256": "030ab578d884054cadd4ab498525be191b381ab15e4c0d311eee227df4670e51"
+    }
+  },
+  "/proof-faces/face-8.webp": {
+    "default": {
+      "path": "/proof-faces/face-8.webp",
+      "sha256": "a2b201caad979d8c58859f8dfe9f36816da799c20f4530f7e0ef54656c9be1c5"
+    }
+  },
+  "/report/cover-story-world.webp": {
+    "default": {
+      "path": "/report/cover-story-world.webp",
+      "sha256": "fa603fbfe3336318bb0b43f79b76fb0766c3b43ca4fad8b8f4721ca720b643e3"
+    }
+  },
+  "/report/story/angel_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/angel_N-friends-story.webp",
+      "sha256": "0644c9818d13310082f36461a88cb91235a3402e0a85f0b5a6e751707f35f66b"
+    }
+  },
+  "/report/story/angel_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/angel_N-self-story.webp",
+      "sha256": "b302e4e1bc395e0b0a8fe5e3ab525a4afe160360df4e4427d64e24e5f5c947e5"
+    }
+  },
+  "/report/story/bear_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/bear_R-friends-story.webp",
+      "sha256": "217fae37371db8b6677381224ea7cc0e04afba9b1c97bab45d510dba22625f47"
+    }
+  },
+  "/report/story/bear_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/bear_R-self-story.webp",
+      "sha256": "efc103b3b4d21256a76fde890b285b2ccb5f92c3e51b73579e90e461e7dd6401"
+    }
+  },
+  "/report/story/cheetah_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/cheetah_N-friends-story.webp",
+      "sha256": "0134d7ec1e0d23d9120c9f46663cfb68096dc5d6f19a8653fc2c67c56ba82d88"
+    }
+  },
+  "/report/story/cheetah_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/cheetah_N-self-story.webp",
+      "sha256": "285b9a5a8731fb253aabf9b8e3d4b0888920477192a73a9ce84a8b95a968fb3f"
+    }
+  },
+  "/report/story/clownfish_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/clownfish_N-friends-story.webp",
+      "sha256": "6d6d6fae1c3c15a42a5ce86d845ceb6d470d402c49522d21a77d4d1b70526d87"
+    }
+  },
+  "/report/story/clownfish_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/clownfish_N-self-story.webp",
+      "sha256": "f992cc94908caf54788efb35d8b1faeee605931c2fbc67b1348478706efe9793"
+    }
+  },
+  "/report/story/crow_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/crow_N-friends-story.webp",
+      "sha256": "3aa71250b980d3a8bda20618ff6c608ef17f7b8c3e731c4ae55f59550266b285"
+    }
+  },
+  "/report/story/crow_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/crow_N-self-story.webp",
+      "sha256": "6df327c7eebe81178f785c08de646381a9f2bfea723a5caf6aef071bff982cc8"
+    }
+  },
+  "/report/story/dog_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/dog_R-friends-story.webp",
+      "sha256": "100ce95a11918dd2df638f70ed4aede5fd254a8ebc22861675d84fa0a8bbbb10"
+    }
+  },
+  "/report/story/dog_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/dog_R-self-story.webp",
+      "sha256": "78e2744402062d2b89d32302ce2d2534fe5aef6432565367d172332c0b2ebf5a"
+    }
+  },
+  "/report/story/dolphin_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/dolphin_R-friends-story.webp",
+      "sha256": "f1df27c0f5de3515c88054189b33f2ae5147d98ea74524bae3f461a461d38ba1"
+    }
+  },
+  "/report/story/dolphin_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/dolphin_R-self-story.webp",
+      "sha256": "8053bea634ec751ab37493e0c61574ba7a6792db5f8197ab5571eae996fa9cd7"
+    }
+  },
+  "/report/story/dragon_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/dragon_R-friends-story.webp",
+      "sha256": "25fdb247b0cacd9496ae4da93707c4d33cbbe61865d92cdc92cf500226ae8b17"
+    }
+  },
+  "/report/story/dragon_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/dragon_R-self-story.webp",
+      "sha256": "3d2b8e6f47467e939c5c8467cd0ff04789ed3cb0a30f8e8ba7d81bcaf88dd694"
+    }
+  },
+  "/report/story/eagle_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/eagle_R-friends-story.webp",
+      "sha256": "48a829a44806557e27ccde82cc4635f9c37dea5b176b721d1a66c01d5d51507e"
+    }
+  },
+  "/report/story/eagle_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/eagle_R-self-story.webp",
+      "sha256": "3c6b95de3e11f716d58a0d359a58446a4a4052d8bb604b1e76e645c588c48110"
+    }
+  },
+  "/report/story/elephant_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/elephant_N-friends-story.webp",
+      "sha256": "86cb87c9b6a70a5eff62ea82958534ef901eb4f2dd898dc16aba9ccb7ee736d9"
+    }
+  },
+  "/report/story/elephant_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/elephant_N-self-story.webp",
+      "sha256": "dd0b7d3a6e8b60cf63b6cda9aedf15d31a234068c1ec1585a3263b8ee139258b"
+    }
+  },
+  "/report/story/fox_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/fox_N-friends-story.webp",
+      "sha256": "6812d6f9786aa5adde7391c89afcaab7ada2ab229b08ad558a0ca4b6283a662d"
+    }
+  },
+  "/report/story/fox_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/fox_N-self-story.webp",
+      "sha256": "ad9a27159b055026893cf733cff1aa3a54c3d99528993829e0fa83f097fd1a18"
+    }
+  },
+  "/report/story/ghost_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/ghost_N-friends-story.webp",
+      "sha256": "175082ab1a42f1f5321cd8c691e7c996885c20442a6a28691c972ab7fe25251f"
+    }
+  },
+  "/report/story/ghost_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/ghost_N-self-story.webp",
+      "sha256": "ad5290e20f070dc8f308915b11b0a75f7282111827957e12f6f10861ce8bc49c"
+    }
+  },
+  "/report/story/golem_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/golem_R-friends-story.webp",
+      "sha256": "59b83a044774b3434ff37d18b3a91ffaaed934a43ce9be5fc8d700daf997a9ac"
+    }
+  },
+  "/report/story/golem_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/golem_R-self-story.webp",
+      "sha256": "f1366ab951049d08e91751626dc05195196a5d6496e649a250d8e147a20df4fc"
+    }
+  },
+  "/report/story/hawk_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/hawk_R-friends-story.webp",
+      "sha256": "8956c7f64aff099bfe1522e25d78cd23a766d414a692abb808613ad13dc3f917"
+    }
+  },
+  "/report/story/hawk_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/hawk_R-self-story.webp",
+      "sha256": "5be20bbd6cd9f452ed7b3bd9f737587048ff4242fa08d9a5310921db9fb067fe"
+    }
+  },
+  "/report/story/jellyfish_N-friends-sky-v2.webp": {
+    "default": {
+      "path": "/report/story/jellyfish_N-friends-sky-v2.webp",
+      "sha256": "43ef4fb4e6ba8ad6f8afefa326d1e226d05689cd22a18f839b56525204534166"
+    }
+  },
+  "/report/story/jellyfish_N-integrated.webp": {
+    "default": {
+      "path": "/report/story/jellyfish_N-integrated.webp",
+      "sha256": "de63aaed6efb93542d8ec17f9d8e81ade6ded9460cc787fe3d2d24a444872866"
+    }
+  },
+  "/report/story/octopus_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/octopus_N-friends-story.webp",
+      "sha256": "75730af28e67ed0070ac398f0b4d80f31dc80b3014735241491fd435d1145c98"
+    }
+  },
+  "/report/story/octopus_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/octopus_N-self-story.webp",
+      "sha256": "944b7f95d9f8e0a1fb2124b7a26ab9d789efbe3877a1b5e331adb66deaeb05f1"
+    }
+  },
+  "/report/story/orca_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/orca_R-friends-story.webp",
+      "sha256": "ac52e7df041f95f96367164fc5a9d7fa5818ec73a7e8519c86078b70543e0ffd"
+    }
+  },
+  "/report/story/orca_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/orca_R-self-story.webp",
+      "sha256": "4b321f7ae18dbd655cca72a95700f00b16b0372ea8bba8b895618873bbebd079"
+    }
+  },
+  "/report/story/parakeet_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/parakeet_N-friends-story.webp",
+      "sha256": "15a4de997b844433d776da37c5abca7583056ce00adf6217996e18f9b63503cc"
+    }
+  },
+  "/report/story/parakeet_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/parakeet_N-self-story.webp",
+      "sha256": "54b116bbd5915be8342db50d153cdf203d6079ba1914660888f813ac4c9c9218"
+    }
+  },
+  "/report/story/pegasus_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/pegasus_N-friends-story.webp",
+      "sha256": "50f90f4f93a90c828a6941f4ef242dc1283cc24f190b12b2957012901de6413c"
+    }
+  },
+  "/report/story/pegasus_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/pegasus_N-self-story.webp",
+      "sha256": "4cd59ef6f3974f95d85f5ce719e96a02c252461c4003b879ee802bcf45ceb8fe"
+    }
+  },
+  "/report/story/pelican_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/pelican_R-friends-story.webp",
+      "sha256": "2a85fd7a708a28ebe165383104ea97d7d09e1609ca28ec919631e620491e3598"
+    }
+  },
+  "/report/story/pelican_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/pelican_R-self-story.webp",
+      "sha256": "0a6023bc7af1e2e11251fa6d1e4309d32656ffddf15130413e2a04faab788898"
+    }
+  },
+  "/report/story/penguin_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/penguin_N-friends-story.webp",
+      "sha256": "1ca455ee7fcc85c8d21cd3c63223a8012c09062b764515d1d5c1ac0b308d3277"
+    }
+  },
+  "/report/story/penguin_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/penguin_N-self-story.webp",
+      "sha256": "d0f91c22a0aebe1c323eac1e91b56a592705433fefe5f1694091b658603c0ec8"
+    }
+  },
+  "/report/story/phoenix_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/phoenix_R-friends-story.webp",
+      "sha256": "6fc830227f76e6f92dd89496c771c5b834b4a7f706cf94fefaec96f8b7eb63e7"
+    }
+  },
+  "/report/story/phoenix_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/phoenix_R-self-story.webp",
+      "sha256": "329dcb29d26a7e1342969795cd9ac6a81cf406257c2bae8bbfb1a08aebf0b2bd"
+    }
+  },
+  "/report/story/rabbit_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/rabbit_N-friends-story.webp",
+      "sha256": "8bbc789bd2338f495d192e3e5310318d37c9d137dc055e24dd1a0c741150f176"
+    }
+  },
+  "/report/story/rabbit_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/rabbit_N-self-story.webp",
+      "sha256": "5a270311b2b5857e461ef9af57d29791672da05fc567da37f55e1faf7271ae11"
+    }
+  },
+  "/report/story/seal_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/seal_R-friends-story.webp",
+      "sha256": "b09ca33028c749f2c379b5005d53f3d41d490bd242149bdd71b6902c48c5adb0"
+    }
+  },
+  "/report/story/seal_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/seal_R-self-story.webp",
+      "sha256": "0adb7dd5fef70d482daed4bb15b5a3b71dd524df03ad6a52309149fb42123d8d"
+    }
+  },
+  "/report/story/shark_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/shark_R-friends-story.webp",
+      "sha256": "f7decbd4f958c30af48af565d2519088b593c0e9cdf0e2a309cf2a491957cbcd"
+    }
+  },
+  "/report/story/shark_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/shark_R-self-story.webp",
+      "sha256": "f5a2ba292c2efdf871e077bc3cba2d2368200145f9ac2736fdf4228674b75881"
+    }
+  },
+  "/report/story/skeleton_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/skeleton_R-friends-story.webp",
+      "sha256": "77b146d54255ad84aa720e92e8464552236d506a5675ccc9aebc33e7ff60239d"
+    }
+  },
+  "/report/story/skeleton_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/skeleton_R-self-story.webp",
+      "sha256": "a0bfaa1dd85bb43f7c0a4f4c6668c809c8b027e7cac0940e0046e8f0f94d2803"
+    }
+  },
+  "/report/story/squirrel_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/squirrel_R-friends-story.webp",
+      "sha256": "1e90d0f2e46bb2a1926241be397b497bd7d0d09442b63c355b4445ed634bf12f"
+    }
+  },
+  "/report/story/squirrel_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/squirrel_R-self-story.webp",
+      "sha256": "a5f3530d177a327d2894b0811e655bb4515ead45c3d7aa5298dfbc7333c95cec"
+    }
+  },
+  "/report/story/swallow_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/swallow_N-friends-story.webp",
+      "sha256": "bcfa5e54a40711e22f261f2729f519c43553d38943d096562695dac8a0f834b7"
+    }
+  },
+  "/report/story/swallow_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/swallow_N-self-story.webp",
+      "sha256": "dfc408a1480208fe8d8b1b65215d319fafc990a94df5065da46717e91e802ffc"
+    }
+  },
+  "/report/story/swan_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/swan_R-friends-story.webp",
+      "sha256": "3b3cc2899961467ff2d7a77df49084014c2645337ff61c25b879e7af63a38d92"
+    }
+  },
+  "/report/story/swan_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/swan_R-self-story.webp",
+      "sha256": "e07098d9d8d553f37f5ab1753f6b90a2eade7653078bf2ef90a921d9ba5a1935"
+    }
+  },
+  "/report/story/swordfish_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/swordfish_N-friends-story.webp",
+      "sha256": "01e1fdf30a2f20984eb3eb1a11bf938db043621b313360cff87cc6bee05d534d"
+    }
+  },
+  "/report/story/swordfish_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/swordfish_N-self-story.webp",
+      "sha256": "62a92ac96bd5834add9002ef712c0356536ba6645e118b9f3ae60e1e535a8f0e"
+    }
+  },
+  "/report/story/tiger_R-friends-story.webp": {
+    "default": {
+      "path": "/report/story/tiger_R-friends-story.webp",
+      "sha256": "1b0e9dc98a691470e27c3846b81e57eeda52127fba6281c04304db61cc5efe57"
+    }
+  },
+  "/report/story/tiger_R-self-story.webp": {
+    "default": {
+      "path": "/report/story/tiger_R-self-story.webp",
+      "sha256": "7758a485258b3c03e1ee0b0aa71b9a540d509eba94101ba2e1c8c4b3e513a9e4"
+    }
+  },
+  "/report/story/unicorn_N-friends-story.webp": {
+    "default": {
+      "path": "/report/story/unicorn_N-friends-story.webp",
+      "sha256": "a7877aa09b50b9cda80ecb99e3356698b08981932c317fd8a328720d2a656ade"
+    }
+  },
+  "/report/story/unicorn_N-self-story.webp": {
+    "default": {
+      "path": "/report/story/unicorn_N-self-story.webp",
+      "sha256": "1b6dd99cbe55d505131910b7fa76ff2185a2df6ba32dbc48482084b30dd9fd66"
+    }
+  },
+  "/result-upgrade/alice-cheer.webp": {
+    "default": {
+      "path": "/result-upgrade/alice-cheer.webp",
+      "sha256": "1a2b68785d2f64b2ab6a5acfbe6c570d8fdccc9ad9736941d7e8f18279079da7"
+    }
+  },
+  "/result-upgrade/alice-presents-gifts-v1.webp": {
+    "default": {
+      "path": "/result-upgrade/alice-presents-gifts-v1.webp",
+      "sha256": "c2de542923cdcb48a4a02e491ed87adbf35bf8abba8748a33afd395322864358"
+    }
+  },
+  "/result-upgrade/benefit-book.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-book.webp",
+      "sha256": "90183019aa7f1777918c91bdd4c2b252053fa1d8cfd8f0a5794cc21ff2a48175"
+    }
+  },
+  "/result-upgrade/benefit-character.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-character.webp",
+      "sha256": "6ea2bbd2af70f198ba5f59d9e2a05859cf302f1dc044afa7a02f54774d6f46c5"
+    }
+  },
+  "/result-upgrade/benefit-line-chat.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-line-chat.webp",
+      "sha256": "29c961a7597bbe1d47d22ff81b673ca30d43318fbd14a3495ce3fb1216459e72"
+    }
+  },
+  "/result-upgrade/benefit-love-reading.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-love-reading.webp",
+      "sha256": "1465500094ff8073442322a339799d2f930cfa037c17812e708977a31a020e8e"
+    }
+  },
+  "/result-upgrade/benefit-sample-aisho.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-aisho.webp",
+      "sha256": "82b22bfc17be3db1a723d6ba8e49be704360b9b5877e551bf4d64b3e2fab64aa"
+    }
+  },
+  "/result-upgrade/benefit-sample-bigdata-c.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-bigdata-c.webp",
+      "sha256": "1be4e3081f4e883ff2024527843205fd83152aae1a95f736f3c7ac699d8fe0a7"
+    }
+  },
+  "/result-upgrade/benefit-sample-book.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-book.webp",
+      "sha256": "38054f5801d82fcd66b2b260fd982bf12af3c35a99cdb3434b0cb27a65f5ee57"
+    }
+  },
+  "/result-upgrade/benefit-sample-chat.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-chat.webp",
+      "sha256": "668a89b27778d04c1a81d3dca521c98d7df8d9bb9080a9b40a49caa5a8c866e3"
+    }
+  },
+  "/result-upgrade/benefit-sample-fortune.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-fortune.webp",
+      "sha256": "742a989968730dd84ccb79078cad27f7192da61c3e24ec8458937ecee140fe4f"
+    }
+  },
+  "/result-upgrade/benefit-sample-friends.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-friends.webp",
+      "sha256": "5dbf4ac749882300f805c19b5980412e33b46dc22c90bf3f80076904d456631a"
+    }
+  },
+  "/result-upgrade/benefit-sample-raw-answers.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-raw-answers.webp",
+      "sha256": "312b96f8f4247cc24b8953d9fe8cafc9a0fb13f51f08d507d29ddf25da533ccb"
+    }
+  },
+  "/result-upgrade/benefit-sample-report.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-report.webp",
+      "sha256": "83362247e97bebf7464ce787daa425ba37a899e1555410c5349ca9bfce4d65c2"
+    }
+  },
+  "/result-upgrade/benefit-sample-sections.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-sections.webp",
+      "sha256": "cdfe6c49f30799473d1b1adf9491ea806ddb8fb2af9497f04da1c70bf6bb22fa"
+    }
+  },
+  "/result-upgrade/benefit-sample-wallpaper-4.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-wallpaper-4.webp",
+      "sha256": "3ee1fed99d9f3fbb5fd38397c01733d00b6e65bf76a3227268ff611011d13b20"
+    }
+  },
+  "/result-upgrade/benefit-sample-wallpaper.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-sample-wallpaper.webp",
+      "sha256": "0d11fe322d8ed9558c73dec9731a76cc8a8dd5c2b66a2cf0261b6315bcac6cd7"
+    }
+  },
+  "/result-upgrade/benefit-type-name.webp": {
+    "default": {
+      "path": "/result-upgrade/benefit-type-name.webp",
+      "sha256": "d8b7a5d825d406ccb7619c9ae59467a274eded96d7f7731fd0e8943908d7f329"
+    }
+  },
+  "/result-upgrade/best-match/ambition-lion__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/ambition-lion__N.webp",
+      "sha256": "c63aa54081f9e453ef4339b384525f194d12f992c9f877a6b0296cdbcad7d70c"
+    }
+  },
+  "/result-upgrade/best-match/ambition-lion__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/ambition-lion__R.webp",
+      "sha256": "0da7065117723acad4722a80b9c8875348fa0349058179119bcac3ba5d26cd44"
+    }
+  },
+  "/result-upgrade/best-match/brisk-tiger__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/brisk-tiger__N.webp",
+      "sha256": "c23bb0b36990208838ebcd342ea71ca291b0fabc6d759e76278c311ad340a295"
+    }
+  },
+  "/result-upgrade/best-match/brisk-tiger__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/brisk-tiger__R.webp",
+      "sha256": "1bba500fc12de131d03fa113f5164824cd404342ee4fcb23b0fb9394054fc781"
+    }
+  },
+  "/result-upgrade/best-match/caretaker-dog__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/caretaker-dog__N.webp",
+      "sha256": "2df695f9e76fc7f3c5f8a1ab85ab316ea89c813ecd91a5d4435ae484f7f31c44"
+    }
+  },
+  "/result-upgrade/best-match/caretaker-dog__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/caretaker-dog__R.webp",
+      "sha256": "efba480ad03a4067e9306543e234bfe8555db39622b794a094dbcc9fc3a2eed4"
+    }
+  },
+  "/result-upgrade/best-match/dreamer-rabbit__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/dreamer-rabbit__N.webp",
+      "sha256": "5062bfdd94c400191c024feb9bb3914681a459b2b6157066b3b69f932a9d1613"
+    }
+  },
+  "/result-upgrade/best-match/earnest-elephant__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/earnest-elephant__N.webp",
+      "sha256": "81536927f423b6910f7bbafc19cc8bfda4d2db3f9611c952b29df52cb74bf1d1"
+    }
+  },
+  "/result-upgrade/best-match/fantasy-cat__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/fantasy-cat__N.webp",
+      "sha256": "a98e0c34f3e07e12396fd688a2be74e5048c4f09560302cb31c39560ede00300"
+    }
+  },
+  "/result-upgrade/best-match/fantasy-cat__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/fantasy-cat__R.webp",
+      "sha256": "bfe32b851c6f0d43f18b20a21f584939f08b126429b73d81f19667bd69caa5d6"
+    }
+  },
+  "/result-upgrade/best-match/gentle-koala__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/gentle-koala__N.webp",
+      "sha256": "c01780c8df220bd8868d59116753225c23c7bf0b66b0f09b13205c7ce540c5e1"
+    }
+  },
+  "/result-upgrade/best-match/idea-monkey__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/idea-monkey__N.webp",
+      "sha256": "2bfac2dd8c3c3965297b5598e6041e1f9aaae490ceff2241dd53af3772e27af8"
+    }
+  },
+  "/result-upgrade/best-match/idea-monkey__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/idea-monkey__R.webp",
+      "sha256": "a3b2cefb610306f7d648bcc5e3cac6f73d70d0eb29444ac096b5d71156777e53"
+    }
+  },
+  "/result-upgrade/best-match/playful-raccoon__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/playful-raccoon__N.webp",
+      "sha256": "07c520573aaa2677dd02be66263164329039ed62b1efa3f159a79c5964e9f1bd"
+    }
+  },
+  "/result-upgrade/best-match/playful-raccoon__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/playful-raccoon__R.webp",
+      "sha256": "be7ca8c35efec699bb5d5dbffcef5cb6e0af1c18aeef9425527dbd3e0cff965d"
+    }
+  },
+  "/result-upgrade/best-match/quiet-owl__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/quiet-owl__N.webp",
+      "sha256": "8edb7ae18341d9f431b594c0b5a0c1104d03788996301997ba7a96bd0f97018a"
+    }
+  },
+  "/result-upgrade/best-match/seeker-wolf__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/seeker-wolf__N.webp",
+      "sha256": "375a68ffb1ae60717601b231b81b14efa97a923806ff6ac34aa8519b50eb2493"
+    }
+  },
+  "/result-upgrade/best-match/seeker-wolf__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/seeker-wolf__R.webp",
+      "sha256": "1bd6131c009ccce8793ec69139d163051f2ef74e49a611b6df181b48f0bd5642"
+    }
+  },
+  "/result-upgrade/best-match/smiley-panda__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/smiley-panda__N.webp",
+      "sha256": "42b60e1c8e94d6461e860fbfd030d71b4a91dfea0c43318bec587d0212c28197"
+    }
+  },
+  "/result-upgrade/best-match/smiley-panda__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/smiley-panda__R.webp",
+      "sha256": "2eec2578f08fd4ac6413d211c792dac85bb6c8b800c10d8eeb82dcf9923279e8"
+    }
+  },
+  "/result-upgrade/best-match/solo-hedgehog__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/solo-hedgehog__N.webp",
+      "sha256": "85a87c0bb6ef2985c894539ee785dab0b00300433eacbfc39d8cc3e2d893b908"
+    }
+  },
+  "/result-upgrade/best-match/solo-hedgehog__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/solo-hedgehog__R.webp",
+      "sha256": "1de51bcce4d7c21549b93a0ac7d461944c0f77d6a52c35fcf4d36d4654f578f1"
+    }
+  },
+  "/result-upgrade/best-match/sparkle-dolphin__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/sparkle-dolphin__N.webp",
+      "sha256": "596d334fe74a46a957a90d64d64df0210d2b8447f8faf9a639a6e2421f83d5d0"
+    }
+  },
+  "/result-upgrade/best-match/sparkle-dolphin__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/sparkle-dolphin__R.webp",
+      "sha256": "15d046b6b259eba90841d2d744d824b4c578846038bc9c17278f8e6e80884f10"
+    }
+  },
+  "/result-upgrade/best-match/steady-turtle__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/steady-turtle__N.webp",
+      "sha256": "6c4c51e1618f35afcb7217d7c315e1210edf947cf15540e13e3f855e8507a639"
+    }
+  },
+  "/result-upgrade/best-match/steady-turtle__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/steady-turtle__R.webp",
+      "sha256": "e91780172216f34fe86995e5e0e9fefa02eba93f18632925e00b0f31a13aa8d8"
+    }
+  },
+  "/result-upgrade/best-match/whim-fox__N.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/whim-fox__N.webp",
+      "sha256": "60929af21ed1edaacfb628de4839f84b88549fda1e7fe1f58110941c04ac184e"
+    }
+  },
+  "/result-upgrade/best-match/whim-fox__R.webp": {
+    "default": {
+      "path": "/result-upgrade/best-match/whim-fox__R.webp",
+      "sha256": "f9b523249ae18cf000258dbcde5af07808f15eed76cbc74e811cf8dfdd29fb9b"
+    }
+  },
+  "/result-upgrade/coupon-full-access-1000.webp": {
+    "default": {
+      "path": "/result-upgrade/coupon-full-access-1000.webp",
+      "sha256": "429a640cf87b0b1e05b3a993d2fa2016dc854a81a3e3d72ed39b7ad266805cea"
+    }
+  },
+  "/result-upgrade/coupon-full-access-800.webp": {
+    "default": {
+      "path": "/result-upgrade/coupon-full-access-800.webp",
+      "sha256": "4880cbbcdcc08b25ed2b74b560ed30deb74bb25659e77c17876eb28be547da6a"
+    }
+  },
+  "/result-upgrade/coupon-ticket-embroidered-1299.webp": {
+    "default": {
+      "path": "/result-upgrade/coupon-ticket-embroidered-1299.webp",
+      "sha256": "b3293c40fbfe2d2217ad33833c6f3e0366f0ef8cd08334e4314c09ada92136c2"
+    }
+  },
+  "/result-upgrade/coupon-ticket-embroidered.webp": {
+    "default": {
+      "path": "/result-upgrade/coupon-ticket-embroidered.webp",
+      "sha256": "77a001b8251c34ad87da767d7a6f957b3aea1bca2e2e1f3cb692ea037d57b302"
+    }
+  },
+  "/result-upgrade/digits/0.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/0.webp",
+      "sha256": "e4249194a2e065a55ee8112071c31a69f3d6f7729a2d44e96d38c8ddb852a1e0"
+    }
+  },
+  "/result-upgrade/digits/1.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/1.webp",
+      "sha256": "145e8da7882bdc7bbd4437a3f4abe1d46f56d6fa0a1f831f36e296827e71a661"
+    }
+  },
+  "/result-upgrade/digits/2.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/2.webp",
+      "sha256": "ed5291ae917c21fc564789c30dfecbc833bd927c43ba1bd11530fb0e104fc616"
+    }
+  },
+  "/result-upgrade/digits/3.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/3.webp",
+      "sha256": "f0ff09e77c8ae653d1c39ac1f0088612608c0d936f903de0875c222e77e0783b"
+    }
+  },
+  "/result-upgrade/digits/4.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/4.webp",
+      "sha256": "bca2ca17eb4624f92c334fe1961407facf70c2bd7c12ae92df6a2625b18a0cb7"
+    }
+  },
+  "/result-upgrade/digits/5.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/5.webp",
+      "sha256": "5863bbb72e0707bd6a07340ddcd233d0b16d977a192abca73a279f7cc6403ab6"
+    }
+  },
+  "/result-upgrade/digits/6.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/6.webp",
+      "sha256": "02efabfbf9dfb745dce9fd43591c710f2c80dbb59985a5587171d09281b532a4"
+    }
+  },
+  "/result-upgrade/digits/7.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/7.webp",
+      "sha256": "4f350d9a68bc4d4b161684702e0492b0673169658ecd52d3aedefb1315697899"
+    }
+  },
+  "/result-upgrade/digits/8.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/8.webp",
+      "sha256": "3f200fdc63fc7a04e621d019da94314f466047cc2762e051e1f1c43e3643a136"
+    }
+  },
+  "/result-upgrade/digits/9.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/9.webp",
+      "sha256": "929f2b0d10e413883d20e21690400a7962790826f9ed0975385e0f2b87dd64da"
+    }
+  },
+  "/result-upgrade/digits/comma.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/comma.webp",
+      "sha256": "396dca29df64fe1ce219dd6a77c8e3582766cedb59acba18fd59006e9d74d653"
+    }
+  },
+  "/result-upgrade/digits/yen.webp": {
+    "default": {
+      "path": "/result-upgrade/digits/yen.webp",
+      "sha256": "d1e3a6422299146009ed6559c18be302f9ecd327d2c28a51e623fd65d210d19a"
+    }
+  },
+  "/result-upgrade/friend-view/ambition-lion__R.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/ambition-lion__R.webp",
+      "sha256": "8b7b2e0f73525730d2cf4660e355ee0e46643f29772c632077037000ff4657bf"
+    }
+  },
+  "/result-upgrade/friend-view/brisk-tiger__N.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/brisk-tiger__N.webp",
+      "sha256": "2f8b3082586e0a21d155d7e994c8aeae40e5a3177dbe37966e6facb44e769ef9"
+    }
+  },
+  "/result-upgrade/friend-view/caretaker-dog__N.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/caretaker-dog__N.webp",
+      "sha256": "7952591f72857cb42535ea78a5c02297af6eaf5f54e9b16150493188fbab768e"
+    }
+  },
+  "/result-upgrade/friend-view/caretaker-dog__R.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/caretaker-dog__R.webp",
+      "sha256": "3c6c03fd2dc8b7acdfcef21c1cd9988095e5570c8eade106f591e34e80f3e946"
+    }
+  },
+  "/result-upgrade/friend-view/idea-monkey__N.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/idea-monkey__N.webp",
+      "sha256": "930f33786ab944973371defc356966eebd48898f44c0defb4303c1bda0418314"
+    }
+  },
+  "/result-upgrade/friend-view/idea-monkey__R.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/idea-monkey__R.webp",
+      "sha256": "6328f8609abeeea92a86262a7bc3b131aea3b81bc083ca7c75d23d23ca349048"
+    }
+  },
+  "/result-upgrade/friend-view/sparkle-dolphin__N.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/sparkle-dolphin__N.webp",
+      "sha256": "dcdb41e930f20cd0d66a93b54825078377eca21239aac9fe14d6f5f244e128c3"
+    }
+  },
+  "/result-upgrade/friend-view/sparkle-dolphin__R.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/sparkle-dolphin__R.webp",
+      "sha256": "d99ee1313a60120dff4d4894ddfa5512dacbf699de33fd928e2daac5d6886652"
+    }
+  },
+  "/result-upgrade/friend-view/whim-fox__R.webp": {
+    "default": {
+      "path": "/result-upgrade/friend-view/whim-fox__R.webp",
+      "sha256": "98d8c77ec111d73476b8327b925f488ab5d6896c3179fc2c5292fb9c6b72590c"
+    }
+  },
+  "/result-upgrade/price-tag.webp": {
+    "default": {
+      "path": "/result-upgrade/price-tag.webp",
+      "sha256": "8088316134b3934d621938898f359cb9e0d25ca2a83160826979fe0599e626b6"
+    }
+  },
+  "/result-upgrade/report-bigdata-scene.webp": {
+    "default": {
+      "path": "/result-upgrade/report-bigdata-scene.webp",
+      "sha256": "3c0fd3d99b77face4fe5cd499b70a4cfc466773e8d4cd1f7e8bbcf31caa8c11b"
+    }
+  },
+  "/result-upgrade/roulette-pointer.webp": {
+    "default": {
+      "path": "/result-upgrade/roulette-pointer.webp",
+      "sha256": "76307aa5413548fa1470e9e3f6cfec0dff5085dccab958305f94a650b4cb4008"
+    }
+  },
+  "/result-upgrade/roulette-wheel-150.webp": {
+    "default": {
+      "path": "/result-upgrade/roulette-wheel-150.webp",
+      "sha256": "436940107fef3dc32ecf252a80577c1195d6507ccf3a9980a1f456df52fae80e"
+    }
+  },
+  "/result-upgrade/roulette-wheel-full-access-1000.webp": {
+    "default": {
+      "path": "/result-upgrade/roulette-wheel-full-access-1000.webp",
+      "sha256": "43a9fd64d790d381df40305f542347261b936ac16ac7b18fedba03dab7f2c68f"
+    }
+  },
+  "/result-upgrade/roulette-wheel-full-access-800-v3.webp": {
+    "default": {
+      "path": "/result-upgrade/roulette-wheel-full-access-800-v3.webp",
+      "sha256": "18a48958c83af1fb8b95fcb9aefe6f68d066e2670f9bad44a3514bec733e1ded"
+    }
+  },
+  "/result-upgrade/roulette-wheel-full-access-800.webp": {
+    "default": {
+      "path": "/result-upgrade/roulette-wheel-full-access-800.webp",
+      "sha256": "99e21d61734a710499706f3e29d46a1087aeb7140a6a2e078a9afba35dbc410d"
+    }
+  },
+  "/result-upgrade/treasure-closed.webp": {
+    "default": {
+      "path": "/result-upgrade/treasure-closed.webp",
+      "sha256": "d31b464b21029ac9e5244b3e7b627af3784d10e06702b070dbd0a409222340ee"
+    }
+  },
+  "/result-upgrade/treasure-open.webp": {
+    "default": {
+      "path": "/result-upgrade/treasure-open.webp",
+      "sha256": "18fcaf17a3a165139d32f0680be8e397cc13cf2463e8e349cacdbeed58effee7"
+    }
+  },
+  "/result-upgrade/treasure-room-wide.webp": {
+    "default": {
+      "path": "/result-upgrade/treasure-room-wide.webp",
+      "sha256": "bbaeec663af44be8d9012cdb687c22fa14225c3b0972743804f3bb336aa15d05"
+    }
+  },
+  "/result-upgrade/treasure-room.webp": {
+    "default": {
+      "path": "/result-upgrade/treasure-room.webp",
+      "sha256": "e498482d76982d8e021ea43982b59b133e99c2b6a395a0079e6866e6153df13b"
+    }
+  },
+  "/result/understanding/understanding-0-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-0-transparent.webp",
+      "sha256": "8e35e667d1640c68f08c73f3d3439c624a8d7ad3f7141357ee24d5c722ef92a9"
+    }
+  },
+  "/result/understanding/understanding-100-gold-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-100-gold-transparent.webp",
+      "sha256": "db44b77d6fc717531c3bb0c7f955fd826067be645f5defd034ae3d8b7dda49c6"
+    }
+  },
+  "/result/understanding/understanding-16-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-16-transparent.webp",
+      "sha256": "0ccc0dddd3c02bbd7c0ee65e278ded74d629563b7b4cbede6da94cbe08e4572e"
+    }
+  },
+  "/result/understanding/understanding-24-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-24-transparent.webp",
+      "sha256": "731da55a1729f2235cc22bdc94e2ca38831f9b7862098ff724294def17e9fb12"
+    }
+  },
+  "/result/understanding/understanding-32-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-32-transparent.webp",
+      "sha256": "943677c213f0a84acf84866a8d802bca808b1ea2dc66a5dcc634f74dd0809ce8"
+    }
+  },
+  "/result/understanding/understanding-41-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-41-transparent.webp",
+      "sha256": "6a59158c2305881d6c1bcb66fd4deb74943261fdf9dc02d54a2d46c647680d41"
+    }
+  },
+  "/result/understanding/understanding-48-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-48-transparent.webp",
+      "sha256": "dc3bda0da0857386708be77520fa1eaed1de4bdb06d9ccba8bc271bac441de43"
+    }
+  },
+  "/result/understanding/understanding-54-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-54-transparent.webp",
+      "sha256": "368fb31db4a3f6a9062394a9562202737714350a3271fafd76ab767f24a5afd3"
+    }
+  },
+  "/result/understanding/understanding-60-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-60-transparent.webp",
+      "sha256": "914d4d802cae6c5067ffa9b0cd346712dc7f25c54caf20399bfc17b442982a45"
+    }
+  },
+  "/result/understanding/understanding-65-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-65-transparent.webp",
+      "sha256": "58050715a4821f655fb3d0207bcd895143dce2ab9c1c1599874f3c56a7794e47"
+    }
+  },
+  "/result/understanding/understanding-73-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-73-transparent.webp",
+      "sha256": "43a60ff7b2c51ffd34529c8cb9ae6649a4d7c8183d292573f52e1a20f5e444f7"
+    }
+  },
+  "/result/understanding/understanding-8-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-8-transparent.webp",
+      "sha256": "1cc37b8b6624802e1bbdaae41cf76098a3aeca8a66f7b38d51f85b1fb31d2323"
+    }
+  },
+  "/result/understanding/understanding-82-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-82-transparent.webp",
+      "sha256": "9b68575989cf3714d1c58f456378634946655ed6c314ffebf0d2b26f2c681c3a"
+    }
+  },
+  "/result/understanding/understanding-89-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-89-transparent.webp",
+      "sha256": "8a790a14bd65334bcb83b35c54273ffb92a9df8be5b6daf508cfdca6b0d168d2"
+    }
+  },
+  "/result/understanding/understanding-96-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-96-transparent.webp",
+      "sha256": "aea1c4f87a877b3898e66c7ee3db1ea45012e0c13af709fd4d2d1329c79d99c4"
+    }
+  },
+  "/result/understanding/understanding-98-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-98-transparent.webp",
+      "sha256": "437ecd904fb1e5ac7cae1438b7d9f2fa782c73844c72992620a37d1f1bdf43ff"
+    }
+  },
+  "/result/understanding/understanding-99-transparent.webp": {
+    "default": {
+      "path": "/result/understanding/understanding-99-transparent.webp",
+      "sha256": "e2f3be3228441b9b0b5857d4d3b9ba9a2133f2d87dab89dd91b58e9bd00b13a1"
+    }
+  },
+  "/richmenu/main.jpg": {
+    "default": {
+      "path": "/richmenu/main.jpg",
+      "sha256": "6df5c97795f767df5cdf79bdd1071d565331ec5c8134857baa6aa3466a040379"
+    }
+  },
+  "/tarot/arcana/0.webp": {
+    "default": {
+      "path": "/tarot/arcana/0.webp",
+      "sha256": "84e30bf201c87fd0c7a4b047414f00f98a71e5911207adafd66ff6acaa1020ad"
+    }
+  },
+  "/tarot/arcana/1.webp": {
+    "default": {
+      "path": "/tarot/arcana/1.webp",
+      "sha256": "125d9d41714a93921e3802429bde0fec5ecdaa4cc3565932fb51696e3412cdbd"
+    }
+  },
+  "/tarot/arcana/10.webp": {
+    "default": {
+      "path": "/tarot/arcana/10.webp",
+      "sha256": "c5e256b493e3b9306f67fdb5d71a5f0432a19ae9f1feec14df98ddfca0dbe732"
+    }
+  },
+  "/tarot/arcana/11.webp": {
+    "default": {
+      "path": "/tarot/arcana/11.webp",
+      "sha256": "c11eeedfcfabea3def8c2e8a36522c704f8bd91decc9c6bcb0fd9d79a69bbf47"
+    }
+  },
+  "/tarot/arcana/12.webp": {
+    "default": {
+      "path": "/tarot/arcana/12.webp",
+      "sha256": "bc2f6defc426782ec8f5803839799621832f29384593f7e4723cf6d9b1cd21be"
+    }
+  },
+  "/tarot/arcana/13.webp": {
+    "default": {
+      "path": "/tarot/arcana/13.webp",
+      "sha256": "c4fd8a4900a56aa5cf568245a29c6e74c6bd1d020ae4058369fc49d7765ce13a"
+    }
+  },
+  "/tarot/arcana/14.webp": {
+    "default": {
+      "path": "/tarot/arcana/14.webp",
+      "sha256": "a6707f84cf84ef84de0d9884dea1d352e25e3a753ea1b1f4b03826f809e08e93"
+    }
+  },
+  "/tarot/arcana/15.webp": {
+    "default": {
+      "path": "/tarot/arcana/15.webp",
+      "sha256": "f57ae8420763dd146647a5af7e076a8f87f2a19d1578b3aebcb269c24cdf14f0"
+    }
+  },
+  "/tarot/arcana/16.webp": {
+    "default": {
+      "path": "/tarot/arcana/16.webp",
+      "sha256": "4065070e5801a2bbfb242f99cc04d6450313f6ddc82c67ec12bd49120f59f4b7"
+    }
+  },
+  "/tarot/arcana/2.webp": {
+    "default": {
+      "path": "/tarot/arcana/2.webp",
+      "sha256": "50a6cfc9e353a19741146083089418dad7991c3fa116d2f063ead6af2fdb0f8b"
+    }
+  },
+  "/tarot/arcana/20.webp": {
+    "default": {
+      "path": "/tarot/arcana/20.webp",
+      "sha256": "81b08a856c2673ca61f88803768e64637b1ba059ba9e4f71d33e85316bb50f2f"
+    }
+  },
+  "/tarot/arcana/21.webp": {
+    "default": {
+      "path": "/tarot/arcana/21.webp",
+      "sha256": "00ce830c68a497c1ae8a83c811980ad3fc81e2f8e307d2fcf1151b05db236d2e"
+    }
+  },
+  "/tarot/arcana/3.webp": {
+    "default": {
+      "path": "/tarot/arcana/3.webp",
+      "sha256": "90b654382c39bcb299f9271706f2f7926bb43cfac5fea812dd7b3162500a803f"
+    }
+  },
+  "/tarot/arcana/4.webp": {
+    "default": {
+      "path": "/tarot/arcana/4.webp",
+      "sha256": "16ebc4aae7d5d0e4d6df895c13f3d0028561b4473700f31b97fb22037c23dfa0"
+    }
+  },
+  "/tarot/arcana/5.webp": {
+    "default": {
+      "path": "/tarot/arcana/5.webp",
+      "sha256": "afd5120f5a009a1aa9a3c9f5691ba6960b87cfe7a375d5a7f27edf4f98945663"
+    }
+  },
+  "/tarot/arcana/6.webp": {
+    "default": {
+      "path": "/tarot/arcana/6.webp",
+      "sha256": "32758d809a00c7d4976eec414a29f7df806dc6f30f49b4faa9ee4efc05b80c96"
+    }
+  },
+  "/tarot/arcana/7.webp": {
+    "default": {
+      "path": "/tarot/arcana/7.webp",
+      "sha256": "a332ebf9d53cc90de2f47b35830d48f5a36394456c573774eb1a511a8a555104"
+    }
+  },
+  "/tarot/arcana/8.webp": {
+    "default": {
+      "path": "/tarot/arcana/8.webp",
+      "sha256": "2b05d02b6d09e0ce749c313954f9036768e2a114290731c34985e9186f3c551b"
+    }
+  },
+  "/tarot/arcana/9.webp": {
+    "default": {
+      "path": "/tarot/arcana/9.webp",
+      "sha256": "69eeed3b6d87e84e5b262494410b5d38757b174e4f5e9f6121d56c6068c030a3"
+    }
+  },
+  "/tarot/card-back.webp": {
+    "default": {
+      "path": "/tarot/card-back.webp",
+      "sha256": "1de981f2a6751b68639993f57e99de9fcca665411ef7110c240129d6a21d61de"
+    }
+  },
+  "/tarot/line/back.jpg": {
+    "default": {
+      "path": "/tarot/line/back.jpg",
+      "sha256": "fec39a136f8d383c46d69bc78b1b50bf19f2c189f70f1fdf3b13bd06e8deef50"
+    }
+  },
+  "/tarot/line/moon.jpg": {
+    "default": {
+      "path": "/tarot/line/moon.jpg",
+      "sha256": "fea0093eef8ce35aad5bca0f31121027a24d62e65d6e43a260711ff1f839e9bd"
+    }
+  },
+  "/tarot/line/star.jpg": {
+    "default": {
+      "path": "/tarot/line/star.jpg",
+      "sha256": "de795519d517829c043ba295e30e8d4dcdd9f74d1d283997036686b0b7f68570"
+    }
+  },
+  "/tarot/line/sun.jpg": {
+    "default": {
+      "path": "/tarot/line/sun.jpg",
+      "sha256": "712c2e9d40a5c1ebb583405399a0ce6c37b0068dd00ab03a914c375b3fee66c9"
+    }
+  },
+  "/tarot/reading-cloth.webp": {
+    "default": {
+      "path": "/tarot/reading-cloth.webp",
+      "sha256": "c10a51fd0ebfd41e2f4c37e1872760526ac9b4f4120189dffd9bc885d0884e5a"
+    }
+  },
+  "/tarot/the-moon.webp": {
+    "default": {
+      "path": "/tarot/the-moon.webp",
+      "sha256": "697916a7f4075ee20b3bc187ecea922996dd85f5d653468a041acabd617b7e1e"
+    }
+  },
+  "/tarot/the-star.webp": {
+    "default": {
+      "path": "/tarot/the-star.webp",
+      "sha256": "14b7862126758e85b5b6bbac06c8db44f91ecaba1c684211de0ad108bec084b8"
+    }
+  },
+  "/tarot/the-sun.webp": {
+    "default": {
+      "path": "/tarot/the-sun.webp",
+      "sha256": "730a05fd5a2dbe8841078198f4f7e65782f8dffbf8b1032b41255b6aa957afbb"
+    }
+  },
+  "/types/penguin-base.png": {
+    "default": {
+      "path": "/types/penguin-base.png",
+      "sha256": "d9401f8be622c1fd07d3f30fc79d667be3296bce00a810485bc42e5f43866aa7"
+    }
+  },
+  "/types/penguin-recovery.webp": {
+    "default": {
+      "path": "/types/penguin-recovery.webp",
+      "sha256": "d2834cbdf7099f9b37592e9c4b6fd4a2caea2b618bde69760ea27f65713394d6"
+    }
+  }
+}

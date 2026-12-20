@@ -55,3 +55,12 @@ export function sceneImageForGroup(
     ? versionCharacterAssetPath(`/characters/scenes/${name}`)
     : null;
 }
+
+/** 英語版では小物に漢字が残る原画・透過版だけを文字のない同キャラに差し替える。 */
+export function localizedCharacterImage(src: string, locale: string): string {
+  if (locale !== "en") return src;
+  return src.replace(
+    /^\/characters\/(?:v3\/(?:hawk_R|bear_R)|cut\/hawk_R)\.webp(?=[?#]|$)/,
+    (path) => path.replace(/\/(v3|cut)\//, "/solo/"),
+  );
+}

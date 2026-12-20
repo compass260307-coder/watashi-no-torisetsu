@@ -206,7 +206,7 @@ export function LockedInviteShare({
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({
-          title: isEnglish ? "Friend test invitation" : isKorean ? "친구 진단 초대" : isIndonesian ? "Undangan tes dari teman" : "友達診断に招待",
+          title: isEnglish ? "Invitation to describe a friend" : isKorean ? "친구 진단 초대" : isIndonesian ? "Undangan tes dari teman" : "友達診断に招待",
           text: shareText,
           url,
         });
@@ -520,7 +520,7 @@ export function LockedInviteShare({
             <div
               className="mt-3"
               role="img"
-              aria-label={isEnglish ? "Friend test invitation QR code" : isKorean ? "친구 진단 초대 QR 코드" : isIndonesian ? "Kode QR undangan tes teman" : "友達評価ページへの招待QRコード"}
+              aria-label={isEnglish ? "QR code for your invitation" : isKorean ? "친구 진단 초대 QR 코드" : isIndonesian ? "Kode QR undangan tes teman" : "友達評価ページへの招待QRコード"}
             >
               {qrPanel}
               <p className="mt-2.5 text-center text-[12px] font-bold text-[#2E2E5C]/50">
@@ -536,7 +536,7 @@ export function LockedInviteShare({
           ) : null}
         </div>
       ) : (
-        <div className="mt-4" role="img" aria-label={isEnglish ? "Friend test invitation QR code" : isKorean ? "친구 진단 초대 QR 코드" : isIndonesian ? "Kode QR undangan tes teman" : "友達評価ページへの招待QRコード"}>
+        <div className="mt-4" role="img" aria-label={isEnglish ? "QR code for your invitation" : isKorean ? "친구 진단 초대 QR 코드" : isIndonesian ? "Kode QR undangan tes teman" : "友達評価ページへの招待QRコード"}>
           {qrPanel}
         </div>
       )}

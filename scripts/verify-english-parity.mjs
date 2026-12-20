@@ -1,4 +1,4 @@
-import { japaneseArticles, isJapaneseOnlyRoute } from "./verify-parity-data.mjs";
+import { englishArticles, japaneseArticles, isJapaneseOnlyRoute } from "./verify-parity-data.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -56,6 +56,7 @@ const isComparableRoute = (route) =>
 const japaneseRoutes = new Set(
   walkPages("src/app").filter(
     (route) =>
+      !route.startsWith("/[lang]") &&
       !isJapaneseOnlyRoute(route) &&
       isComparableRoute(route) &&
       !["/api", "/dev", "/en", "/ko", "/id", "/line", "/liff"].some(
@@ -71,11 +72,26 @@ equalSets("public route parity", japaneseRoutes, englishRoutes);
 const japaneseArticleSlugs = new Set(
   japaneseArticles.map((article) => article.slug),
 );
-const englishArticleSlugs = new Set(
-  [...read("src/lib/articles-en.ts").matchAll(/\bslug:\s*"([^"]+)"/g)].map(
-    (match) => match[1],
-  ),
-);
+const englishArticleSlugs = new Set(englishArticles.map(article => article.slug));
+if (englishArticles.length !== englishArticleSlugs.size) failures.push("Duplicate English article slug");
+for (const article of englishArticles) {
+  const original = japaneseArticles.find(a => a.slug === article.slug);
+  const headings = new Set(article.sections.map(section => section.heading));
+  if (headings.size !== article.sections.length || article.sections.length < original?.sections.length)
+    failures.push(article.slug + ": duplicate headings or missing coverage");
+  if (!article.lead.length || article.sections.some(section => !section.heading.trim() ||
+      !section.paragraphs.length || section.paragraphs.some(p => !p.trim())))
+    failures.push(article.slug + ": empty copy");
+  const body = article.sections.flatMap(section => section.paragraphs).join(" ");
+  if (/[ぁ-んァ-ン一-龥]|STATS_|\bundefined\b/.test(body)) failures.push(article.slug + ": untranslated text");
+  const citations = [...body.matchAll(/([A-Z][\p{L}-]+)(?: and (?:colleagues|[A-Z][\p{L}-]+)| et al\.|, [A-Z][\p{L}-]+ and [A-Z][\p{L}-]+| & [A-Z][\p{L}-]+)?(?: \(|, )(\d{4})\)/gu)];
+  if (!citations.length || citations.length !== (body.match(/\b(?:19|20)\d{2}\)/g) ?? []).length)
+    failures.push(article.slug + ": missing or unreadable author-year citation");
+  for (const [,author,year] of citations) {
+    if (!original?.references?.some(ref => ref.startsWith(author + ",") && ref.includes("(" + year + ")")))
+      failures.push(article.slug + ": missing reference for " + author + " " + year);
+  }
+}
 equalSets("article parity", japaneseArticleSlugs, englishArticleSlugs);
 
 // 日本語の /about は 2026-12-12 から日本語だけの AboutPageJa (メッセージ中心のページ)。

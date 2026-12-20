@@ -1,6 +1,5 @@
 import { GLOBAL_SITE_NAME } from "@/lib/locale-seo";
 import type { Metadata } from "next";
-import { DocumentLanguage } from "@/components/DocumentLanguage";
 
 const TITLE = `${GLOBAL_SITE_NAME} – Tes Kepribadian Big Five Gratis`;
 const DESCRIPTION = "Jawab 50 pertanyaan, temukan tipe kepribadian Big Five Anda dari 32 karakter, dan pahami kekuatan serta ruang tumbuh Anda.";
@@ -39,7 +38,6 @@ export const metadata: Metadata = {
 export default function IndonesianLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div lang="id" className="flex min-h-dvh flex-1 flex-col">
-      <DocumentLanguage lang="id" />
       {children}
     </div>
   );

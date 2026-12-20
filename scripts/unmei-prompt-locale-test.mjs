@@ -41,6 +41,12 @@ const koUser = buildNatalUserPrompt({
   nowIso,
   locale: "ko",
 });
+const enPlan = buildUnmeiPlan(scores, "en");
+assert.equal(enPlan.pctLine, "Openness 75% / Conscientiousness 43% / Extraversion 38% / Agreeableness 64% / Emotional sensitivity 59%");
+assert.equal(enPlan.topFactorPct, "Openness 75%");
+assert.match(enPlan.haichiSubject, /^Openness 75% /);
+assert.match(buildUnmeiPlan({}, "en").haichiSubject, /Openness 50% and Conscientiousness 50%/);
+assert.match(buildNatalSystemPrompt("en"), /American English spelling/);
 const jaSystem = buildNatalSystemPrompt("ja");
 const jaUser = buildNatalUserPrompt({
   chart,

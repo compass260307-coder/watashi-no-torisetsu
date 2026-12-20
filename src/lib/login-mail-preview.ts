@@ -1,6 +1,8 @@
 import { newLoginCode } from "./login-code";
 
+type PreviewLocale = import("./login-email").LoginEmailLocale;
 type PreviewMail = {
+  locale: PreviewLocale;
   id: string; email: string; code: string | null; kind: "login" | "welcome";
   token: string; createdAt: number; expiresAt: number; attempts: number; used: boolean;
 };
@@ -16,7 +18,7 @@ export function previewMails() {
   if (process.env.NODE_ENV !== "development") return [];
   return [...inbox.values()].map(({ id, email, code, kind, createdAt }) => ({ id, email, code, kind, createdAt })).reverse().slice(0, 20);
 }
-export function issuePreviewMail(email: string) {
+export function issuePreviewMail(email: string, locale: PreviewLocale = "ja") {
   const now = Date.now();
   const old = [...inbox.values()].find(m => m.email === email && now - m.createdAt < 60000);
   if (old) return null;
@@ -27,7 +29,7 @@ export function issuePreviewMail(email: string) {
   const { challenge, code } = newLoginCode();
   // Reserved .test addresses are demos only, never real accounts.
   const kind = email === "new@example.test" ? "welcome" : "login";
-  const mail: PreviewMail = { id: challenge, email, code: kind === "login" ? code : null,
+  const mail: PreviewMail = { id: challenge, locale, email, code: kind === "login" ? code : null,
     kind, token: newLoginCode().challenge, createdAt: now, expiresAt: now + 600000, attempts: 0, used: false };
   inbox.set(challenge, mail);
   return mail;
@@ -47,4 +49,7 @@ export function consumePreviewLink(token: string) {
   return true;
 }
 export function getPreviewMail(id: string) { return inbox.get(id); }
+export function previewPrefix(locale: PreviewLocale) {
+  return locale === "ja" ? "" : `/${locale}`;
+}
 export const PREVIEW_RESULT = "/me/preview?previewType=sparkle-dolphin__N&previewProduct=full_access";

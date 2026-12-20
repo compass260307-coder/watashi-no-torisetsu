@@ -124,6 +124,7 @@ async function checkout({ full = true, premium = false, line = true, saved = ans
     '@/lib/access-products': policy, '@/lib/result-upgrade': answersLib,
     '@/lib/checkout-commerce-disclosure': compile('src/lib/checkout-commerce-disclosure.ts'),
     '@/lib/thirty-two-types': { allThirtyTwoTypeIds: () => [] },
+    '@/lib/third-party-measurement': compile('src/lib/third-party-measurement.ts'),
     '@/lib/stripe-server': { getStripe: () => stripe, getFullAccessPriceId: () => 'price_full' },
     '@/lib/origin-check': { checkOrigin: () => ({ ok: true }) }, '@/lib/supabase-server': { supabaseAdmin: db },
     '@/lib/paywall-source': { DIRECT_PAYWALL_SOURCE: 'direct', normalizePaywallSource: value => value ?? 'direct' },

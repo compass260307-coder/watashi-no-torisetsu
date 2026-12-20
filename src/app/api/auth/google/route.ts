@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (request.headers.get("origin") !== base) {
     return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
   }
-  // ログインカードが送る言語 (ja / ko)。戻り先のパスに使う。
+  // ログインカードが送る言語 (ja / ko / en)。戻り先のパスに使う。
   let locale = googleLoginLocale(null);
   try {
     locale = googleLoginLocale((await request.formData()).get("locale"));

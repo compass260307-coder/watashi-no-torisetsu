@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   const locale = ["ko", "en", "id"].includes(String(parsed.value.locale)) ? parsed.value.locale as "ko" | "en" | "id" : "ja";
   const reply = (challenge: string) => NextResponse.json({ ok: true, challenge, retryAfter: LOGIN_RESEND_SECONDS }, { headers: { "Cache-Control": "no-store" } });
   if (isLoginMailPreview(request)) {
-    const mail = issuePreviewMail(email);
+    const mail = issuePreviewMail(email, locale);
     if (!mail) return NextResponse.json({ error: "Please wait before requesting another code", retryAfter: 60 }, { status: 429 });
     return NextResponse.json({ ok: true, challenge: mail.id, retryAfter: LOGIN_RESEND_SECONDS, preview: true }, { headers: { "Cache-Control": "no-store" } });
   }

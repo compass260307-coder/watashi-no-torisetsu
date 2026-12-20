@@ -10,7 +10,7 @@ import { localizedAlternates } from "@/lib/locale-seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Alice Tarot",
-  description: "Choose from three reflective tarot readings with Alice.",
+  description: "Choose one of three tarot readings with Alice.",
   alternates: localizedAlternates("en", "/tarot", "/ko/tarot", "/en/tarot", "/id/tarot"),
 };
 

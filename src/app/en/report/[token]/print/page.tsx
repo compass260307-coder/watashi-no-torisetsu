@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,8 +17,12 @@ import { EN_RESULT_AXES, EN_RESULT_TYPES } from "@/i18n/en/result";
 import { versionCharacterAssetPath } from "@/lib/character-image";
 import { hasSelfReportAccess } from "@/lib/entitlements";
 import { cardColorsForGroup, heroColorsForGroup } from "@/lib/hero-colors";
+import { isUndiagnosedPlaceholderUser } from "@/lib/placeholder-user";
+import { sixteenTypes } from "@/lib/sixteen-types";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import {
+  baseIdOf,
+  nAxisOf,
   classifyThirtyTwoType,
   thirtyTwoColor,
   thirtyTwoGroup,
@@ -28,6 +33,11 @@ import type { BigFiveDimension } from "@/lib/types";
 import styles from "@/app/report/[token]/print/page.module.css";
 import { selfTraitPercent } from "@/lib/trait-display-percent";
 
+export const metadata: Metadata = {
+  title: "My personality report",
+  robots: { index: false, follow: false },
+};
+
 export const dynamic = "force-dynamic";
 
 type Props = {
@@ -35,7 +45,7 @@ type Props = {
   searchParams: Promise<{ previewType?: string | string[] }>;
 };
 type Scores = Partial<Record<BigFiveDimension, number>>;
-type ChapterSection = { heading: string; body: string };
+type ChapterSection = { heading: string; body: string; newPage?: boolean };
 type Chapter = { title: string; sections: ChapterSection[] };
 
 const CHAPTER_SCENES: Partial<
@@ -108,14 +118,23 @@ export default async function EnglishReportPrintPage({
         .maybeSingle();
   if (
     !previewType &&
-    (!storedUser?.diagnosis_completed_at ||
+    (!storedUser ||
+      isUndiagnosedPlaceholderUser(storedUser) ||
       !(await hasSelfReportAccess(storedUser.id)))
   ) {
     notFound();
   }
 
+  const previewCode = previewType ? sixteenTypes[baseIdOf(previewType)].code : "";
+  const value = (axis: string) => previewCode.includes(axis + "＋") ? 8 : 2;
   const data = previewType
-    ? { display_name: "Preview", scores: { O: 8, C: 7, E: 5, A: 8, N: 6 } }
+    ? {
+        display_name: "Preview",
+        scores: {
+          O: value("O"), C: value("C"), E: value("E"), A: value("A"),
+          N: nAxisOf(previewType) === "N" ? 8 : 2,
+        },
+      }
     : storedUser;
   if (!data) notFound();
 
@@ -139,13 +158,13 @@ export default async function EnglishReportPrintPage({
     (partTwo.sceneCautions ?? []).find((item) => item.scene === "With family")
       ?.body ?? profile.temperamentGrowth;
   const parenting = [
-    `As a parent or steady adult in a child's life, you are likely to offer care through the same qualities that shape your closest relationships. ${family}`,
+    `If you’re a parent or another adult a child relies on, you may recognize some familiar ways of showing you care. ${family}`,
     (scores.A ?? 5) >= 5
-      ? "You tend to notice feelings quickly and may work hard to keep the atmosphere gentle. Children also benefit when you let them meet manageable frustration instead of smoothing every difficulty away."
-      : "You tend to respect independence and may teach through honesty and practical consequences. Children also need warmth stated plainly, especially when your guidance feels obvious to you.",
+      ? "You may pick up on a child’s frustration early and want to help right away. Sometimes it helps to stay close and give them a chance to try again on their own."
+      : "You may give children room to learn from experience. Even when the next step seems obvious to you, a few words of encouragement can help a child feel supported.",
     (scores.C ?? 5) >= 5
-      ? "Routines, promises, and clear expectations can become a reliable source of safety. Leave some room for play and changing needs so structure remains supportive rather than rigid."
-      : "You can make family life flexible, playful, and responsive to the moment. A few dependable routines help children know what will happen even when the rest of the day stays open.",
+      ? "Keeping promises and following familiar routines can help children know what to expect. Leave some room for play and for days when plans need to change."
+      : "You may find it easy to adapt to a child’s changing interests. A few familiar routines, like a bedtime story, can give an otherwise flexible day a reassuring rhythm.",
     familyCaution,
   ];
 
@@ -153,7 +172,7 @@ export default async function EnglishReportPrintPage({
     {
       title: "Introduction",
       sections: [
-        { heading: "Your core pattern", body: selfSections[0].body },
+        { heading: "Your personality at a glance", body: selfSections[0].body },
         {
           heading: "Your temperament",
           body: join([
@@ -168,14 +187,15 @@ export default async function EnglishReportPrintPage({
       ],
     },
     {
-      title: "Strengths and weaknesses",
+      title: "Strengths and potential blind spots",
       sections: [
         {
           heading: "Your signature strengths",
           body: join(contentItems(partTwo.weapons?.slice(0, 3))),
         },
         {
-          heading: "Strengths to use",
+          heading: "Putting your strengths to work",
+          newPage: true,
           body: join([
             profile.temperamentStrength,
             ...contentItems(partTwo.weapons?.slice(3)),
@@ -195,17 +215,18 @@ export default async function EnglishReportPrintPage({
           body: loveBlocks[0]?.body ?? profile.love,
         },
         {
-          heading: "What you need in closeness",
+          heading: "What helps you feel close",
           body: loveBlocks[1]?.body ?? profile.connection,
         },
         {
-          heading: "Trust and repair",
+          heading: "Rebuilding trust",
+          newPage: true,
           body: loveBlocks[2]?.body ?? profile.temperamentGrowth,
         },
         {
-          heading: "What to watch in romance",
+          heading: "What to watch for in a relationship",
           body: join([
-            loveBlocks[3]?.body ?? profile.caution,
+            partTwo.relations?.find((item) => item.relation === "With a partner")?.body ?? profile.caution,
             ...(partTwo.sceneCautions ?? [])
               .filter((item) => item.scene === "With a partner")
               .map((item) => item.body),
@@ -221,7 +242,7 @@ export default async function EnglishReportPrintPage({
           body: profile.connection,
         },
         {
-          heading: "How you show up with friends",
+          heading: "How you spend time with friends",
           body: join(
             (partTwo.relations ?? [])
               .filter((item) => item.relation === "With friends")
@@ -233,7 +254,7 @@ export default async function EnglishReportPrintPage({
           body: profile.strength,
         },
         {
-          heading: "What to watch in friendship",
+          heading: "When friendships get complicated",
           body: join(
             (partTwo.sceneCautions ?? [])
               .filter((item) => item.scene === "With friends")
@@ -246,7 +267,7 @@ export default async function EnglishReportPrintPage({
       title: "Parenting",
       sections: [
         {
-          heading: "How you guide and care",
+          heading: "How you support a child",
           body: join(parenting.slice(0, 2)),
         },
         {
@@ -268,11 +289,12 @@ export default async function EnglishReportPrintPage({
         },
         {
           heading: "How you contribute",
+          newPage: true,
           body: careerBlocks[2]?.body ?? profile.strength,
         },
         {
-          heading: "A direction for growth",
-          body: careerBlocks[3]?.body ?? profile.growth,
+          heading: "Where you could grow",
+          body: "Think about a task you’ve been putting off. Would it help to see an example, set aside an hour, or ask someone to work through the first step with you?",
         },
       ],
     },
@@ -297,15 +319,16 @@ export default async function EnglishReportPrintPage({
         },
         {
           heading: "Patterns that can get in your way",
+          newPage: true,
           body: join(contentItems(partTwo.dislikable?.slice(2))),
         },
         {
-          heading: "Your growth theme",
+          heading: "A habit worth exploring",
           body: profile.temperamentGrowth,
         },
         {
-          heading: "Your next edge",
-          body: profile.growth,
+          heading: "What to try next",
+          body: "Pick one meeting this week. Afterward, ask a colleague, “What did I do that helped, and what would you like me to do differently next time?” Choose one suggestion to try at the next meeting.",
         },
       ],
     },
@@ -313,15 +336,17 @@ export default async function EnglishReportPrintPage({
       title: "Summary",
       sections: [
         {
-          heading: "Your patterns and a practical way forward",
+          heading: "What to remember and what to try",
           body: join([
             ...scenarios,
-            profile.core,
-            profile.strength,
-            profile.caution,
-            profile.growth,
-            ...moments.map((item) => `${item.title}: ${item.body}`),
+            selfSections[1].body,
+            selfSections[2].body,
           ]),
+        },
+        {
+          heading: "How you might react in everyday situations",
+          newPage: true,
+          body: join(moments.map((item) => `${item.title}: ${item.body}`)),
         },
       ],
     },
@@ -364,7 +389,7 @@ export default async function EnglishReportPrintPage({
           title={type.essence}
           subtitle="Personality profile"
           quote={`“${type.oneLiner}”`}
-          readerLabel={`${reader}'s report`}
+          readerLabel={reader === "you" ? "Your report" : `${reader}’s report`}
           reportLabel="SELF-DISCOVERY REPORT"
           coverTitle="My Personality Manual"
           storyTitle={`${type.essence}'s Story`}
@@ -375,11 +400,7 @@ export default async function EnglishReportPrintPage({
           <p className={styles.pageEyebrow}>YOUR PROFILE</p>
           <h2 className={styles.overviewTitle}>How to read this report</h2>
           <p className={styles.leadText}>
-            This report brings together your five personality dimensions and the
-            character pattern they form: <strong>{type.essence}</strong>. No
-            tendency is inherently good or bad. Use the parts that feel true
-            today to understand your choices and find a level of closeness that
-            feels right in your relationships.
+            Your scores on five personality traits point to one of 32 types, <strong>{type.essence}</strong>. Every trait has its strengths and trade-offs. As you read, think about which descriptions fit your life today and which depend on the people you’re with.
           </p>
           <div className={styles.profileStatement}>
             <p>The core of the {type.essence} pattern</p>
@@ -388,7 +409,7 @@ export default async function EnglishReportPrintPage({
           <div className={styles.scoreSection}>
             <div className={styles.sectionHeadingRow}>
               <h3>Your five dimensions</h3>
-              <span>Self-assessment score / 100</span>
+              <span>Self-assessment score out of 100</span>
             </div>
             <ScoreRows scores={scores} />
           </div>
@@ -414,7 +435,7 @@ export default async function EnglishReportPrintPage({
             : null;
           return (
             <section
-              className={`${styles.chapter} ${index === 2 ? styles.flowChapter : ""}`}
+              className={styles.chapter}
               key={chapter.title}
             >
               <header className={styles.chapterHeader}>
@@ -443,6 +464,7 @@ export default async function EnglishReportPrintPage({
                     className={`${styles.sectionBlock} ${
                       sectionIndex === 0 ? styles.firstSection : ""
                     }`}
+                    data-new-page={section.newPage}
                     key={section.heading}
                   >
                     <h3>{section.heading}</h3>
@@ -463,13 +485,11 @@ export default async function EnglishReportPrintPage({
           );
         })}
 
-        <footer className={styles.endPage}>
+        <footer className={styles.endPage} data-self-report-end="ready">
           <p className={styles.pageEyebrow}>KEEP THIS CLOSE</p>
-          <h2>Return whenever you need your bearings.</h2>
+          <h2>Come back when life changes.</h2>
           <p>
-            Personality is a map for understanding yourself, not a verdict that
-            defines you. Open this report again when a new situation or
-            experience changes what you notice.
+            A description that feels familiar at work might surprise you at home. Try reading this report again after a change in your life and see which parts stand out.
           </p>
           <div className={styles.endMark}>MY PERSONALITY MANUAL</div>
           <Link
@@ -481,6 +501,23 @@ export default async function EnglishReportPrintPage({
         </footer>
       </article>
       <style>{`@media print {
+        .${styles.overviewPage}, .${styles.chapter}, .${styles.endPage} {
+          min-height: auto;
+          padding: 14mm 19mm;
+          box-decoration-break: clone;
+        }
+        .${styles.profileStatement} { margin: 5mm 0; padding: 4mm; }
+        .${styles.scoreList} { gap: 2mm; }
+        .${styles.scoreCopy} {
+          display: grid;
+          grid-template-columns: 45mm 1fr;
+          gap: 4mm;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+        .${styles.endMark} { padding: 8mm; text-wrap: balance; }
+        .${styles.contents} { margin-top: 5mm; padding: 4mm; break-inside: avoid; }
+        .${styles.sectionBlock}[data-new-page] { break-before: page; }
         .${styles.chapterHeader} { margin-bottom: 6mm; }
         .${styles.sceneFigure} { height: 52mm; margin-bottom: 6mm; }
         .${styles.sceneImage} { height: 52mm !important; max-height: 52mm !important; }

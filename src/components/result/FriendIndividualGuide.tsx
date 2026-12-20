@@ -43,7 +43,7 @@ const COPY = {
     scoreTitleTail: "",
     ctaTitle: "Next, discover your own personality.",
     ctaBody:
-      "Take the free personality test to understand your traits, strengths, and the reasons behind your everyday patterns.",
+      "Explore your strengths, habits, and personality traits with a free test.",
     cta: "Take my free personality test",
     fallbackName: "your friend",
   },

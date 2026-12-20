@@ -1,5 +1,6 @@
 "use client";
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { useEffect } from "react";
 import { trackXEventsOnce, type XEventParams } from "@/lib/xPixel";
 
@@ -11,6 +12,7 @@ export function XTrack({ eventIds, params, requireDiagnosisCompletion = false }:
   const eventIdsKey = eventIds.join(",");
   const { conversion_id: conversionId, value, currency } = params;
   useEffect(() => {
+    if (!canMeasure()) return;
     if (!eventIdsKey || !conversionId) return;
     let active = true;
     let attempts = 0;
@@ -24,7 +26,7 @@ export function XTrack({ eventIds, params, requireDiagnosisCompletion = false }:
           ...(currency !== undefined ? { currency } : {}),
         },
         requireDiagnosisCompletion,
-        () => active,
+        () => active && canMeasure(),
       );
       // Retry a temporarily unavailable dataLayer hand-off.
       if (active && !complete && ++attempts < 20) {

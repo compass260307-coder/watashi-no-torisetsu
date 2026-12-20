@@ -108,10 +108,10 @@ const LANDING_COPY = {
   },
   en: {
     title: "Tarot with Alice",
-    lead: "Tarot is not here to lock in your future. With Alice, use the cards to notice what matters now and choose your next step in your own way.",
+    lead: "What’s on your mind? Explore the cards with Alice and think through your next step. The choice is yours.",
     heroAlt: "Alice reading tarot cards at a table",
     choose: "What would you like to ask today?",
-    disclaimer: "Tarot does not determine the future. Use it as a reflective prompt for understanding your feelings and choices.",
+    disclaimer: "Use the cards to reflect on how you feel and what you’d like to do next. They can’t predict the future.",
     faqTitle: "Frequently asked questions",
     draw: "Draw cards",
     openSuffix: " reading",

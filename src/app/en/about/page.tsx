@@ -8,7 +8,7 @@ import {
 } from "@/lib/locale-seo";
 
 const TITLE = `About ${EN_BRAND_NAME} | Big Five Personality Test`;
-const DESCRIPTION = "Learn how Alice Personalities combines a Big Five personality test with friend perspectives to help you see yourself more clearly.";
+const DESCRIPTION = "See how Alice Personalities combines your Big Five results with your friends’ perspectives to help you understand yourself.";
 const URL = `${SITE_URL}/en/about`;
 
 export const metadata: Metadata = {

@@ -784,6 +784,14 @@ function MessageScreen({
               />
             </div>
 
+            {locale === "en" && (
+              <p className="mt-4 text-sm leading-relaxed text-[#2E2E5C]">
+                Your friend can see your nickname, the personality profile based on your answers, and any note you leave. They won’t see your answers to individual questions. The downloadable report includes the profile but leaves out your nickname and note.{" "}
+                <Link href="/en/privacy" className="font-bold underline underline-offset-2">
+                  Privacy Policy
+                </Link>
+              </p>
+            )}
             <div className="mt-8 flex justify-center">
               <button
                 type="button"

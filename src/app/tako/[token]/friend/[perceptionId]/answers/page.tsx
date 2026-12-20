@@ -43,6 +43,7 @@ export default async function FriendAnswersPage({ params, searchParams }: Friend
     perceiver = perception.perceiver_name?.trim() || "友達";
     message = perception.owner_message?.trim();
     scale = await readFriendScale(user.id, perception.friend_answer_id);
+    if (perception.friend_answer_id && !scale) notFound();
   }
 
   return (

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 type Locale = "ja" | "en" | "ko" | "id";
 const COPY = {
  ja: {heading:"ログインコードを入力", body:"このメールアドレスが登録されている場合、6桁の認証コードとログインリンクをお送りしました。未登録の場合は、メールの案内をご確認ください。コードとリンクは10分間有効です。", label:"6桁の認証コード", submit:"ログインする", verifying:"確認中...", resend:"新しいコードをリクエスト", wait:"秒後に再送できます", reset:"別のメールアドレスを入力", error:"コードが違うか、有効期限が切れています。メールを確認するか、新しいコードをリクエストしてください。", network:"通信できませんでした。もう一度お試しください。"},
- en: {heading:"Enter your sign-in code",body:"If this email is registered, we sent a six-digit code and sign-in link. Otherwise, check your email for getting-started instructions. Codes and links expire in 10 minutes.",label:"Six-digit sign-in code",submit:"Sign in",verifying:"Checking…",resend:"Request a new code",wait:"seconds until resend",reset:"Use a different email",error:"The code is incorrect or expired. Check your email or request a new code.",network:"Unable to connect. Please try again."},
+ en: {heading:"Enter your sign-in code",body:"If you have an account, we’ve emailed you a six-digit code and a sign-in link. Both expire in 10 minutes. If you’re new here, check your inbox for instructions on getting started.",label:"Six-digit sign-in code",submit:"Sign in",verifying:"Checking…",resend:"Request a new code",wait:"seconds until resend",reset:"Use a different email",error:"That code is incorrect or has expired. Check your email or request a new code.",network:"Unable to connect. Please try again."},
  ko: {heading:"로그인 코드 입력",body:"등록된 이메일이라면 6자리 코드와 링크를 보냈어요. 미등록 이메일이라면 메일의 시작 안내를 확인해 주세요. 코드와 링크는 10분간 유효해요.",label:"6자리 로그인 코드",submit:"로그인",verifying:"확인 중…",resend:"새 코드 받기",wait:"초 후 다시 받을 수 있어요",reset:"다른 이메일 입력",error:"코드가 다르거나 만료되었어요. 메일을 확인하거나 새 코드를 받아 주세요.",network:"연결할 수 없어요. 다시 시도해 주세요."},
  id: {heading:"Masukkan kode masuk",body:"Jika email ini terdaftar, kami mengirim kode enam digit dan tautan masuk. Jika belum, periksa petunjuk di email. Kode dan tautan berlaku 10 menit.",label:"Kode masuk enam digit",submit:"Masuk",verifying:"Memeriksa…",resend:"Minta kode baru",wait:"detik hingga kirim ulang",reset:"Gunakan email lain",error:"Kode salah atau kedaluwarsa. Periksa email atau minta kode baru.",network:"Tidak dapat terhubung. Coba lagi."},
 };
@@ -44,7 +44,7 @@ export default function LoginCodeScreen({ email, initialChallenge, locale, previ
   <h2 className="pr-7 text-[22px] font-bold leading-relaxed sm:text-[28px]">{c.heading}</h2>
   <p className="mt-3 break-all text-sm font-bold">{email}</p>
   <p className="mt-2 text-[13px] leading-[1.9] text-[#62627A]">{c.body}</p>
-  {preview && <p className="mt-3 rounded-lg bg-[#F1F1F7] p-3 text-xs leading-relaxed">ローカルデモ：実メールは送信していません。<a href="/dev/login-mail" target="_blank" rel="noreferrer" className="ml-1 text-[#5B5BEF] underline">確認用の受信箱を開く</a></p>}
+  {preview && <p className="mt-3 rounded-lg bg-[#F1F1F7] p-3 text-xs leading-relaxed">{locale === "en" ? "Local demo. No email was sent." : "ローカルデモ：実メールは送信していません。"}<a href="/dev/login-mail" target="_blank" rel="noreferrer" className="ml-1 text-[#5B5BEF] underline">{locale === "en" ? "Open test inbox" : "確認用の受信箱を開く"}</a></p>}
   <form onSubmit={verify} className="mt-6">
    <div className="relative rounded-lg focus-within:ring-2 focus-within:ring-[#5B5BEF]/40">
     <div aria-hidden="true" className="grid grid-cols-6 overflow-hidden rounded-lg border border-[#BDBDD0]">

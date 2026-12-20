@@ -1,6 +1,6 @@
 import type { UnlockPeek } from "@/components/result/PaywallPeek";
 import type { AccessProduct } from "@/lib/access-products";
-import type { SwitchLocale } from "@/lib/locale-switch";
+import type { ServiceLocale } from "@/i18n/config";
 export type NavItem = {
   label: string;
   href: string;
@@ -21,7 +21,7 @@ export type HeaderContent = {
   preparing: string;
   currentLangLabel: string;
   languageOptions: {
-    locale: SwitchLocale;
+    locale: ServiceLocale;
     localLabel: string;
     nativeLabel: string;
   }[];

@@ -5,7 +5,7 @@
 // フェイルクローズ: この関数は hasTakoAccess 確認後にのみ呼ぶこと
 // (呼び出し側 = /tako-report/[token]/print)。
 
-import type { OwnerReportData } from "./owner-report-data";
+import type { FriendReportData } from "./friend-report-data";
 import {
   classifyThirtyTwoType,
   perceivedContentFor,
@@ -17,7 +17,7 @@ import {
   type ThirtyTwoTypeId,
 } from "./thirty-two-types";
 import type { ThirtyTwoGroup } from "./thirty-two-content/character-32";
-import { preferCutImage, preferFaceImage } from "./character-image";
+import { preferCutImage } from "./character-image";
 import {
   buildDeepDive,
   buildMinnaProse,
@@ -174,7 +174,7 @@ function replaceCollectiveViewer(
  * 課金判定後にだけ呼ぶこと（buildTakoReportSheets と同じ扱い）。
  */
 export function buildTakoReportOverview(
-  data: OwnerReportData,
+  data: FriendReportData,
   locale: AppResultLocale = "ja",
 ): TakoReportOverview | null {
   const friendScores = data.friendAvgScores;
@@ -257,15 +257,12 @@ export function buildTakoReportOverview(
 }
 
 export type TakoReportSheet = {
-  /** 友達の表示名 (生値)。 */
-  name: string;
-  /** 見出し用の呼称 (例 "ゆかさん"。フォールバックは "友達")。 */
+  /** 回答順の匿名表記。 */
   viewer: string;
   type32: ThirtyTwoTypeId;
   group: ThirtyTwoGroup;
   essence: string;
   imageSrc: string;
-  faceSrc: string;
   /** その友達がつけたスコア (0-10)。 */
   scores: Partial<Record<BigFiveDimension, number>>;
   /** 本文 (取扱説明書を友達視点に変換した段落)。 */
@@ -282,31 +279,17 @@ export type TakoReportSheet = {
   loveHints: MoteCheckItem[];
   /** 相性 (推定): まとめ/深めるヒント8/壊すワナ8 込み。 */
   compat: EstimatedCompat | null;
-  /** ひとことメッセージ (全文。無ければ空文字)。 */
-  message: string;
 };
 
-/** OwnerReportData から友達1人ごとのレポート章データを組み立てる。 */
+/** FriendReportData から友達1人ごとのレポート章データを組み立てる。 */
 export function buildTakoReportSheets(
-  data: OwnerReportData,
+  data: FriendReportData,
   locale: AppResultLocale = "ja",
 ): TakoReportSheet[] {
   return data.friends.map((f) => {
     const type32 =
       f.perceivedType32 ?? classifyThirtyTwoType(f.perceivedScores);
-    const rawName = f.name.trim();
-    const viewer =
-      locale === "ko"
-        ? rawName && rawName !== "ともだち"
-          ? `${rawName}님`
-          : "친구"
-        : locale === "id"
-          ? rawName && rawName !== "ともだち" && rawName !== "Teman"
-            ? rawName
-            : "Teman"
-        : rawName && rawName !== "ともだち"
-          ? `${rawName}さん`
-          : "友達";
+    const viewer = f.label;
 
     // 本文: /tako シート (MinnaTypeProse) と同じ変換。
     //   - 冒頭を「◯◯さんから見た + あなた...」に
@@ -342,7 +325,7 @@ export function buildTakoReportSheets(
       }
       manualParas[reopenIdx] = t.startsWith("당신")
         ? `${viewer}의 눈에 비친 ${t}`
-        : `${viewer}${viewer === "친구" ? "가" : "이"} 보기에, ${t.replace(/^이 배려는/, "당신의 배려는")}`;
+        : `${viewer}이 보기에, ${t.replace(/^이 배려는/, "당신의 배려는")}`;
     } else if (locale === "id" && reopenIdx < manualParas.length) {
       const paragraph = manualParas[reopenIdx];
       const led = paragraph.startsWith("Anda")
@@ -382,21 +365,8 @@ export function buildTakoReportSheets(
     }
     const loveScene = resolveLoveScene(f.perceivedScores, locale);
     if (loveScene) loveParas.push(loveScene);
-    const localizedMessage =
-      locale === "id"
-        ? ({
-            "いつも冷静で頼れる。周りをよく見てるよね。":
-              "Anda selalu tenang dan dapat diandalkan. Anda benar-benar memperhatikan keadaan sekitar.",
-            "いつも冷静で頼れる。周りをよく見てるよね。会うたびに落ち着くわ〜":
-              "Anda selalu tenang dan dapat diandalkan. Setiap bertemu dengan Anda, saya merasa lebih tenang.",
-            "自分の考えをちゃんと持ってて素敵だと思う！":
-              "Saya suka karena Anda memiliki pendirian yang jelas!",
-          } as Record<string, string>)[f.message.trim()] ?? f.message.trim()
-        : f.message.trim();
 
     return {
-      name:
-        rawName || (locale === "ko" ? "친구" : locale === "id" ? "Teman" : "ともだち"),
       viewer,
       type32,
       group: thirtyTwoGroup(type32),
@@ -408,7 +378,6 @@ export function buildTakoReportSheets(
           : thirtyTwoEssence(type32),
       imageSrc:
         f.perceivedImageSrc ?? preferCutImage(thirtyTwoImagePath(type32)),
-      faceSrc: preferFaceImage(thirtyTwoImagePath(type32)),
       scores: f.perceivedScores,
       manualParas,
       kuseParas: (kuse?.body ?? "").split("\n\n").filter(Boolean),
@@ -424,7 +393,6 @@ export function buildTakoReportSheets(
         viewer,
         locale,
       ),
-      message: localizedMessage,
     };
   });
 }

@@ -63,11 +63,13 @@ export function buildUnmeiPlan(scores, locale = "ja") {
     .map((k) => ({ k, dev: Math.abs(val(k) - 5) }))
     .sort((a, b) => b.dev - a.dev);
   const quadrant = (val("O") >= 5 ? "N" : "S") + (val("A") >= 5 ? "F" : "T");
-  const pctLine = dims.map((k) => `${factorNames[k]}${pct(k)}`).join(" / ");
+  const label = k => isEn ? `${factorNames[k]} ${pct(k)}%` : `${factorNames[k]}${pct(k)}`;
+  const subjectLabel = k => isId ? `${factorNames[k]} ${pct(k)}` : label(k);
+  const pctLine = dims.map(label).join(" / ");
   const allSmall = ranked.every((r) => r.dev < 1.5);
   const top = ranked[0];
   // 代表因子%(乖離最大)。chosen の subline はこれを使う (haichi と同じ因子)。
-  const topFactorPct = `${factorNames[top.k]}${pct(top.k)}`;
+  const topFactorPct = label(top.k);
   let haichiSubject;
   let combination;
   if (allSmall) {
@@ -79,7 +81,7 @@ export function buildUnmeiPlan(scores, locale = "ja") {
         `두 요인 사이의 내적 긴장을 주어로 삼아 "당신은 이러면서도 동시에 저렇다"는 구조로 제시하고, ` +
         `이 긴장을 두 번째 단락에서 다룰 어긋남의 기원과 연결한다.)`
       : isEn || isId
-        ? `the combination of ${factorNames[a.k]} ${pct(a.k)} and ${factorNames[b.k]} ${pct(b.k)} (all factors sit near the midpoint, so use the tension between these two factors as the subject)`
+        ? `the combination of ${subjectLabel(a.k)} and ${subjectLabel(b.k)} (all factors sit near the midpoint, so use the tension between these two factors as the subject)`
       : `${factorNames[a.k]}${pct(a.k)} と ${factorNames[b.k]}${pct(b.k)} の組み合わせ` +
         `（全因子が中央付近のため単独主語だとバーナム化する。2因子の内面の緊張を主語にし、` +
         `「あなたは〜なのに、〜でもある」の形で提示。この緊張を②のズレの起源に接続する）`;
@@ -88,7 +90,7 @@ export function buildUnmeiPlan(scores, locale = "ja") {
     haichiSubject = isKo
       ? `${factorNames[top.k]}${pct(top.k)}(편차 최대 |${val(top.k).toFixed(1)}-5.0|=${top.dev.toFixed(1)})`
       : isEn || isId
-        ? `${factorNames[top.k]} ${pct(top.k)} (largest deviation from midpoint: ${top.dev.toFixed(1)})`
+        ? `${subjectLabel(top.k)} (largest deviation from midpoint: ${top.dev.toFixed(1)})`
         : `${factorNames[top.k]}${pct(top.k)}（乖離最大 |${val(top.k).toFixed(1)}−5.0|=${top.dev.toFixed(1)}）`;
   }
   return { quadrant, pctLine, haichiSubject, combination, topFactorPct };
@@ -341,13 +343,19 @@ const KOREAN_SYSTEM_PROMPT = `당신은 "운명의 설계도"라는 별자리 �
 }
 sections는 반드시 위 네 개를 같은 순서와 같은 id 및 title로 반환합니다.`;
 
+export const ENGLISH_HEDGES = ["might", "maybe", "perhaps", "possibly", "probably"];
+export const ENGLISH_BODY_WORDS = {
+  haichi: [300, 450], kokoro: [300, 450], chosen: [400, 550], grace: [100, 180],
+};
+export const ENGLISH_STYLE = `Use American English spelling throughout. Copy each Big Five score exactly as supplied, with a space before the number and a trailing percent sign, including in sublines. Avoid these words in every field: ${ENGLISH_HEDGES.join(", ")}. Describe patterns with "you tend to" or "you often". Keep uncertainty clear without claiming to know the future or anyone else's feelings.`;
+
 const ENGLISH_SYSTEM_PROMPT = `You write the personalized "Destiny Blueprint" for Alice Test. It is an entertainment and self-reflection reading, not a scientific diagnosis.
 
 # Core method
 - Personality data states what the person is like. Astrology explores where inner tensions and patterns come from.
 - Never merely repeat the personality result in astrological language. Every main chapter must reveal one useful tension, contrast, or contradiction that neither source would show alone.
 - Use only the chart elements supplied in the user prompt. Never invent a planet, sign, aspect, house, or date.
-- Write confident, natural English without claiming certainty about external events or fate.
+- Write natural English. ${ENGLISH_STYLE}
 - Translate technical symbolism into ordinary language. Lead with the conclusion and keep textbook explanations to a minimum.
 
 # Chapter structure
@@ -484,7 +492,10 @@ ${timingBasis}
 
 Personality quadrant: ${plan.quadrant}
 
-Write haichi and kokoro in roughly 300–450 words each. Write chosen in roughly 400–550 words and ground its broad seasonal timing in the supplied basis. Write grace in roughly 100–180 words. In chosen's subline, use the same leading factor as haichi: ${plan.topFactorPct}. Keep explanations personal and concrete, not textbook-like. Before answering, remove every hedge ("might", "maybe", "perhaps", "possibly", "probably") and state each point plainly. Return JSON only.`;
+Count words in each body alone, excluding titles and sublines. Aim for the middle of each range:
+${Object.entries(ENGLISH_BODY_WORDS).map(([id, [min, max]]) => `${id}: ${min}–${max} words`).join("\n")}
+Check each body before returning it. If short, illustrate the pattern with a specific everyday situation and explain its impact. Avoid padding and repetition.
+Ground chosen's broad seasonal timing in the supplied basis. In chosen's subline, use the same leading factor as haichi: ${plan.topFactorPct}. ${ENGLISH_STYLE} Return JSON only.`;
   }
 
   if (isId) {

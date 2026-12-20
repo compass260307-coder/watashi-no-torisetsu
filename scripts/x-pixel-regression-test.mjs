@@ -18,6 +18,7 @@ function moduleFrom(code, dependencies = {}, globals = {}) {
   } });
   return exports;
 }
+const consent = moduleFrom(source("src/lib/third-party-measurement.ts"));
 const config = moduleFrom(source("src/lib/x-pixel-config.ts"));
 const helperSource = source("src/lib/xPixel.ts");
 const storage = (map = new Map()) => ({
@@ -130,6 +131,7 @@ async function purchaseComponent(claim, alreadySent = false, responseOk = true) 
     react: { useEffect: (effect) => effects.push(effect), useState: () => [state, (value) => { state = value; }] },
     "react/jsx-runtime": { jsx: (type, props) => ({ type, props }) },
     "@/components/XTrack": { XTrack: "offline-XTrack" },
+    "@/lib/third-party-measurement": consent,
     "@/lib/xPixel": e.pixel, "@/lib/meta-purchase": meta,
   }, {
     window: e.window, localStorage: e.window.localStorage,
@@ -192,6 +194,7 @@ let stripeSession;
 const paidCheckout = load('src/lib/paid-checkout-session.ts', {
   'server-only': {}, 'node:crypto': crypto,
   '@/lib/stripe-server': { getStripe: () => ({ checkout: { sessions: { retrieve: async () => stripeSession } } }) },
+  '@/lib/third-party-measurement': consent,
   '@/lib/meta-purchase': meta,
   '@/lib/access-products': {
     hoshiyomiChatCreditTarget: () => 0, purchaseIncludesDestinyFeatures: () => false,
@@ -202,19 +205,28 @@ const paidCheckout = load('src/lib/paid-checkout-session.ts', {
 const route = load('src/app/api/checkout/meta-purchase/route.ts', {
   'node:crypto': crypto, 'next/server': { NextResponse: Response },
   '@/lib/api-security': { consumeRateLimit: async () => ({ allowed: true }), readJsonObject: async (request) => ({ ok: true, value: await request.json() }) },
+  '@/lib/third-party-measurement': consent,
   '@/lib/meta-purchase': meta, '@/lib/origin-check': { checkOrigin: () => ({ ok: true }) },
   '@/lib/paid-checkout-session': paidCheckout,
   '@/lib/supabase-server': { supabaseAdmin: { from: () => { throw Error('DB access forbidden in prepare test'); } } },
 });
 const sessionId = 'cs_live_offlineServerKo';
 const claimToken = paidCheckout.createMetaPurchaseClaimToken(sessionId);
-const request = (token = claimToken) => new Request('https://offline.test/api/checkout/meta-purchase', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' },
+const request = (token = claimToken, cookie = "") => new Request('https://offline.test/api/checkout/meta-purchase', {
+  method: 'POST', headers: { cookie, 'Content-Type': 'application/json' },
   body: JSON.stringify({ checkout_session_id: sessionId, claim_token: token, action: 'prepare', checkoutLocale: 'ko' }),
 });
 for (const locale of ['ko', 'ja', 'en', 'id']) {
   stripeSession = { id: sessionId, status: 'complete', payment_status: 'paid', mode: 'payment', amount_total: 4900, currency: 'krw', metadata: { locale, product: 'full_access' } };
-  const response = await route.POST(request()); assert.equal(response.status, 200);
+  const cookie = locale === "en" ? consent.EN_MEASUREMENT_COOKIE + "=granted" : "";
+  if (locale === "en") {
+    assert.equal((await route.POST(request(claimToken, cookie))).status, 403);
+    stripeSession.metadata.ads_consent = "denied";
+    assert.equal((await route.POST(request(claimToken, cookie))).status, 403);
+    stripeSession.metadata.ads_consent = "granted";
+    assert.equal((await route.POST(request())).status, 403);
+  }
+  const response = await route.POST(request(claimToken, cookie)); assert.equal(response.status, 200);
   const claim = await response.json(); assert.equal(claim.checkoutLocale, locale);
   assert.equal(claim.currency, 'KRW'); assert.equal(claim.value, 4900);
   const e = await purchaseComponent(claim, true);
@@ -230,5 +242,5 @@ for (const change of [{ status: 'open' }, { payment_status: 'unpaid' }, { mode: 
 }
 assert.equal((await route.POST(request('invalid'))).status, 403);
 const diagnosisSource = source('src/components/diagnosis/DiagnosisPageContent.tsx');
-assert.match(diagnosisSource, /if \(res\.ok && typeof data\.userId === "string"\)\s*\{\s*markXDiagnosisSaved\(data\.userId, locale\)/);
+assert.match(diagnosisSource, /if \(canMeasure\(\) && res\.ok && typeof data\.userId === "string"\)\s*\{\s*markXDiagnosisSaved\(data\.userId, locale\)/);
 console.log('Signed prepare route + Stripe verifier checks passed: trusted session locale, paid/complete/payment gate, actual KRW amount, invalid token, no database writes.');

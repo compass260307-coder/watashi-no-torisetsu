@@ -62,7 +62,7 @@ export function SceneCautionList({
   return (
     <div className="mt-6">
       <h3 className="mb-3 text-[20px] font-black text-[#2E2E5C]">
-        {locale === "en" ? "Handle with care in different situations" : locale === "id" ? "Hal yang perlu diperhatikan dalam berbagai situasi" : locale === "ko" ? "상황별 주의점" : "シーン別の注意点"}
+        {locale === "en" ? "What to watch for in different situations" : locale === "id" ? "Hal yang perlu diperhatikan dalam berbagai situasi" : locale === "ko" ? "상황별 주의점" : "シーン別の注意点"}
       </h3>
       <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
         {items.map((it) => (
@@ -113,7 +113,7 @@ export function SceneCautionTeaser({
   return (
     <div className="mt-6">
       <h3 className="mb-3 text-[20px] font-black text-[#2E2E5C]">
-        {locale === "en" ? "Handle with care in different situations" : locale === "id" ? "Hal yang perlu diperhatikan dalam berbagai situasi" : locale === "ko" ? "상황별 주의점" : "シーン別の注意点"}
+        {locale === "en" ? "What to watch for in different situations" : locale === "id" ? "Hal yang perlu diperhatikan dalam berbagai situasi" : locale === "ko" ? "상황별 주의점" : "シーン別の注意点"}
       </h3>
       <div
         id={SCENE_CAUTION_ID}
@@ -132,7 +132,7 @@ export function SceneCautionTeaser({
           </p>
           <p className="mb-4 text-[13px] font-bold leading-relaxed text-[#2E2E5C]/65">
             {locale === "en" ? (
-              "Unlock the Complete Edition to see the situations where you may need extra care."
+              "Unlock the Complete Edition for tips on handling tricky moments in everyday life."
             ) : locale === "id" ? (
               "Buka Edisi Lengkap untuk melihat situasi yang mungkin membutuhkan perhatian ekstra."
             ) : locale === "ko" ? (

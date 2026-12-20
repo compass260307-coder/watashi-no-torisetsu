@@ -2,7 +2,7 @@ import type {
   LineAliceClientEventName,
   LineAliceTrackingMetadata,
 } from "@/lib/line-alice-analytics";
-import { maskOwnerTokenInPath } from "@/lib/third-party-measurement";
+import { canMeasure, maskOwnerTokenInPath } from "@/lib/third-party-measurement";
 
 let sessionId: string | null = null;
 
@@ -192,6 +192,7 @@ function sendToSupabase(rows: EventRow[]) {
 
 // 旧経路 (Vercel Function)。Supabase env が無い／直送できない環境の保険として使う。
 function sendToLegacyApi(row: EventRow) {
+  if (!canMeasure()) return;
   fetch("/api/event", {
     method: "POST",
     keepalive: true,
@@ -220,7 +221,7 @@ export function trackViaApi(
   metadata: Record<string, string | number | boolean | null> = {},
 ) {
   try {
-    if (typeof window === "undefined" || isPreviewMode()) return;
+    if (typeof window === "undefined" || !canMeasure() || isPreviewMode()) return;
     const pathname = window.location.pathname;
     const locale = pathname.startsWith("/ko")
       ? "ko"
@@ -247,6 +248,7 @@ function flush() {
     clearTimeout(flushTimer);
     flushTimer = null;
   }
+  if (!canMeasure()) buffer.length = 0;
   if (buffer.length === 0) return;
   const rows = buffer;
   buffer = [];
@@ -284,7 +286,7 @@ export function track(
     metadata?: Record<string, unknown>;
   },
 ) {
-  if (isPreviewMode()) return;
+  if (!canMeasure() || isPreviewMode()) return;
 
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
   const locale = pathname.startsWith("/ko")

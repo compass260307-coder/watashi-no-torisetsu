@@ -24,6 +24,57 @@ function compile(path, imports, globals = {}) {
   return exports;
 }
 
+const { friendReportData } = compile("src/lib/friend-report-data.ts", {});
+const original = {
+  user: { display_name: "Report owner", owner_token: "private-token" },
+  selfScores: { O: 4 },
+  friendAvgScores: { O: 5 },
+  friendNames: ["private-name"],
+  friendMessages: [{ name: "private-name", message: "private-note" }],
+  friends: [2, 8].map(O => ({
+    name: "private-name",
+    message: "private-note",
+    hasMessage: true,
+    perceptionId: "private-id",
+    perceivedScores: { O },
+    mutual: 70,
+  })),
+};
+for (const [locale, labels] of Object.entries({
+  ja: ["友達1", "友達2"], en: ["Friend 1", "Friend 2"],
+  ko: ["친구 1번", "친구 2번"], id: ["Teman 1", "Teman 2"],
+})) {
+  const report = friendReportData(original, locale);
+  assert.equal(report.ownerName, "Report owner");
+  assert.deepEqual(report.friends.map(friend => friend.label), labels);
+  assert.deepEqual(report.friends.map(friend => friend.perceivedScores.O), [2, 8]);
+  assert.doesNotMatch(JSON.stringify(report), /private-|message|perceptionId/i);
+  assert.equal(original.friends[0].name, "private-name");
+  assert.equal(original.friends[0].message, "private-note");
+  // Private input must not affect any printable field, even for a single respondent.
+  for (const count of [1, 3, 12]) {
+    const friends = Array.from({ length: count }, (_, i) => original.friends[i % 2]);
+    const baseline = friendReportData({ ...original, friends }, locale);
+    assert.equal(new Set(baseline.friends.map(friend => friend.label)).size, count);
+    for (const consent of [false, true, null]) {
+      for (const message of ["", "private-note".padEnd(200, "x")]) {
+        const input = {
+          ...original,
+          friends: friends.map(friend => ({
+            ...friend,
+            name: "private-name".padEnd(40, "x"),
+            message,
+            hasMessage: Boolean(message),
+            pdf_consent: consent,
+          })),
+        };
+        assert.deepEqual(friendReportData(input, locale), baseline);
+      }
+    }
+  }
+}
+console.log("PASS: all friend report locales number respondents and exclude names, messages and IDs.");
+
 const { reportPdfCachePath } = compile("src/lib/report-pdf-cache.ts", {
   "node:crypto": crypto,
   "@/lib/supabase-server": {},
@@ -88,13 +139,18 @@ function setup({ locale = "ja", status = 200, documentReady = true, found = true
 
 for (const locale of ["ja", "ko", "en", "id"]) {
   const oldKey = reportPdfCachePath("tako", user.id, locale, oldKeyParts);
-  const harness = setup({ locale, cache: new Map([[oldKey, Buffer.from("cached login page")]]) });
+  const namedKey = reportPdfCachePath("tako", user.id, locale, ["tako-verified-print-v2", ...oldKeyParts]);
+  const harness = setup({ locale, cache: new Map([
+    [oldKey, Buffer.from("cached login page")],
+    [namedKey, Buffer.from("prior report with names and messages")],
+  ]) });
   const response = await harness.request();
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "application/pdf");
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal((await PDFDocument.load(await response.arrayBuffer())).getPageCount(), 2);
   assert.notEqual(harness.calls.reads[0], oldKey, "Previously cached login PDFs must be regenerated");
+  assert.notEqual(harness.calls.reads[0], namedKey, "Reports with names and messages must not be reused");
   const printUrl = new URL(harness.calls.url);
   assert.equal(printUrl.origin, "https://public.example.test");
   assert.equal(printUrl.pathname, `${locale === "en" || locale === "id" ? `/${locale}` : ""}/tako-report/test-token/print`);

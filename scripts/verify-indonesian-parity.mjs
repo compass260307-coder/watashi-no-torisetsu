@@ -1,5 +1,6 @@
 import { ID_ARTICLES } from "../src/lib/articles-id.ts";
-import { japaneseArticles, isJapaneseOnlyRoute } from "./verify-parity-data.mjs";
+import { settings } from "./verify-question-data.mjs";
+import { localeSwitchPath, japaneseArticles, isJapaneseOnlyRoute } from "./verify-parity-data.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
@@ -158,6 +159,7 @@ for (const [label, japanesePath, indonesianPath, tags] of [
 const japaneseRoutes = new Set(
   walkPages("src/app").filter(
     (route) =>
+      !route.startsWith("/[lang]") &&
       !isJapaneseOnlyRoute(route) &&
       !["/result-upgrade", "/result-upgrade/reading"].includes(route) &&
       !["/api", "/dev", "/en", "/ko", "/id", "/line", "/liff"].some(
@@ -168,35 +170,10 @@ const japaneseRoutes = new Set(
 const indonesianRoutes = new Set(walkPages("src/app/id"));
 equalSets("route parity", japaneseRoutes, indonesianRoutes);
 
-const jaQuestions = read("src/lib/questions.ts");
-const idQuestions = read("src/i18n/id/diagnosis.ts");
-const jaQuestionIds = [
-  ...jaQuestions.matchAll(/\{\s*id:\s*(\d+),\s*text:/g),
-].map((match) => Number(match[1]));
-const idQuestionIds = [
-  ...idQuestions.matchAll(/\{\s*id:\s*(\d+),\s*text:/g),
-].map((match) => Number(match[1]));
-if (
-  jaQuestionIds.length !== 50 ||
-  idQuestionIds.length !== 50 ||
-  jaQuestionIds.some((id, index) => id !== idQuestionIds[index])
-) {
-  failures.push(
-    `diagnosis parity: Japanese=${jaQuestionIds.length}, Indonesian=${idQuestionIds.length}`,
-  );
-}
-
-function questionScoringSignature(source) {
-  return [
-    ...source.matchAll(
-      /\{\s*id:\s*(\d+),\s*text:[\s\S]*?facetId:\s*"([^"]+)",\s*dimension:\s*"([^"]+)",\s*reversed:\s*(true|false)\s*\}/g,
-    ),
-  ].map((match) =>
-    [Number(match[1]), match[2], match[3], match[4]].join(":"),
-  );
-}
-const jaQuestionScoring = questionScoringSignature(jaQuestions);
-const idQuestionScoring = questionScoringSignature(idQuestions);
+const signature = questions => questions.map(({ id, facetId, dimension, reversed }) =>
+  [id, facetId, dimension, reversed].join(":"));
+const jaQuestionScoring = signature(settings.ja.questionSet.sets.v1);
+const idQuestionScoring = signature(settings.id.questions);
 if (
   jaQuestionScoring.length !== 50 ||
   idQuestionScoring.length !== 50 ||
@@ -490,8 +467,6 @@ if (idBirthRegionCount !== 38) {
   );
 }
 
-const localeSwitch = read("src/lib/locale-switch.ts");
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 for (const suffix of [
   "/about",
   "/diagnosis",
@@ -513,11 +488,7 @@ for (const suffix of [
   const idTarget = `/id${suffix}`;
   for (const localePrefix of ["", "/ko", "/en", "/id"]) {
     const source = `${localePrefix}${suffix}`;
-    const mapping = new RegExp(
-      `"${escapeRegex(source)}"\\s*:\\s*\\{[^}]*\\bid\\s*:\\s*"${escapeRegex(idTarget)}"[^}]*\\}`,
-      "s",
-    );
-    if (!mapping.test(localeSwitch)) {
+    if (localeSwitchPath(source, "id") !== idTarget) {
       failures.push(
         `locale-switch parity: ${source} does not map to ${idTarget}`,
       );
@@ -533,19 +504,11 @@ for (const source of [
   "/en/tako",
   "/id/tako",
 ]) {
-  const mapping = new RegExp(
-    `"${escapeRegex(source)}"\\s*:\\s*\\{[^}]*\\bid\\s*:\\s*"/id/tako"[^}]*\\}`,
-    "s",
-  );
-  if (!mapping.test(localeSwitch)) {
+  if (localeSwitchPath(source, "id") !== "/id/tako") {
     failures.push(`locale-switch parity: ${source} does not map to /id/tako`);
   }
 }
-if (
-  !localeSwitch.includes(
-    "${localePrefix(targetLocale)}/tako/${tokenPath}/friend/${perceptionPath}",
-  )
-) {
+if (localeSwitchPath("/ko/tako/example/friend/abc", "id") !== "/id/tako/example/friend/abc") {
   failures.push(
     "locale-switch parity: friend-detail routes do not preserve Indonesian locale",
   );
@@ -683,7 +646,7 @@ const criticalChecks = [
   [
     "self-report fixed 16-page output",
     "src/app/report/[token]/pdf/route.ts",
-    'pageRanges: isKo || isEn || isId ? "1-16" : undefined',
+    'pageRanges: isKo || isId ? "1-16" : undefined',
   ],
   [
     "self-report 15-page Indonesian story layout",

@@ -18,7 +18,8 @@ import { BrandMark } from "@/components/BrandMark";
 import { TakoLockPopover } from "@/components/TakoLockPopover";
 import { preloadPaywall } from "@/lib/paywall-loader";
 import { accessPaywallVersionForLocale } from "@/lib/access-products";
-import { localeSwitchPath, type SiteLocale } from "@/lib/locale-switch";
+import { isServiceLocale, LOCALE_LABELS, SUPPORTED_LOCALES, localePath, type ServiceLocale } from "@/i18n/config";
+import { localeSwitchPath } from "@/lib/locale-switch";
 import { loginNotice } from "@/lib/login-recovery";
 import { resetLocalData } from "@/lib/reset-data";
 import { SESSION_SIGNED_IN_COOKIE_NAME } from "@/lib/session-constants";
@@ -47,7 +48,7 @@ const HEADER_MARK_BUTTON_CLASS =
 
 
 
-type TopLocale = SiteLocale | "en" | "id";
+type TopLocale = ServiceLocale;
 
 // ナビ表記ルール: 機能名は「性格診断テスト / 友達診断テスト / 性格タイプ」で統一。
 // (旧表記: 相互理解度 → 友達診断テスト、キャラ図鑑 → 性格タイプ。ナビのみの変更で
@@ -141,22 +142,23 @@ export default function TopHeader({
     }
   }, [pathname, locale]);
 
-  const nativeLanguageNames: Record<TopLocale, string> = {
-    ja: "日本語",
-    ko: "한국어",
-    en: "English",
-    id: "Bahasa Indonesia",
-  };
   const languageOptions = [
     {
       locale,
       localLabel: content.currentLangLabel,
-      nativeLabel: nativeLanguageNames[locale],
+      nativeLabel: LOCALE_LABELS[locale],
       href: localeSwitchPath(pathname, locale, ownerToken, currentSearch),
     },
     ...content.languageOptions.map((option) => ({
       ...option,
       href: localeSwitchPath(pathname, option.locale, ownerToken, currentSearch),
+    })),
+    // 追加言語では、個別結果やログイン用の情報を未対応のページへ渡さない。
+    ...SUPPORTED_LOCALES.filter(lang => !isServiceLocale(lang)).map(lang => ({
+      locale: lang,
+      localLabel: new Intl.DisplayNames([locale], { type: "language" }).of(lang) ?? LOCALE_LABELS[lang],
+      nativeLabel: LOCALE_LABELS[lang],
+      href: localePath(lang),
     })),
   ];
 
@@ -654,6 +656,13 @@ export default function TopHeader({
                   href={option.href}
                   prefetch={navigationPrefetch}
                   hrefLang={option.locale}
+                  onNavigate={(event) => {
+                    // Leave loaded tags behind when entering the English site.
+                    if (option.locale === "en") {
+                      event.preventDefault();
+                      window.location.assign(option.href);
+                    }
+                  }}
                   lang={option.locale}
                   onClick={() => setLangOpen(false)}
                   className="block px-6 py-4 transition-colors hover:bg-[#F7F7F9] focus-visible:bg-[#F7F7F9] focus-visible:outline-none sm:px-10 sm:py-5"

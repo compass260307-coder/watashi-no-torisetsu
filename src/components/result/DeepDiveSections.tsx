@@ -70,31 +70,31 @@ const LOCK_COLORS: Record<string, string> = {
 // 日本語は lib/result-item-decoys の「見出し + 結論の一行 + 本文」(課金後と同じ形・同じ量) を使う。
 // 他言語は従来どおり「見出し + 1行」で、このファイルに置いている。
 const EN_LOVE_DECOY_ITEMS: { heading: string; body: string }[] = [
-  { heading: "Letting care feel effortless", body: "Closeness can deepen even when you are not trying to earn it." },
-  { heading: "Saying what you need", body: "Clear wishes give the other person a real chance to care for you well." },
+  { heading: "Letting someone care for you", body: "You can accept a kind gesture without rushing to return the favor." },
+  { heading: "Saying what you need", body: "A specific request helps your partner know what would make your day easier." },
   { heading: "Making room for silence", body: "A quiet day does not automatically mean the relationship has changed." },
-  { heading: "Keeping generosity mutual", body: "Wanting care in return is part of a healthy relationship, not a failure of kindness." },
-  { heading: "Trusting what is consistent", body: "Small repeated actions can say more than one dramatic reassurance." },
+  { heading: "Taking turns giving and receiving", body: "Even if you’re usually the one offering help, you can ask for it, too." },
+  { heading: "Noticing the little things", body: "Calling when you say you will can mean more than a grand promise." },
 ];
 
 const EN_LOVE_ENDURE_DECOY_ITEMS: { heading: string; body: string }[] = [
-  { heading: "What “I’m fine” may be holding", body: "A partner can stay quiet because the relationship matters, not because nothing is wrong." },
-  { heading: "Where patience starts to wear thin", body: "The moments that create unspoken strain often follow a recognizable pattern." },
-  { heading: "The signal worth noticing early", body: "A small change in tone can reveal a need before it turns into distance." },
-  { heading: "One question that restores trust", body: "A gentle check-in can turn private frustration into something you solve together." },
+  { heading: "What might be behind “I’m fine”", body: "A partner might need time to find the right words for a difficult conversation." },
+  { heading: "Where patience starts to wear thin", body: "A small frustration can build when the same person always has to change plans." },
+  { heading: "When to check in", body: "If a partner sounds quieter than usual, it may be a good time to ask how they’re doing." },
+  { heading: "A question that can help", body: "“What would make this easier next time?” gives you both a place to start." },
 ];
 
 const EN_CAREER_FIT_DECOY_ITEMS: { heading: string; body: string }[] = [
-  { heading: "Building something from zero", body: "Some personalities thrive when there is no fixed answer and judgment has room to work." },
-  { heading: "Your best role on a team", body: "Leading from the front and strengthening from behind require different kinds of energy." },
-  { heading: "Depth or variety", body: "The right balance between specialization and range changes how sustainable work feels." },
-  { heading: "The environment that drains you", body: "Workplaces that slowly reduce your motivation tend to share a few clear traits." },
+  { heading: "Starting from scratch", body: "Some people do their best work when they get to decide how to tackle a new problem." },
+  { heading: "Your best role on a team", body: "You may enjoy running a meeting, or you may prefer helping a colleague prepare for it." },
+  { heading: "Depth or variety", body: "Consider when you enjoy digging into one topic and when you’d welcome a change of pace." },
+  { heading: "What drains your energy", body: "Think back to two jobs that wore you out. What did a typical day in each one look like?" },
 ];
 
 const EN_CAREER_RELATIONS_DECOY_ITEMS: { heading: string; body: string }[] = [
-  { heading: "The distance that suits you", body: "Your best working relationships are neither closer nor colder than you can sustain." },
-  { heading: "Drawing a line around requests", body: "The right wording helps you protect capacity without damaging trust." },
-  { heading: "Working beside a difficult person", body: "A deliberate distance can reduce friction without requiring false closeness." },
+  { heading: "How close you like to be with coworkers", body: "You might enjoy lunch with coworkers and still prefer to keep evenings to yourself." },
+  { heading: "Setting limits on requests", body: "“I can review the outline today” tells a colleague exactly what they can count on." },
+  { heading: "When you and a coworker clash", body: "Agreeing on when to check in can make it easier to work together." },
   { heading: "What the team quietly relies on", body: "An ordinary habit of yours may already be supporting everyone around you." },
 ];
 
@@ -346,24 +346,24 @@ const LOCKED_BLOCK_CONFIG: Record<
 };
 
 const EN_LOCKED_BLOCK_CONFIG: typeof LOCKED_BLOCK_CONFIG = {
-  "A manual for someone who falls for you": {
+  "A guide for someone who’s falling for you": {
     decoyItems: EN_LOVE_DECOY_ITEMS,
-    cardCopy: <>Unlock the Complete Edition to learn how someone can love you well.</>,
+    cardCopy: <>Unlock the Complete Edition to see what helps you feel loved.</>,
     source: "love_payoff_card",
   },
-  "What your partner may be quietly putting up with": {
+  "What a partner may find hard to say": {
     decoyItems: EN_LOVE_ENDURE_DECOY_ITEMS,
     cardCopy: <>Unlock the Complete Edition to see what a partner may find difficult to say.</>,
     source: "love_endure_card",
   },
-  "Work styles that fit you — and workplaces to avoid": {
+  "Where you work best and what can get in the way": {
     decoyItems: EN_CAREER_FIT_DECOY_ITEMS,
     cardCopy: <>Unlock the Complete Edition to find the work styles and environments that fit you.</>,
     source: "career_fit_card",
   },
   "Relationships at work": {
     decoyItems: EN_CAREER_RELATIONS_DECOY_ITEMS,
-    cardCopy: <>Unlock the Complete Edition to understand your healthiest way of working with people.</>,
+    cardCopy: <>Unlock the Complete Edition to explore how you work with others.</>,
     source: "career_relations_card",
   },
 };
@@ -481,7 +481,7 @@ export function DeepDiveSections({
         : LOCKED_BLOCK_CONFIG;
   const fallbackLockedHeading =
     locale === "en"
-      ? "A manual for someone who falls for you"
+      ? "A guide for someone who’s falling for you"
       : locale === "id"
         ? "Panduan bagi orang yang menyukai Anda"
       : locale === "ko"

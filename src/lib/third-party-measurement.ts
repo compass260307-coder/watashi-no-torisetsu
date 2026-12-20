@@ -113,3 +113,29 @@ export function buildGaInitScript(gaId: string): string {
         }
       `;
 }
+
+// Only the English site requires an explicit opt-in. Missing, malformed and
+// pre-rollout consent values must never enable English purchase measurement.
+export const EN_MEASUREMENT_COOKIE = "wt_en_measurement_v1";
+export const isEnglishPath = (path: string) => /^\/en(?:\/|$)/.test(path);
+
+export function measurementChoice(cookies: string) {
+  const entries = cookies.split(";").map((entry) => entry.trim())
+    .filter((entry) => entry.startsWith(EN_MEASUREMENT_COOKIE + "="));
+  if (entries.length !== 1) return null;
+  const value = entries[0].slice(EN_MEASUREMENT_COOKIE.length + 1);
+  return value === "granted" || value === "denied" ? value : null;
+}
+
+export function browserChoice() {
+  try { return measurementChoice(document.cookie); } catch { return null; }
+}
+
+export function canMeasure() {
+  return typeof window === "undefined" || !isEnglishPath(window.location?.pathname ?? "") ||
+    browserChoice() === "granted";
+}
+
+export function purchaseMeasurementAllowed(metadata?: Record<string, string> | null) {
+  return metadata?.locale !== "en" || metadata.ads_consent === "granted";
+}

@@ -1,7 +1,7 @@
 // PDF生成専用の「友達診断 完全版レポート」描画ページ: /tako-report/[token]/print
 //
 // 自己診断の完全版レポートと同じ紙面品質を基準に、
-// 巻頭の総合分析 + 友達ごとの証言編 + メッセージ集で構成する。
+// 巻頭の総合分析 + 友達ごとの証言編で構成する。
 // 認可: token (owner_token) + hasTakoAccess。未購入は本文を組み立てない。
 
 import type { CSSProperties, ReactNode } from "react";
@@ -18,6 +18,7 @@ import {
   loadOwnerReportData,
   type OwnerReportData,
 } from "@/lib/owner-report-data";
+import { friendReportData } from "@/lib/friend-report-data";
 import { mockTakoData } from "@/lib/tako-mock";
 import {
   buildTakoReportOverview,
@@ -401,7 +402,7 @@ function FriendChapter({
           <p className={styles.sectionEyebrow}>RELATIONSHIP GUIDE</p>
           <h3>
             {isKo
-              ? `${sheet.viewer}${sheet.viewer === "친구" ? "와" : "과"}의 관계를 키우는 방법`
+              ? `${sheet.viewer}과의 관계를 키우는 방법`
               : isId
                 ? `Cara menumbuhkan hubungan dengan ${sheet.viewer}`
               : `${sheet.viewer}との関係の育て方`}
@@ -567,9 +568,9 @@ export default async function TakoReportPrintPage({
     /^[a-z-]+__[NR]$/.test(rawPreview) &&
     Boolean(sixteenTypes[baseIdOf(rawPreview as ThirtyTwoTypeId)]);
 
-  let data: OwnerReportData | null;
+  let source: OwnerReportData | null;
   if (isPreview) {
-    data = mockTakoData(rawPreview as ThirtyTwoTypeId, locale);
+    source = mockTakoData(rawPreview as ThirtyTwoTypeId, locale);
   } else {
     const { data: user } = await supabaseAdmin
       .from("users")
@@ -580,10 +581,11 @@ export default async function TakoReportPrintPage({
     if (!(await hasTakoAccess(user.id as string))) {
       redirect(`${isKo ? "/ko" : isId ? "/id" : ""}/tako/${encodeURIComponent(token)}`);
     }
-    data = await loadOwnerReportData(token);
+    source = await loadOwnerReportData(token);
   }
-  if (!data || data.friends.length === 0) notFound();
+  if (!source || source.friends.length === 0) notFound();
 
+  const data = friendReportData(source, locale);
   const overview = buildTakoReportOverview(data, locale);
   if (!overview) notFound();
 
@@ -593,14 +595,13 @@ export default async function TakoReportPrintPage({
       ? "미리보기"
       : isId && isPreview
         ? "Pratinjau"
-      : (data.user.display_name ?? "").trim();
+      : (data.ownerName ?? "").trim();
   const generatedAt = new Date().toLocaleDateString(isKo ? "ko-KR" : isId ? "id-ID" : "ja-JP", {
     year: "numeric",
     month: "long",
     day: "numeric",
     timeZone: "Asia/Tokyo",
   });
-  const withMessages = sheets.filter((sheet) => sheet.message.length > 0);
   const { heroBg: coverBackground, codeTint: coverAccent } =
     heroColorsForGroup(overview.group);
   const { panelBg: coverSoft } = cardColorsForGroup(overview.group);
@@ -619,9 +620,6 @@ export default async function TakoReportPrintPage({
     ...sheets.map((sheet) =>
       isKo ? `${sheet.viewer}의 눈에 비친 나` : isId ? `Anda di mata ${sheet.viewer}` : `${sheet.viewer}から見たあなた`,
     ),
-    ...(withMessages.length > 0
-      ? [isKo ? "친구가 남긴 메시지" : isId ? "Pesan dari teman" : "友達からのメッセージ"]
-      : []),
     isKo ? "마무리" : isId ? "Penutup" : "終わりに",
   ];
 
@@ -728,7 +726,7 @@ export default async function TakoReportPrintPage({
 
         {sheets.map((sheet, index) => (
           <FriendChapter
-            key={`${sheet.name}-${index}`}
+            key={sheet.viewer}
             sheet={sheet}
             index={index}
             chapterNumber={index + 2}
@@ -737,41 +735,6 @@ export default async function TakoReportPrintPage({
             isId={isId}
           />
         ))}
-
-        {withMessages.length > 0 ? (
-          <section className={`${styles.chapter} ${styles.messageChapter}`}>
-            <ChapterHeader
-              number={sheets.length + 2}
-              eyebrow="LETTERS FROM FRIENDS"
-              title={isKo ? "친구가 남긴 메시지" : isId ? "Pesan dari teman" : "友達からのメッセージ"}
-            />
-            <p className={styles.messageLead}>
-              {isKo
-                ? "진단의 숫자만으로는 담을 수 없는 친구의 말을 그대로 남겨요."
-                : isId
-                  ? "Kami menyimpan kata-kata teman yang tidak dapat diwakili oleh angka diagnosis saja."
-                : "診断の数字だけでは拾いきれない、友達の言葉そのものを残します。"}
-            </p>
-            <div className={styles.messageList}>
-              {withMessages.map((sheet, index) => (
-                <div key={`${sheet.name}-${index}`} className={styles.messageCard}>
-                  <Image
-                    src={sheet.faceSrc}
-                    alt=""
-                    width={160}
-                    height={160}
-                    className={styles.messageFace}
-                    loading="eager"
-                  />
-                  <div>
-                    <p>{sheet.name}</p>
-                    <blockquote>{sheet.message}</blockquote>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
 
         <footer className={styles.endPage}>
           <p className={styles.pageEyebrow}>KEEP THIS CLOSE</p>

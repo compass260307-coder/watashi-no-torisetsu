@@ -1,7 +1,5 @@
+import ArticlesPage from "@/components/articles/ArticlesPage";
 import type { Metadata } from "next";
-import { ArticleGrid } from "@/components/articles/ArticleGrid";
-import KoTopFooter from "@/components/ko/top/KoTopFooter";
-import KoTopHeader from "@/components/ko/top/KoTopHeader";
 import {
   KO_ARTICLES,
   KO_ARTICLE_CATEGORIES,
@@ -14,10 +12,7 @@ import {
   SITE_URL,
 } from "@/lib/locale-seo";
 
-const FONT_STACK =
-  "var(--font-noto-sans), 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
 
-const NAVY = "#2E2E5C";
 const DESCRIPTION =
   "OCEAN 진단(빅파이브)과 성격심리학을 쉽게 설명하는 앨리스 진단 글·칼럼 목록입니다. 성격 진단을 받기 전에도, 결과를 더 깊이 이해하고 싶을 때도 읽어 보세요.";
 
@@ -52,63 +47,6 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function KoreanArticlesPage() {
-  const articles = [...KO_ARTICLES]
-    .sort((a, b) => b.published.localeCompare(a.published))
-    .map(
-      ({ slug, listTitle, description, category, published, image, imageAlt }) => ({
-        slug,
-        listTitle,
-        description,
-        category,
-        published,
-        image,
-        imageAlt,
-      }),
-    );
-
-  const categories = KO_ARTICLE_CATEGORIES.filter((category) =>
-    KO_ARTICLES.some((article) => article.category === category),
-  );
-
-  return (
-    <div
-      className="flex flex-1 flex-col bg-white"
-      style={{ fontFamily: FONT_STACK }}
-    >
-      <KoTopHeader />
-
-      <main className="w-full flex-1 px-8 pb-20">
-        <div className="mx-auto max-w-[1080px]">
-          <section className="pt-12 md:pt-16">
-            <h1
-              className="break-keep font-bold"
-              style={{
-                color: NAVY,
-                fontSize: "clamp(28px, 5vw, 40px)",
-                lineHeight: 1.45,
-              }}
-            >
-              글·칼럼
-            </h1>
-            <p
-              className="mt-4 break-keep text-[15px] leading-[2]"
-              style={{ color: `${NAVY}B3` }}
-            >
-              OCEAN 진단(빅파이브)과 성격심리학의 개념을 어려운 말 없이
-              쉽게 설명해 드려요.
-            </p>
-          </section>
-
-          <ArticleGrid
-            articles={articles}
-            categories={[...categories]}
-            locale="ko"
-          />
-        </div>
-      </main>
-
-      <KoTopFooter />
-    </div>
-  );
+export default function Page() {
+  return <ArticlesPage locale="ko" articles={KO_ARTICLES} categories={KO_ARTICLE_CATEGORIES} />;
 }

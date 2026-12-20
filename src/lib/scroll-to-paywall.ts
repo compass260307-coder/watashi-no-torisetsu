@@ -11,6 +11,7 @@
 // ここで paywall_scroll_clicked を一元計測する (metadata.source = どのUIか)。
 // 呼び出し元は source を必ず渡すこと (未指定は "unknown" で記録)。
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import {
@@ -127,7 +128,7 @@ export function scrollToPaywall(
 ): void {
   if (typeof document === "undefined") return;
   const normalizedSource = normalizePaywallSource(source);
-  rememberPaywallSource(normalizedSource);
+  if (canMeasure()) rememberPaywallSource(normalizedSource);
   track("paywall_scroll_clicked", {
     metadata: {
       source: normalizedSource,

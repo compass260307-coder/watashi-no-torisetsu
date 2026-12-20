@@ -1,3 +1,4 @@
+import { measurementChoice } from "@/lib/third-party-measurement";
 // プレミアム化 v3 Day 4: 自己診断保存 + session 発行
 //
 // Cookie wn_session の有無で 2 経路:
@@ -149,7 +150,7 @@ export async function POST(request: NextRequest) {
     );
   }
   // 質問セットごとに「id → ファセット」の対応が違うため、回答と同じセットで採点する。
-  // 未指定 (旧クライアント)・未知の値・日本語以外は従来の v1。
+  // 旧英語版のようにセットも改訂番号も送らない画面は v1。
   // 向きを変えた質問があるため、v2 は画面が送る版 (questionSetRevision) も見て向きを決める。
   const questionSet = resolveQuestionSet(
     body.questionSet,
@@ -174,13 +175,11 @@ export async function POST(request: NextRequest) {
     modifierLabel,
   } = result;
 
-  const campaign = normalizeOptionalText(body.campaign, 100);
-  const acquisitionMedium = normalizeOptionalText(body.acquisitionMedium, 100);
-  const acquisitionSource = normalizeOptionalText(body.acquisitionSource, 100);
-  const acquisitionCampaign = normalizeOptionalText(
-    body.acquisitionCampaign,
-    100,
-  );
+  const measure = locale !== "en" || measurementChoice(request.headers.get("cookie") ?? "") === "granted";
+  const campaign = measure ? normalizeOptionalText(body.campaign, 100) : null;
+  const acquisitionMedium = measure ? normalizeOptionalText(body.acquisitionMedium, 100) : null;
+  const acquisitionSource = measure ? normalizeOptionalText(body.acquisitionSource, 100) : null;
+  const acquisitionCampaign = measure ? normalizeOptionalText(body.acquisitionCampaign, 100) : null;
   // 招待元 (?source=) は招待コードの形のときだけ使う。形の合わない値 (LINE のメニューが付ける
   // "line" など) は「招待元なし」として保存を続ける。ここでエラーにすると、50問答えた人の
   // 送信が必ず失敗する。
@@ -208,6 +207,9 @@ export async function POST(request: NextRequest) {
     ...(modifierLabel ? { modifierLabel } : {}),
     // どの質問セットの回答か。セット切り替え前後の比較 (タイプ分布など) に使う。
     questionSet: questionSet.id,
+    ...(locale === "en" && questionSet.id === "v2"
+      ? { questionSetRevision: body.questionSetRevision }
+      : {}),
   };
 
   const inviteCode = generateInviteCode();
@@ -441,7 +443,7 @@ export async function POST(request: NextRequest) {
       locale,
       // TikTok広告CV計測: 本人セッションのメール (再診断ユーザーのみ値あり)。
       // クライアントで SHA-256 化して dataLayer に添付する (生値は送信しない)。
-      email: preDiagnosisUser?.email ?? null,
+      email: measure ? preDiagnosisUser?.email ?? null : null,
     });
   }
 

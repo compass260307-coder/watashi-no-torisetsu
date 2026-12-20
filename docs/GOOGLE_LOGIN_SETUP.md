@@ -1,6 +1,6 @@
 # Googleログイン
 
-日本語と韓国語のログインカードにGoogleボタンを表示します（韓国語は2026-11-17に追加。OAuthクライアントとコールバックURLは共通で、戻り先だけ `/ko` 配下になります）。既存のメールリンク認証は維持します。
+日本語・韓国語・英語のログインカードで、認証設定がある場合にGoogleボタンを表示します。OAuthクライアントとコールバックURLは共通です。英語では成功・失敗・キャンセル時に /en 配下に戻ります。アプリ内ブラウザではメール認証を使います。
 
 ## 設定
 
@@ -39,7 +39,10 @@ Authorized redirect URIsに、使用するURLを完全一致で登録します�
 
 ```sh
 node --experimental-strip-types scripts/google-login-test.mjs
+node --experimental-strip-types scripts/google-login-locale-test.mjs
 ```
+
+英語版の専用検証コマンド `npm run dev:en` は外部認証を無効にしているため、Googleボタンを表示しません。実認証は開発用クライアントを設定した通常の開発サーバーで確認します。
 
 設定後は、実アカウントでログイン、キャンセル、既存セッションからの切り替え、登録メール不一致、購入済みアカウントの遷移を確認します。ローカル自動チェックでは実Google認証やDB書き込みは行いません。
 

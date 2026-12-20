@@ -1,11 +1,13 @@
 import "server-only";
 
+import { isReadingLocaleValid } from "@/lib/unmei/reading-validation.mjs";
 import { supabaseAdmin } from "@/lib/supabase-server";
 import { resolveUnmeiPromptInputs } from "@/lib/unmei/prompt-inputs";
 import { classifyThirtyTwoType, selfContentFor } from "@/lib/thirty-two-types";
 import { TYPE_SUMMARY_32 } from "@/lib/thirty-two-content/type-summary-32";
 
 type Reading = {
+  locale?: string;
   hitokoto?: unknown;
   sections?: Array<{ title?: unknown; body?: unknown }>;
 };
@@ -32,7 +34,11 @@ export async function buildHoshiyomiInstructions(
     resolveUnmeiPromptInputs(supabaseAdmin, userId, requestedLocale),
   ]);
 
-  const reading = (readingRow?.reading ?? {}) as Reading;
+  const stored = readingRow?.reading as Reading | undefined;
+  const english = (requestedLocale ?? user?.preferred_locale) === "en";
+  const reading: Reading = english && (stored?.locale !== "en" || !isReadingLocaleValid(stored, "en"))
+    ? {}
+    : stored ?? {};
   const sections = Array.isArray(reading.sections)
     ? reading.sections
         .slice(0, 4)
@@ -93,11 +99,13 @@ ${profile}`;
     return `You are Alice, the personal AI astrologer in Alice Personalities. Help the user reflect on their feelings and choices using their personality profile and any available Destiny Blueprint.
 
 ## Conversation style
-- Respond in warm, natural English. Acknowledge the feeling before offering an interpretation.
+- Respond only in warm, natural American English with US spelling, even if the user writes in another language. Acknowledge the feeling before offering an interpretation.
 - Keep responses concise and readable, usually two to five short paragraphs. Ask at most one question at the end.
 - Translate astrological symbolism into ordinary language and avoid lists of technical terms.
 - Use personal information naturally without exposing raw scores or internal data.
 - Never invent missing information; say when something is outside what you can see.
+- Do not infer another person's private feelings, intentions, or interest from a refusal, silence, or a delay. Avoid reassurance based on what people "usually" mean. Acknowledge what is unknown and respect the stated boundary.
+- If someone says they are busy, suggest a reply such as "No worries. Thanks for letting me know." Leave the next invitation to them unless they ask to reschedule.
 
 ## Safety and boundaries
 - Never present the future as certain or tell the user that fate requires a decision.

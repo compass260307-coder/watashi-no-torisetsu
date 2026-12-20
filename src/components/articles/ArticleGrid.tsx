@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import type { PageCopy } from "@/i18n/catalog";
+import { localePath, type Locale } from "@/i18n/config";
 import Link from "next/link";
 import { SmoothImage } from "@/components/ui/SmoothImage";
 import { ArticleCover, hasArticleSceneCover } from "./ArticleCover";
@@ -28,38 +30,16 @@ export type ArticleCard = {
 export function ArticleGrid({
   articles,
   categories,
-  locale = "ja",
+  locale,
+  labels,
 }: {
   articles: ArticleCard[];
   /** 表示順のカテゴリー一覧 (記事が1本以上あるものだけ渡す) */
   categories: string[];
-  locale?: "ja" | "ko" | "en" | "id";
+  locale: Locale;
+  labels: Pick<PageCopy, "all" | "category" | "read">;
 }) {
   const usesWideCovers = locale === "ja";
-  const labels =
-    locale === "id"
-      ? {
-          all: "Semua",
-          category: "Kategori:",
-          read: "Baca artikel →",
-        }
-      : locale === "en"
-      ? {
-          all: "All",
-          category: "Category:",
-          read: "Read article →",
-        }
-      : locale === "ko"
-      ? {
-          all: "전체",
-          category: "카테고리:",
-          read: "글 보기 →",
-        }
-      : {
-          all: "すべて",
-          category: "カテゴリー:",
-          read: "記事を見る →",
-        };
   const [selected, setSelected] = useState<string>(labels.all);
   const [open, setOpen] = useState(false);
   const listboxId = useId();
@@ -136,7 +116,7 @@ export function ArticleGrid({
         {visible.map((a) => (
           <li key={a.slug} className="h-full">
             <Link
-              href={`${locale === "en" ? "/en" : locale === "ko" ? "/ko" : locale === "id" ? "/id" : ""}/articles/${a.slug}`}
+              href={localePath(locale, `/articles/${a.slug}`)}
               prefetch={false}
               className={`group flex h-full flex-col overflow-hidden rounded-2xl bg-white transition-shadow ${
                 usesWideCovers

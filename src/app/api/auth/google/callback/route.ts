@@ -28,12 +28,12 @@ export async function GET(request: NextRequest) {
   };
   const credentials = googleCredentials();
   const flowCookie = request.cookies.get(GOOGLE_FLOW_COOKIE)?.value;
-  const flow = readGoogleFlow(flowCookie, request.nextUrl.searchParams.get("state"));
-  // 戻り先の言語。state 検証に失敗した場合も、cookie に残る言語のログイン画面へ戻す
-  // (言語は ja / ko に正規化するだけで、認証の判断には使わない)。
-  let locale = flow?.locale ?? googleLoginLocale(null);
-  if (!flow) {
-    try { locale = googleLoginLocale(JSON.parse(flowCookie ?? "").locale); } catch { /* 日本語へ戻す */ }
+  const state = request.nextUrl.searchParams.get("state");
+  const flow = readGoogleFlow(flowCookie, state);
+  // 未検証の言語はエラーの表示先だけに使用。認証には必ず有効な flow が必要。
+  let locale = flow?.locale ?? googleLoginLocale(state?.split(".", 1)[0]);
+  if (!flow && flowCookie) {
+    try { locale = googleLoginLocale(JSON.parse(flowCookie).locale); } catch { /* 表示用の言語を維持 */ }
   }
   const fail = (reason: string) => finish(`${googleLoginPathPrefix(locale)}/login?google_error=${reason}`);
   if (!credentials || !flow) return fail("failed");

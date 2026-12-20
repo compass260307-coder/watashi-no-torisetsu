@@ -1,3 +1,4 @@
+import { purchaseMeasurementAllowed } from "@/lib/third-party-measurement";
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -23,6 +24,7 @@ export type VerifiedPaidCheckoutSession = Readonly<{
   amountTotal: number | null;
   currency: string | null;
   locale: "ja" | "ko" | "en" | "id";
+  adsConsent: boolean;
   guest: boolean;
   product: MetaPurchaseProduct;
   destinyFeaturesIncluded: boolean;
@@ -104,6 +106,7 @@ export async function verifyPaidMetaPurchaseCheckoutSession(
             : session.metadata?.locale === "id"
               ? "id"
             : "ja",
+      adsConsent: purchaseMeasurementAllowed(session.metadata),
       guest: session.metadata?.guest === "1",
       product,
       destinyFeaturesIncluded:

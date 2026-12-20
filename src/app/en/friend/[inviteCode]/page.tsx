@@ -3,9 +3,11 @@ import FriendDiagnosisPage from "@/components/friend/FriendDiagnosisPage";
 
 const TITLE = "Describe a friend | Alice Personalities";
 const DESCRIPTION =
-  "Share how you see your friend in 30 quick personality questions.";
+  "Answer 30 quick questions about how you see your friend.";
 
-export const metadata: Metadata = {
+type Props = { params: Promise<{ inviteCode: string }> };
+
+const metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
@@ -22,12 +24,19 @@ export const metadata: Metadata = {
     images: ["/characters/keyvisual.webp"],
   },
   robots: { index: false, follow: false },
-};
+} satisfies Metadata;
 
-export default function EnglishFriendInvitePage({
-  params,
-}: {
-  params: Promise<{ inviteCode: string }>;
-}) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { inviteCode } = await params;
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      url: `/en/friend/${encodeURIComponent(inviteCode)}`,
+    },
+  };
+}
+
+export default function EnglishFriendInvitePage({ params }: Props) {
   return <FriendDiagnosisPage params={params} locale="en" />;
 }

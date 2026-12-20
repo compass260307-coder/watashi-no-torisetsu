@@ -81,12 +81,12 @@ const TAKO_FAQS: Record<AppResultLocale, readonly TakoFaqItem[]> = {
     {
       question: "What is the friend test?",
       answer:
-        "It compares your self-assessment with how a friend sees you. Each friend who responds gets a separate result showing the personality type they see and where their view differs from yours.",
+        "Friends answer questions about how they see you. You get a separate result for each friend, with a personality type and a comparison with your self-assessment.",
     },
     {
       question: "How many responses do I need?",
       answer:
-        "One completed response unlocks the first friend result. Inviting more friends adds more individual results so you can compare different perspectives.",
+        "You can read your first friend’s result for free. The Complete Edition lets you see results from every additional friend.",
     },
     {
       question: "Can friends respond without taking the personality test?",
@@ -96,17 +96,17 @@ const TAKO_FAQS: Record<AppResultLocale, readonly TakoFaqItem[]> = {
     {
       question: "What does a friend see after responding?",
       answer:
-        "They see how well their answers match your self-assessment and a summary of the five personality dimensions. Your private detailed friend results are not automatically shared with them.",
+        "They see how closely their answers match yours and a comparison across five traits. We don’t automatically share your detailed report with them.",
     },
     {
       question: "Can I see who responded?",
       answer:
-        "The nickname each friend enters appears on their result. You can also read their optional message when they leave one.",
+        "You’ll see the nickname each friend entered and any message they chose to leave.",
     },
     {
       question: "Are responses and messages public?",
       answer:
-        "No. Responses and messages appear in your private friend results and are not automatically posted on a public page.",
+        "No. You can read responses and messages in your private results. They aren’t posted publicly.",
     },
     {
       question: "Can I invite more friends later?",

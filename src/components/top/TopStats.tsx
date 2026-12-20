@@ -3,7 +3,8 @@
 // ⚠️ 数字はすべて仮値。後で Supabase の実数に差し替える
 //   (本日の診断回数 / 累計診断した人 / 友達評価人数 / 正確性の評価)。
 
-import { KO_TOP_CONTENT } from "@/i18n/ko/top";
+import { pageCopy } from "@/i18n/catalog";
+import { LOCALES, type Locale } from "@/i18n/config";
 
 const FONT_STACK =
   "var(--font-noto-sans), 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif";
@@ -13,40 +14,17 @@ export default function TopStats({
   locale = "ja",
 }: {
   diagnosedCount: number;
-  locale?: "ja" | "en" | "id" | "ko";
+  locale?: Locale;
 }) {
-  const isEnglish = locale === "en";
-  const isIndonesian = locale === "id";
+  const copy = pageCopy[locale];
   const isKorean = locale === "ko";
-  // 数字ごとに異なるアクセント色 (16P 風。felt 世界観に合わせたパステル寄り)。
-  // 韓国語は数字・色とも日本語版と同じで、表記だけ src/i18n/ko/top.ts を使う。
-  const stats = isKorean ? KO_TOP_CONTENT.stats.map((stat) => ({
-    num: stat.value,
-    label: stat.label,
-    color: stat.color,
-  })) : [
-    {
-      num: isEnglish || isIndonesian ? "50K+" : "5万+",
-      label: isEnglish ? "tests taken today" : isIndonesian ? "tes hari ini" : "本日の診断回数",
-      color: "#5B5BEF",
-    },
-    {
-      num: isEnglish || isIndonesian
-        ? `${(diagnosedCount / 1_000_000).toLocaleString(isIndonesian ? "id-ID" : "en-US")}M+`
-        : `${(diagnosedCount / 10000).toLocaleString("ja-JP")}万+`,
-      label: isEnglish ? "people tested" : isIndonesian ? "orang telah mengikuti tes" : "診断した人",
-      color: "#E86AA6",
-    },
-    {
-      num: isEnglish || isIndonesian ? "20K+" : "2万+",
-      label: isEnglish ? "friend evaluations" : isIndonesian ? "penilaian dari teman" : "友達のことを診断した人数",
-      color: "#3FAE8C",
-    },
-    {
-      num: "89%",
-      label: isEnglish ? "accuracy rating" : isIndonesian ? "penilaian akurasi" : "正確性の評価",
-      color: "#E0A544",
-    },
+  const japanese = locale === "ja";
+  const total = (diagnosedCount / (japanese || isKorean ? 10000 : 1000000)).toLocaleString(LOCALES[locale].tag);
+  const stats = [
+    { num: japanese ? "5万+" : isKorean ? "5만+" : "50K+", label: copy.today, color: "#5B5BEF" },
+    { num: total + (japanese ? "万+" : isKorean ? "만+" : "M+"), label: copy.tested, color: "#E86AA6" },
+    { num: japanese ? "2万+" : isKorean ? "2만+" : "20K+", label: copy.friends, color: "#3FAE8C" },
+    { num: "89%", label: copy.accuracy, color: "#E0A544" },
   ];
 
   return (
@@ -56,7 +34,7 @@ export default function TopStats({
     >
       {/* SEO/a11y: セクション見出し (視覚上は非表示、アウトライン構造のみ提供) */}
       <h2 className="sr-only">
-        {isKorean ? "진단 실적" : isEnglish ? "Test statistics" : isIndonesian ? "Statistik tes" : "診断実績"}
+        {copy.statsTitle}
       </h2>
       {/* 端から端まで均等な 4 分割 (SP は 2×2)。max-width は付けず全幅で振り分ける。 */}
       <div className="mx-auto grid max-w-[1680px] grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4">

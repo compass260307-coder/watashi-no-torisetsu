@@ -30,7 +30,7 @@ const COPY = {
     product: "Destiny Blueprint",
     productSuffix: ".",
     refundBefore:
-      "Your purchase includes a 30-day money-back guarantee. To request a refund, email us from the address used for your purchase at",
+      "Your purchase comes with a 30-day money-back guarantee. To request a refund, use the email address you paid with to contact",
     refundAfter: ".",
   },
   id: {

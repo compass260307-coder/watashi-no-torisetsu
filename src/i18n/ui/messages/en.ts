@@ -49,17 +49,17 @@ const header: HeaderContent = {
   accessibility: {
     title: "Accessibility styles",
     lead: "Adjust text contrast and motion to suit you. Your choices are saved on this device.",
-    ariaOpen: "Open accessibility styles",
-    ariaClose: "Close accessibility styles",
+    ariaOpen: "Open accessibility settings",
+    ariaClose: "Close accessibility settings",
     options: {
       contrast: {
-        title: "Increase contrast", desc: "Darkens light text so it is easier to read"
+        title: "Increase contrast", desc: "Makes light text darker and easier to read"
       },
       motion: {
-        title: "Reduce motion", desc: "Cuts back animations and screen movement"
+        title: "Reduce motion", desc: "Reduces animation and movement on screen"
       },
       focus: {
-        title: "Show focus", desc: "Outlines the item you are on when you use a keyboard"
+        title: "Show focus", desc: "Highlights the current item as you navigate with the keyboard"
       },
     },
   },
@@ -75,10 +75,10 @@ const header: HeaderContent = {
   logout: {
     label: "Sign out",
     title: "Sign out?",
-    lead: "You will be signed out on this device. Sign in again with the same email to return to your results and purchases.",
+    lead: "You’ll be signed out on this device. Sign in again with the same email address to access your results and purchases.",
     run: "Sign out",
     cancel: "Cancel",
-    failed: "We couldn't sign you out. Please wait a moment and try again.",
+    failed: "We couldn’t sign you out. Please try again in a moment.",
     ariaClose: "Close",
   },
 };
@@ -166,42 +166,42 @@ const footer: FooterContent = {
   ],
   legalAriaLabel: "Legal information",
   copyright: "Alice Personalities",
-  disclaimer: "Alice Personalities is a free personality experience based on the Big Five model and feedback from friends. Results are for self-reflection and are not a medical or psychological diagnosis.",
+  disclaimer: "Alice Personalities offers a free Big Five personality test and feedback from friends. The results are for self-reflection. They don’t provide a medical or psychological diagnosis.",
   preparing: " (Coming soon)",
   takoBaseHref: "/en/tako",
 };
 const EN_SELF_UNLOCKS: UnlockItem[] = [
   {
-    title: "Unlock all 9 locked sections of your result",
-    desc: "Read every remaining section, from deeper love and career insights to how others see you and how you respond in real-life situations.",
+    title: "Unlock all 9 remaining sections",
+    desc: "Explore how you approach love and work, how others might see you, and how you might react in everyday situations.",
   },
   {
-    title: "A personalized ebook with 16+ pages",
-    desc: "Receive your personality and defining traits in a book made for you. Save it, print it, and revisit it whenever you like.",
+    title: "A personal PDF report of 16 pages or more",
+    desc: "Read about your personality type and the traits that shape it. Save your report, print it, or come back to it whenever you like.",
     peek: EN_PEEK_EBOOK,
   },
   {
     title: "Chat with Alice, your personal astrologer",
-    desc: "Alice understands your personality and birth chart, and helps you think through love, work, relationships, and whatever is on your mind.",
+    desc: "Alice draws on your personality profile and birth chart to help you think through questions about love, work, and relationships.",
     peek: EN_PEEK_ALICE,
   },
   {
     title: "Unlock every Alice reading",
-    desc: "Get your personal Destiny Blueprint plus one-card, three-card, and YES / NO tarot readings.",
+    desc: "Get your Destiny Blueprint and three tarot readings — one card, three cards, and yes or no.",
     peek: EN_PEEK_ALICE_FORTUNE,
   },
   {
     title: "Unlock the complete compatibility reading",
-    desc: "Explore compatibility in love, friendship, and work, including the points where the two of you are most likely to misunderstand each other.",
+    desc: "See how two types might get along as partners, friends, and coworkers, and where misunderstandings might arise.",
     peek: EN_PEEK_AISHO,
   },
   {
-    title: "Unlock every friend result after the first",
-    desc: "Read each friend's full result sheet, including the character they see, personality gaps, love tendencies, and compatibility.",
+    title: "Unlock results from your second friend onward",
+    desc: "See which type each friend sees in you, how their view compares with yours, and what those differences might mean for your relationship.",
   },
   {
-    title: "Update your friends' perspective report anytime",
-    desc: "Turn everyone's answers into one complete PDF, then regenerate it whenever more friends respond.",
+    title: "Update your friends’ perspectives report anytime",
+    desc: "Download one PDF with all your friends’ perspectives and update it whenever another friend responds.",
     peek: EN_PEEK_FRIENDS,
   },
 ];
@@ -216,14 +216,14 @@ const EN_TAKO_UNLOCKS: UnlockItem[] = [
 ];
 const EN_UNMEI: UnlockItem = {
   title: "Your personal Destiny Blueprint",
-  desc: "A four-chapter AI reading that combines your personality profile and birth chart, plus one-card, three-card, and YES / NO tarot.",
+  desc: "Get a four-chapter AI reading based on your personality profile and birth chart, plus three tarot readings — one card, three cards, and yes or no.",
   peek: EN_PEEK_UNMEI,
 };
 const EN_FULL_ACCESS_ITEMS = [
-  "Unlock all 9 locked sections of your personality result",
-  "A personalized ebook with 16+ pages",
-  "Unlock every friend result after the first",
-  "Update your friends’ perspective PDF anytime",
+  "Unlock all 9 remaining sections of your personality report",
+  "A personal PDF report of 16 pages or more",
+  "Unlock results from your second friend onward",
+  "Update your PDF as more friends respond",
   "Unlock the complete compatibility reading",
   "Your personal Destiny Blueprint",
   "30 replies from your personal astrologer, Alice",
@@ -260,7 +260,7 @@ const copy: UiCopy = {
     "before": "", "terms": "", "privacy": "", "commerce": "", "after": ""
   }, nav: {
     "me": "My result", "friend": "Friends", "astrologer": "Alice", "unmei": "Destiny", "tarot": "Tarot"
-  }, loading: ["Loading…", "Close", "Could not load. Reloading may discard unsaved answers.", "Reload page"], lock: {
+  }, loading: ["Loading…", "Close", "We couldn’t load this page. If you reload it, you may lose unsaved answers.", "Reload page"], lock: {
     friend: {
       ariaLabel: "Friend test locked",
       heading: "The friend test is still locked",
@@ -299,24 +299,24 @@ const copy: UiCopy = {
   carousel: {
     peekForItem, ctaLabel: (product) => { return product === "full_access" ? "Unlock all results →" : "Unlock now →"; }, plans: EN_PLANS, premiumFeatures: [
       {
-        title: "A four-part AI reading",
-        desc: "Read your story from the path behind you to the turning points ahead.",
+        title: "A four-chapter AI reading",
+        desc: "Explore how your experiences have shaped you and what might come next.",
       },
       {
         title: "30 replies from your personal astrologer",
-        desc: "Ask for guidance from an astrologer who understands your personality and birth chart.",
+        desc: "Talk with Alice about questions that matter to you, drawing on your personality profile and birth chart.",
       },
       {
-        title: "Your personal birth-chart wheel",
-        desc: "See the sky at the moment you were born drawn as a personal blueprint.",
+        title: "Your personal birth chart",
+        desc: "See where the planets were at the time and place of your birth.",
       },
       {
-        title: "Personality and astrology together",
-        desc: "Understand yourself more deeply by reading your personality and astrological traits together.",
+        title: "Your personality and birth chart",
+        desc: "Compare the traits in your personality profile with the themes in your birth chart.",
       },
       {
         title: "Unlock compatibility readings",
-        desc: "See S-to-C compatibility ratings with separate readings for love, friendship, and work.",
+        desc: "See your compatibility rank from S to C and explore how you might get along in love, friendship, and work.",
       },
     ]
   },

@@ -32,8 +32,9 @@ assert(answersLib.normalizeResultUpgradeAnswers(answers));
 assert.equal(answersLib.normalizeResultUpgradeAnswers(answers.slice(0, 4)), null);
 assert.equal(answersLib.normalizeResultUpgradeAnswers(['x'.repeat(501), ...answers.slice(1)]), null);
 
-async function checkout({ full = true, selfReport = false, premium = false, purchaseFull = full, session = true, sessionId = 'owner', saved = answers, savedLocale = 'ko', dbError = false, country = 'KR', stripeMismatch = false, couponValid = true, jaPrice, ...body } = {}) {
+async function checkout({ full = true, selfReport = false, premium = false, purchaseFull = full, session = true, sessionId = 'owner', saved = answers, savedLocale = 'ko', dbError = false, country = 'KR', stripeMismatch = false, couponValid = true, jaPrice, cookieHeader = "", ...body } = {}) {
   const calls = [];
+  const events = [];
   const buyer = { id: 'owner', owner_token: 'owner-token', email: 'owner@example.test' };
   const stripe = {
     checkout: { sessions: { create: async params => {
@@ -53,7 +54,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
   };
   const db = { from(table) { return { select() { return this; }, eq() { return this; },
     maybeSingle: async () => table === 'users' ? { data: buyer } : { data: { locale: savedLocale, answers: saved }, error: dbError ? { code: '42703' } : null },
-    insert: async () => ({ error: null }),
+    insert: async row => { if (table === "events") events.push(row.event_name); return { error: null }; },
   }; } };
   const server = compile('src/lib/full-access-checkout-server.ts', {
     'server-only': {}, '@/lib/full-access-pricing': pricing,
@@ -63,6 +64,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
     '@/lib/supabase-server': { supabaseAdmin: db },
   }, { VERCEL: '1', FULL_ACCESS_JA_PRICE: jaPrice });
   const common = {
+    "@/lib/third-party-measurement": compile("src/lib/third-party-measurement.ts", {}),
     '@/lib/full-access-pricing': pricing,
     '@/lib/full-access-checkout-server': server,
     'next/server': { NextResponse, after: task => task() },
@@ -90,7 +92,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
   };
   const route = compile('src/app/api/checkout/create-full-access-session/route.ts', common);
   const quoteRoute = compile('src/app/api/checkout/full-access-price/route.ts', common);
-  const headers = { 'Content-Type': 'application/json', ...(country ? { 'x-vercel-ip-country': country } : {}) };
+  const headers = { cookie: cookieHeader, 'Content-Type': 'application/json', ...(country ? { 'x-vercel-ip-country': country } : {}) };
   const checkoutBody = { locale: 'ko', owner_token: 'owner-token', product: 'premium_bundle',
     paywall_source: 'result_upgrade_after_answers', paywall_version: policy.KO_SINGLE_FULL_ACCESS_PAYWALL_VERSION, ...body };
   const quoteResponse = await quoteRoute.POST(new NextRequest('http://localhost/api/checkout/full-access-price', {
@@ -102,7 +104,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
     method: 'POST', headers, body: JSON.stringify(checkoutBody),
   });
   const response = await route.POST(request);
-  return { status: response.status, data: await response.json(), calls, quote, cookie: response.headers.get('set-cookie') };
+  return { status: response.status, data: await response.json(), calls, quote, events, cookie: response.headers.get('set-cookie') };
 }
 const upgrade = await checkout();
 assert.equal(upgrade.status, 200);
@@ -154,6 +156,19 @@ assert.equal(full.calls[0].metadata.checkout_display_version, 'ko_full_access_ch
 assert.equal(full.calls[0].metadata.offer_version, undefined);
 assert.match(full.cookie, /wt_checkout_commerce_locale=ko/);
 assert.match(full.calls[0].custom_text.submit.message, /\/ko\/legal\/commerce/);
+// The server must ignore client-supplied advertising IDs without opt-in.
+for (const value of ["", "denied", "invalid", "granted"]) {
+  const result = await checkout({ ...fullPurchase, country: "US", locale: "en",
+    displayed_price_market: "en", displayed_price_minor: 499, paywall_version: policy.accessPaywallVersionForLocale("en"),
+    cookieHeader: "wt_en_measurement_v1=" + value, ttclid: "test-click", ttp: "test-browser" });
+  assert.equal(result.status, 200, JSON.stringify(result.data));
+  const { metadata } = result.calls[0];
+  const allowed = value === "granted";
+  assert.equal(metadata.ads_consent, allowed ? "granted" : "denied");
+  assert.equal(metadata.ttclid, allowed ? "test-click" : undefined);
+  assert.equal(metadata.ttp, allowed ? "test-browser" : undefined);
+  assert.deepEqual(result.events, allowed ? ["checkout_requested", "checkout_session_created"] : []);
+}
 // Same language can pay in multiple markets, and changing language does not change the market price.
 for (const [country, market, currency, minor, amount, label] of [
   ['JP', 'ja', 'jpy', 699, 699, '¥699'],

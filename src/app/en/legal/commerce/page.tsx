@@ -74,7 +74,7 @@ export default function EnglishCommercePage() {
       </ol>
 
       <h2>Purchases by minors</h2>
-      <p>A minor must obtain consent from a parent or legal guardian before purchase. A purchase made without required consent may be cancelled where applicable law permits.</p>
+      <p>A minor must obtain consent from a parent or legal guardian before making a purchase. A purchase made without the required consent may be canceled where applicable law permits.</p>
 
       <h2>Recommended environment</h2>
       <p>Use a current version of a major mobile or desktop browser such as Safari or Chrome.</p>

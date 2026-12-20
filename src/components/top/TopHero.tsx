@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { TopDiagnosisCta, TopHeroImage } from "@/components/top/TopAnalytics";
-import { KO_TOP_CONTENT } from "@/i18n/ko/top";
+import { editions } from "@/i18n/editions";
+import { pageCopy } from "@/i18n/catalog";
+import type { Locale } from "@/i18n/config";
 import { FELT_HERO_BACKGROUNDS, TOP_HERO_BACKGROUNDS } from "@/lib/top-hero-background";
 
 // H1・本文ともゴシック (Noto Sans JP)。H1 は 800(極太) で塊感を出す。
@@ -10,11 +12,9 @@ const FONT_STACK =
 export default function TopHero({
   locale = "ja",
 }: {
-  locale?: "ja" | "en" | "id" | "ko";
+  locale?: Locale;
 }) {
-  const isEnglish = locale === "en";
-  const isIndonesian = locale === "id";
-  // 韓国語は日本語版と同じ構成。文は src/i18n/ko/top.ts、書体は /ko のレイアウト (Noto Sans KR) を使う。
+  const copy = pageCopy[locale];
   const isKorean = locale === "ko";
   const { desktop, mobile } = TOP_HERO_BACKGROUNDS;
   return (
@@ -60,69 +60,46 @@ export default function TopHero({
 
       <div className="top-hero-content absolute inset-x-0 top-[14%] z-10 mx-auto w-full max-w-[1160px] px-6 text-center sm:top-[22%] lg:px-0">
         <h1 className={isKorean ? "top-hero-h1 break-keep" : "top-hero-h1"}>
-          {isKorean
-            ? KO_TOP_CONTENT.hero.title
-            : isEnglish
-            ? "Alice Personalities: See yourself through your friends’ eyes."
-            : isIndonesian
-              ? "“Jadi, begini teman-teman melihat diriku.”"
-            : (
-              <>
-                <span className="top-control-copy">
-                  <span className="inline-block">「友達には、</span>
-                  <span className="inline-block">こんなワタシが</span>
-                  <span className="inline-block">見えてたんだ」</span>
-                </span>
-                <span className="top-felt-copy">
-                  「友達から見たワタシは、
-                  <br className="sm:hidden" />
-                  どんな性格？」
-                </span>
-              </>
-            )}
+          {locale !== "ja" ? copy.heroTitle : (
+            <>
+              <span className="top-control-copy">
+                {copy.heroTitle.split("\n").map(part => <span key={part} className="inline-block">{part}</span>)}
+              </span>
+              <span className="top-felt-copy">
+                「友達から見たワタシは、
+                <br className="sm:hidden" />
+                どんな性格？」
+              </span>
+            </>
+          )}
         </h1>
 
         <p className={`top-hero-sub mx-auto max-w-[720px]${isKorean ? " break-keep" : ""}`}>
-          {isKorean ? (
+          {locale !== "ja" ? (
             <>
-              {KO_TOP_CONTENT.hero.descriptionLine1}
+              {copy.heroLead}
               <br className="hidden sm:inline" />
-              {KO_TOP_CONTENT.hero.descriptionLine2}
-            </>
-          ) : isEnglish ? (
-            <>
-              Discover the “real you” your friends see,
-              <br className="hidden sm:inline" />
-              with surprising clarity.
-            </>
-          ) : isIndonesian ? (
-            <>
-              Temukan dirimu yang terlihat oleh teman-teman,
-              <br className="hidden sm:inline" />
-              dengan kejujuran yang mengejutkan.
+              {copy.heroEnd}
             </>
           ) : (
             <>
               <span className="top-control-copy">
-                友達から見えている『ほんとうのワタシ』を、
+                {copy.heroLead}
                 <br className="hidden sm:inline" />
               </span>
               <span className="top-felt-copy">
                 自分と友達の結果を比べて、『ほんとうのワタシ』を、
                 <br />
               </span>
-              怖いくらい正直に知ることができます。
+              {copy.heroEnd}
             </>
           )}
         </p>
 
         {/* CTA: どっしり横長 / 全幅(SP)。日本語の文言は A/B（docs/ENDED_AB_TESTS.md の top-cta-label）で上回った「テストを受ける」 */}
         <div className="top-hero-cta-wrap">
-          <TopDiagnosisCta locale={locale}>
-            {isKorean ? KO_TOP_CONTENT.hero.cta : isEnglish ? "Start the free test →" : isIndonesian ? "Mulai tes gratis →" : (
-              // 「→」だけが次の行に落ちないよう、矢印の前は改行しない空白にする。
-              <>テストを受ける{"\u00a0"}→</>
-            )}
+          <TopDiagnosisCta locale={locale} href={editions[locale]?.home?.diagnosisPath}>
+            {copy.heroButton}
           </TopDiagnosisCta>
         </div>
       </div>

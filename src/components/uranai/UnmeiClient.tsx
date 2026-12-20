@@ -48,7 +48,7 @@ const CLIENT_COPY = {
     title: "Your Destiny Blueprint",
     timeout: "Your reading is taking longer than expected. Please wait a moment and try again.",
     retry: "Try again",
-    pending: "I’m combining your personality with the sky at your birth. Please wait a moment.",
+    pending: "I’m reading your birth chart alongside your personality profile. This will take a moment.",
   },
   id: {
     title: "Peta Takdirmu",

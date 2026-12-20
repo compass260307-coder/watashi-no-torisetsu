@@ -1,4 +1,4 @@
-import { japaneseArticles } from "./verify-parity-data.mjs";
+import { localeSwitchPath, japaneseArticles } from "./verify-parity-data.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -766,12 +766,8 @@ for (const file of ["src/app/ko/tako/[token]/loading.tsx"]) {
   }
 }
 
-const localeSwitch = fs.readFileSync(
-  path.join(ROOT, "src/lib/locale-switch.ts"),
-  "utf8",
-);
 for (const route of ["/ko/unmei", "/ko/hoshiyomi"]) {
-  if (!localeSwitch.includes(route)) {
+  if (localeSwitchPath(route.slice(3), "ko") !== route) {
     problems.push(`src/lib/locale-switch.ts: locale mapping lacks ${route}`);
   }
 }
@@ -785,7 +781,7 @@ for (const file of [
   }
 }
 for (const route of ["/ko/tarot"]) {
-  if (!localeSwitch.includes(route)) {
+  if (localeSwitchPath(route.slice(3), "ko") !== route) {
     problems.push(`src/lib/locale-switch.ts: locale mapping lacks ${route}`);
   }
 }
@@ -805,19 +801,8 @@ for (const [file, required] of [
     problems.push(`${file}: Korean tarot navigation is missing`);
   }
 }
-if (localeSwitch.includes("`/ko/tako/${tokenPath}#friend-${perceptionPath}`")) {
-  problems.push(
-    "src/lib/locale-switch.ts: Korean friend detail still maps to aggregate result hash",
-  );
-}
-if (
-  !localeSwitch.includes(
-    '`${localePrefix(targetLocale)}/tako/${tokenPath}/friend/${perceptionPath}`',
-  )
-) {
-  problems.push(
-    "src/lib/locale-switch.ts: localized dedicated friend detail mapping is missing",
-  );
+if (localeSwitchPath("/tako/example/friend/abc", "ko") !== "/ko/tako/example/friend/abc") {
+  problems.push("Korean friend detail must preserve the dedicated result route");
 }
 
 const featureFlags = fs.readFileSync(
@@ -1040,7 +1025,7 @@ for (const required of [
   }
 }
 
-if (!/pageRanges:\s*(?:isTh\s*\|\|\s*)?isKo\s*\|\|\s*isEn\s*\|\|\s*isId\s*\?\s*"1-16"\s*:\s*undefined/.test(selfReportPdf)) {
+if (!/pageRanges:\s*(?:isTh\s*\|\|\s*)?isKo\s*\|\|\s*isId\s*\?\s*"1-16"\s*:\s*undefined/.test(selfReportPdf)) {
   problems.push(
     "src/app/report/[token]/pdf/route.ts: Korean PDF delivery lacks the 1-16 page range",
   );
