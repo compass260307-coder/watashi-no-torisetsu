@@ -56,10 +56,10 @@ function sceneVerdict(
     case "love":
       if (locale === "en")
         return hi
-          ? "This pair is especially strong in love. "
+          ? "Romance may come naturally to this pair. "
           : lo
-            ? "In love, small misunderstandings need care. "
-            : "In love, patience helps the connection deepen. ";
+            ? "Small misunderstandings can linger in a romantic relationship. "
+            : "A little patience can bring you closer as partners. ";
       if (locale === "ko")
         return hi
           ? "연애에서는 꽤 잘 맞아요. "
@@ -80,10 +80,10 @@ function sceneVerdict(
     case "friend":
       if (locale === "en")
         return hi
-          ? "As friends, this pair fits naturally. "
+          ? "Friendship may come easily to you both. "
           : lo
-            ? "In friendship, enjoying your differences is the key. "
-            : "As friends, you can find a comfortable distance. ";
+            ? "Your different interests can keep the friendship lively. "
+            : "As friends, you can enjoy each other’s company and still have time to yourselves. ";
       if (locale === "ko")
         return hi
           ? "친구로서는 최고의 두 사람이에요. "
@@ -128,10 +128,10 @@ function sceneVerdict(
     case "clash":
       if (locale === "en")
         return hi
-          ? "You can recover quickly after a clash. "
+          ? "You may find it easy to reconnect after a disagreement. "
           : lo
-            ? "A clash may take longer to resolve. "
-            : "Even after a clash, you can find your way back. ";
+            ? "You may need time to work through a disagreement. "
+            : "Even after an argument, you can find a way to reconnect. ";
       if (locale === "ko")
         return hi
           ? "엇갈려도 금방 다시 균형을 찾아요. "

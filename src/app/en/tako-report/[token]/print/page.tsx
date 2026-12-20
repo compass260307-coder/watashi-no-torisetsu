@@ -12,15 +12,12 @@ import {
   enDetailedProfile,
 } from "@/i18n/en/me";
 import { EN_RESULT_AXES, EN_RESULT_TYPES } from "@/i18n/en/result";
-import { versionCharacterAssetPath } from "@/lib/character-image";
+import { localizedCharacterImage, versionCharacterAssetPath } from "@/lib/character-image";
 import { hasTakoAccess } from "@/lib/entitlements";
 import { enFriendInsights } from "@/lib/en-friend-insights";
 import { cardColorsForGroup, heroColorsForGroup } from "@/lib/hero-colors";
-import {
-  loadOwnerReportData,
-  type FriendSummary,
-  type OwnerReportData,
-} from "@/lib/owner-report-data";
+import { loadOwnerReportData } from "@/lib/owner-report-data";
+import { friendReportData, type FriendReportData } from "@/lib/friend-report-data";
 import { friendReportStoryImagePath } from "@/lib/report-story-images";
 import { mockTakoData } from "@/lib/tako-mock";
 import {
@@ -35,13 +32,13 @@ import styles from "@/app/tako-report/[token]/print/page.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Friend Analysis PDF | Alice Personalities",
+  title: "How Your Friends See You",
   robots: { index: false, follow: false },
 };
 
 type Props = {
   params: Promise<{ token: string }>;
-  searchParams: Promise<{ previewType?: string | string[] }>;
+  searchParams: Promise<{ previewType?: string | string[]; friends?: string | string[] }>;
 };
 type Scores = Partial<Record<BigFiveDimension, number>>;
 type Item = { title: string; body: string };
@@ -50,10 +47,6 @@ const axes = EN_RESULT_AXES;
 const score = (scores: Scores, dim: BigFiveDimension) =>
   Math.max(0, Math.min(100, Math.round((scores[dim] ?? 5) * 10)));
 const paras = (body: string) => body.split("\n\n").filter(Boolean);
-const friendName = (friend: FriendSummary) =>
-  friend.name.trim() && friend.name !== "ともだち"
-    ? friend.name.trim()
-    : "A friend";
 const scene = (type: ThirtyTwoTypeId, kind: "normal1" | "normal2" | "love") =>
   versionCharacterAssetPath(
     `/characters/scenes/${thirtyTwoGroup(type)}_${kind}.webp`,
@@ -113,7 +106,7 @@ function InsightList({
   );
 }
 
-function ScoreRows({ self, other }: { self: Scores; other: Scores }) {
+function ScoreRows({ self, other, single }: { self: Scores; other: Scores; single: boolean }) {
   return (
     <div className={styles.scoreList}>
       {axes.map((axis) => {
@@ -143,7 +136,7 @@ function ScoreRows({ self, other }: { self: Scores; other: Scores }) {
               />
             </div>
             <p>
-              Friend view {friendPercent}% / Self-view {selfPercent}%
+              {single ? "Your friend" : "Friends’ average"} {friendPercent}% / Self-view {selfPercent}%
             </p>
           </div>
         );
@@ -179,74 +172,16 @@ function FriendScoreRows({ self, other }: { self: Scores; other: Scores }) {
   );
 }
 
-function gapItems(self: Scores, other: Scores): Item[] {
-  return [...axes]
-    .sort(
-      (a, b) =>
-        Math.abs(score(other, b.dim) - score(self, b.dim)) -
-        Math.abs(score(other, a.dim) - score(self, a.dim)),
-    )
-    .slice(0, 4)
-    .map((axis) => ({
-      title: axis.title,
-      body: `You scored yourself ${score(self, axis.dim)}%, while your friends scored you ${score(other, axis.dim)}%. ${score(other, axis.dim) >= 50 ? axis.highDescription : axis.lowDescription}`,
-    }));
-}
-
-function guidance(
-  self: Scores,
-  other: Scores,
-  name: string,
-): { nurture: Item[]; traps: Item[] } {
-  const nurture = axes.map((axis) => ({
-    title: `Make room for ${axis.title.toLowerCase()}`,
-    body: `On this dimension ${name} sees you at ${score(other, axis.dim)}% and you see yourself at ${score(self, axis.dim)}%. Compare one concrete situation before deciding what the difference means.`,
-  }));
-  nurture.push(
-    {
-      title: "Name what feels easy",
-      body: "Tell each other which moments feel natural in this friendship. A shared language for comfort makes it easier to repeat those moments.",
-    },
-    {
-      title: "Ask for an example",
-      body: "Invite your friend to describe something they noticed rather than asking them to defend a score. Their example may reveal a strength you take for granted.",
-    },
-    {
-      title: "Stay open to change",
-      body: "Return to this conversation after a new experience. Both your self-view and a friend's view can change as your relationship grows.",
-    },
-  );
-  const traps = axes.map((axis) => ({
-    title: `Do not turn ${axis.title.toLowerCase()} into a label`,
-    body: `A ${score(other, axis.dim)}% impression reflects what ${name} has seen in particular settings. Treating it as a fixed identity can hide the rest of your behavior.`,
-  }));
-  traps.push(
-    {
-      title: "Do not score the friendship",
-      body: "Agreement measures how closely two descriptions align. It does not measure affection, trust, or how much either person cares.",
-    },
-    {
-      title: "Avoid guessing motives",
-      body: "If a comment surprises you, ask what happened in that moment. A guessed motive is usually less useful than the story behind it.",
-    },
-    {
-      title: "Leave room for change",
-      body: "An old impression can remain even after you have grown. Share what has changed without requiring your friend to notice it immediately.",
-    },
-  );
-  return { nurture, traps };
-}
-
 function FriendChapter({
   data,
   friend,
   index,
 }: {
-  data: OwnerReportData;
-  friend: FriendSummary;
+  data: FriendReportData;
+  friend: FriendReportData["friends"][number];
   index: number;
 }) {
-  const name = friendName(friend);
+  const name = friend.label;
   const typeId =
     friend.perceivedType32 ?? classifyThirtyTwoType(friend.perceivedScores);
   const type = EN_RESULT_TYPES[typeId];
@@ -254,14 +189,18 @@ function FriendChapter({
   const deep = buildEnDeepDiveSections(typeId, friend.perceivedScores, true);
   const part = buildEnPartTwo(typeId, friend.perceivedScores, true);
   const profile = enDetailedProfile(typeId);
-  const insights = enFriendInsights(data.selfScores, friend);
+  const insights = enFriendInsights(data.selfScores, friend.perceivedScores);
   const love = deep.find((section) => section.key === "love")?.blocks ?? [];
+  const [loveOpening, ...loveDetails] = love
+    .slice(0, 2)
+    .flatMap((block) => paras(block.body))
+    .slice(0, 5);
   const attraction: Item[] = (part.weapons ?? []).slice(0, 6);
   const hints: Item[] = [
     { title: "Say what you need", body: profile.connection },
-    { title: "Show care in your own rhythm", body: profile.love },
+    { title: "How you show you care", body: profile.love },
     ...axes.slice(0, 4).map((axis) => ({
-      title: `Let ${axis.title.toLowerCase()} work for you`,
+      title: `How ${axis.title.toLowerCase()} shapes your relationships`,
       body:
         score(friend.perceivedScores, axis.dim) >= 50
           ? axis.highDescription
@@ -269,11 +208,7 @@ function FriendChapter({
     })),
   ];
   const quirks = paras(self[1].body);
-  const { nurture, traps } = guidance(
-    data.selfScores,
-    friend.perceivedScores,
-    name,
-  );
+  const { nurture, traps } = insights;
   const imageSrc =
     friend.perceivedImageSrc ??
     versionCharacterAssetPath(thirtyTwoImagePath(typeId));
@@ -294,7 +229,7 @@ function FriendChapter({
 
       <div className={styles.friendHero}>
         <Image
-          src={imageSrc}
+          src={localizedCharacterImage(imageSrc, "en")}
           alt={type.essence}
           width={520}
           height={520}
@@ -325,12 +260,12 @@ function FriendChapter({
 
       <div className={styles.sectionBlock}>
         <div className={styles.sectionHeadingRow}>
-          <h3>The impression across five dimensions</h3>
+          <h3>How your ratings compare</h3>
           <span>● Friend view　◆ Self-view</span>
         </div>
         <blockquote className={styles.gapQuote}>
-          The clearest difference is a matter of perspective, not a verdict:{" "}
-          <strong>{insights.axis}</strong>
+          <strong>{insights.headline} {insights.focus.title} — {insights.focus.selfPercent}% in your self-assessment and {insights.focus.otherPercent}% in {name}’s view.</strong>{" "}
+          {insights.focus.story}
         </blockquote>
         <FriendScoreRows
           self={data.selfScores}
@@ -339,28 +274,26 @@ function FriendChapter({
       </div>
 
       <div className={styles.sectionBlock}>
-        <p className={styles.sectionEyebrow}>LOVE &amp; ATTRACTION</p>
-        <h3>The appeal {name} notices</h3>
-        <figure className={styles.sceneFigure}>
-          <Image
-            src={scene(typeId, "love")}
-            alt=""
-            width={1500}
-            height={850}
-            className={styles.sceneImage}
-            loading="eager"
-          />
-        </figure>
-        <Paragraphs
-          paragraphs={love
-            .slice(0, 2)
-            .flatMap((block) => paras(block.body))
-            .slice(0, 5)}
-        />
+        <div className="break-inside-avoid">
+          <p className={styles.sectionEyebrow}>LOVE &amp; ATTRACTION</p>
+          <h3>How you might show care</h3>
+          <figure className={styles.sceneFigure}>
+            <Image
+              src={scene(typeId, "love")}
+              alt=""
+              width={1500}
+              height={850}
+              className={styles.sceneImage}
+              loading="eager"
+            />
+          </figure>
+          {loveOpening && <p className={styles.bodyParagraph}>{loveOpening}</p>}
+        </div>
+        <Paragraphs paragraphs={loveDetails} />
         <p className={styles.bodyParagraph}>{insights.love}</p>
-        <h4 className={styles.subheading}>Hidden strengths in love</h4>
+        <h4 className={styles.subheading}>Strengths you bring to a relationship</h4>
         <InsightList items={attraction} />
-        <h4 className={styles.subheading}>Hints from {name}</h4>
+        <h4 className={styles.subheading}>Ideas for your next conversation</h4>
         <InsightList items={hints} tone="love" />
       </div>
 
@@ -384,14 +317,14 @@ function FriendChapter({
           />
         </figure>
         <div className={styles.compatibilityStatement}>
-          <span>Alignment between your perspectives</span>
+          <span>How closely your ratings match</span>
           <strong>{friend.mutual}%</strong>
           <em>VIEW</em>
         </div>
         <Paragraphs paragraphs={[insights.compatibility, insights.care]} />
-        <h4 className={styles.subheading}>Ways to nurture the connection</h4>
+        <h4 className={styles.subheading}>Ways to grow closer</h4>
         <InsightList items={nurture} />
-        <h4 className={styles.subheading}>Traps to avoid</h4>
+        <h4 className={styles.subheading}>Misunderstandings to watch for</h4>
         <InsightList items={traps} tone="caution" />
       </div>
     </section>
@@ -411,29 +344,29 @@ export default async function EnglishFriendReportPrintPage({
     Object.hasOwn(EN_RESULT_TYPES, rawPreview)
       ? (rawPreview as ThirtyTwoTypeId)
       : null;
-  const data = previewType
-    ? mockTakoData(previewType, "en")
+  const source = previewType
+    ? mockTakoData(previewType, "en", query.friends === "1" ? 1 : 3)
     : await loadOwnerReportData(token);
   if (
-    !data ||
-    data.friends.length === 0 ||
-    (!previewType && !(await hasTakoAccess(data.user.id)))
+    !source ||
+    source.friends.length === 0 ||
+    (!previewType && !(await hasTakoAccess(source.user.id)))
   ) {
     notFound();
   }
 
-  const ownerName = data.user.display_name?.trim() || "you";
+  const data = friendReportData(source, "en");
+  const single = data.friends.length === 1;
+  const ownerName = data.ownerName?.trim() || "you";
   const avg = data.friendAvgScores;
   if (!avg) notFound();
   const avgTypeId = classifyThirtyTwoType(avg);
   const avgType = EN_RESULT_TYPES[avgTypeId];
   const avgSelf = buildEnSelfSections(avgTypeId, avg);
   const avgPart = buildEnPartTwo(avgTypeId, avg, true);
-  const messages = data.friends.filter((friend) => friend.message.trim());
   const contents = [
-    "The group view",
-    ...data.friends.map((friend) => `${friendName(friend)}'s perspective`),
-    ...(messages.length ? ["Messages from friends"] : []),
+    single ? "Your friend’s view" : "The group view",
+    ...data.friends.map((friend) => `${friend.label}'s perspective`),
     "Closing words",
   ];
   const color = thirtyTwoColor(avgTypeId);
@@ -451,7 +384,7 @@ export default async function EnglishFriendReportPrintPage({
     "--cover-soft": coverSoft,
   } as CSSProperties;
   const coverImage =
-    data.friendCharacter?.imageSrc ??
+    data.coverImage ??
     data.friends[0].perceivedImageSrc ??
     scene(avgTypeId, "normal1");
   const generatedAt = new Intl.DateTimeFormat("en-US", {
@@ -459,21 +392,13 @@ export default async function EnglishFriendReportPrintPage({
     month: "long",
     day: "numeric",
   }).format(new Date());
-  const rankedAvgAxes = [...axes].sort(
-    (a, b) =>
-      Math.abs(score(avg, b.dim) - score(data.selfScores, b.dim)) -
-      Math.abs(score(avg, a.dim) - score(data.selfScores, a.dim)),
-  );
-  const avgAxisCards = [
-    { label: "Biggest gap from your self-view", axis: rankedAvgAxes[0] },
-    { label: "Closest shared view", axis: rankedAvgAxes.at(-1) },
-    { label: "Another difference to explore", axis: rankedAvgAxes[1] },
-  ];
+  const groupView = enFriendInsights(data.selfScores, avg);
+  const avgAxisCards = [groupView.focus, groupView.comparisons[1], groupView.comparisons[4]];
 
   return (
     <main className={styles.reportRoot} style={reportStyle} lang="en">
       <div className={styles.screenToolbar}>
-        <p>Friend analysis report preview</p>
+        <p>Friend report preview</p>
         <ReportPrintButton locale="en" />
       </div>
 
@@ -485,11 +410,11 @@ export default async function EnglishFriendReportPrintPage({
           imageAlt={avgType.essence}
           characterName={avgType.essence}
           title={avgType.essence}
-          subtitle="How your friends see you"
-          quote={`A personal analysis shaped by ${data.friends.length} friend ${data.friends.length === 1 ? "perspective" : "perspectives"}.`}
-          readerLabel={`${ownerName}'s report`}
+          subtitle={single ? "How your friend sees you" : "How your friends see you"}
+          quote={single ? "Based on one friend’s perspective." : `Based on ${data.friends.length} perspectives from friends.`}
+          readerLabel={ownerName === "you" ? "Your report" : `${ownerName}’s report`}
           reportLabel="SOCIAL MIRROR REPORT"
-          coverTitle="Through Your Friends' Eyes"
+          coverTitle={single ? "Through Your Friend’s Eyes" : "Through Your Friends' Eyes"}
           storyTitle={`${avgType.essence}'s Story`}
           storyImageSrc={friendReportStoryImagePath(coverImage) ?? undefined}
           fullBleed
@@ -498,16 +423,15 @@ export default async function EnglishFriendReportPrintPage({
         <section className={styles.overviewPage}>
           <p className={styles.pageEyebrow}>ABOUT THIS REPORT</p>
           <h2 className={styles.overviewTitle}>
-            How to read this social mirror
+            How to read this report
           </h2>
           <p className={styles.leadText}>
-            This report places the person you recognize in yourself beside the
-            person your friends notice. Agreement shows where your traits are
-            easy to see. Differences can reveal a side that appears only in
-            certain relationships. Neither is a better answer.
+            {single
+              ? "You know how you felt. Your friend saw what you did. If your ratings differ, think about a time you spent together. What might each of you remember about it?"
+              : "You know what you were thinking and feeling. Friends see what you say and do. When your descriptions differ, think about where you spend time together and which parts of your life your friends rarely see."}
           </p>
           <div className={styles.profileStatement}>
-            <p>A profile built from your friends&apos; voices</p>
+            <p>{single ? "Your personality through your friend’s eyes" : "Your personality through your friends’ eyes"}</p>
             <strong>{avgType.essence}</strong>
             <span>
               {data.friends.length}{" "}
@@ -516,10 +440,10 @@ export default async function EnglishFriendReportPrintPage({
           </div>
           <div className={styles.scoreSection}>
             <div className={styles.sectionHeadingRow}>
-              <h3>Five-dimension comparison</h3>
+              <h3>How your ratings compare across five traits</h3>
               <span>● Friend view　◆ Self-view</span>
             </div>
-            <ScoreRows self={data.selfScores} other={avg} />
+            <ScoreRows self={data.selfScores} other={avg} single={single} />
           </div>
           <nav className={styles.contents} aria-label="Contents">
             <p className={styles.contentsLabel}>CONTENTS</p>
@@ -542,7 +466,7 @@ export default async function EnglishFriendReportPrintPage({
               <>
                 The person your
                 <br />
-                friends see
+                {single ? "friend sees" : "friends see"}
               </>
             }
           />
@@ -557,38 +481,43 @@ export default async function EnglishFriendReportPrintPage({
             />
           </figure>
           <div className={styles.profileStatement}>
-            <p>When your friends&apos; voices come together</p>
+            <p>{single ? "What your friend sees in you" : "What your friends see in you"}</p>
             <strong>You appear as {avgType.essence}</strong>
           </div>
           <div className={styles.sectionBlock}>
-            <h3>Another side of you seen from outside</h3>
+            <h3>{single ? "A side of you your friend may notice" : "A side of you your friends may notice"}</h3>
             <Paragraphs paragraphs={paras(avgSelf[0].body)} />
           </div>
           <div className={styles.axisInsightGrid}>
-            {avgAxisCards.map(({ label, axis }) => {
-              if (!axis) return null;
-              const difference = Math.abs(
-                score(avg, axis.dim) - score(data.selfScores, axis.dim),
-              );
-              return (
-                <div className={styles.axisInsightCard} key={label}>
-                  <p>{label}</p>
-                  <strong>{axis.title}</strong>
-                  <span>{difference} points apart</span>
-                </div>
-              );
-            })}
+            {avgAxisCards.map((axis) => (
+              <div className={styles.axisInsightCard} key={axis.key}>
+                <p>
+                  {axis.direction === "match"
+                    ? "Similar views"
+                    : axis.direction === "self_lower"
+                      ? single ? "Your friend rated you higher" : "Higher in the group view"
+                      : "Higher in your self-view"}
+                </p>
+                <strong>{axis.title}</strong>
+                <span>{axis.diffPoints === 0 ? "Same rating" : `${axis.diffPoints} ${axis.diffPoints === 1 ? "point" : "points"} apart`}</span>
+              </div>
+            ))}
           </div>
           <div className={styles.sectionBlock}>
-            <h3>Where the views differ most</h3>
-            <Paragraphs
-              paragraphs={gapItems(data.selfScores, avg).map(
-                (item) => `${item.title}: ${item.body}`,
-              )}
-            />
+            <h3>{single ? "How your ratings compare with your friend’s" : "How your self-view compares with the average"}</h3>
+            <Paragraphs paragraphs={[
+              single
+                ? "Pick one trait and ask your friend which moment came to mind when they rated you. What did you notice about that same moment?"
+                : "An average can hide differences between friends. Try sharing one of these questions with a friend and asking what comes to mind.",
+              ...groupView.comparisons.map((item) =>
+                single
+                  ? `${item.title} — your rating ${item.selfPercent}%, your friend’s rating ${item.otherPercent}%. ${item.observer}`
+                  : `${item.title} — self-rating ${item.selfPercent}%, average ${item.otherPercent}%. ${item.observer}`
+              ),
+            ]} />
           </div>
           <div className={styles.sectionBlock}>
-            <h3>Strengths visible from outside</h3>
+            <h3>{single ? "Strengths your friend may notice" : "Strengths your friends may notice"}</h3>
             <InsightList items={(avgPart.weapons ?? []).slice(0, 4)} />
           </div>
           <div className={styles.sectionBlock}>
@@ -606,49 +535,15 @@ export default async function EnglishFriendReportPrintPage({
             data={data}
             friend={friend}
             index={index}
-            key={friend.perceptionId}
+            key={friend.label}
           />
         ))}
 
-        {messages.length > 0 ? (
-          <section className={`${styles.chapter} ${styles.messageChapter}`}>
-            <ChapterHeader
-              number={data.friends.length + 2}
-              eyebrow="LETTERS FROM FRIENDS"
-              title="Messages in their own words"
-            />
-            <p className={styles.messageLead}>
-              Numbers cannot hold everything a friend wants to say. Their
-              messages are preserved here in full.
-            </p>
-            <div className={styles.messageList}>
-              {messages.map((friend) => (
-                <div className={styles.messageCard} key={friend.perceptionId}>
-                  <Image
-                    src={friend.perceivedImageSrc ?? coverImage}
-                    alt=""
-                    width={160}
-                    height={160}
-                    className={styles.messageFace}
-                    loading="eager"
-                  />
-                  <div>
-                    <p>{friendName(friend)}</p>
-                    <blockquote>{friend.message}</blockquote>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
         <footer className={styles.endPage}>
           <p className={styles.pageEyebrow}>KEEP THIS CLOSE</p>
-          <h2>When you need a fuller view of yourself.</h2>
+          <h2>When you want a fresh perspective</h2>
           <p>
-            Your friends may recognize strengths in actions that feel ordinary
-            to you. When your own perspective feels too narrow, return to the
-            eyes and words preserved in this report.
+            A friend may remember a time you made a difficult day easier, even if you barely noticed it yourself. Come back to these stories when you want a reminder of what others see in you.
           </p>
           <div className={styles.endMark}>
             THEIR VIEW OF YOU
@@ -664,6 +559,9 @@ export default async function EnglishFriendReportPrintPage({
           </Link>
         </footer>
       </article>
+      <style>{`@media print {
+        @page { @bottom-left { content: "ALICE PERSONALITIES"; } }
+      }`}</style>
     </main>
   );
 }

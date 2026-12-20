@@ -42,11 +42,11 @@ export function PurchaseUnverifiedView({
         <TopHeader locale={locale} />
         <ErrorScreenBeacon kind="purchase_unverified" />
         <main className="flex flex-1 flex-col items-center justify-center px-5 py-14 text-center">
-          <h1 className="text-[22px] font-black">We could not verify this purchase</h1>
+          <h1 className="text-[22px] font-black">We couldn’t verify your purchase</h1>
           <p className="mt-3 max-w-[420px] text-[13px] font-bold leading-[1.8] text-[#8A8AA3]">
-            Open the return link from the Stripe checkout confirmation.
+            Open the link in your Stripe confirmation to return to your results.
             <br />
-            If payment completed, also check the email address used at checkout.
+            If you’ve already paid, check the inbox for the email address you used at checkout.
           </p>
           <Link
             href="/en"

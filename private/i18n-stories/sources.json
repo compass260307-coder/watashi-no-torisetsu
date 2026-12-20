@@ -1,0 +1,642 @@
+{
+  "angel_N-vertical-story.pdf": {
+    "sha256": "7c897a4c37c2f577fdb5804eb666b8e0ea50086a8ff9e75e73c13c9ffae88fd7",
+    "keys": [
+      "angel_N.p2",
+      "angel_N.p3",
+      "angel_N.p4",
+      "angel_N.p5",
+      "angel_N.p6",
+      "angel_N.p7",
+      "angel_N.p8",
+      "angel_N.p9",
+      "angel_N.p10",
+      "angel_N.p11",
+      "angel_N.p12",
+      "angel_N.p13",
+      "angel_N.p14",
+      "angel_N.p15",
+      "angel_N.p16"
+    ]
+  },
+  "bear_R-vertical-story.pdf": {
+    "sha256": "38a7da86ee998ba72ad0a017019cdf611ac115f4e961b40ee2a0184681d8382a",
+    "keys": [
+      "bear_R.p2",
+      "bear_R.p3",
+      "bear_R.p4",
+      "bear_R.p5",
+      "bear_R.p6",
+      "bear_R.p7",
+      "bear_R.p8",
+      "bear_R.p9",
+      "bear_R.p10",
+      "bear_R.p11",
+      "bear_R.p12",
+      "bear_R.p13",
+      "bear_R.p14",
+      "bear_R.p15",
+      "bear_R.p16"
+    ]
+  },
+  "cheetah_N-vertical-story.pdf": {
+    "sha256": "28b76d3c47114673e7d4188d43e23626f60809d6cdd782fc0376cd3de5870823",
+    "keys": [
+      "cheetah_N.p2",
+      "cheetah_N.p3",
+      "cheetah_N.p4",
+      "cheetah_N.p5",
+      "cheetah_N.p6",
+      "cheetah_N.p7",
+      "cheetah_N.p8",
+      "cheetah_N.p9",
+      "cheetah_N.p10",
+      "cheetah_N.p11",
+      "cheetah_N.p12",
+      "cheetah_N.p13",
+      "cheetah_N.p14",
+      "cheetah_N.p15",
+      "cheetah_N.p16"
+    ]
+  },
+  "clownfish_N-vertical-story.pdf": {
+    "sha256": "1ac5b73688abea7506ad461c6f44241a86ec88b9745efbbaf3215dec56c96916",
+    "keys": [
+      "clownfish_N.p2",
+      "clownfish_N.p3",
+      "clownfish_N.p4",
+      "clownfish_N.p5",
+      "clownfish_N.p6",
+      "clownfish_N.p7",
+      "clownfish_N.p8",
+      "clownfish_N.p9",
+      "clownfish_N.p10",
+      "clownfish_N.p11",
+      "clownfish_N.p12",
+      "clownfish_N.p13",
+      "clownfish_N.p14",
+      "clownfish_N.p15",
+      "clownfish_N.p16"
+    ]
+  },
+  "crow_N-vertical-story.pdf": {
+    "sha256": "2d61b84a5373c4ebf1c9235161e141c375d972da8e145967a7488f05162c818e",
+    "keys": [
+      "crow_N.p2",
+      "crow_N.p3",
+      "crow_N.p4",
+      "crow_N.p5",
+      "crow_N.p6",
+      "crow_N.p7",
+      "crow_N.p8",
+      "crow_N.p9",
+      "crow_N.p10",
+      "crow_N.p11",
+      "crow_N.p12",
+      "crow_N.p13",
+      "crow_N.p14",
+      "crow_N.p15",
+      "crow_N.p16"
+    ]
+  },
+  "dog_R-vertical-story.pdf": {
+    "sha256": "d2692edcd181abb2a6f093d4e5757676ed25bfe62617309723a44991e024cf2a",
+    "keys": [
+      "dog_R.p2",
+      "dog_R.p3",
+      "dog_R.p4",
+      "dog_R.p5",
+      "dog_R.p6",
+      "dog_R.p7",
+      "dog_R.p8",
+      "dog_R.p9",
+      "dog_R.p10",
+      "dog_R.p11",
+      "dog_R.p12",
+      "dog_R.p13",
+      "dog_R.p14",
+      "dog_R.p15",
+      "dog_R.p16"
+    ]
+  },
+  "dolphin_R-vertical-story.pdf": {
+    "sha256": "893aeee76bca1dae4e959754411ccbc63148cfc436ed7dd020a18e9c64ec8669",
+    "keys": [
+      "dolphin_R.p2",
+      "dolphin_R.p3",
+      "dolphin_R.p4",
+      "dolphin_R.p5",
+      "dolphin_R.p6",
+      "dolphin_R.p7",
+      "dolphin_R.p8",
+      "dolphin_R.p9",
+      "dolphin_R.p10",
+      "dolphin_R.p11",
+      "dolphin_R.p12",
+      "dolphin_R.p13",
+      "dolphin_R.p14",
+      "dolphin_R.p15",
+      "dolphin_R.p16"
+    ]
+  },
+  "dragon_R-vertical-story.pdf": {
+    "sha256": "295249e8e96773fd8d22681268bf6aa6f450f543bdd457a0ae14c53bf10f8936",
+    "keys": [
+      "dragon_R.p2",
+      "dragon_R.p3",
+      "dragon_R.p4",
+      "dragon_R.p5",
+      "dragon_R.p6",
+      "dragon_R.p7",
+      "dragon_R.p8",
+      "dragon_R.p9",
+      "dragon_R.p10",
+      "dragon_R.p11",
+      "dragon_R.p12",
+      "dragon_R.p13",
+      "dragon_R.p14",
+      "dragon_R.p15",
+      "dragon_R.p16"
+    ]
+  },
+  "eagle_R-vertical-story.pdf": {
+    "sha256": "bc9d84b4aebc086a1b125cf77a4d10b459275a8891d7838dee4b996709b9573d",
+    "keys": [
+      "eagle_R.p2",
+      "eagle_R.p3",
+      "eagle_R.p4",
+      "eagle_R.p5",
+      "eagle_R.p6",
+      "eagle_R.p7",
+      "eagle_R.p8",
+      "eagle_R.p9",
+      "eagle_R.p10",
+      "eagle_R.p11",
+      "eagle_R.p12",
+      "eagle_R.p13",
+      "eagle_R.p14",
+      "eagle_R.p15",
+      "eagle_R.p16"
+    ]
+  },
+  "elephant_N-vertical-story.pdf": {
+    "sha256": "325c13c38a96ae164b8ffa73d525214fac2b254a0c54bbaff9a89f94d9afd02b",
+    "keys": [
+      "elephant_N.p2",
+      "elephant_N.p3",
+      "elephant_N.p4",
+      "elephant_N.p5",
+      "elephant_N.p6",
+      "elephant_N.p7",
+      "elephant_N.p8",
+      "elephant_N.p9",
+      "elephant_N.p10",
+      "elephant_N.p11",
+      "elephant_N.p12",
+      "elephant_N.p13",
+      "elephant_N.p14",
+      "elephant_N.p15",
+      "elephant_N.p16"
+    ]
+  },
+  "fox_N-vertical-story.pdf": {
+    "sha256": "466ddd6c1d06394a7e1fc9e9d92e538cbdc782e834809859d3bf8ab61f4bc464",
+    "keys": [
+      "fox_N.p2",
+      "fox_N.p3",
+      "fox_N.p4",
+      "fox_N.p5",
+      "fox_N.p6",
+      "fox_N.p7",
+      "fox_N.p8",
+      "fox_N.p9",
+      "fox_N.p10",
+      "fox_N.p11",
+      "fox_N.p12",
+      "fox_N.p13",
+      "fox_N.p14",
+      "fox_N.p15",
+      "fox_N.p16"
+    ]
+  },
+  "ghost_N-vertical-story.pdf": {
+    "sha256": "380c524794c67a8ee2b1c64bf5c5b61933d890e62e3359329fd9b00d9f3e33c2",
+    "keys": [
+      "ghost_N.p2",
+      "ghost_N.p3",
+      "ghost_N.p4",
+      "ghost_N.p5",
+      "ghost_N.p6",
+      "ghost_N.p7",
+      "ghost_N.p8",
+      "ghost_N.p9",
+      "ghost_N.p10",
+      "ghost_N.p11",
+      "ghost_N.p12",
+      "ghost_N.p13",
+      "ghost_N.p14",
+      "ghost_N.p15",
+      "ghost_N.p16"
+    ]
+  },
+  "golem_R-vertical-story.pdf": {
+    "sha256": "8e26a496405e3c358e816beeaf23750c91f1e2860bfa463ed27a1405825f954d",
+    "keys": [
+      "golem_R.p2",
+      "golem_R.p3",
+      "golem_R.p4",
+      "golem_R.p5",
+      "golem_R.p6",
+      "golem_R.p7",
+      "golem_R.p8",
+      "golem_R.p9",
+      "golem_R.p10",
+      "golem_R.p11",
+      "golem_R.p12",
+      "golem_R.p13",
+      "golem_R.p14",
+      "golem_R.p15",
+      "golem_R.p16"
+    ]
+  },
+  "hawk_R-vertical-story.pdf": {
+    "sha256": "536140406c479c3b832102401e9fc510f5cae0fdc3747ffb38f1d8326553a260",
+    "keys": [
+      "hawk_R.p2",
+      "hawk_R.p3",
+      "hawk_R.p4",
+      "hawk_R.p5",
+      "hawk_R.p6",
+      "hawk_R.p7",
+      "hawk_R.p8",
+      "hawk_R.p9",
+      "hawk_R.p10",
+      "hawk_R.p11",
+      "hawk_R.p12",
+      "hawk_R.p13",
+      "hawk_R.p14",
+      "hawk_R.p15",
+      "hawk_R.p16"
+    ]
+  },
+  "jellyfish_N-vertical-story.pdf": {
+    "sha256": "2ac0c63a1c9e7d797cc3ff408ba0b3a81459ca00cc2fa96b130d18e4776c933e",
+    "keys": [
+      "jellyfish_N.p2",
+      "jellyfish_N.p3",
+      "jellyfish_N.p4",
+      "jellyfish_N.p5",
+      "jellyfish_N.p6",
+      "jellyfish_N.p7",
+      "jellyfish_N.p8",
+      "jellyfish_N.p9",
+      "jellyfish_N.p10",
+      "jellyfish_N.p11",
+      "jellyfish_N.p12",
+      "jellyfish_N.p13",
+      "jellyfish_N.p14",
+      "jellyfish_N.p15",
+      "jellyfish_N.p16"
+    ]
+  },
+  "octopus_N-vertical-story.pdf": {
+    "sha256": "7992422141b398d9df9bb65a3b379be27d928cd8fef5365434de13965b332f11",
+    "keys": [
+      "octopus_N.p2",
+      "octopus_N.p3",
+      "octopus_N.p4",
+      "octopus_N.p5",
+      "octopus_N.p6",
+      "octopus_N.p7",
+      "octopus_N.p8",
+      "octopus_N.p9",
+      "octopus_N.p10",
+      "octopus_N.p11",
+      "octopus_N.p12",
+      "octopus_N.p13",
+      "octopus_N.p14",
+      "octopus_N.p15",
+      "octopus_N.p16"
+    ]
+  },
+  "orca_R-vertical-story.pdf": {
+    "sha256": "7491e9cc8927058c7e2e6b48d11423a476f6307919768426137e810d4d34d8b7",
+    "keys": [
+      "orca_R.p2",
+      "orca_R.p3",
+      "orca_R.p4",
+      "orca_R.p5",
+      "orca_R.p6",
+      "orca_R.p7",
+      "orca_R.p8",
+      "orca_R.p9",
+      "orca_R.p10",
+      "orca_R.p11",
+      "orca_R.p12",
+      "orca_R.p13",
+      "orca_R.p14",
+      "orca_R.p15",
+      "orca_R.p16"
+    ]
+  },
+  "parakeet_N-vertical-story.pdf": {
+    "sha256": "dfc989e1684d4babe292b0e4fedaada0d61926ba48ebc87e21560bfa1fa398f8",
+    "keys": [
+      "parakeet_N.p2",
+      "parakeet_N.p3",
+      "parakeet_N.p4",
+      "parakeet_N.p5",
+      "parakeet_N.p6",
+      "parakeet_N.p7",
+      "parakeet_N.p8",
+      "parakeet_N.p9",
+      "parakeet_N.p10",
+      "parakeet_N.p11",
+      "parakeet_N.p12",
+      "parakeet_N.p13",
+      "parakeet_N.p14",
+      "parakeet_N.p15",
+      "parakeet_N.p16"
+    ]
+  },
+  "pegasus_N-vertical-story.pdf": {
+    "sha256": "90f139e1fb50a1dfee4e0881b91e206a540e9eb4716c8054e945a7c95f051e15",
+    "keys": [
+      "pegasus_N.p2",
+      "pegasus_N.p3",
+      "pegasus_N.p4",
+      "pegasus_N.p5",
+      "pegasus_N.p6",
+      "pegasus_N.p7",
+      "pegasus_N.p8",
+      "pegasus_N.p9",
+      "pegasus_N.p10",
+      "pegasus_N.p11",
+      "pegasus_N.p12",
+      "pegasus_N.p13",
+      "pegasus_N.p14",
+      "pegasus_N.p15",
+      "pegasus_N.p16"
+    ]
+  },
+  "pelican_R-vertical-story.pdf": {
+    "sha256": "2f6f9a32bfea8b2aa0bb343e66e079b241053a631b398514d2aa2a33fc7de137",
+    "keys": [
+      "pelican_R.p2",
+      "pelican_R.p3",
+      "pelican_R.p4",
+      "pelican_R.p5",
+      "pelican_R.p6",
+      "pelican_R.p7",
+      "pelican_R.p8",
+      "pelican_R.p9",
+      "pelican_R.p10",
+      "pelican_R.p11",
+      "pelican_R.p12",
+      "pelican_R.p13",
+      "pelican_R.p14",
+      "pelican_R.p15",
+      "pelican_R.p16"
+    ]
+  },
+  "penguin_N-vertical-story.pdf": {
+    "sha256": "7c21b8cb05401bcfb671496056c182fcc5bb144bb29aa4cb9fa42d94cea8ba92",
+    "keys": [
+      "penguin_N.p2",
+      "penguin_N.p3",
+      "penguin_N.p4",
+      "penguin_N.p5",
+      "penguin_N.p6",
+      "penguin_N.p7",
+      "penguin_N.p8",
+      "penguin_N.p9",
+      "penguin_N.p10",
+      "penguin_N.p11",
+      "penguin_N.p12",
+      "penguin_N.p13",
+      "penguin_N.p14",
+      "penguin_N.p15",
+      "penguin_N.p16"
+    ]
+  },
+  "phoenix_R-vertical-story.pdf": {
+    "sha256": "15f0f44f6039e504eec616cdf6d5a60dd07c4042ccb3fbd9973efe92351945af",
+    "keys": [
+      "phoenix_R.p2",
+      "phoenix_R.p3",
+      "phoenix_R.p4",
+      "phoenix_R.p5",
+      "phoenix_R.p6",
+      "phoenix_R.p7",
+      "phoenix_R.p8",
+      "phoenix_R.p9",
+      "phoenix_R.p10",
+      "phoenix_R.p11",
+      "phoenix_R.p12",
+      "phoenix_R.p13",
+      "phoenix_R.p14",
+      "phoenix_R.p15",
+      "phoenix_R.p16"
+    ]
+  },
+  "rabbit_N-vertical-story.pdf": {
+    "sha256": "2467258f12533381e66b988d2c87437f45894c2fd1ff6631df1f78292d628f47",
+    "keys": [
+      "rabbit_N.p2",
+      "rabbit_N.p3",
+      "rabbit_N.p4",
+      "rabbit_N.p5",
+      "rabbit_N.p6",
+      "rabbit_N.p7",
+      "rabbit_N.p8",
+      "rabbit_N.p9",
+      "rabbit_N.p10",
+      "rabbit_N.p11",
+      "rabbit_N.p12",
+      "rabbit_N.p13",
+      "rabbit_N.p14",
+      "rabbit_N.p15",
+      "rabbit_N.p16"
+    ]
+  },
+  "seal_R-vertical-story.pdf": {
+    "sha256": "168d6470b5757baa77afe9be699b5c507f05cabb044724619e06b39ea2bbbf7b",
+    "keys": [
+      "seal_R.p2",
+      "seal_R.p3",
+      "seal_R.p4",
+      "seal_R.p5",
+      "seal_R.p6",
+      "seal_R.p7",
+      "seal_R.p8",
+      "seal_R.p9",
+      "seal_R.p10",
+      "seal_R.p11",
+      "seal_R.p12",
+      "seal_R.p13",
+      "seal_R.p14",
+      "seal_R.p15",
+      "seal_R.p16"
+    ]
+  },
+  "shark_R-vertical-story.pdf": {
+    "sha256": "54e433e70df95f332da6618e0f79c7720781d7bb99be0c0cca21914695ac1108",
+    "keys": [
+      "shark_R.p2",
+      "shark_R.p3",
+      "shark_R.p4",
+      "shark_R.p5",
+      "shark_R.p6",
+      "shark_R.p7",
+      "shark_R.p8",
+      "shark_R.p9",
+      "shark_R.p10",
+      "shark_R.p11",
+      "shark_R.p12",
+      "shark_R.p13",
+      "shark_R.p14",
+      "shark_R.p15",
+      "shark_R.p16"
+    ]
+  },
+  "skeleton_R-vertical-story.pdf": {
+    "sha256": "80b1dcdddd50391e0ba762a6e0f7af5b52b56648596b464286172876fc2e10c7",
+    "keys": [
+      "skeleton_R.p2",
+      "skeleton_R.p3",
+      "skeleton_R.p4",
+      "skeleton_R.p5",
+      "skeleton_R.p6",
+      "skeleton_R.p7",
+      "skeleton_R.p8",
+      "skeleton_R.p9",
+      "skeleton_R.p10",
+      "skeleton_R.p11",
+      "skeleton_R.p12",
+      "skeleton_R.p13",
+      "skeleton_R.p14",
+      "skeleton_R.p15",
+      "skeleton_R.p16"
+    ]
+  },
+  "squirrel_R-vertical-story.pdf": {
+    "sha256": "decfdf8b6517f5686f852d2fa6d18539693e67c7a447406e306dfec5327e24d8",
+    "keys": [
+      "squirrel_R.p2",
+      "squirrel_R.p3",
+      "squirrel_R.p4",
+      "squirrel_R.p5",
+      "squirrel_R.p6",
+      "squirrel_R.p7",
+      "squirrel_R.p8",
+      "squirrel_R.p9",
+      "squirrel_R.p10",
+      "squirrel_R.p11",
+      "squirrel_R.p12",
+      "squirrel_R.p13",
+      "squirrel_R.p14",
+      "squirrel_R.p15",
+      "squirrel_R.p16"
+    ]
+  },
+  "swallow_N-vertical-story.pdf": {
+    "sha256": "2c6885be0cabfa10d9ffb0a5a9d1fe32ef393d4b5887b2a0c8408fe26ef61fec",
+    "keys": [
+      "swallow_N.p2",
+      "swallow_N.p3",
+      "swallow_N.p4",
+      "swallow_N.p5",
+      "swallow_N.p6",
+      "swallow_N.p7",
+      "swallow_N.p8",
+      "swallow_N.p9",
+      "swallow_N.p10",
+      "swallow_N.p11",
+      "swallow_N.p12",
+      "swallow_N.p13",
+      "swallow_N.p14",
+      "swallow_N.p15",
+      "swallow_N.p16"
+    ]
+  },
+  "swan_R-vertical-story.pdf": {
+    "sha256": "1f34cf787ab4de0c8fd0d5ad1792543a823bca09ec09c6b8cf90b2afc0163be2",
+    "keys": [
+      "swan_R.p2",
+      "swan_R.p3",
+      "swan_R.p4",
+      "swan_R.p5",
+      "swan_R.p6",
+      "swan_R.p7",
+      "swan_R.p8",
+      "swan_R.p9",
+      "swan_R.p10",
+      "swan_R.p11",
+      "swan_R.p12",
+      "swan_R.p13",
+      "swan_R.p14",
+      "swan_R.p15",
+      "swan_R.p16"
+    ]
+  },
+  "swordfish_N-vertical-story.pdf": {
+    "sha256": "9287c5b1b07965441d3c5161f6cc261e4461a2a796382743b1961e4efee11a51",
+    "keys": [
+      "swordfish_N.p2",
+      "swordfish_N.p3",
+      "swordfish_N.p4",
+      "swordfish_N.p5",
+      "swordfish_N.p6",
+      "swordfish_N.p7",
+      "swordfish_N.p8",
+      "swordfish_N.p9",
+      "swordfish_N.p10",
+      "swordfish_N.p11",
+      "swordfish_N.p12",
+      "swordfish_N.p13",
+      "swordfish_N.p14",
+      "swordfish_N.p15",
+      "swordfish_N.p16"
+    ]
+  },
+  "tiger_R-vertical-story.pdf": {
+    "sha256": "77a5aafe7814079d68cc728d903888ef68476942b70131b1cdee580f9fab7ba3",
+    "keys": [
+      "tiger_R.p2",
+      "tiger_R.p3",
+      "tiger_R.p4",
+      "tiger_R.p5",
+      "tiger_R.p6",
+      "tiger_R.p7",
+      "tiger_R.p8",
+      "tiger_R.p9",
+      "tiger_R.p10",
+      "tiger_R.p11",
+      "tiger_R.p12",
+      "tiger_R.p13",
+      "tiger_R.p14",
+      "tiger_R.p15",
+      "tiger_R.p16"
+    ]
+  },
+  "unicorn_N-vertical-story.pdf": {
+    "sha256": "234e0f4998724d85ed6d7005a32302c2d97d87699b5ec0a12da0c038e0d9344b",
+    "keys": [
+      "unicorn_N.p2",
+      "unicorn_N.p3",
+      "unicorn_N.p4",
+      "unicorn_N.p5",
+      "unicorn_N.p6",
+      "unicorn_N.p7",
+      "unicorn_N.p8",
+      "unicorn_N.p9",
+      "unicorn_N.p10",
+      "unicorn_N.p11",
+      "unicorn_N.p12",
+      "unicorn_N.p13",
+      "unicorn_N.p14",
+      "unicorn_N.p15",
+      "unicorn_N.p16"
+    ]
+  }
+}

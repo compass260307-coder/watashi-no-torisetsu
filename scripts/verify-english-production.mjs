@@ -12,7 +12,10 @@ const checks = {
       /"@type":"Brand"[^<]*"name":"Alice Personalities"/,
       "domain-level Alice Personalities brand",
     ],
-    [/>ワタシのトリセツ<\/a>/, "visible Japanese home identity"],
+    [
+      /<a\b[^>]*\shref="\/"[^>]*>(?:<svg\b[^>]*>[\s\S]*?<\/svg>)?(?:ワタシのトリセツ|<span\b[^>]*>ワタシのトリセツ<\/span>)<\/a>/,
+      "visible Japanese home identity",
+    ],
   ],
   "/en": [
     [

@@ -1,3 +1,4 @@
+import { LOCALES, type Locale } from "@/i18n/config";
 import type { Metadata, MetadataRoute } from "next";
 import { KO_DEFAULT_OG_IMAGE_PATH } from "@/lib/og-images";
 
@@ -95,7 +96,7 @@ export const KO_DEFAULT_OG_IMAGE = {
   alt: "앨리스 진단 - Alice가 안내하는 성격 테스트",
 };
 
-export type LocalizedSeoLocale = "ja" | "ko" | "en" | "id";
+export type LocalizedSeoLocale = Locale;
 type SitemapChangeFrequency = NonNullable<
   MetadataRoute.Sitemap[number]["changeFrequency"]
 >;
@@ -171,10 +172,10 @@ export function localizedLanguages(
   idPath?: string,
 ) {
   return {
-    "ja-JP": absoluteSiteUrl(jaPath),
-    "ko-KR": absoluteSiteUrl(koPath),
-    ...(enPath ? { "en-US": absoluteSiteUrl(enPath) } : {}),
-    ...(idPath ? { "id-ID": absoluteSiteUrl(idPath) } : {}),
+    [LOCALES.ja.tag]: absoluteSiteUrl(jaPath),
+    [LOCALES.ko.tag]: absoluteSiteUrl(koPath),
+    ...(enPath ? { [LOCALES.en.tag]: absoluteSiteUrl(enPath) } : {}),
+    ...(idPath ? { [LOCALES.id.tag]: absoluteSiteUrl(idPath) } : {}),
     "x-default": absoluteSiteUrl(jaPath),
   };
 }

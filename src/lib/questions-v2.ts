@@ -1,3 +1,4 @@
+import ja from "../i18n/catalog/self-v2/ja.json" with { type: "json" };
 import type { FacetId, Question } from "./types";
 import { FACET_TO_DIMENSION } from "./types";
 
@@ -12,88 +13,88 @@ import { FACET_TO_DIMENSION } from "./types";
 //
 // 編集しやすさのため、定義はファセットごとにまとめ、表示順は DISPLAY_ORDER で別に持つ。
 
-type Item = readonly [text: string, reversed: boolean];
+type Item = readonly [key: keyof typeof ja, reversed: boolean];
 
 const ITEMS_BY_FACET: ReadonlyArray<readonly [FacetId, readonly Item[]]> = [
   // 定義番号 1-5
   ["E_assertiveness", [
-    ["話し合いで誰も発言しないとき、最初に口を開くのは自分であることが多い。", false],
-    ["食事の行き先を決めるとき、「どこでもいい」と言わず自分から候補を出す。", false],
-    ["まとめ役より、誰かについていく方が気が楽だ。", true],
-    ["相手が年上や立場が上の人でも、違うと思ったことはその場で伝える。", false],
-    ["自己紹介の順番が回ってくるのは、できれば最後のほうがいい。", true],
+    ["q1", false],
+    ["q2", false],
+    ["q3", true],
+    ["q4", false],
+    ["q5", true],
   ]],
   // 定義番号 6-10 (定義番号 9 は 2026-11-25 に順方向 → 逆転、定義番号 10 は 2026-12-08 に逆転 → 順方向に変えた。順 3 / 逆転 2)
   ["E_warmth", [
-    ["人が多い場所にいると、なんだか元気が出る。", false],
-    ["誘われるのを待つより、自分から誘うことのほうが多い。", false],
-    ["道で知り合いを見かけても、気づかれなければそのまま通り過ぎる。", true],
-    ["休みの日は、誰にも会わずに過ごしたい。", true],
-    ["用がなくても、友達によく連絡するほうだ。", false],
+    ["q6", false],
+    ["q7", false],
+    ["q8", true],
+    ["q9", true],
+    ["q10", false],
   ]],
   // 定義番号 11-15 (定義番号 13 は 2026-12-05 に「相手が誰でも」を外す文だけの書き換え。向きは同じ)
   ["A_cooperation", [
-    ["意見が分かれたら、自分が折れたほうが早いと思う。", false],
-    ["頼まれごとを断ったことが、ほとんどない。", false],
-    ["相手が誰でも、勝負で手加減するのは苦手だ。", true],
-    ["自分が正しいと思っていても、先に謝って終わらせる。", false],
-    ["人のやり方を見ていると、つい口を出したくなる。", true],
+    ["q11", false],
+    ["q12", false],
+    ["q13", true],
+    ["q14", false],
+    ["q15", true],
   ]],
   // 定義番号 16-20
   ["A_sympathy", [
-    ["泣いている人を見ると、理由を知らなくてもつられそうになる。", false],
-    ["困っている人を素通りすると、あとで後悔する。", false],
-    ["人の悩みを聞いていると、内心「それで結論は？」と思うことがある。", true],
-    ["元気のない人には、声をかけるようにしている。", false],
-    ["相手の立場で考えるのは、正直ちょっと苦手だ。", true],
+    ["q16", false],
+    ["q17", false],
+    ["q18", true],
+    ["q19", false],
+    ["q20", true],
   ]],
   // 定義番号 21-25
   ["O_adventurousness", [
-    ["メニューに見たことのない料理があると、つい頼んでしまう。", false],
-    ["同じ店に通うより、毎回ちがう店に行ってみたい。", false],
-    ["遊ぶなら、新しい人よりいつものメンバーがいい。", true],
-    ["「やったことがない」は、断る理由より行く理由になる。", false],
-    ["引っ越しや異動など、環境が変わることはできれば避けたい。", true],
+    ["q21", false],
+    ["q22", false],
+    ["q23", true],
+    ["q24", false],
+    ["q25", true],
   ]],
   // 定義番号 26-30
   ["O_imagination", [
-    ["ドラマや映画の伏線を、つい自分で考察してしまう。", false],
-    ["理屈で説明できない話ほど、興味をそそられる。", false],
-    ["映画は、実話をもとにした作品が好きだ。", true],
-    ["映画や本の結末に納得がいかないと、自分で別の結末を考える。", false],
-    ["小説を読んでいると、その情景が自然と頭に浮かぶ。", false],
+    ["q26", false],
+    ["q27", false],
+    ["q28", true],
+    ["q29", false],
+    ["q30", false],
   ]],
   // 定義番号 31-35
   ["C_achievement", [
-    ["合格点が取れても、満点でないと少し悔しい。", false],
-    ["使う予定がなくても、資格や級があると取りたくなる。", false],
-    ["決めた目標も、途中で「まあいいか」となりがちだ。", true],
-    ["やると決めたことは、疲れていても最後までやる。", false],
-    ["自分から目標を立てて、何かに取り組むほうだ。", false],
+    ["q31", false],
+    ["q32", false],
+    ["q33", true],
+    ["q34", false],
+    ["q35", false],
   ]],
   // 定義番号 36-40 (このファセットだけ 順方向 2 / 逆転 3)
   ["C_orderliness", [
-    ["買い物は、買うものを決めてから店に行く。", false],
-    ["自分の部屋は、こまめに掃除しているほうだ。", false],
-    ["待ち合わせでは、相手を待たせてしまうほうだ。", true],
-    ["カバンの中は、レシートや小物でごちゃごちゃだ。", true],
-    ["締め切りがあるものは、直前にならないと手をつけない。", true],
+    ["q36", false],
+    ["q37", false],
+    ["q38", true],
+    ["q39", true],
+    ["q40", true],
   ]],
   // 定義番号 41-45
   ["N_volatility", [
-    ["イラっとしたら、つい顔や態度に出てしまう。", false],
-    ["人前で、こらえきれずに泣いてしまったことがある。", false],
-    ["かなり腹が立っていても、周りには気づかれない。", true],
-    ["カッとなって送ったメッセージを、後から消したくなったことがある。", false],
-    ["人に声を荒らげた記憶が、ほとんどない。", true],
+    ["q41", false],
+    ["q42", false],
+    ["q43", true],
+    ["q44", false],
+    ["q45", true],
   ]],
   // 定義番号 46-50
   ["N_anxiety", [
-    ["少し体調が悪いと、「大きな病気かも」と調べてしまう。", false],
-    ["家を出たあと、「鍵かけたっけ」と不安になる。", false],
-    ["大事な予定の前夜でも、「なんとかなる」とすぐ眠れる。", true],
-    ["会話が途切れると、「つまらないと思われたかな」と気になる。", false],
-    ["道に迷っても、「そのうち着く」とあまり焦らない。", true],
+    ["q46", false],
+    ["q47", false],
+    ["q48", true],
+    ["q49", false],
+    ["q50", true],
   ]],
 ];
 
@@ -108,22 +109,20 @@ const DISPLAY_ORDER: readonly number[] = [
   24, 5, 31, 18, 49, 30, 37, 12, 43, 6,
 ];
 
-const DEFINED: ReadonlyArray<Omit<Question, "id">> = ITEMS_BY_FACET.flatMap(
-  ([facetId, items]) =>
-    items.map(([text, reversed]) => ({
-      text,
-      facetId,
-      dimension: FACET_TO_DIMENSION[facetId],
-      reversed,
-    })),
+const DEFINED = ITEMS_BY_FACET.flatMap(([facetId, items]) =>
+  items.map(([key, reversed]) => ({
+    key, facetId, dimension: FACET_TO_DIMENSION[facetId], reversed,
+  })),
 );
 
-export const questionsV2: Question[] = DISPLAY_ORDER.map(
-  (definitionNumber, index) => ({
-    id: index + 1,
-    ...DEFINED[definitionNumber - 1],
-  }),
-);
+function makeQuestions(texts: typeof ja, overrides: Readonly<Record<number, boolean>>): Question[] {
+  return DISPLAY_ORDER.map((number, index) => {
+    const { key, facetId, dimension, reversed } = DEFINED[number - 1];
+    return { id: index + 1, text: texts[key], facetId, dimension, reversed: overrides[number] ?? reversed };
+  });
+}
+
+export const questionsV2 = makeQuestions(ja, {});
 
 // ── 向き (逆転) を変えた質問の扱い ──
 //
@@ -137,7 +136,7 @@ export const questionsV2: Question[] = DISPLAY_ORDER.map(
 // 知らない版の回答は採点せず、エラーにする (src/lib/question-sets.ts)。
 //
 // 向きを変える質問を増やすとき:
-//   1. ITEMS_BY_FACET の文と向きを変える
+//   1. self-v2/ja.json の文と ITEMS_BY_FACET の向きを変える
 //   2. QUESTIONS_V2_REVISION を 1 つ上げる
 //      (上げ忘れると、反映の時点で開いていた画面の回答が逆向きに採点される)
 //   3. REVERSED_BY_REVISION に、上げる前の版を足す (今の向きと違う質問だけ)。
@@ -173,13 +172,7 @@ const REVERSED_BY_REVISION: Readonly<Record<1 | 2 | 3, Readonly<Record<number, b
 };
 
 function questionsV2ForRevision(revision: 1 | 2 | 3): Question[] {
-  const overrides = REVERSED_BY_REVISION[revision];
-  return DISPLAY_ORDER.map((definitionNumber, index) => ({
-    id: index + 1,
-    ...DEFINED[definitionNumber - 1],
-    reversed:
-      overrides[definitionNumber] ?? DEFINED[definitionNumber - 1].reversed,
-  }));
+  return makeQuestions(ja, REVERSED_BY_REVISION[revision]);
 }
 
 /**
@@ -194,23 +187,10 @@ export const questionsV2Revision2: Question[] = questionsV2ForRevision(2);
 /** 版 3 の向きでの定義。採点専用。版 4 の反映時点で開いていた日本語版の画面の回答に使う。 */
 export const questionsV2Revision3: Question[] = questionsV2ForRevision(3);
 
-/** 1 ファセット分の翻訳文 (上の ITEMS_BY_FACET と同じ並びの 5 問)。 */
-export type QuestionV2FacetTexts = readonly [string, string, string, string, string];
-
-/**
- * v2 の他言語版を作る。文だけを差し替え、id・出題順・ファセットは日本語版と同一にする。
- * 向き (逆転) は最初 (版 1) のものを使う。他言語の文は、日本語版で向きを変えた質問
- * (REVERSED_BY_REVISION の版 1) をまだ書き換えていないため。訳文も書き換えるときは、
- * その言語の採点も今の向きに切り替えること (src/lib/question-sets.ts)。
- */
+// 翻訳キーは表示位置でなく定義番号。旧版の翻訳を現行版の向きで採点しない。
 export function localizeQuestionsV2(
-  textsByFacet: Readonly<Record<FacetId, QuestionV2FacetTexts>>,
+  texts: typeof ja,
+  revision: 1 | typeof QUESTIONS_V2_REVISION,
 ): Question[] {
-  return questionsV2Original.map((base, index) => {
-    const definitionNumber = DISPLAY_ORDER[index];
-    return {
-      ...base,
-      text: textsByFacet[base.facetId][(definitionNumber - 1) % 5],
-    };
-  });
+  return makeQuestions(texts, revision === 1 ? REVERSED_BY_REVISION[1] : {});
 }

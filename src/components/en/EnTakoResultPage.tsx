@@ -20,13 +20,13 @@ import { TakoViewTracker } from "@/components/result/TakoViewTracker";
 import { SmoothImage } from "@/components/ui/SmoothImage";
 import { AISHO_RANK_IMAGE_DIMENSIONS } from "@/lib/aisho-rank-image";
 import { UNOPTIMIZED_IN_DEV } from "@/lib/image-delivery";
-import { EN_RESULT_AXES, EN_RESULT_TYPES } from "@/i18n/en/result";
+import { EN_RESULT_TYPES } from "@/i18n/en/result";
 import {
   buildEnDeepDiveSections,
   buildEnPartTwo,
   buildEnSelfSections,
 } from "@/i18n/en/me";
-import { preferCutImage, preferFaceImage } from "@/lib/character-image";
+import { localizedCharacterImage, preferCutImage, preferFaceImage } from "@/lib/character-image";
 import { hasTakoAccess } from "@/lib/entitlements";
 import { enFriendInsights } from "@/lib/en-friend-insights";
 import { heroColorsForGroup } from "@/lib/hero-colors";
@@ -35,7 +35,6 @@ import {
   createMetaPurchaseClaimToken,
   verifyPaidFullAccessCheckoutSession,
 } from "@/lib/paid-checkout-session";
-import { buildDimensionGaps } from "@/lib/perception-analysis";
 import { resolveSiteUrl } from "@/lib/site-url";
 import {
   classifyThirtyTwoType,
@@ -201,7 +200,7 @@ export default async function EnTakoResultPage({
   const promoImage = promoType
     ? sceneImageFor(promoType, "love") ??
       sceneImageFor(promoType, "normal1") ??
-      preferCutImage(thirtyTwoImagePath(promoType))
+      localizedCharacterImage(preferCutImage(thirtyTwoImagePath(promoType)), "en")
     : undefined;
   const promoAlt = promoType ? EN_RESULT_TYPES[promoType].essence : "";
   const friendName = (name: string) =>
@@ -246,7 +245,7 @@ export default async function EnTakoResultPage({
           </p>
           <TakoLockedBlock
             source="tako_sheet_lock"
-            description={`The Complete Edition unlocks the character ${viewer} sees, your personality gaps, relationship style, compatibility, and the rest of this result sheet.`}
+            description={`See how ${viewer} describes you, where your perspectives differ, and what you might try together. The Complete Edition includes the full report.`}
             locale="en"
           />
         </section>
@@ -259,18 +258,8 @@ export default async function EnTakoResultPage({
     const type = EN_RESULT_TYPES[type32];
     const hero = heroColorsForGroup(thirtyTwoGroup(type32));
     const result = understandingResultFor(friend.mutual);
-    const insights = enFriendInsights(data.selfScores, friend);
-    const gaps = buildDimensionGaps(data.selfScores, friend.perceivedScores);
-    const largestGap = [...gaps].sort((a, b) => b.diffPoints - a.diffPoints)[0];
-    const largestGapAxis = EN_RESULT_AXES.find(
-      (axis) => axis.dim === largestGap?.key,
-    );
-    const smallestGap = [...gaps].sort(
-      (a, b) => a.diffPoints - b.diffPoints,
-    )[0];
-    const smallestGapAxis = EN_RESULT_AXES.find(
-      (axis) => axis.dim === smallestGap?.key,
-    );
+    const insights = enFriendInsights(data.selfScores, friend.perceivedScores);
+    const { focus } = insights;
     const selfSections = buildEnSelfSections(type32, friend.perceivedScores);
     const narrativeParas = (selfSections[0]?.body ?? type.oneLiner)
       .split("\n\n")
@@ -286,23 +275,14 @@ export default async function EnTakoResultPage({
       .slice(0, 3);
     const partTwo = buildEnPartTwo(type32, friend.perceivedScores, true);
     const concernItems = (partTwo.dislikable ?? []).slice(0, 6);
-    const deepen = [
-      ...(partTwo.weapons ?? []),
-      ...(partTwo.relations ?? []).map((item) => ({
-        title: item.relation,
-        body: item.body,
-      })),
-    ].slice(0, 8);
+    const deepen = [...insights.nurture, ...(partTwo.weapons ?? []).slice(0, 3)];
     const avoid = [
-      ...(partTwo.sceneCautions ?? []).map((item) => ({
+      ...insights.traps,
+      ...(partTwo.sceneCautions ?? []).slice(0, 3).map((item) => ({
         title: item.scene,
         body: item.body,
       })),
-      ...(partTwo.relations ?? []).map((item) => ({
-        title: `${item.relation}: avoid assumptions`,
-        body: `Check expectations directly instead of assuming you both read the situation the same way. ${item.body}`,
-      })),
-    ].slice(0, 8);
+    ];
     const compatibilityPercent = Math.max(
       40,
       Math.min(95, Math.round(40 + friend.mutual * 0.55)),
@@ -319,14 +299,9 @@ export default async function EnTakoResultPage({
     const loveImage = sceneImageFor(type32, "love");
     const compatibilityParas = [
       insights.compatibility,
-      largestGap && largestGapAxis
-        ? `The greatest difference is in ${largestGapAxis.title.toLowerCase()}. That contrast can create misunderstandings, but it can also help each of you notice something the other naturally misses.`
-        : null,
-      smallestGap && smallestGapAxis
-        ? `Your clearest shared ground is ${smallestGapAxis.title.toLowerCase()}. Because your answers are close here, this part of the relationship is likely to feel easier to understand without much explanation.`
-        : null,
-      `Compatibility is not a verdict on the relationship. It shows where you and ${viewer} can rely on shared instincts and where a direct conversation will help most.`,
-    ].filter((paragraph): paragraph is string => Boolean(paragraph));
+      insights.care,
+      "This estimate compares two descriptions of you. A score can’t tell you how either person feels or predict how the relationship will develop.",
+    ];
 
     return (
       <div key={friend.perceptionId}>
@@ -336,10 +311,10 @@ export default async function EnTakoResultPage({
           scores={friend.perceivedScores}
           heroBg={hero.heroBg}
           codeTint={hero.codeTint}
-          imageSrc={
-            friend.perceivedImageSrc ??
-            preferCutImage(thirtyTwoImagePath(type32))
-          }
+          imageSrc={localizedCharacterImage(
+            friend.perceivedImageSrc ?? preferCutImage(thirtyTwoImagePath(type32)),
+            "en",
+          )}
           alt={type.essence}
           name={type.essence}
           locale="en"
@@ -347,7 +322,7 @@ export default async function EnTakoResultPage({
 
         <NumberedSection
           number={1}
-          title={`How well ${viewer} understands you`}
+          title={`How your view compares with ${viewer}’s`}
           className="mb-6 mt-10"
         >
           <div
@@ -374,7 +349,7 @@ export default async function EnTakoResultPage({
                 className="h-auto w-full max-w-[640px] object-contain"
               />
               <p className="mt-3 max-w-[760px] text-center text-[12px] font-bold text-white">
-                Your perspectives are {result.score}% aligned, based on the difference between {viewer}&apos;s answers and your self-assessment.
+                Your self-assessment and {viewer}&apos;s ratings are {friend.mutual}% aligned across five traits.{" "}{result.score !== friend.mutual && "The illustration shows an approximate match."}
               </p>
             </div>
           </div>
@@ -413,18 +388,16 @@ export default async function EnTakoResultPage({
                     2
                   </span>
                   <h2 className="text-[30px] font-black leading-tight text-[#2E2E5C] md:text-[36px]">
-                    Gaps across five personality traits
+                    Two views of five personality traits
                   </h2>
                 </div>
-                {largestGap && largestGapAxis ? (
-                  <div className="mb-4 rounded-3xl bg-[#F4F4FE] px-6 py-7">
-                    <p className="text-[#2E2E5C] font-black text-[22px] leading-[1.35] md:text-[26px]">
-                      The biggest gap is {largestGapAxis.title.toLowerCase()}. You rated yourself at{" "}
-                      <span className="text-[#5B5BEF]">{largestGap.selfPercent}%</span>, while {viewer} saw{" "}
-                      <span className="text-[#5B5BEF]">{largestGap.otherPercent}%</span>.
-                    </p>
-                  </div>
-                ) : null}
+                <div className="mb-4 rounded-3xl bg-[#F4F4FE] px-6 py-7">
+                  <p className="text-[#2E2E5C] font-black text-[22px] leading-[1.35] md:text-[26px]">
+                    {insights.headline} {focus.title} scored{" "}
+                    <span className="text-[#5B5BEF]">{focus.selfPercent}%</span> in your self-assessment and{" "}
+                    <span className="text-[#5B5BEF]">{focus.otherPercent}%</span> in {viewer}&apos;s view.
+                  </p>
+                </div>
                 <BigFiveDivergingBars
                   scores={friend.perceivedScores}
                   friendScores={data.selfScores}
@@ -435,14 +408,12 @@ export default async function EnTakoResultPage({
                 />
               </div>
 
-              {narrativeParas.slice(2).map((paragraph, paragraphIndex) => (
+              {[focus.story, ...narrativeParas.slice(2)].map((paragraph, paragraphIndex) => (
                 <p
                   key={`${friend.perceptionId}-outro-${paragraphIndex}`}
                   className="body-gothic mb-4 text-[17px] font-normal leading-[1.4] text-[#1A1A1A] last:mb-0"
                 >
-                  {paragraphIndex === 0
-                    ? `${insights.axis} ${paragraph}`
-                    : paragraph}
+                  {paragraph}
                 </p>
               ))}
             </div>
@@ -470,7 +441,7 @@ export default async function EnTakoResultPage({
                 />
               ) : null}
               <div className="mb-10">
-                {(loveParas.length > 0 ? loveParas : [insights.love]).map(
+                {[...loveParas, insights.love].map(
                   (paragraph, paragraphIndex) => (
                     <p
                       key={`${friend.perceptionId}-love-${paragraphIndex}`}
@@ -532,25 +503,25 @@ export default async function EnTakoResultPage({
 
           <div>
             <h3 className="mb-5 text-[22px] font-black leading-snug text-[#2E2E5C] md:text-[26px]">
-              Could {viewer} secretly dislike me?
+              What can these answers tell me about our friendship?
             </h3>
             <div className="mb-6 rounded-3xl bg-[#F4F4FE] px-6 py-6">
               <p className="mb-2 text-[18px] font-black leading-[1.5] text-[#2E2E5C] md:text-[20px]">
-                Probably not.
+                They offer one perspective on you.
               </p>
               <p className="body-gothic text-[15px] leading-[1.7] text-[#1A1A1A]">
-                {viewer} took the time to answer every question about you. People rarely do that for someone they feel nothing about. The differences here are conversation clues, not rejection.
+                A friend who sees you mostly at work may picture a different day from someone who knows you at home. Try asking {viewer}, “What were we doing when you saw that side of me?”
               </p>
             </div>
             <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
-              Still, there may be moments when {viewer} feels a little distant. These are the patterns most worth noticing.
+              These are possible misunderstandings to explore. They are examples based on your profile, not comments from {viewer}.
             </p>
             <GuidanceList items={concernItems} warning />
           </div>
 
           <div>
             <h3 className="mb-5 text-[22px] font-black leading-snug text-[#2E2E5C] md:text-[26px]">
-              How to deepen the relationship—and what to avoid
+              Ways to grow closer and avoid misunderstandings
             </h3>
             <div className="flex flex-col gap-8">
               <div>
@@ -564,9 +535,9 @@ export default async function EnTakoResultPage({
           </div>
         </NumberedSection>
 
-        <NumberedSection number={5} title="The Johari Window you create together">
+        <NumberedSection number={5} title="Your shared Johari Window">
           <p className="body-gothic mb-6 text-[15px] font-normal leading-[1.6] text-[#1A1A1A]">
-            Your self-assessment and {viewer}&apos;s answers are combined into four windows: what you both see, what only your friend sees, what you keep private, and what neither of you has discovered yet.
+            These four windows suggest what you both recognize, what each of you may notice more readily, and what you might still discover together.
           </p>
           <JohariWindow
             selfScores={data.selfScores}

@@ -1,5 +1,6 @@
 "use client";
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { useUiText } from "@/i18n/ui/use-ui-copy";
 
 // 日本版・韓国版の商品カードで共用する課金導線ボタン。
@@ -144,8 +145,9 @@ export function FullAccessCta({
     const paywallSource = source
       ? normalizePaywallSource(source)
       : getLastPaywallSource();
-    const { ttclid } = readAdAttribution();
-    const ttp = readCookie("_ttp");
+    const allowed = canMeasure();
+    const ttclid = allowed ? readAdAttribution().ttclid : null;
+    const ttp = allowed ? readCookie("_ttp") : null;
     const checkoutAttemptId = createCheckoutAttemptId();
     // クライアント信号は配信欠損の監視用。正規の入口はAPIが記録する
     // checkout_requested、Stripe到達はcheckout_session_createdを使う。

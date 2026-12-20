@@ -22,6 +22,7 @@ function loader(stubs = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => {
+      if (name.endsWith(".json")) return require(resolve(dirname(file), name));
       if (name in stubs) return stubs[name];
       if (name === "server-only") return {};
       if (name.startsWith("@/")) return load(`src/${name.slice(2)}.ts`);
@@ -62,13 +63,20 @@ for (const unknown of [current + 1, 0, -1, 2.5, String(current), "abc", {}, true
   assert.equal(sets.resolveQuestionSet("v2", "ja", unknown), null, `revision ${JSON.stringify(unknown)} must not be scored`);
 }
 
-// 版を使わないもの (韓国語版・v1・英語・インドネシア語) は、これまでどおり。
+// 版を使わないもの (韓国語版・v1・インドネシア語) は、これまでどおり。
 assert.equal(sets.resolveQuestionSet("v2", "ko", undefined).questions, v2.questionsV2Original);
 assert.equal(sets.resolveQuestionSet("v2", "ko", current + 1).questions, v2.questionsV2Original);
 assert.equal(sets.resolveQuestionSet("v1", "ja", current + 1).questions, v1);
-for (const locale of ["en", "id"]) {
-  assert.deepEqual(sets.resolveQuestionSet("v2", locale, current + 1), { id: "v1", questions: v1 });
+assert.deepEqual(sets.resolveQuestionSet("v2", "id", current + 1), { id: "v1", questions: v1 });
+assert.equal(sets.resolveQuestionSet(undefined, "en").questions, v1);
+assert.equal(sets.resolveQuestionSet("v1", "en").questions, v1);
+assert.equal(sets.EN_QUESTION_SET_REVISION, current, "Review English scoring before changing the Japanese revision");
+assert.equal(sets.resolveQuestionSet("v2", "en", 4).questions, v2.questionsV2);
+for (const revision of [undefined, null, 1, 2, 3, "4", 5]) {
+  assert.equal(sets.resolveQuestionSet("v2", "en", revision), null);
 }
+assert.equal(sets.resolveQuestionSet("v3", "en", 4), null);
+assert.equal(sets.resolveQuestionSet(undefined, "en", 4), null);
 assert.deepEqual(sets.resolveQuestionSet(undefined, "ja", undefined), { id: "v1", questions: v1 });
 console.log(`PASS resolve: revisions 1-${current} are scorable, unknown revisions are refused, other locales unchanged`);
 
@@ -86,10 +94,39 @@ stubs["@/lib/session"] = { getSession: async () => null, createSession: async ()
 const { POST } = loader(stubs)("src/app/api/diagnosis/route.ts");
 const { NextRequest } = require("next/server");
 const answers = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [i + 1, 5]));
-const response = await POST(new NextRequest("http://localhost/api/diagnosis", {
-  method: "POST", headers: { "content-type": "application/json" },
-  body: JSON.stringify({ answers, locale: "ja", questionSet: "v2", questionSetRevision: current + 1 }),
-}));
-assert.equal(response.status, 400);
-assert.match((await response.json()).error, /question set revision/i);
-console.log("PASS save: an answer with an unknown revision is refused before anything is stored");
+function submit(locale, fields) {
+  return POST(new NextRequest("http://localhost/api/diagnosis", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ answers, locale, ...fields }),
+  }));
+}
+for (const [locale, revision] of [["ja", current + 1], ["en", undefined], ["en", 3], ["en", current + 1]]) {
+  const response = await submit(locale, { questionSet: "v2", questionSetRevision: revision });
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /question set revision/i);
+}
+console.log("PASS save: unknown revisions are refused before anything is stored");
+
+const { diagnose } = load("src/lib/diagnosis.ts");
+const saved = [];
+stubs["@/lib/session"].createSession = async payload => {
+  saved.push(payload.scores);
+  return { user: { id: "test" } };
+};
+answers[1] = 1;
+for (const [fields, questions, id] of [
+  [{}, v1, "v1"],
+  [{ questionSet: "v1" }, v1, "v1"],
+  [{ questionSet: "v2", questionSetRevision: 4 }, v2.questionsV2, "v2"],
+]) {
+  const response = await submit("en", fields);
+  assert.equal(response.status, 200);
+  const expected = diagnose(answers, questions);
+  assert.deepEqual((await response.json()).scores, expected.scores);
+  assert.deepEqual(saved.at(-1).facetScores, expected.facetScores);
+  assert.equal(saved.at(-1).questionSet, id);
+  assert.equal(saved.at(-1).questionSetRevision, fields.questionSetRevision);
+}
+assert.equal(saved.length, 3);
+assert.notDeepEqual(saved[0].facetScores, saved[2].facetScores);
+console.log("PASS English legacy, explicit v1 and revision 4 saves");

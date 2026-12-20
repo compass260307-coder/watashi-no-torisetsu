@@ -12,14 +12,23 @@ const NOTICES: Record<LoginLocale, Record<string, string>> = {
     invalid_or_expired: "ログインリンクの期限が切れているか、既に使用されています。新しいリンクを送ってください。",
     server_error: "ログインを完了できませんでした。少し時間をおいてもう一度お試しください。",
   },
-  en: { retry: "Sign-in could not be completed. Please try again or request a new email link." },
+  en: {
+    unavailable: "Google sign-in is unavailable right now. Sign in with your email instead.",
+    cancelled: "You canceled Google sign-in. Try again or sign in with your email.",
+    failed: "We couldn’t sign you in. Try again or request a new sign-in link.",
+    email_link: "To verify this email address, request a sign-in link below.",
+    no_account: "Try signing in with Google again or use the email address you registered with.",
+    missing_token: "This sign-in link is incomplete. Request a new link below.",
+    invalid_or_expired: "This link has expired or was already used. Request a new link below.",
+    server_error: "We couldn’t sign you in. Please try again in a few minutes.",
+  },
   ko: { retry: "로그인을 완료하지 못했어요. 다시 시도하거나 새 로그인 링크를 받아 주세요." },
   id: { retry: "Proses masuk belum selesai. Coba lagi atau minta tautan masuk baru melalui email." },
 };
 
 export function loginNotice(locale: LoginLocale, reason: string | null) {
   if (!reason || !Object.hasOwn(NOTICES.ja, reason)) return undefined;
-  return locale === "ja" ? NOTICES.ja[reason] : NOTICES[locale].retry;
+  return NOTICES[locale][reason] ?? NOTICES[locale].retry;
 }
 
 export function loginRecoveryPath(locale: LoginLocale, destination: string, params: LoginParams) {

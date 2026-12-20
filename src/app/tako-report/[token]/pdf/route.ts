@@ -113,6 +113,9 @@ export async function GET(req: Request, ctx: RouteContext) {
     /^[a-z-]+__[NR]$/.test(rawPreview);
   const printParams = new URLSearchParams();
   if (isPreview) printParams.set("previewType", rawPreview);
+  if (isPreview && isEn && requestUrl.searchParams.get("friends") === "1") {
+    printParams.set("friends", "1");
+  }
   if (isKo) printParams.set("locale", "ko");
   if (isEn) printParams.set("locale", "en");
   if (isId) printParams.set("locale", "id");
@@ -152,7 +155,7 @@ export async function GET(req: Request, ctx: RouteContext) {
       data.id as string,
       isKo ? "ko" : isEn ? "en" : isId ? "id" : "ja",
       [
-        "tako-verified-print-v2",
+        "tako-anonymous-print-v3",
         data.diagnosis_completed_at,
         data.display_name,
         perceptionCount ?? 0,

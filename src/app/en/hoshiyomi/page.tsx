@@ -16,7 +16,7 @@ import { localizedAlternates } from "@/lib/locale-seo";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Talk with Alice",
-  description: "Reflect with your personal AI astrologer in English.",
+  description: "Talk through what’s on your mind with Alice, your AI astrologer.",
   alternates: localizedAlternates(
     "en",
     "/hoshiyomi",

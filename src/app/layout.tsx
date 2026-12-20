@@ -1,3 +1,5 @@
+import { MeasurementGate, OtherLocales } from "@/components/en/MeasurementConsent";
+import { DocumentLanguage } from "@/components/DocumentLanguage";
 import { TOP_DESIGN_PRELOAD } from "@/lib/top-hero-background";
 import { TOP_DESIGN_INIT } from "@/lib/top-design-test";
 import { AnalyzingVeilHost } from "@/components/AnalyzingVeilHost";
@@ -112,9 +114,6 @@ if(!h||h===window.location.hostname)return;
 if(/(^|\\.)watashi-torisetsu\\.com$/.test(h))return;
 localStorage.setItem(RK,h);
 }catch(e){}})();`;
-const DOCUMENT_LANGUAGE_SCRIPT = `(function(){try{
-var p=window.location.pathname;document.documentElement.lang=p.indexOf('/ko')===0?'ko':p.indexOf('/en')===0?'en':p.indexOf('/id')===0?'id':'ja';
-}catch(e){}})();`;
 // 16Personalities の SERP を参考に、キーワード直球タイトル + 会話調ベネフィット
 // の説明文へ (2026-07-13)。サイト名は WebSite JSON-LD で別途表示されるため、
 // タイトルは「無料性格診断テスト」を先頭に置く。
@@ -219,21 +218,16 @@ export default function RootLayout({
   // ローカル開発 (next dev / 開発用 Supabase) では本番 GTM コンテナを読み込まない。
   const thirdPartyMeasurementEnabled = isThirdPartyMeasurementEnabled();
   return (
-    <html
-      lang="ja"
-      suppressHydrationWarning
-      className={mPlusRounded.variable}
-    >
+    <DocumentLanguage className={mPlusRounded.variable}>
       <head>
         <script id="static-asset-recovery" dangerouslySetInnerHTML={{ __html: STATIC_ASSET_RECOVERY_SCRIPT }} />
-        <script id="measurement-init" dangerouslySetInnerHTML={{ __html: MEASUREMENT_INIT_SCRIPT }} />
+        <OtherLocales><script id="measurement-init" dangerouslySetInnerHTML={{ __html: MEASUREMENT_INIT_SCRIPT }} /></OtherLocales>
         <meta name="naver-site-verification" content={NAVER_SITE_VERIFICATION} />
-        <script dangerouslySetInnerHTML={{ __html: DOCUMENT_LANGUAGE_SCRIPT }} />
         {/* アクセシビリティスタイル: 保存済みの選択を初回描画の前に <html> へ反映する。 */}
         <script id="top-design-init" dangerouslySetInnerHTML={{ __html: TOP_DESIGN_INIT + TOP_DESIGN_PRELOAD }} />
         <script id="a11y-style-init" dangerouslySetInnerHTML={{ __html: A11Y_STYLE_INIT_SCRIPT }} />
         {/* Noto Sans JP: Google Fonts 直接配信 (@import ではなく link / preconnect 必須)。
-            DOCUMENT_LANGUAGE_SCRIPT が html[lang] を先に確定させるので、/ko では
+            初期 HTML に言語を指定するため、/ko では
             globals.css の変数上書きにより JP woff2 は要求されない。 */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -252,23 +246,25 @@ export default function RootLayout({
           paddingBottom: "calc(56px + max(env(safe-area-inset-bottom) - 14px, 0px))",
         }}
       >
-        {thirdPartyMeasurementEnabled && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${GOOGLE_TAG_MANAGER_ID}`}
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-              title="Google Tag Manager"
-            />
-          </noscript>
-        )}
-        {/* Day 12-C3: 流入元 first-touch キャプチャ (最上流・同期実行) */}
-        <script dangerouslySetInnerHTML={{ __html: ACQUISITION_CAPTURE_SCRIPT }} />
-        {/* TikTok広告CV計測: ttclid + utm_* の last-touch キャプチャ (wt_ad_*) */}
-        <script dangerouslySetInnerHTML={{ __html: AD_CLICK_CAPTURE_SCRIPT }} />
-        {/* 流入元リファラー補完: 外部 referrer ホストの first-touch キャプチャ (wt_ref_host) */}
-        <script dangerouslySetInnerHTML={{ __html: REFERRER_CAPTURE_SCRIPT }} />
+        <OtherLocales>
+          {thirdPartyMeasurementEnabled && (
+            <noscript>
+              <iframe
+                src={`https://www.googletagmanager.com/ns.html?id=${GOOGLE_TAG_MANAGER_ID}`}
+                height="0"
+                width="0"
+                style={{ display: "none", visibility: "hidden" }}
+                title="Google Tag Manager"
+              />
+            </noscript>
+          )}
+          {/* Day 12-C3: 流入元 first-touch キャプチャ (最上流・同期実行) */}
+          <script dangerouslySetInnerHTML={{ __html: ACQUISITION_CAPTURE_SCRIPT }} />
+          {/* TikTok広告CV計測: ttclid + utm_* の last-touch キャプチャ (wt_ad_*) */}
+          <script dangerouslySetInnerHTML={{ __html: AD_CLICK_CAPTURE_SCRIPT }} />
+          {/* 流入元リファラー補完: 外部 referrer ホストの first-touch キャプチャ (wt_ref_host) */}
+          <script dangerouslySetInnerHTML={{ __html: REFERRER_CAPTURE_SCRIPT }} />
+        </OtherLocales>
         <Suspense fallback={null}>
           <LocaleUiBoundary>
             {children}
@@ -283,16 +279,18 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <AnalyzingVeilHost />
         </Suspense>
-        <GoogleAnalytics />
-        {thirdPartyMeasurementEnabled && (
-          <Script id="google-tag-manager" strategy="afterInteractive">
-            {GOOGLE_TAG_MANAGER_SCRIPT}
-          </Script>
-        )}
-        <Suspense fallback={null}>
-          <GoogleAnalyticsTracker />
-        </Suspense>
+        <MeasurementGate init={[MEASUREMENT_INIT_SCRIPT, ACQUISITION_CAPTURE_SCRIPT, AD_CLICK_CAPTURE_SCRIPT, REFERRER_CAPTURE_SCRIPT].join(";")}>
+          <GoogleAnalytics />
+          {thirdPartyMeasurementEnabled && (
+            <Script id="google-tag-manager" strategy="afterInteractive">
+              {GOOGLE_TAG_MANAGER_SCRIPT}
+            </Script>
+          )}
+          <Suspense fallback={null}>
+            <GoogleAnalyticsTracker />
+          </Suspense>
+        </MeasurementGate>
       </body>
-    </html>
+    </DocumentLanguage>
   );
 }

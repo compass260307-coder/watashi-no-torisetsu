@@ -9,6 +9,7 @@ import {
 import { NextResponse } from "next/server";
 import { consumeRateLimit, isSafeOpaqueToken, readJsonObject } from "@/lib/api-security";
 import { anthropicUsage, recordAiUsage } from "@/lib/ai-usage.mjs";
+import { hasForeignText, normalizeAmericanSpelling } from "@/lib/english-ai-text.mjs";
 import { callClaude } from "@/lib/claude.mjs";
 import { buildHoshiyomiInstructions } from "@/lib/hoshiyomi/prompt";
 import {
@@ -27,6 +28,13 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MAX_MESSAGE_LENGTH = 1200;
+
+// 明確な断定だけを拒否する。確認の質問や「理由は分からない」という回答は通す。
+function assumesPrivateIntent(text: string) {
+  const busyClaim = /\b(?:most of the time|usually|generally),?\s+["“‘']?i(?:['’]m| am) (?:too )?busy["”’']?\s+(?:really )?means\b/i;
+  const mindReading = /(?:^|[.!?]\s+)(?:they|he|she) (?:definitely|certainly|obviously) (?:likes?|loves?|wants?|feels?|means?)\b/i;
+  return busyClaim.test(text) || mindReading.test(text);
+}
 
 function userText(message: UIMessage): string | null {
   if (message.role !== "user") return null;
@@ -154,7 +162,7 @@ export async function POST(request: Request) {
             : locale === "id"
               ? `Pesan harus berisi paling banyak ${MAX_MESSAGE_LENGTH} karakter.`
             : locale === "en"
-              ? `Keep your message within ${MAX_MESSAGE_LENGTH} characters.`
+              ? `Please keep your message to ${MAX_MESSAGE_LENGTH} characters or fewer.`
               : `メッセージは${MAX_MESSAGE_LENGTH}文字以内で入力してください。`,
       },
       { status: 400 },
@@ -180,7 +188,13 @@ export async function POST(request: Request) {
     }
     validatedStoredMessages = checkedStored.data;
   }
-  const messages = [...validatedStoredMessages.slice(-20), newMessage];
+  const messages = [...validatedStoredMessages, newMessage];
+  // 保存用の履歴を維持し、モデルに渡す過去の発言だけを絞る。
+  const context = validatedStoredMessages.filter((message) => {
+    const previousLocale = (message.metadata as { locale?: string } | undefined)?.locale;
+    if (previousLocale && previousLocale !== locale) return false;
+    return locale !== "en" || !hasForeignText(messageText(message));
+  }).slice(-20);
 
   // プロンプト構築中の例外で回数が消費されないよう、構築後に予約する。
   const instructions = await buildHoshiyomiInstructions(session.id, locale);
@@ -195,7 +209,7 @@ export async function POST(request: Request) {
             : locale === "id"
               ? "Kamu sudah menggunakan semua jawaban Alice."
             : locale === "en"
-              ? "You've used all of your Alice answers."
+              ? "You’ve used all your replies from Alice."
               : "チャットの利用回数を使い切りました。",
         code: "credits_exhausted",
         used: usage.used,
@@ -217,7 +231,7 @@ export async function POST(request: Request) {
       try {
         response = await callClaude({
           system: instructions,
-          prompt: conversationPrompt(messages, locale),
+          prompt: conversationPrompt([...context, newMessage], locale),
           model: process.env.CLAUDE_MODEL,
           maxTokens: 900,
           timeoutMs: 45_000,
@@ -240,6 +254,10 @@ export async function POST(request: Request) {
         });
         throw error;
       }
+      const rawText = response.text?.trim();
+      const text = locale === "en" && rawText ? normalizeAmericanSpelling(rawText) : rawText;
+      const wrongLanguage = locale === "en" && !!text && hasForeignText(text);
+      const assumedIntent = locale === "en" && !!text && assumesPrivateIntent(text);
       const normalizedUsage = anthropicUsage(response.raw);
       await recordAiUsage(supabaseAdmin, {
         userId: session.id,
@@ -256,10 +274,13 @@ export async function POST(request: Request) {
         metadata: {
           locale,
           cache_system: true,
-          output_generated: Boolean(response.text?.trim()),
+          output_generated: Boolean(text),
+          wrong_language: wrongLanguage,
+          assumed_intent: assumedIntent,
         },
       });
-      const text = response.text?.trim();
+      if (wrongLanguage) throw new Error("Unexpected reply language");
+      if (assumedIntent) throw new Error("Unsupported claim about another person");
       if (!text) throw new Error("Claude returned an empty response");
 
       const textId = createIdGenerator({ prefix: "text", size: 16 })();
@@ -276,7 +297,12 @@ export async function POST(request: Request) {
         await saveHoshiyomiConversation({
           id: conversationId,
           userId: session.id,
-          messages: completeMessages,
+          messages: completeMessages.map((message, index) =>
+            index < validatedStoredMessages.length ? message : {
+              ...message,
+              metadata: { locale },
+            }
+          ),
         });
       } catch (error) {
         console.error("[hoshiyomi] conversation save failed", error);

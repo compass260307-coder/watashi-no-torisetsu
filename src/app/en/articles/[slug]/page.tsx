@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import EnSiteFooter from "@/components/en/EnSiteFooter";
 import EnSiteHeader from "@/components/en/EnSiteHeader";
+import { getArticle } from "@/lib/articles";
 import { ArticleDetailCover } from "@/components/articles/ArticleCover";
 import {
   EN_ARTICLES,
@@ -62,6 +63,10 @@ export default async function EnglishArticlePage({ params }: Props) {
 
   const url = `${SITE_URL}/en/articles/${article.slug}`;
   const related = getEnRelatedArticles(article.slug);
+  // Share the bibliography with the Japanese edition and display the English entries.
+  const reading = getArticle(article.slug)?.references?.filter(
+    entry => !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(entry),
+  ) ?? [];
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -150,11 +155,23 @@ export default async function EnglishArticlePage({ params }: Props) {
                 ) : null}
               </section>
             ))}
+            {reading.length > 0 && (
+              <details id="references" className="mt-14 scroll-mt-20">
+                <summary className="cursor-pointer text-[20px] font-bold" style={{ color: NAVY }}>
+                  Further reading
+                </summary>
+                <ul className="mt-5 flex flex-col gap-3 text-[14px] leading-[1.8]" style={{ color: NAVY }}>
+                  {reading.map(reference => (
+                    <li key={reference} className="pl-5 -indent-5 [overflow-wrap:anywhere]">{reference}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </article>
 
           <section className="mt-16 text-center">
             <p className="text-[18px] font-bold leading-snug md:text-[20px]" style={{ color: NAVY }}>
-              Start by measuring your five personality dimensions.
+              Start by exploring your own Big Five traits.
             </p>
             <Link href="/en/diagnosis" className="sora-cta mt-6 inline-block rounded-full px-14 py-4 text-center text-[20px] font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5">
               Take the free personality test →

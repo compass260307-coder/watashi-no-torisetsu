@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import EnTakoEntryPage from "@/components/en/EnTakoEntryPage";
 
-const TITLE = "Friend perspective | Alice Personalities";
-const DESCRIPTION = "Compare your self-view with how your friends see you.";
+const TITLE = "A friend’s perspective | Alice Personalities";
+const DESCRIPTION = "Compare how you see yourself with how your friends see you.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

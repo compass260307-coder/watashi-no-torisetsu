@@ -36,7 +36,7 @@ export default function LegalDocument({ title, lastUpdated, children, locale = "
       <div className="max-w-3xl mx-auto px-5 pb-12 border-t border-gray-200 pt-6 mt-4">
         <div className="flex gap-6 text-sm">
           <Link href={isIndonesian ? "/id" : isEnglish ? "/en" : "/"} className="text-[#4298B4] hover:underline">
-            {isIndonesian ? "Kembali ke beranda" : isEnglish ? "Back to home" : "トップに戻る"}
+            {isIndonesian ? "Kembali ke beranda" : isEnglish ? "Back to the homepage" : "トップに戻る"}
           </Link>
           <Link href={isIndonesian ? "/id/about" : isEnglish ? "/en/about" : "/about"} className="text-gray-500 hover:underline">
             {isIndonesian ? "Tentang layanan" : isEnglish ? "About the service" : "サービスについて"}

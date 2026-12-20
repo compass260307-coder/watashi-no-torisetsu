@@ -10,9 +10,9 @@ const COPY = {
   },
   en: {
     brand: "Alice Personalities", title: "Your sign-in link", heading: "Your sign-in link",
-    body: "Sign in using the button below to return to your personality results.",
-    button: "Sign in", expiry: "Valid for 1 hour · Can only be used once",
-    safety: "If you did not request this email, you can safely ignore it. No action is needed.",
+    body: "Use the button below to sign in and return to your results.",
+    button: "Sign in", expiry: "Valid for 1 hour · One use only",
+    safety: "If you didn’t request this email, you can ignore it.",
   },
   ko: {
     brand: "앨리스 진단", title: "로그인 링크", heading: "로그인 링크를 보내 드려요",
@@ -37,13 +37,13 @@ function escapeHtml(value: string) {
 export type LoginEmailOptions = { code?: string; kind?: "login" | "welcome" };
 const EXTRA = {
   ja: { heading: "ログインコードをお送りします", body: "ログイン画面に下の6桁のコードを入力してください。メールのボタンからもログインできます。", expiry: "有効期限は10分・1回のみ利用できます", welcome: "アカウントの登録について", welcomeBody: "ログインをリクエストいただきましたが、このメールアドレスに紐づく診断結果を確認できませんでした。", start: "無料の性格診断を受ける" },
-  en: { heading: "Your sign-in code", body: "Enter the six-digit code on the sign-in screen, or use the button below.", expiry: "Valid for 10 minutes · One use only", welcome: "Get started", welcomeBody: "No account is linked to this email. Take the free personality test to create your results.", start: "Take the free test" },
+  en: { heading: "Your sign-in code", body: "Enter the six-digit code on the sign-in screen, or use the button below.", expiry: "Valid for 10 minutes · One use only", welcome: "Get started", welcomeBody: "We couldn’t find an account linked to this email address. Take the free personality test to get your results.", start: "Take the free test" },
   ko: { heading: "로그인 코드", body: "로그인 화면에 아래 6자리 코드를 입력하거나 버튼으로 로그인해 주세요.", expiry: "유효 시간 10분 · 한 번만 사용 가능", welcome: "계정 등록 안내", welcomeBody: "이메일에 연결된 계정이 없어요. 무료 성격 테스트로 나의 결과를 만들어 보세요.", start: "무료 성격 테스트" },
   id: { heading: "Kode masuk Anda", body: "Masukkan kode enam digit di layar masuk, atau gunakan tombol di bawah.", expiry: "Berlaku 10 menit · Satu kali penggunaan", welcome: "Mulai membuat akun", welcomeBody: "Belum ada akun yang terhubung ke email ini. Ikuti tes kepribadian gratis untuk membuat hasil Anda.", start: "Ikuti tes gratis" },
 } as const;
 const WELCOME = {
   ja: { invitation: "まだ診断を受けていない方は、無料の性格診断から、あなたの性格や行動の傾向を知ることができます。自分のトリセツを作ってみませんか。", returning: "すでに診断したことがある方は、診断や購入時に使ったメールアドレスでログインしてください。", retry: "別のメールアドレスでログイン" },
-  en: { invitation: "New here? Take the free personality test to explore your personality and create your results.", returning: "If you have already taken the test, sign in with the email address used for your results or purchase.", retry: "Sign in with a different email" },
+  en: { invitation: "New here? Take the free test to discover your personality type.", returning: "Already taken the test? Sign in with the email address you used to save your results or make a purchase.", retry: "Sign in with a different email" },
   ko: { invitation: "아직 테스트를 받지 않았다면 무료 성격 테스트로 나의 성격과 행동 경향을 알아보세요.", returning: "이미 테스트를 받았다면 진단이나 구매에 사용한 이메일로 로그인해 주세요.", retry: "다른 이메일로 로그인" },
   id: { invitation: "Belum mengikuti tes? Ikuti tes kepribadian gratis untuk mengenali kepribadian dan pola perilaku Anda.", returning: "Jika sudah mengikuti tes, masuk dengan email yang digunakan untuk hasil atau pembelian Anda.", retry: "Masuk dengan email lain" },
 } as const;
@@ -63,7 +63,7 @@ export function renderLoginEmailHtml(url: string, locale: LoginEmailLocale, opti
   };
   const details = {
     ja: { greeting: "こんにちは。", signature: "ワタシのトリセツ運営事務局", footer: "このメールは送信専用アドレスからお送りしています。", contact: "お問い合わせ" },
-    en: { greeting: "Hello,", signature: `The ${c.brand} team`, footer: "This email was sent from a send-only address.", contact: "Contact us" },
+    en: { greeting: "Hello,", signature: `The ${c.brand} team`, footer: "This inbox isn’t monitored.", contact: "Contact us" },
     ko: { greeting: "안녕하세요.", signature: `${c.brand} 팀`, footer: "이 메일은 발신 전용 주소에서 보냈어요.", contact: "문의하기" },
     id: { greeting: "Halo,", signature: `Tim ${c.brand}`, footer: "Email ini dikirim dari alamat khusus pengiriman.", contact: "Hubungi kami" },
   }[locale];

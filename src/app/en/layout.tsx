@@ -1,5 +1,5 @@
+import { MeasurementPreferences } from "@/components/en/MeasurementConsent";
 import type { Metadata } from "next";
-import { DocumentLanguage } from "@/components/DocumentLanguage";
 import {
   EN_BRAND_NAME,
   EN_DEFAULT_DESCRIPTION,
@@ -35,10 +35,5 @@ export const metadata: Metadata = {
 };
 
 export default function EnglishLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <DocumentLanguage lang="en" />
-      {children}
-    </>
-  );
+  return <>{children}<MeasurementPreferences banner /></>;
 }

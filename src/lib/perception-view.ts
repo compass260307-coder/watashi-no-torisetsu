@@ -17,7 +17,7 @@ import {
 } from "./thirty-two-types";
 import type { ThirtyTwoGroup } from "./thirty-two-content/character-32";
 import { heroColorsForGroup } from "./hero-colors";
-import { preferCutImage } from "./character-image";
+import { localizedCharacterImage, preferCutImage } from "./character-image";
 import {
   buildDimensionGaps,
   calcMutualUnderstanding,
@@ -25,6 +25,7 @@ import {
   type BigFiveScores,
   type DimensionGap,
 } from "./perception-analysis";
+import { enFriendInsights } from "./en-friend-insights";
 import { gapDir3 } from "./perception-gap-detail";
 import {
   relationGapNote,
@@ -181,7 +182,7 @@ export function buildPerceptionView(input: PerceptionViewInput): PerceptionView 
     ? thirtyTwoGroup(perceived32Id)
     : "unknown";
   const hero = heroColorsForGroup(perceivedGroup);
-  const dispImageCut = preferCutImage(dispImage);
+  const dispImageCut = localizedCharacterImage(preferCutImage(dispImage), locale);
 
   const perceivedManual = isEn
     ? buildEnSelfSections(perceived32Id, otherScores)[0]?.body ??
@@ -233,22 +234,23 @@ export function buildPerceptionView(input: PerceptionViewInput): PerceptionView 
       )
     : null;
   const koRelationMiddle = koRelation?.summaryParas.slice(1, -1).join(" ") ?? "";
-  const relationFactBody = isEn
-    ? `Your self-view and ${perceiverFull}'s perspective overlap in meaningful ways. The shared ground can make honest conversations feel easier.`
+  const english = isEn ? enFriendInsights(selfScores, otherScores) : null;
+  const relationFactBody = english
+    ? `${english.headline} ${english.focus.title} — ${english.focus.selfPercent}% in your self-assessment and ${english.focus.otherPercent}% in your friend’s view.`
     : isId
       ? idRelationFact(maxGap.key, maxGapDir)
     : isKo
       ? koRelation?.summaryParas[0] ?? "두 사람이 서로를 바라보는 방식에는 특별한 장점이 있어요."
       : relationGapFact[maxGap.key][maxGapDir];
-  const relationGapBody = isEn
-    ? `The clearest difference is ${maxGap.label.toLowerCase()}: you rated yourself at ${maxGap.selfPercent}%, while ${perceiverFull} rated you at ${maxGap.otherPercent}%. This is a difference in perspective, not a verdict.`
+  const relationGapBody = english
+    ? english.compatibility
     : isId
       ? idRelationNote(maxGap.key, maxGapDir)
     : isKo
       ? koRelationMiddle || "서로 다른 시선은 틀림이 아니라 새로운 모습을 발견할 기회예요."
       : relationGapNote[maxGap.key][maxGapDir];
-  const relationTipBody = isEn
-    ? "Compare one concrete situation at a time. Specific examples make it easier to understand what each person noticed and why."
+  const relationTipBody = english
+    ? english.focus.tip
     : isId
       ? idRelationTip(maxGap.key, maxGapDir)
     : isKo

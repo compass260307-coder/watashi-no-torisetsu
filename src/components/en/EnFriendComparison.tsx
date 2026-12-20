@@ -1,3 +1,4 @@
+import { enComparison } from "@/lib/en-friend-insights";
 import {
   buildDimensionGaps,
   type BigFiveScores,
@@ -77,6 +78,11 @@ export default function EnFriendComparison({
                 />
               </div>
             </div>
+            {!isIndonesian && (
+              <p className="mt-2 text-sm leading-relaxed text-[#5D5D78]">
+                {enComparison(gap).observer}
+              </p>
+            )}
           </div>
         );
       })}

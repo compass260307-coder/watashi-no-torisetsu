@@ -16,7 +16,7 @@ import {
 import { resolveSiteUrl } from "@/lib/site-url";
 import { getStripe } from "@/lib/stripe-server";
 import { supabaseAdmin } from "@/lib/supabase-server";
-import { isThirdPartyMeasurementEnabled } from "@/lib/third-party-measurement";
+import { isThirdPartyMeasurementEnabled, purchaseMeasurementAllowed } from "@/lib/third-party-measurement";
 
 type Provider = "tiktok";
 
@@ -336,8 +336,9 @@ function assertFreshEvent(input: ServerPurchaseConversionInput): void {
 
 async function expireClaimedRow(
   row: PurchaseConversionOutboxRow,
+  allowed = true,
 ): Promise<boolean> {
-  const reason = purchaseEventExpiryReason(row.provider, row.paid_at);
+  const reason = !allowed ? "Missing purchase measurement consent" : purchaseEventExpiryReason(row.provider, row.paid_at);
   if (!reason) return false;
   const { error } = await supabaseAdmin
     .from("purchase_conversion_delivery_outbox")
@@ -440,7 +441,7 @@ async function deliverClaimedRow(
   // The original queue timestamp is immutable, including on webhook replay.
   input = { ...input, paidAt: row.paid_at };
   try {
-    if (await expireClaimedRow(row)) return "expired";
+    if (await expireClaimedRow(row, purchaseMeasurementAllowed(input.session.metadata))) return "expired";
     await sendTikTok(input, tikTokConfigForPixel(row.destination_id));
     await markOutboxSent(row);
     return "sent";
@@ -478,6 +479,7 @@ function summarize(
 export async function enqueueServerPurchaseConversions(
   input: ServerPurchaseConversionInput,
 ): Promise<void> {
+  if (!purchaseMeasurementAllowed(input.session.metadata)) return;
   const destinations = readTikTokSettings().pixelCodes.map((pixelCode) => ({
     provider: "tiktok" as const,
     destination_id: pixelCode,

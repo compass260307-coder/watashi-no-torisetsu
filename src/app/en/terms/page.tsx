@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import EnLegalDocument from "@/components/en/EnLegalDocument";
 import { EN_FULL_ACCESS_PRICE_USD_CENTS } from "@/lib/access-products";
 import { localizedAlternates } from "@/lib/locale-seo";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function EnglishTermsPage() {
   return (
-    <EnLegalDocument title="Terms of Service" lastUpdated="September 10, 2026">
+    <EnLegalDocument title="Terms of Service" lastUpdated="December 16, 2026">
       <p>
         These Terms of Service (“Terms”) govern the English version of Alice Personalities (“Service”), provided by Ryunosuke Futami / the Alice Personalities Operations Team (“Operator”). By using the Service, you agree to these Terms.
       </p>
@@ -27,6 +28,7 @@ export default function EnglishTermsPage() {
       <h2>2. The Service</h2>
       <ol>
         <li>The Service provides a Big Five-based personality test, character-type results, friend perspectives, compatibility content, astrology-based content, tarot content, and AI-generated conversations.</li>
+        <li>When you respond to a friend’s invitation in English, your friend can see your nickname, the profile based on your answers, and any note you leave. They cannot see how you answered each question. The downloadable report includes the profile but leaves out your nickname and note.</li>
         <li>The basic test can be used without creating an account. An email address may be used to restore results and paid access.</li>
         <li>The Operator may change, add, suspend, or discontinue features when reasonably necessary. Material changes will be announced within the Service where practicable.</li>
       </ol>
@@ -41,7 +43,7 @@ export default function EnglishTermsPage() {
       <h2>4. Children and minors</h2>
       <ol>
         <li>A minor must obtain consent from a parent or legal guardian before purchasing paid content.</li>
-        <li>A contract made without required guardian consent may be cancelled where applicable law permits.</li>
+        <li>A contract made without the required guardian consent may be canceled where applicable law permits.</li>
         <li>Children under 13 may use the Service only under the supervision of a parent or legal guardian.</li>
       </ol>
 
@@ -61,7 +63,7 @@ export default function EnglishTermsPage() {
         <li>In the USD pricing region, the Complete Edition costs ${(EN_FULL_ACCESS_PRICE_USD_CENTS / 100).toFixed(2)} USD including tax and is a one-time purchase. It is not a subscription and does not renew automatically.</li>
         <li>It includes the complete personality report and PDF, friend insights, compatibility, Destiny Blueprint, 30 Alice chat answers, and all three tarot readings.</li>
         <li>The exact product, final price, payment method, delivery timing, and refund terms are shown before payment. Payment is processed by Stripe.</li>
-        <li>You may request a full refund within 30 days of the payment date. See the <a href="/en/legal/commerce">Sales &amp; Refund Policy</a>.</li>
+        <li>You may request a full refund within 30 days of the payment date. See the <Link href="/en/legal/commerce">Sales &amp; Refund Policy</Link>.</li>
         <li>Once a full refund is completed, access granted by that purchase ends. Any separate valid purchase remains effective.</li>
       </ol>
 
@@ -91,7 +93,7 @@ export default function EnglishTermsPage() {
       </p>
 
       <h2>11. Privacy</h2>
-      <p>The Operator handles personal information under the <a href="/en/privacy">Privacy Policy</a>.</p>
+      <p>The Operator handles personal information under the <Link href="/en/privacy">Privacy Policy</Link>.</p>
 
       <h2>12. Changes to these Terms</h2>
       <p>

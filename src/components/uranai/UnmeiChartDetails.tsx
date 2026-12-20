@@ -159,7 +159,7 @@ const COPY = {
     degree: "Degree",
     house: "House",
     legend: (timeUnknown: boolean) =>
-      `R = retrograde / House = the house containing the planet${timeUnknown ? " (hidden because birth time is unknown)" : ""}`,
+      `R means retrograde. House shows which house the planet occupies${timeUnknown ? " (hidden because birth time is unknown)" : ""}`,
     elements: "Elements (Fire · Earth · Air · Water)",
     cusps: "House cusps",
     houseNumber: (house: number) => `House ${house}`,

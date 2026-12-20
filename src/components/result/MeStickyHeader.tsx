@@ -457,7 +457,9 @@ export function MeStickyHeader({
         more: "More",
         personalityTitle: "Your personality type",
         personalityDescription:
-          "Personality scores are not included. Recommended for sharing on social media.",
+          shareUrl?.includes("/en/preview/")
+            ? "This link shows a sample personality type. It doesn’t include your name or scores."
+            : "Anyone with this link can see your display name and personality type, including in link previews. Your scores stay private.",
         personalityCopy: "Copy personality type link",
         personalityCopied: "Personality type link copied",
         friendTitle: "Ask friends to take the friend test",
@@ -1266,6 +1268,8 @@ export function MeStickyHeader({
                 {shareCopy.pickerTitle}
               </h2>
 
+              {isEn && <p className="mt-2 text-sm leading-relaxed text-[#535374]">{shareCopy.personalityDescription}</p>}
+
               {/* SNS アイコンは、スコアを含まない「性格タイプ」を直接共有する。 */}
               <div className="mt-5 flex items-start gap-6">
                 {isKo ? (
@@ -1387,9 +1391,11 @@ export function MeStickyHeader({
                 <h3 className="text-[16px] font-black text-[#2E2E5C] md:text-[18px]">
                   {shareCopy.personalityTitle}
                 </h3>
-                <p className="mt-1 text-[12px] font-bold leading-relaxed text-[#77778F] md:text-[13px]">
-                  {shareCopy.personalityDescription}
-                </p>
+                {!isEn && (
+                  <p className="mt-1 text-[12px] font-bold leading-relaxed text-[#77778F] md:text-[13px]">
+                    {shareCopy.personalityDescription}
+                  </p>
+                )}
                 <div className="mt-3 flex items-center gap-3 rounded-xl border-2 border-[#5B5BEF]/45 bg-[#FAFAFF] px-3 py-2.5 md:px-4">
                   <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#2E2E5C]/80 md:text-[14px]">
                     {shareUrl}
@@ -1490,6 +1496,7 @@ export function MeStickyHeader({
               <p className="mb-5 text-[18px] font-black text-[#2E2E5C]">
                 {isInvite ? shareCopy.inviteTitle : shareCopy.resultTitle}
               </p>
+              {isEn && !isInvite && <p className="-mt-3 mb-5 text-sm leading-relaxed text-[#535374]">{shareCopy.personalityDescription}</p>}
               {isInvite && (
                 <p className="-mt-3 mb-5 text-[12.5px] font-bold leading-[1.7] text-[#8A8AA3]">
                   {shareCopy.inviteDescription}

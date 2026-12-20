@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { LOCALES, splitLocalePath } from "@/i18n/config";
 
-export function DocumentLanguage({ lang }: { lang: string }) {
-  useEffect(() => {
-    const previous = document.documentElement.lang;
-    document.documentElement.lang = lang;
-    return () => {
-      document.documentElement.lang = previous || "ja";
-    };
-  }, [lang]);
-
-  return null;
+// 初期 HTML の生成時とクライアント遷移時に同じ URL 判定を使う。
+export function DocumentLanguage({ children, className }: {
+  children: React.ReactNode;
+  className: string;
+}) {
+  const { locale } = splitLocalePath(usePathname());
+  return (
+    <html lang={locale} dir={LOCALES[locale].direction} className={className} suppressHydrationWarning>
+      {children}
+    </html>
+  );
 }

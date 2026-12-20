@@ -1,3 +1,5 @@
+import { hasForeignText } from "../english-ai-text.mjs";
+
 export const READING_TITLES = {
   ja: {
     haichi: "あなたが積み上げてきたもの",
@@ -78,8 +80,9 @@ export function validateReadingLocale(reading, locale = "ja") {
   }
   if ((normalizedLocale === "en" || normalizedLocale === "id") && JAPANESE_OR_HAN_SCRIPT.test(visibleText(reading))) {
     errors.push(`${normalizedLocale} reading contains Japanese or Han script`);
+  } else if (normalizedLocale === "en" && hasForeignText(visibleText(reading))) {
+    errors.push("English reading contains foreign text");
   }
-
   return errors;
 }
 

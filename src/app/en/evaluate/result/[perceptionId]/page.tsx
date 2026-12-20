@@ -4,7 +4,7 @@ import { getSession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabase-server";
 
 export const metadata: Metadata = {
-  title: "Friend perspective",
+  title: "A friend’s perspective",
   robots: { index: false, follow: false },
 };
 

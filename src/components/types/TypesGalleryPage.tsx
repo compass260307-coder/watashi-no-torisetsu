@@ -27,7 +27,7 @@ import {
 } from "@/lib/thirty-two-types";
 import type { ThirtyTwoGroup } from "@/lib/thirty-two-content/character-32";
 import { sixteenTypes } from "@/lib/sixteen-types";
-import { versionCharacterAssetPath } from "@/lib/character-image";
+import { localizedCharacterImage, versionCharacterAssetPath } from "@/lib/character-image";
 
 type TypesLocale = "ja" | "ko" | "en" | "id";
 
@@ -271,7 +271,7 @@ export default function TypesGalleryPage({
                             className="w-full transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
                           >
                             <SmoothImage
-                              src={displayImagePath(id)}
+                              src={localizedCharacterImage(displayImagePath(id), locale)}
                               alt={essence}
                               width={512}
                               height={512}

@@ -1,3 +1,4 @@
+import messages from "../catalog/ja.json" with { type: "json" };
 import type { DiagnosisCopy, DiagnosisLocaleSettings } from "@/i18n/diagnosis";
 import {
   JA_DEFAULT_QUESTION_SET_ID,
@@ -5,9 +6,9 @@ import {
   JA_QUESTION_SETS,
 } from "@/lib/question-sets";
 const JA_COPY: DiagnosisCopy = {
-  heroTitle: "無料性格診断テスト",
-  heroSubtitle: "Big Five 性格特性モデル準拠",
-  heroImageAlt: "ワタシのトリセツのマスコット",
+  heroTitle: messages.diagnosisHeroTitle,
+  heroSubtitle: messages.diagnosisHeroSubtitle,
+  heroImageAlt: messages.diagnosisHeroImageAlt,
   heroSteps: [
     {
       label: "ステップ1",
@@ -28,9 +29,9 @@ const JA_COPY: DiagnosisCopy = {
       body: "友達にも答えてもらえば、自分では気づけない一面が見つかります。",
     },
   ],
-  nicknameLabel: "ニックネーム",
+  nicknameLabel: messages.diagnosisNicknameLabel,
   nicknameRequiredBadge: "必須",
-  genderLabel: "性別（任意）",
+  genderLabel: messages.diagnosisGenderLabel,
   genderOptions: [
     {
       value: "male", label: "男性"
@@ -51,18 +52,18 @@ const JA_COPY: DiagnosisCopy = {
     { value: "40s", label: "40代" },
     { value: "50s_plus", label: "50代以上" },
   ],
-  nicknameEmptyError: "ニックネームを入力してね",
+  nicknameEmptyError: messages.diagnosisNicknameEmptyError,
   nicknameTooLongError: (max) => `${max} 文字以内で入力してね`,
-  nicknameRequired: "ニックネームを入力してね",
-  nextButton: "次へ",
-  resultButton: "結果を見る",
-  submittingButton: "診断中...",
-  submitError: "送信に失敗しました。もう一度お試しください。",
-  previousPage: "前のページ",
+  nicknameRequired: messages.diagnosisNicknameRequired,
+  nextButton: messages.diagnosisNextButton,
+  resultButton: messages.diagnosisResultButton,
+  submittingButton: messages.diagnosisSubmittingButton,
+  submitError: messages.diagnosisSubmitError,
+  previousPage: messages.diagnosisPreviousPage,
   progressAriaLabel: (current, total) => `質問 ${current} / ${total}`,
   questionAriaLabel: (number) => `質問 ${number}`,
-  likertLeft: "強くそう思う",
-  likertRight: "強くそう思わない",
+  likertLeft: messages.diagnosisLikertLeft,
+  likertRight: messages.diagnosisLikertRight,
   likertOptions: {
     7: "強くそう思う",
     6: "そう思う",

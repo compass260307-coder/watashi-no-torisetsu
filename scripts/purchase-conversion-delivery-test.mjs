@@ -352,6 +352,22 @@ function flow(overrides = {}, timing = {}) {
   };
 }
 
+// English orders require affirmative consent at checkout, including retries.
+for (const choice of [undefined, "denied", "invalid", "granted"]) {
+  const test = flow();
+  const metadata = test.purchase.session.metadata;
+  metadata.locale = "en";
+  metadata.ads_consent = choice;
+  await test.service.enqueueServerPurchaseConversions(test.purchase);
+  assert.equal(test.outbox.size > 0, choice === "granted");
+  if (choice === "granted") {
+    delete metadata.ads_consent;
+    const result = await test.service.deliverServerPurchaseConversions(test.purchase);
+    assert.equal(result.expired, test.outbox.size);
+    assert.equal(test.calls.length, 0);
+  }
+}
+
 // Local development and the dev Supabase project never reach ad providers,
 // even with tokens configured; the rows stay in the outbox as failures.
 for (const vars of [

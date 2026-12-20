@@ -1,3 +1,4 @@
+import { measurementChoice } from "@/lib/third-party-measurement";
 // Web完全版はIPの国で価格を決め、表示言語は商品説明と戻り先に使う。
 // 購入済みコースとの差額とStripe Checkout Sessionはサーバで確定する。
 //
@@ -655,8 +656,9 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
-  const ttclid = normalizeAttributionId(body.ttclid);
-  const ttp = normalizeAttributionId(body.ttp);
+  const allowAds = checkoutLocale !== "en" || measurementChoice(request.headers.get("cookie") ?? "") === "granted";
+  const ttclid = allowAds ? normalizeAttributionId(body.ttclid) : undefined;
+  const ttp = allowAds ? normalizeAttributionId(body.ttp) : undefined;
   if ([ttclid, ttp].some((value) => value === null)) {
     return NextResponse.json(
       { error: "Invalid advertising attribution" },
@@ -1070,7 +1072,7 @@ export async function POST(request: NextRequest) {
     product,
     checkout_attempt_id: checkoutAttemptId,
   });
-  const cancelSignature = signCheckoutCancellation(checkoutAttemptId);
+  const cancelSignature = allowAds ? signCheckoutCancellation(checkoutAttemptId) : null;
   if (cancelSignature) {
     cancelParams.set("checkout_cancel_signature", cancelSignature);
   }
@@ -1392,6 +1394,7 @@ export async function POST(request: NextRequest) {
   // 記録はStripeの呼び出しより先に始め、完了はStripeの作成と同時に待つ
   // （DBとの往復1回ぶん、決済画面へ進むのが早くなる）。この処理は失敗しても例外を投げない。
   const requestEventRecorded = (async () => {
+    if (!allowAds) return;
     try {
       const { error: requestEventError } = await supabaseAdmin
         .from("events")
@@ -1549,6 +1552,7 @@ export async function POST(request: NextRequest) {
         paywall_placement: paywallPlacement,
         return_to: returnTo,
         locale: checkoutLocale,
+        ...(checkoutLocale === "en" ? { ads_consent: allowAds ? "granted" : "denied" } : {}),
         ...(ttclid ? { ttclid } : {}),
         ...(ttp ? { ttp } : {}),
       },
@@ -1642,6 +1646,7 @@ export async function POST(request: NextRequest) {
     },
   };
   after(async () => {
+    if (!allowAds) return;
     try {
       const { error: eventError } = await supabaseAdmin.from("events").insert(sessionCreatedEvent);
       if (eventError) {

@@ -158,38 +158,38 @@ const CLASH_KO: Record<string, string> = {
 };
 
 const LOVE_EN: Record<string, string> = {
-  both_none: "You are both considerate and emotionally steady, creating a relationship where support feels natural and dependable.",
-  both_one: "Kindness is abundant, and the steadier person can help the other regain balance without turning every difficult day into a crisis.",
-  both_both: "You care deeply and feel things strongly. Naming uncertainty early keeps two sensitive imaginations from amplifying the same worry.",
-  one_none: "One person often leads with care while the other receives it calmly. Frequent appreciation keeps that balance healthy.",
-  one_one: "One person’s warmth and steadiness can soften the other’s emotional swings. Taking turns being supported deepens trust.",
-  one_both: "Care can fall too heavily on one person while both are sensitive. Small, honest check-ins prevent anxiety from piling up.",
-  none_none: "You are both direct and emotionally steady, so an independent and uncomplicated closeness can feel especially comfortable.",
-  none_one: "You can speak freely with each other. On a difficult day, reassurance will help more than immediately offering a solution.",
-  none_both: "Directness meets sensitivity here. Choosing words with care lets honesty become a strength instead of a source of accidental hurt.",
+  both_none: "You both tend to notice when the other could use a hand. On a busy evening, one of you might start dinner while the other takes care of the dishes.",
+  both_one: "You’re both considerate. When one of you is worried, the other can help by asking whether they’d like to talk or just have some company.",
+  both_both: "You may both sense a change in mood and wonder what it means. Saying “I’m tired from work” can spare a partner an evening of guessing.",
+  one_none: "One of you may be quicker to notice the little things that make a day easier. A specific thank-you lets them know their effort matters.",
+  one_one: "One of you may be quick to offer help, while the other may feel stress more intensely. Make a habit of asking how the person offering support is doing, too.",
+  one_both: "You can both take a difficult day to heart, even if one of you usually starts the conversation. Take turns asking what each of you needs.",
+  none_none: "You both tend to say what you mean and take everyday setbacks in stride. You may feel close even when you spend an evening doing separate things.",
+  none_one: "You can often speak frankly with each other. When one of you is upset, a few reassuring words may help more than an immediate solution.",
+  none_both: "You both value honesty and may feel criticism deeply. Before bringing up a concern, ask whether it’s a good time to talk.",
 };
 
 const FRIEND_EN: Record<string, string> = {
-  match_diff: "You share interests while naturally taking different social roles, which makes the friendship work well both in groups and one to one.",
-  match_match: "Your interests and energy rise in similar places, making it easy to relax, agree on plans, and try something new together.",
-  diff_diff: "Different values and social styles can broaden both of your worlds by introducing places and ideas neither would reach alone.",
-  diff_match: "Your energy matches even when your interests differ. One shared hobby can quickly turn an easy connection into a close friendship.",
+  match_diff: "You may enjoy the same activities in different ways. At a party, one of you might introduce new friends while the other settles into a long conversation.",
+  match_match: "You may find it easy to agree on what to do together and when to call it a night. Try taking turns planning your next outing.",
+  diff_diff: "You may have different ideas about what makes a good weekend. Joining each other for a favorite activity can lead to a new discovery for both of you.",
+  diff_match: "Even if your interests differ, you may enjoy a similar pace when you’re together. A regular walk can give you time to catch up on what you’ve each been doing.",
 };
 
 const WORK_EN: Record<string, string> = {
-  match_diff: "You approach plans similarly while taking complementary outward and inward roles, making it easy to trust each other’s part of the work.",
-  match_match: "Your pace and energy align, so discussion can turn into action quickly. An outside perspective helps catch the blind spots you share.",
-  diff_diff: "A planner and a fast mover can frustrate each other until the roles are clear; then the contrast becomes a powerful division of strengths.",
-  diff_match: "The atmosphere is easy even when your work rhythms differ. Agreeing on milestones at the start keeps the collaboration enjoyable and fast.",
+  match_diff: "You like a similar amount of planning but may prefer different roles. One of you might lead a client call while the other works through the details afterward.",
+  match_match: "You tend to agree on how much to plan and how often to talk things over. Ask someone else to review the first draft in case you’ve both missed the same thing.",
+  diff_diff: "One of you may want a schedule while the other is ready to try things out. Decide who will map out the deadlines and who will test the first idea.",
+  diff_match: "You may agree on how often to check in but differ on how much to plan. Pick a few dates to compare progress and let each person organize their own work.",
 };
 
 const CLASH_EN: Record<string, string> = {
-  none_match: "You stay calm and share core values, so disagreements usually return to practical problem-solving without lasting emotional fallout.",
-  none_diff: "Your opinions may differ, but emotional steadiness helps you treat those differences as something to understand rather than defeat.",
-  one_match: "When one person is upset, shared values still provide a route back. Wait for the emotion to settle before trying to solve the issue.",
-  one_diff: "Different values and one person’s emotional swing can tangle together. A short pause often makes reconciliation much easier.",
-  both_match: "You are both sensitive but share the same foundation. Sleeping on an intense message can reveal how much common ground is still there.",
-  both_diff: "Sensitivity and different values can make conflict last. Agreeing in advance to pause before continuing a difficult conversation creates safety.",
+  none_match: "You may both be ready to look for a solution fairly quickly. Start by naming the outcome you both want, then decide what to do next.",
+  none_diff: "You may stay calm even when your priorities differ. Ask what matters most to each of you before you settle on a compromise.",
+  one_match: "You may agree on what matters and still need different amounts of time to cool down. Pick a time to come back to the conversation.",
+  one_diff: "When your priorities differ, one of you may need a break sooner. Agree on when to pick up the discussion so neither person feels left waiting.",
+  both_match: "You may both take a sharp message to heart. Rereading it the next morning can make it easier to see where you still agree.",
+  both_diff: "When you both feel strongly and want different things, it can be hard to hear each other. Take a break, then give each person a turn to explain what matters most.",
 };
 
 const LOVE_ID: Record<string, string> = {

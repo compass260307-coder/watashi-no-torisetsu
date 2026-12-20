@@ -32,7 +32,7 @@ const NOTICE_MS = 6_000;
 const NOTICE: Record<AppResultLocale, string> = {
   ja: "友達の回答が新しく届きました",
   ko: "친구의 새 답변이 도착했어요",
-  en: "A new answer from your friend just arrived",
+  en: "A friend just sent a response",
   id: "Jawaban baru dari temanmu sudah masuk",
 };
 

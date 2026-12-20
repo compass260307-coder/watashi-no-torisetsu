@@ -22,6 +22,7 @@ function loader(stubs = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
     }).outputText;
     const localRequire = (name) => {
+      if (name.endsWith(".json")) return require(resolve(dirname(file), name));
       if (name in stubs) return stubs[name];
       if (name === "server-only") return {};
       if (name.startsWith("@/")) return load(`src/${name.slice(2)}.ts`);

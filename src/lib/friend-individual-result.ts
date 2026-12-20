@@ -62,13 +62,15 @@ function isAnswerValue(value: unknown): value is AnswerValue {
 }
 
 export async function readFriendAnswerPreviews(userId: string, firstOnly?: string) {
+  // 設問別の表示範囲は閲覧画面ではなく回答時の言語で限定する。言語不明の回答も除外する。
   // 数字のキーを配列の添字と区別する。未購入なら先頭の友達の最初の回答だけを読む。
   const fields = firstOnly ? 'q1:answers->scale->"1"' : 'q1:answers->scale->"1",q2:answers->scale->"2",q3:answers->scale->"3"';
   let query = supabaseAdmin.from("friend_perceptions")
     .select(`id,answer:friend_answers!inner(${fields})`)
     .eq("target_user_id", userId)
     .eq("answer.user_id", userId)
-    .eq("answer.answers->v", 2);
+    .eq("answer.answers->v", 2)
+    .eq("answer.answers->>locale", "ja");
   if (firstOnly) query = query.eq("id", firstOnly);
   const { data, error } = await query.overrideTypes<
     { id: string; answer: { q1: unknown; q2?: unknown; q3?: unknown } }[], { merge: false }
@@ -90,6 +92,7 @@ export async function readFriendScale(userId: string, answerId: string | null): 
     .eq("id", answerId)
     .eq("user_id", userId)
     .eq("answers->v", 2)
+    .eq("answers->>locale", "ja")
     .maybeSingle();
   if (error) throw new Error("友達の回答を読み込めませんでした。");
   const scale: unknown = data?.scale;

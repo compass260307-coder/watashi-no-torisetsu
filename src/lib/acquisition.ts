@@ -1,3 +1,4 @@
+import { canMeasure } from "@/lib/third-party-measurement";
 // Day 12-C3: SNS媒体別＋キャンペーン別の「新規ユーザー流入元」first-touch 計測。
 //
 // ⚠️ users.source_user_id / generation (人単位のバイラル招待ツリー) とは別物。
@@ -136,6 +137,7 @@ export function readAcquisition(): Acquisition {
  * campaign はどのキャンペーンか特定できないため null。
  */
 export function resolveAcquisitionForSave(search: string): Acquisition {
+  if (!canMeasure()) return { source: null, campaign: null, medium: null };
   const fromUrl = parseAcquisitionFromSearch(search);
   if (fromUrl.source || fromUrl.campaign || fromUrl.medium) {
     try { sessionStorage.setItem(ACQ_SESSION_KEY, JSON.stringify(fromUrl)); } catch { /* 保存不可 */ }

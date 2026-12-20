@@ -1,5 +1,6 @@
 "use client";
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { useUiText } from "@/i18n/ui/use-ui-copy";
 
 import type { AppResultLocale } from "@/i18n/result";
@@ -33,7 +34,7 @@ export function useCheckoutCancelledProduct(): AccessProduct | null {
 
     const checkoutAttemptId = params.get("checkout_attempt_id");
     const checkoutCancelSignature = params.get("checkout_cancel_signature");
-    if (checkoutAttemptId && checkoutCancelSignature) {
+    if (canMeasure() && checkoutAttemptId && checkoutCancelSignature) {
       void fetch("/api/checkout/cancelled", {
         method: "POST",
         keepalive: true,

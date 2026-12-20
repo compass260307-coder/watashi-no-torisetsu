@@ -59,6 +59,14 @@ const nextConfig: NextConfig = {
       ? {}
       : { "/tako-report/*/pdf": ["./node_modules/@sparticuz/chromium/bin/**"] }),
   },
+  webpack(config) {
+    // BudouX のサーバー用 DOM には、ネイティブの canvas が不要な実装を使う。
+    config.module.rules.push({
+      test: /[\\/]budoux[\\/]module[\\/]dom\.js$/,
+      resolve: { alias: { "linkedom$": "linkedom/worker" } },
+    });
+    return config;
+  },
   turbopack: {
     root: projectRoot,
     // Cloudflare 向けビルドでだけ、基盤に依存する処理 (PDF ブラウザの起動、接続元の国とアドレス、

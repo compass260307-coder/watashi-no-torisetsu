@@ -60,6 +60,7 @@ import {
   resultActionColorsForGroup,
 } from "@/lib/hero-colors";
 import {
+  localizedCharacterImage,
   preferCutImage,
   preferFaceImage,
   versionCharacterAssetPath,
@@ -456,8 +457,9 @@ async function MeResultPageContent({
       ]);
   // 自由回答には私的な内容が含まれるため、専用結果は owner_token を知るだけの閲覧者には
   // 出さず、本人セッションで開いた /me にだけ反映する。
-  const previewCharacterImage = preferCutImage(
-    thirtyTwoImagePath(previewType ?? "sparkle-dolphin__N"),
+  const previewCharacterImage = localizedCharacterImage(
+    preferCutImage(thirtyTwoImagePath(previewType ?? "sparkle-dolphin__N")),
+    locale,
   );
   const previewResultUpgrade: ResultUpgradeRow | null = previewUpgrade && !isKorean
     ? {
@@ -685,7 +687,7 @@ async function MeResultPageContent({
                   ? "Pembacaan AI dalam empat bab"
                   : "4章立てのAI鑑定文",
               body: isEnglish
-                ? "From the strengths you’ve built to the turning points ahead, your story is interpreted from beginning to end, with one practical next step."
+                ? "Explore how you’ve grown, what might change next, and one small step you can take."
                 : isKorean
                 ? "쌓아 온 강점, 관계 속의 나, 앞으로의 전환점, 마지막 메시지를 네 장에 담고, 바로 실천할 수 있는 작은 행동도 함께 제안해요."
                 : isIndonesian
@@ -702,14 +704,14 @@ async function MeResultPageContent({
                 </svg>
               ),
               title: isEnglish
-                ? "Your personal astrologer — 30 chats"
+                ? "30 replies from Alice, your AI astrologer"
                 : isKorean
                 ? "나만의 전담 점성술사"
                 : isIndonesian
                   ? "30 percakapan dengan astrolog pribadi Anda"
                   : "専属AI占い師に相談30回",
               body: isEnglish
-                ? "Because Alice already understands your personality and birth chart, you can get straight to the heart of love, work, relationships, and difficult choices."
+                ? "Alice can draw on your personality profile and birth chart as you talk about love, work, friendships, or a difficult decision."
                 : isKorean
                 ? "내 성격 진단과 출생 차트를 이해한 전담 점성술사에게 고민과 선택을 상담할 수 있어요. 완전판에는 채팅 30회가 포함됩니다."
                 : isIndonesian
@@ -729,14 +731,14 @@ async function MeResultPageContent({
                 </svg>
               ),
               title: isEnglish
-                ? "Your personal birth-chart wheel"
+                ? "Your personal birth chart"
                 : isKorean
                 ? "나만의 출생 차트"
                 : isIndonesian
                   ? "Roda peta kelahiran pribadi"
                   : "出生図ホイール",
               body: isEnglish
-                ? "Recreate the sky at the moment you were born from your date, time, and place of birth, then see the planetary pattern in one personal chart."
+                ? "See the positions of the planets at the time and place of your birth."
                 : isKorean
                 ? "생년월일·출생 시간·출생지를 바탕으로 태어난 순간의 하늘을 재현하고, 천체의 배치를 나만의 한 장의 설계도로 그려 드려요."
                 : isIndonesian
@@ -753,14 +755,14 @@ async function MeResultPageContent({
                 </svg>
               ),
               title: isEnglish
-                ? "Personality profile × astrology"
+                ? "Your personality and your birth chart"
                 : isKorean
                 ? "성격 진단과 별의 교차 해석"
                 : isIndonesian
                   ? "Profil kepribadian × astrologi"
                   : "性格診断 × 星の掛け合わせ",
               body: isEnglish
-                ? "Compare your Big Five personality profile with the temperament reflected in your birth chart, including where they reinforce—or challenge—each other."
+                ? "See where your Big Five profile and your birth chart suggest similar patterns and where they differ."
                 : isKorean
                 ? "Big Five 진단에서 발견한 성격과 별이 보여 주는 기질을 나란히 살펴, 겹치는 부분과 작은 차이까지 읽어 드려요."
                 : isIndonesian
@@ -783,7 +785,7 @@ async function MeResultPageContent({
                     ? "Buka pembacaan kecocokan"
                     : "相性診断機能を解放",
               body: isEnglish
-                ? "See your compatibility from S to C, then explore how the relationship works in love, friendship, work, and moments of misunderstanding."
+                ? "See your compatibility rank from S to C, then explore how you might get along as partners, friends, and coworkers, including when you disagree."
                 : isKorean
                 ? "궁금한 상대와의 궁합을 S~C 등급으로 확인하고 연애·우정·일 등 상황별 관계까지 읽어 드려요."
                 : isIndonesian
@@ -1000,7 +1002,7 @@ async function MeResultPageContent({
   //   v3 原画の地色は帯色と微妙にズレて四角い縁が見えるため、透過版なら帯に完全に馴染む。
   //   透過版が無いタイプのみ v3 にフォールバック。
   const v3Image = thirtyTwoImagePath(t32);
-  const dispImage = preferCutImage(v3Image);
+  const dispImage = localizedCharacterImage(preferCutImage(v3Image), locale);
   const displayCharacterImage = resultUpgradeReady
     ? previewUpgrade
       ? previewCharacterImage
@@ -1653,7 +1655,7 @@ async function MeResultPageContent({
                                   <path d="M16 5.5a3.2 3.2 0 0 1 0 6.2M17.5 14.6c2 .6 3.5 2.4 3.5 4.9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                                 </svg>
                                 {isEnglish
-                                  ? "Compare with your friends"
+                                  ? "Compare your results with your friends’ views"
                                   : isKorean
                                     ? "친구 답변과 비교하기"
                                     : isIndonesian
@@ -1840,7 +1842,7 @@ async function MeResultPageContent({
                 </p>
                 <p className="mb-4 text-[11px] font-bold leading-[1.55] text-[#2E2E5C]/65 md:mb-6 md:text-[13px] md:leading-relaxed">
                   {isEnglish ? (
-                    <>Unlock the Complete Edition to see what your friends may misunderstand about you.</>
+                    <>Unlock the Complete Edition to explore how friends might interpret your actions differently.</>
                   ) : isKorean ? (
                     KO_ME_COPY.friendLockDescription
                   ) : isIndonesian ? (
@@ -2023,12 +2025,12 @@ async function MeResultPageContent({
                       >
                         {(isEnglish
                           ? [
-                              { title: "When you take on too much", body: "Notice the first signal that your capacity is running low." },
+                              { title: "When you take on too much", body: "Notice the first sign that you’re running out of time or energy." },
                               { title: "When your standards become pressure", body: "Separate what truly matters from what only feels urgent." },
                               { title: "When you need to say no", body: "A clear boundary can protect a relationship better than silent resentment." },
-                              { title: "When you need support", body: "Ask for one specific kind of help before the situation becomes heavy." },
-                              { title: "When you put yourself last", body: "Reserve time for recovery before the rest of the calendar fills it." },
-                              { title: "When care loses its balance", body: "Give your closest relationships the same attention you offer everyone else." },
+                              { title: "When you need support", body: "Ask for one specific kind of help while the task still feels manageable." },
+                              { title: "When you put yourself last", body: "Leave some time to rest before your calendar fills up." },
+                              { title: "When you’re stretched too thin", body: "Give your closest relationships the same attention you offer everyone else." },
                             ]
                           : isKorean
                           ? [
@@ -2166,7 +2168,7 @@ async function MeResultPageContent({
                 <ResultReadMarker chapter="end" ownerToken={readProgressToken} />
               )}
               <h2 className="mb-3 text-[22px] font-black leading-tight text-[#2E2E5C] md:text-[26px]">
-                {isEnglish ? "Friend perspective" : isKorean ? "친구 진단" : isIndonesian ? "Penilaian teman" : "友達診断"}
+                {isEnglish ? "A friend’s perspective" : isKorean ? "친구 진단" : isIndonesian ? "Penilaian teman" : "友達診断"}
               </h2>
               <p className="body-gothic mb-5 text-[15px] leading-[1.8] text-[#1A1A1A] md:text-[16px]">
                 {isEnglish
@@ -2380,7 +2382,7 @@ async function MeResultPageContent({
                   <path d="M21 12a9 9 0 1 1-2.64-6.36" />
                   <path d="M21 3v6h-6" />
                 </svg>
-                {isEnglish ? "Retake the main test" : isKorean ? "성격 진단 다시 하기" : isIndonesian ? "Ulangi tes utama" : "メインテストを再度受ける"}
+                {isEnglish ? "Retake the personality test" : isKorean ? "성격 진단 다시 하기" : isIndonesian ? "Ulangi tes utama" : "メインテストを再度受ける"}
               </Link>
             )}
           </div>

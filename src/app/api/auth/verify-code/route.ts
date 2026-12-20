@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkOrigin } from "@/lib/origin-check";
 import { consumeRateLimit, readJsonObject } from "@/lib/api-security";
 import { normalizeLoginEmail, validLoginCodeInput, loginCodeToken } from "@/lib/login-code";
-import { isLoginMailPreview, verifyPreviewCode, PREVIEW_RESULT } from "@/lib/login-mail-preview";
+import { isLoginMailPreview, verifyPreviewCode, previewPrefix, PREVIEW_RESULT } from "@/lib/login-mail-preview";
 import { supabaseAdmin } from "@/lib/supabase-server";
 
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (isLoginMailPreview(request)) {
     const mail = verifyPreviewCode(challenge as string, code as string);
     return mail && mail.email === email
-      ? NextResponse.json({ redirect: PREVIEW_RESULT, preview: true }, { headers: { "Cache-Control": "no-store" } }) : invalid();
+      ? NextResponse.json({ redirect: previewPrefix(mail.locale) + PREVIEW_RESULT, preview: true }, { headers: { "Cache-Control": "no-store" } }) : invalid();
   }
   const limits = await Promise.all([
     consumeRateLimit(request, { scope: "login-code-verify-ip", limit: 60, windowSeconds: 600 }),

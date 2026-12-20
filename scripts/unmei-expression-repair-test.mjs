@@ -85,7 +85,7 @@ englishReading.sections = englishReading.sections.map((section, index) => ({
     "One last thing",
   ][index],
   subline: index === 3 ? "" : "Openness 75 × Sun ↔ Mercury",
-  body: "You notice new options and turn them into concrete action.",
+  body: "You notice new options and turn them into concrete action. ".repeat([30, 30, 40, 10][index]),
 }));
 englishReading.sections[2].body += " かもしれません";
 const englishTargets = unmeiRepairInternals.expressionRepairTargets(

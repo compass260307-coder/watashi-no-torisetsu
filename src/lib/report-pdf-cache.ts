@@ -53,10 +53,12 @@ export function reportPdfCachePath(
   locale: string,
   keyParts: readonly unknown[],
 ): string {
-  // 韓国語の本文校正後は、修正前に生成されたPDFを再利用しない。
+  // 本文を更新した言語だけ、変更前のPDFを再利用しない。
   const version = locale === "ko"
     ? `${REPORT_PDF_CACHE_VERSION}:20261017-ko-copy-22`
-    : REPORT_PDF_CACHE_VERSION;
+    : locale === "en"
+      ? `${REPORT_PDF_CACHE_VERSION}:20261216-en-proof-${kind === "self" ? "chapters" : "friends-v2"}`
+      : REPORT_PDF_CACHE_VERSION;
   const hash = createHash("sha256")
     .update(JSON.stringify([version, ...keyParts]))
     .digest("hex")

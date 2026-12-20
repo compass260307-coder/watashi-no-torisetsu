@@ -20,18 +20,19 @@ export function googleCredentials() {
 }
 
 // Googleログインを出す言語。戻り先のパスと新規アカウントの言語に使う。
-export type GoogleLoginLocale = "ja" | "ko";
+export type GoogleLoginLocale = "ja" | "ko" | "en";
 export function googleLoginLocale(value: unknown): GoogleLoginLocale {
-  return value === "ko" ? "ko" : "ja";
+  return value === "ko" || value === "en" ? value : "ja";
 }
 export function googleLoginPathPrefix(locale: GoogleLoginLocale) {
-  return locale === "ko" ? "/ko" : "";
+  return locale === "ja" ? "" : `/${locale}`;
 }
 
 export function newGoogleFlow(locale: GoogleLoginLocale = "ja") {
   return {
     locale,
-    state: randomBytes(32).toString("base64url"),
+    // Cookie 失効時もエラー画面の言語だけは復元する。照合には接頭辞を含む値全体を使う。
+    state: (locale === "ja" ? "" : locale + ".") + randomBytes(32).toString("base64url"),
     nonce: randomBytes(32).toString("base64url"),
     verifier: randomBytes(32).toString("base64url"),
     expires: Date.now() + GOOGLE_FLOW_SECONDS * 1000,

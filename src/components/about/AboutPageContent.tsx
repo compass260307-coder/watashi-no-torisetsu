@@ -5,6 +5,7 @@ import FAQAccordion from "@/components/FAQAccordion";
 import { AboutViewTracker } from "@/components/about/AboutViewTracker";
 import TopFooter from "@/components/top/TopFooter";
 import TopHeader from "@/components/top/TopHeader";
+import { localizedCharacterImage } from "@/lib/character-image";
 import { SmoothImage } from "@/components/ui/SmoothImage";
 import { faqItems, type FaqItem } from "@/lib/faq-data";
 
@@ -122,42 +123,42 @@ const COPY: Record<AboutLocale, AboutCopy> = {
     ctaLead: "まずは、自分の知ってるワタシから。", cta: "テストを受ける →",
   },
   en: {
-    hero: ["You may know yourself,", "but you cannot see every side."],
-    heroBody: "Alice Personalities combines your own answers with feedback from friends to build a personal guide to you. Each friend’s perspective brings another part of that guide into focus.",
+    hero: ["You know yourself,", "but what do your friends notice?"],
+    heroBody: "Alice Personalities brings your answers and your friends’ impressions together in one personal guide. Each friend can add a different perspective.",
     whyTitle: "Why we made it",
     why: [
-      "There are many personality tests, but most can only reflect the version of you that answers the questions. Even completely honest answers begin with what you already know about yourself.",
-      "Your friends notice another side: the habits you overlook, the way people rely on you, and how your presence changes a room. Psychology describes this as a blind spot, and it can hold some of the most useful parts of self-understanding.",
-      "That is why Alice Personalities does not stop with your own answers. Your guide grows as friends respond while remaining easy to compare and discuss together.",
+      "When you take a personality test, you draw on what you already know about yourself. Even the most thoughtful answers can leave out habits you barely notice.",
+      "A friend might remember how you welcomed them on their first day or how often people turn to you for advice. Those everyday strengths can be blind spots for the person who has them.",
+      "With Alice Personalities, you can compare your answers with each friend’s impressions and ask about the moments behind them.",
     ],
     mechanismTitle: "The idea is simple",
-    mechanismIntro: "Place your self-assessment beside feedback from friends and the gaps reveal parts of you that are difficult to see alone.",
+    mechanismIntro: "Compare how you describe yourself with how your friends describe you. Where do you agree? What surprises you?",
     selfLabel: "Self-assessment", selfValue: "The side of me I already know",
-    friendLabel: "Friend feedback", friendValue: "The side of me my friends can see",
-    gapTitle: "The gap = a side of me I had not seen",
-    gapBody: "That becomes one of the most useful pages in your personal guide.",
+    friendLabel: "Feedback from friends", friendValue: "The side of me my friends can see",
+    gapTitle: "What I might have missed",
+    gapBody: "A difference in perspective gives you something specific to talk about.",
     stepsTitle: "How it works",
     steps: [
-      { num: "1", title: "Take your personality test", body: "Answer 50 Big Five questions in about three minutes and meet one of 32 character types." },
-      { num: "2", title: "Invite friends to describe you", body: "Send a private invitation link. Friends answer about 30 questions from their own point of view in around five minutes." },
-      { num: "3", title: "See yourself from both sides", body: "Compare your self-image with your friends’ impressions as your personal guide grows." },
+      { num: "1", title: "Take your personality test", body: "Answer 50 questions in about three minutes to find out which of the 32 types best fits your Big Five profile." },
+      { num: "2", title: "Invite friends to describe you", body: "Share your invitation link. Each friend answers 30 questions about you in about five minutes." },
+      { num: "3", title: "See yourself from both sides", body: "See what stands out to each friend and compare their impressions with your own." },
     ],
     scienceTitle: "The science behind it: the Big Five",
     science: [
-      "The test is based on the Big Five, a widely used personality framework covering openness, conscientiousness, extraversion, agreeableness, and emotional sensitivity. The initials form the name OCEAN.",
-      "Combinations across those five dimensions become 32 character types in four groups: Sea, Land, Sky, and Beyond. Friends answer along the same dimensions, so the two perspectives can be compared directly.",
+      "The test draws on the Big Five personality traits. The acronym OCEAN stands for openness, conscientiousness, extraversion, agreeableness, and neuroticism. We call the last trait emotional sensitivity.",
+      "Your scores on these five traits determine which of 32 character types you see. The characters belong to four groups called Sea, Land, Sky, and Beyond. Your friends describe you using the same five traits, so you can compare your results.",
     ],
     typesTitle: "Meet the 32 types",
-    typesIntro: "Which one are you? Your result appears as one of 32 distinctive characters.",
+    typesIntro: "Which character best matches your personality?",
     gallery: ["Dreamer", "Strategist", "Director", "Manager", "Companion", "Revolutionary", "Aesthete", "Guardian"].map((name, index) => ({ name, src: GALLERY_IMAGES[index] })),
     allTypes: "Explore all 32 personality types →",
     valuesTitle: "What matters to us",
-    values: ["The nickname and optional note a friend enters appear in your results; they are not shown to other users", "You choose who to invite and never connect with strangers", "We do not show ads in the service", "Your data is used to provide and improve your self-reflection experience"],
+    values: ["You can see each friend’s nickname and any note they leave in your results. Other users can’t see them.", "You choose whom to invite. We won’t match you with strangers.", "You won’t see ads while using the service.", "We use your data to provide and improve the service."],
     faqTitle: "Frequently asked questions", faq: EN_FAQ,
-    operatorTitle: "Who operates the service",
-    operatorBody: "We use Big Five psychology to help people discover parts of themselves that are difficult to see alone.",
+    operatorTitle: "Who runs Alice Personalities?",
+    operatorBody: "We use the Big Five to help people discover qualities their friends notice and they might overlook.",
     operatorName: "Alice Personalities Operations",
-    ctaLead: "Start with the version of you that you already know.", cta: "Take the free test →",
+    ctaLead: "Start by sharing how you see yourself.", cta: "Take the free test →",
   },
   id: {
     hero: ["Tentang diri sendiri,", "sering kali justru kita yang paling tidak tahu."],
@@ -279,7 +280,7 @@ export default function AboutPageContent({ locale }: { locale: AboutLocale }) {
           <div className="mt-6 grid grid-cols-4 gap-x-3 gap-y-5">
             {copy.gallery.map((character) => (
               <div key={character.src} className="text-center">
-                <SmoothImage src={character.src} alt={character.name} width={120} height={120} className="mx-auto h-auto w-full max-w-[96px]" />
+                <SmoothImage src={localizedCharacterImage(character.src, locale)} alt={character.name} width={120} height={120} className="mx-auto h-auto w-full max-w-[96px]" />
                 <p className="mt-1.5 text-[10px] font-bold leading-tight md:text-[11px]" style={{ color: `${NAVY}B3` }}>{character.name}</p>
               </div>
             ))}

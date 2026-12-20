@@ -9,9 +9,9 @@ import {
 import type { Question } from "./types";
 
 // 自己診断の質問セット。
-//   v1: 従来の 50 問 (src/lib/questions.ts)。英語・インドネシア語は常にこれ。
-//   v2: 場面具体型に書き換え、出題順を混ぜた 50 問 (src/lib/questions-v2.ts)。日本語版と韓国語版。
-//       韓国語の文は src/i18n/ko/diagnosis.ts にあり、id・出題順・ファセット・逆転は日本語版と同一。
+//   v1: 従来の 50 問 (src/lib/questions.ts)。インドネシア語の既定。旧画面の回答にも使用。
+//   v2: 場面具体型に書き換え、出題順を混ぜた 50 問 (src/lib/questions-v2.ts)。日本語版・英語版・韓国語版。
+//       韓国語は self-v2-r1/ko.json の文と版1の向き。id・出題順・ファセットは日本語版と同一。
 //
 // 採点は「id → ファセット / 逆転」の対応に依存し、その対応はセットごとに違う。
 // そのため回答を送るときは必ずどのセットの回答かを一緒に渡し、クライアントとサーバーで
@@ -37,7 +37,7 @@ export const KO_DEFAULT_QUESTION_SET_ID: QuestionSetId = "v2";
 
 /**
  * セット指定のない回答の扱い。v2 導入前のクライアント (デプロイ時点で開いていた画面) と
- * 英語・インドネシア語はセットを送らないため、従来の v1 として採点する。
+ * 旧英語版とインドネシア語版など、セットを送らない回答は v1 として採点する。
  */
 export const LEGACY_QUESTION_SET_ID: QuestionSetId = "v1";
 
@@ -57,9 +57,12 @@ export const JA_QUESTION_SETS: Record<QuestionSetId, Question[]> = {
  */
 export const JA_QUESTION_SET_REVISION = QUESTIONS_V2_REVISION;
 
+// 英語版は改訂4から導入。日本語の改訂だけで英語の採点方向を変えない。
+export const EN_QUESTION_SET_REVISION = 4;
+
 /**
  * サーバー側の採点用。信頼できない入力 (リクエスト body) からセットを解決する。
- * 日本語版・韓国語版で既知の id が指定されたときだけそのセット、それ以外は従来の v1。
+ * 英語版は旧画面と明示的な v1 に対応し、v2 には改訂番号を必須とする。
  *
  * 日本語版の v2 は、画面が送る版 (revision) の向きで採点する。今の版 (QUESTIONS_V2_REVISION) は
  * 今の向き、版 2・版 3 (あとの版の反映時点で開いていた画面) はその版の向き、版を送らない回答
@@ -73,12 +76,18 @@ export function resolveQuestionSet(
   locale: string,
   revision?: unknown,
 ): { id: QuestionSetId; questions: Question[] } | null {
+  if (locale === "en") {
+    if (value === "v1" || (value === undefined && revision === undefined)) {
+      return { id: "v1", questions };
+    }
+    if (value !== "v2" || revision !== EN_QUESTION_SET_REVISION) return null;
+  }
   if (
-    (locale === "ja" || locale === "ko") &&
+    (locale === "ja" || locale === "ko" || locale === "en") &&
     (value === "v1" || value === "v2")
   ) {
     if (value === "v2") {
-      if (locale !== "ja" || revision === undefined || revision === null || revision === 1) {
+      if (locale === "ko" || revision === undefined || revision === null || revision === 1) {
         return { id: value, questions: questionsV2Original };
       }
       if (revision === QUESTIONS_V2_REVISION) {

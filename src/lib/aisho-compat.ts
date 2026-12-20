@@ -109,33 +109,33 @@ function axisCopyEn(key: AxisKey, x: Axes, y: Axes): string {
     case "A": {
       const state = pairState(a, b);
       return state === "both"
-        ? "You both tend to notice the other person's feelings before pushing your own position. That mutual care makes small conflicts easier to soften, but honest needs still deserve to be spoken aloud."
+        ? "You both tend to consider how the other person feels before saying what you want. If you keep telling each other “Anything’s fine,” try naming one thing you’d each enjoy."
         : state === "one"
-          ? "One person's warmth often keeps this relationship moving smoothly. Make appreciation visible so that the more accommodating person does not quietly carry all of the emotional work."
-          : "Your directness can be refreshing, but a correct point may still land sharply on a difficult day. A brief sign of care before the solution can change the whole conversation."
+          ? "One of you may be quicker to change plans to suit the other. Notice who adjusted last time and give them first pick this time."
+          : "You both tend to get to the point. On a hard day, a quick “That sounds frustrating” can make it easier to hear a suggestion."
     }
     case "N": {
       const state = pairState(a, b);
       return state === "both"
-        ? "You are both sensitive to shifts in mood and may amplify each other's uncertainty. Naming a worry early keeps imagination from turning a small silence into a larger story."
+        ? "You may both pick up on a change in mood and start wondering what went wrong. Asking “Did something happen today?” can save you both a lot of guessing."
         : state === "one"
-          ? "When one person feels emotionally unsettled, the other can offer useful steadiness. The relationship works best when calm support does not become dismissal of the more sensitive person's experience."
-          : "You both recover from emotional turbulence relatively quickly and can return to problem-solving. Remember that moving on efficiently is not always the same as fully hearing each other."
+          ? "When one of you feels unsettled, the other may find it easier to stay calm. Ask what’s worrying them before you explain why you think things will work out."
+          : "You may both feel ready to move on soon after an argument. Before you change the subject, check that you’ve each had a chance to say what bothered you."
     }
     case "O":
       return a === b
-        ? "You are drawn to a similar kind of world, so ideas, culture, and conversation can feel naturally shared. Familiarity is a strength as long as you still invite each other into something new."
-        : "Your different perspectives can introduce each of you to experiences you would not have chosen alone. Curiosity turns the contrast into expansion instead of a debate about which worldview is correct.";
+        ? "You may have similar tastes when it comes to trying something new or sticking with a favorite. It’s still worth asking what the other person feels like doing today."
+        : "One of you might want to try a new restaurant while the other looks forward to a favorite dish. Take turns picking the place and tell each other what you like about it.";
     case "C":
       return a === b
-        ? "Your sense of pace and planning is similar, which reduces everyday friction. Shared habits make coordination easy, though unspoken assumptions still need an occasional check-in."
-        : "One of you is more planful while the other moves through momentum. Agreeing on deadlines and non-negotiables first lets flexibility and structure support each other.";
+        ? "You tend to agree on how much to plan ahead. Even so, a quick check on who’s booking the tickets can save you from buying them twice."
+        : "One of you likes to plan ahead. The other prefers to decide as you go. Agree on a deadline and a few essentials, then leave the details open.";
     case "E":
       if (a !== b)
-        return "This is a complementary social rhythm: one person opens the room while the other deepens the exchange. Respecting different recovery needs makes the contrast genuinely useful.";
+        return "One of you might start a conversation with everyone at the table while the other enjoys getting to know one person. Check in before extending a night out.";
       return a
-        ? "You both gain energy through activity and can create an exciting, spontaneous relationship. Leave enough quiet space for plans and feelings that need more than momentum."
-        : "You both value quiet and can feel comfortable without filling every silence. Make invitations and affection explicit enough that mutual reserve does not look like distance.";
+        ? "You may both enjoy a busy social calendar. Leave a little time between plans to catch up with each other."
+        : "You may both enjoy spending time together without having to fill every silence. If you’d like to meet again, say so. Otherwise, you might both be waiting for an invitation.";
   }
 }
 
@@ -317,9 +317,9 @@ function displayPercents(
 // サマリー (%帯)
 function summaryFor(percent: number, locale: AppResultLocale): string {
   if (percent >= 90)
-    return locale === "ko" ? "운명처럼 잘 맞는 사이" : locale === "en" ? "An exceptional natural match" : locale === "id" ? "Kecocokan alami yang istimewa" : "運命級の相性";
+    return locale === "ko" ? "운명처럼 잘 맞는 사이" : locale === "en" ? "An exceptionally good match" : locale === "id" ? "Kecocokan alami yang istimewa" : "運命級の相性";
   if (percent >= 75)
-    return locale === "ko" ? "상당히 잘 맞는 사이" : locale === "en" ? "A strongly compatible pair" : locale === "id" ? "Pasangan yang sangat cocok" : "かなりの好相性";
+    return locale === "ko" ? "상당히 잘 맞는 사이" : locale === "en" ? "A strong match" : locale === "id" ? "Pasangan yang sangat cocok" : "かなりの好相性";
   if (percent >= 60)
     return locale === "ko"
       ? "균형이 좋은 두 사람"
@@ -327,10 +327,10 @@ function summaryFor(percent: number, locale: AppResultLocale): string {
   if (percent >= 45)
     return locale === "ko"
       ? "맞춰 갈수록 빛나는 두 사람"
-      : locale === "en" ? "A connection that grows through adjustment" : locale === "id" ? "Hubungan yang tumbuh melalui penyesuaian" : "歩み寄りで輝くふたり";
+      : locale === "en" ? "A relationship that grows as you adapt to each other" : locale === "id" ? "Hubungan yang tumbuh melalui penyesuaian" : "歩み寄りで輝くふたり";
   return locale === "ko"
     ? "어려움만큼 배움도 큰 사이"
-    : locale === "en" ? "More challenging, with real room to learn" : locale === "id" ? "Menantang, tetapi memberi banyak ruang untuk belajar" : "試練も学びも大きいふたり";
+    : locale === "en" ? "A challenging match with room to grow" : locale === "id" ? "Menantang, tetapi memberi banyak ruang untuk belajar" : "試練も学びも大きいふたり";
 }
 
 // 相性ランク S/A/B/C (表示% 40〜95 を4段階に)。

@@ -190,7 +190,7 @@ assert.deepEqual(createTracker("/types").initial, [["config", GA_ID, { page_path
 assert.equal(createTracker("/internal/numbers").calls.length, 0);
 
 // 4. track(): GA へ渡すイベントには合言葉を入れない。自前の記録 (Supabase / /api/event) には今までどおり残す。
-function runTrack() {
+function runTrack(locale = "ko", cookie = "", revoke = false) {
   const gtagCalls = [];
   const fetchCalls = [];
   const timers = [];
@@ -200,13 +200,15 @@ function runTrack() {
   };
   const window = {
     gtag: (...args) => gtagCalls.push(args),
-    location: { pathname: `/ko/me/${TOKEN}`, search: "", origin: ORIGIN },
+    location: { pathname: `/${locale}/me/${TOKEN}`, search: "", origin: ORIGIN },
     addEventListener: () => {},
   };
-  const track = moduleFrom(source("src/lib/track.ts"), { "@/lib/third-party-measurement": measurement }, {
+  const document = { cookie, addEventListener: () => {}, visibilityState: "visible" };
+  const policy = moduleFrom(source("src/lib/third-party-measurement.ts"), {}, { window, document });
+  const track = moduleFrom(source("src/lib/track.ts"), { "@/lib/third-party-measurement": policy }, {
     process: { env: {} },
     window,
-    document: { addEventListener: () => {}, visibilityState: "visible" },
+    document,
     sessionStorage: storage(),
     localStorage: storage(),
     fetch: (url, init) => { fetchCalls.push({ url, body: JSON.parse(init.body) }); return Promise.resolve({ ok: true, status: 200 }); },
@@ -219,9 +221,19 @@ function runTrack() {
     inviteCode: "INVITE1",
     metadata: { friendCount: 2, source: "nav_badge", destination: `/me/${TOKEN}` },
   });
+  if (revoke) document.cookie = measurement.EN_MEASUREMENT_COOKIE + "=denied";
+  if (locale === "en") track.trackViaApi("about_viewed");
   timers.forEach((fn) => fn());
   return { gtagCalls, fetchCalls };
 }
+const granted = measurement.EN_MEASUREMENT_COOKIE + "=granted";
+for (const cookie of ["", "wt_en_measurement_v1=denied", "other_" + granted, granted + "bad", granted + "; " + granted]) {
+  assert.deepEqual(runTrack("en", cookie), { gtagCalls: [], fetchCalls: [] });
+}
+const optedIn = runTrack("en", "other=1; " + granted);
+assert.equal(optedIn.gtagCalls.length, 1);
+assert.equal(optedIn.fetchCalls.length, 2);
+assert.equal(runTrack("en", granted, true).fetchCalls.length, 0);
 const tracked = runTrack();
 assert.equal(tracked.gtagCalls.length, 1);
 const [command, eventName, gaParams] = tracked.gtagCalls[0];

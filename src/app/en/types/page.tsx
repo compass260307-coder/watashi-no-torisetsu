@@ -7,7 +7,7 @@ import {
 } from "@/lib/locale-seo";
 
 const TITLE = `32 Personality Types | ${EN_BRAND_NAME}`;
-const DESCRIPTION = "Explore all 32 Alice Personalities character types created from the five dimensions of the Big Five personality model.";
+const DESCRIPTION = "Explore the 32 Alice Personalities types and see how each combines the Big Five traits.";
 const URL = `${SITE_URL}/en/types`;
 
 export const metadata: Metadata = {

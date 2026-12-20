@@ -1,5 +1,6 @@
 "use client";
 
+import { canMeasure } from "@/lib/third-party-measurement";
 import { isMotionReduced } from "@/lib/a11y-style";
 import { DiagnosisHero } from "@/components/diagnosis/DiagnosisHero";
 import { DiagnosisProgressBar } from "@/components/diagnosis/DiagnosisProgressBar";
@@ -136,6 +137,7 @@ async function pushDiagnosisCompleteDataLayer({
   // SHA-256 化してから dataLayer に乗せる。生値はここ止まり。
   email?: string | null;
 }): Promise<void> {
+  if (!canMeasure()) return;
   const key = diagnosisCompleteStorageKey(dedupeId);
   if (wasDiagnosisCompleteDataLayerSent(key)) return;
 
@@ -161,6 +163,7 @@ async function pushDiagnosisCompleteDataLayer({
     if (process.env.NODE_ENV !== "production") {
       console.log("[diagnosis_complete] dataLayer.push", payload);
     }
+    if (!canMeasure()) return;
     target.dataLayer.push(payload);
   } catch {
     // GTM 側の失敗で診断完了 UX を止めない。
@@ -199,8 +202,8 @@ export default function DiagnosisPageContent({
     readQuestionSetParam,
     readQuestionSetParamOnServer,
   );
-  const overrideQuestions = requestedQuestionSet
-    ? settings.questionSet?.sets[requestedQuestionSet as QuestionSetId]
+  const overrideQuestions = requestedQuestionSet === "v1" || requestedQuestionSet === "v2"
+    ? settings.questionSet?.sets[requestedQuestionSet]
     : undefined;
   const questionSetId: QuestionSetId = overrideQuestions
     ? (requestedQuestionSet as QuestionSetId)
@@ -421,7 +424,7 @@ export default function DiagnosisPageContent({
     // 開始時点の URL から直接読む (初回描画では ?qset の上書きがまだ反映されていないため)。
     const startedParam = readQuestionSetParam();
     const startedQuestionSet = settings.questionSet
-      ? startedParam && startedParam in settings.questionSet.sets
+      ? startedParam === "v1" || startedParam === "v2"
         ? startedParam
         : settings.questionSet.id
       : undefined;
@@ -695,8 +698,8 @@ export default function DiagnosisPageContent({
           answers,
           // 回答がどの質問セットのものか。API はこの id のセットで採点する。
           questionSet: trackedQuestionSet,
-          // v2 の版 (日本語版だけ)。向きを変えた質問を、いま出している文の向きで採点してもらう。
-          questionSetRevision: settings.questionSet?.revision,
+          // v2 の版 (日本語・英語)。向きを変えた質問を、いま出している文の向きで採点してもらう。
+          questionSetRevision: questionSetId === "v2" ? settings.questionSet?.revision : undefined,
           typeId: result.typeId,
           scores: result.scores,
           facetScores: result.facetScores,
@@ -704,7 +707,7 @@ export default function DiagnosisPageContent({
           cModifier: result.cModifier,
           nModifier: result.nModifier,
           modifierLabel: result.modifierLabel,
-          campaign: campaign || undefined,
+          campaign: canMeasure() ? campaign || undefined : undefined,
           sourceInviteCode: sourceInviteCode || undefined,
           // Day 12-Polish-B: 基本情報ステップで取得したニックネーム
           displayName: nickname.trim() || undefined,
@@ -730,7 +733,7 @@ export default function DiagnosisPageContent({
         }
       }
       if (data.ownerToken) {
-        if (res.ok && typeof data.userId === "string") {
+        if (canMeasure() && res.ok && typeof data.userId === "string") {
           markXDiagnosisSaved(data.userId, locale);
         }
         // 保存APIが成功してからだけ完了イベントを送る。KPIの正本は

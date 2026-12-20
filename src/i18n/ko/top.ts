@@ -10,18 +10,6 @@ export const KO_TOP_CONTENT = {
     menuClose: "메뉴 닫기",
     preparing: "준비 중",
   },
-  hero: {
-    title: "“친구들에게는 이런 내가 보였구나”",
-    descriptionLine1: "친구의 시선으로 바라본 나를",
-    descriptionLine2: "조금 더 솔직하게 알아보세요.",
-    cta: "무료로 진단 시작하기 →",
-  },
-  stats: [
-    { value: "5만+", label: "오늘의 진단 횟수", color: "#5B5BEF" },
-    { value: "100만+", label: "누적 진단 참여자", color: "#E86AA6" },
-    { value: "2만+", label: "친구 진단 참여자", color: "#3FAE8C" },
-    { value: "89%", label: "정확도 평가", color: "#E0A544" },
-  ],
   footer: {
     diagnosisTitle: "진단",
     serviceTitle: "서비스",

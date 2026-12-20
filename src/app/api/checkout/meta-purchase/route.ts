@@ -1,3 +1,4 @@
+import { measurementChoice } from "@/lib/third-party-measurement";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 
@@ -77,6 +78,10 @@ export async function POST(request: Request) {
   const session = await verifyPaidMetaPurchaseCheckoutSession(checkoutSessionId);
   if (!session) {
     return NextResponse.json({ error: "Payment is not confirmed" }, { status: 400 });
+  }
+
+  if (session.locale === "en" && (!session.adsConsent || measurementChoice(request.headers.get("cookie") ?? "") !== "granted")) {
+    return new NextResponse(null, { status: 403 });
   }
 
   if (action === "ack") {

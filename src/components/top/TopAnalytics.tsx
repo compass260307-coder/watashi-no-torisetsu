@@ -3,12 +3,10 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { SmoothImage } from "@/components/ui/SmoothImage";
-import type { ResultLocale } from "@/i18n/result";
+import { localePath, type Locale as TopLocale } from "@/i18n/config";
 import { resolveAcquisitionForSave } from "@/lib/acquisition";
 import { TOP_DESIGN_TEST } from "@/lib/top-design-test";
 import { track } from "@/lib/track";
-
-type TopLocale = ResultLocale | "en" | "id";
 
 declare global {
   interface Window {
@@ -62,9 +60,9 @@ export function trackTopCta(locale: TopLocale) {
 }
 
 // Shares the existing TOP tracking entry, so the CTA adds no standalone chunk.
-export function TopDiagnosisCta({ locale, children }: { locale: TopLocale; children: ReactNode }) {
+export function TopDiagnosisCta({ locale, children, href }: { locale: TopLocale; children: ReactNode; href?: string }) {
   return <Link
-    href={locale === "ja" ? "/diagnosis" : `/${locale}/diagnosis`}
+    href={href ?? localePath(locale, "/diagnosis")}
     prefetch={false}
     onClick={() => trackTopCta(locale)}
     className="sora-cta top-hero-cta block w-full rounded-full px-6 py-4 sm:px-16 text-center font-bold transition-all duration-150 hover:translate-y-px active:translate-y-0.5 lg:inline-block lg:w-auto lg:min-w-[380px]"

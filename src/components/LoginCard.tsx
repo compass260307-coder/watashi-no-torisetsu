@@ -61,7 +61,7 @@ const LOGIN_COPY = {
     description:
       "Enter your email and we’ll send you a secure sign-in link.\nNo password needed.",
     emailLabel: "Email address",
-    passwordHelp: "No password needed. Sign in using the link in your email.",
+    passwordHelp: "Use the link in your email to sign in. No password needed.",
     submitting: "Sending...",
     submit: "Send sign-in link",
     sendError: "We couldn’t send the link",
@@ -69,7 +69,7 @@ const LOGIN_COPY = {
     sentHeading: "Check your email",
     sentBody: "We sent a sign-in link to this address.",
     sentHelp:
-      "Open the link within 1 hour.\nIf you don’t see it, check your spam folder.",
+      "Open the link within an hour.\nIf you can’t find the email, check your spam folder.",
     reset: "Use a different email address",
   },
   id: {
@@ -112,10 +112,9 @@ export function LoginCard({
   const [preview, setPreview] = useState(false);
   const copy = LOGIN_COPY[locale];
   const [googleAvailable, setGoogleAvailable] = useState(false);
-  // Googleログインは日本語と韓国語で出す。
   // LINE・Instagram・X などのアプリ内ブラウザでは、Google が OAuth を拒否する
   // (403 disallowed_useragent) ため、ボタンを出さずメールのログインだけにする。
-  const googleLocale = locale === "ja" || locale === "ko" ? locale : null;
+  const googleLocale = locale === "ja" || locale === "ko" || locale === "en" ? locale : null;
   useEffect(() => {
     if (!googleLocale) return;
     if (detectInAppBrowser(navigator.userAgent)) return;
@@ -312,7 +311,7 @@ export function LoginCard({
           {googleLocale && googleAvailable && (
             <div className="mt-7">
               <p className="mb-3 text-center text-[13px] leading-relaxed text-[#2E2E5C]/65">
-                {googleLocale === "ko" ? "아래 방법으로도 로그인할 수 있어요" : "以下の方法でもログインできます"}
+                {googleLocale === "en" ? "Or" : googleLocale === "ko" ? "아래 방법으로도 로그인할 수 있어요" : "以下の方法でもログインできます"}
               </p>
               <form action="/api/auth/google" method="post">
                 <input type="hidden" name="locale" value={googleLocale} />
@@ -322,7 +321,7 @@ export function LoginCard({
                   className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#DADCE0] bg-white px-5 py-2.5 text-[14px] font-semibold text-[#3C4043] transition-colors hover:bg-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B5BEF] disabled:opacity-50"
                 >
                   <GoogleIcon />
-                  {googleLocale === "ko" ? "Google로 로그인" : "Googleでログイン"}
+                  {googleLocale === "en" ? "Sign in with Google" : googleLocale === "ko" ? "Google로 로그인" : "Googleでログイン"}
                 </button>
               </form>
             </div>

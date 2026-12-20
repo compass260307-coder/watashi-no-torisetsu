@@ -47,7 +47,7 @@ function rankNote(
     return `Kecocokan pandangan tertinggi ke-${rank} di antara ${total} teman.`;
   }
   if (locale === "en") {
-    if (total <= 1) return "For now, this is one especially valuable perspective.";
+    if (total <= 1) return "You have one friend’s perspective so far.";
     if (rank === 1) return `The closest match among ${total} friend perspectives.`;
     if (rank === total && mutual < 60) {
       return `The most unexpected perspective among ${total} friends.`;
