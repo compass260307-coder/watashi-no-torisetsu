@@ -1,7 +1,5 @@
 import { MeasurementGate, OtherLocales } from "@/components/en/MeasurementConsent";
 import { DocumentLanguage } from "@/components/DocumentLanguage";
-import { TOP_DESIGN_PRELOAD } from "@/lib/top-hero-background";
-import { TOP_DESIGN_INIT } from "@/lib/top-design-test";
 import { AnalyzingVeilHost } from "@/components/AnalyzingVeilHost";
 import { BottomNav } from "@/components/BottomNav";
 import { A11Y_STYLE_INIT_SCRIPT } from "@/lib/a11y-style";
@@ -224,7 +222,6 @@ export default function RootLayout({
         <OtherLocales><script id="measurement-init" dangerouslySetInnerHTML={{ __html: MEASUREMENT_INIT_SCRIPT }} /></OtherLocales>
         <meta name="naver-site-verification" content={NAVER_SITE_VERIFICATION} />
         {/* アクセシビリティスタイル: 保存済みの選択を初回描画の前に <html> へ反映する。 */}
-        <script id="top-design-init" dangerouslySetInnerHTML={{ __html: TOP_DESIGN_INIT + TOP_DESIGN_PRELOAD }} />
         <script id="a11y-style-init" dangerouslySetInnerHTML={{ __html: A11Y_STYLE_INIT_SCRIPT }} />
         {/* Noto Sans JP: Google Fonts 直接配信 (@import ではなく link / preconnect 必須)。
             初期 HTML に言語を指定するため、/ko では

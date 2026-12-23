@@ -17,18 +17,16 @@ export default function TopHero({
   const copy = pageCopy[locale];
   const isKorean = locale === "ko";
   const { desktop, mobile } = TOP_HERO_BACKGROUNDS;
+  const preload = locale === "ja" ? FELT_HERO_BACKGROUNDS : TOP_HERO_BACKGROUNDS;
   return (
     <>
-      {locale === "ja" ? (
-        // スクリプト無効時は、ストリーミングで非表示のままになるトップを従来版で表示する。
+      <link rel="preload" as="image" href={preload.desktop} media="(min-width: 640px)" />
+      <link rel="preload" as="image" href={preload.mobile} media="(max-width: 639px)" />
+      {locale === "ja" && (
+        // スクリプト無効時も、ストリーミングで非表示のままになるトップを同じフェルト版で表示する。
         <noscript>
           <style>{'@layer base { div[hidden]:has(> main > .top-hero-bg[data-locale="ja"]) { display: contents !important; } }'}</style>
         </noscript>
-      ) : (
-        <>
-          <link rel="preload" as="image" href={desktop} media="(min-width: 640px)" />
-          <link rel="preload" as="image" href={mobile} media="(max-width: 639px)" />
-        </>
       )}
     <section
       data-locale={locale}
@@ -36,10 +34,7 @@ export default function TopHero({
       style={{ backgroundImage: "none", fontFamily: isKorean ? undefined : FONT_STACK }}
     >
       {locale === "ja" ? (
-        // 非表示の群の画像を先読みしないよう、初期描画時のCSSで1枚だけ選ぶ。
         <div className="top-hero-art absolute inset-0 bg-cover bg-bottom" style={{
-          "--control-mobile": `url("${mobile}")`,
-          "--control-desktop": `url("${desktop}")`,
           "--felt-mobile": `url("${FELT_HERO_BACKGROUNDS.mobile}")`,
           "--felt-desktop": `url("${FELT_HERO_BACKGROUNDS.desktop}")`,
         } as CSSProperties} />
@@ -62,14 +57,9 @@ export default function TopHero({
         <h1 className={isKorean ? "top-hero-h1 break-keep" : "top-hero-h1"}>
           {locale !== "ja" ? copy.heroTitle : (
             <>
-              <span className="top-control-copy">
-                {copy.heroTitle.split("\n").map(part => <span key={part} className="inline-block">{part}</span>)}
-              </span>
-              <span className="top-felt-copy">
-                「友達から見たワタシは、
-                <br className="sm:hidden" />
-                どんな性格？」
-              </span>
+              「友達から見たワタシは、
+              <br className="sm:hidden" />
+              どんな性格？」
             </>
           )}
         </h1>
@@ -83,14 +73,8 @@ export default function TopHero({
             </>
           ) : (
             <>
-              <span className="top-control-copy">
-                {copy.heroLead}
-                <br className="hidden sm:inline" />
-              </span>
-              <span className="top-felt-copy">
-                自分と友達の結果を比べて、『ほんとうのワタシ』を、
-                <br />
-              </span>
+              自分と友達の結果を比べて、『ほんとうのワタシ』を、
+              <br />
               {copy.heroEnd}
             </>
           )}

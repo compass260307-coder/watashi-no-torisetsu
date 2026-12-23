@@ -1945,28 +1945,17 @@ html[data-a11y-focus] .peer:focus-visible ~ [aria-hidden="true"] {
 }
 
 .top-hero-art {
-  background-image: var(--control-mobile);
-}
-
-.top-felt-copy {
-  display: none;
-}
-
-html[data-top-design="b"] {
-  & .top-control-copy { display: none; }
-  & .top-felt-copy { display: inline; }
-  & .top-hero-art { background-image: var(--felt-mobile); }
+  background-image: var(--felt-mobile);
 }
 
 @media (min-width: 640px) {
-  .top-hero-art { background-image: var(--control-desktop); }
-  html[data-top-design="b"] .top-hero-art { background-image: var(--felt-desktop); }
+  .top-hero-art { background-image: var(--felt-desktop); }
 }
 
 /* 日本語版のスマホではブラウザのバーが出た状態を基準にする。
    高さが端末全体で報告される場合も、幅からボタン下端の上限を決める。 */
 @media (max-width: 639px) {
-  html[data-top-design="b"] .top-hero-bg[data-locale="ja"] {
+  .top-hero-bg[data-locale="ja"] {
     /* 縦の余裕に応じて、文字とイラストの間隔を一緒に広げる。 */
     --sky-space: clamp(0px, 100svh - 64px - 154vw, 8vw);
     height: calc(166vw + var(--sky-space));
@@ -2028,7 +2017,7 @@ html[data-top-design="b"] {
 
 /* 横長の画面でもイラストの縦横比を保ち、左右いっぱいに表示する。 */
 @media (min-width: 640px) {
-  html[data-top-design="b"] .top-hero-bg[data-locale="ja"] {
+  .top-hero-bg[data-locale="ja"] {
     height: clamp(480px, 100svh - 72px, 64vw);
     min-height: 0;
     background-color: #fff;
