@@ -15,19 +15,3 @@ export const FELT_HERO_BACKGROUNDS = {
   desktop: feltDesktop.src,
   mobile: feltMobile.src,
 };
-
-// 日本語版は初回の出し分け後、該当する画像だけを先読みする。
-export const TOP_DESIGN_PRELOAD = `
-if (location.pathname === "/") {
-  (function () {
-    var backgrounds = document.documentElement.dataset.topDesign === "b"
-      ? ${JSON.stringify(FELT_HERO_BACKGROUNDS)}
-      : ${JSON.stringify(TOP_HERO_BACKGROUNDS)};
-    var link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    link.href = matchMedia("(min-width: 640px)").matches ? backgrounds.desktop : backgrounds.mobile;
-    document.head.appendChild(link);
-  })();
-}
-`;
