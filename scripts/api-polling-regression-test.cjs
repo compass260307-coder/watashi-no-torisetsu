@@ -389,6 +389,7 @@ test("a restored result obtains a quote and opens checkout once with the owner a
       return Response.json({ url: "/mock-stripe" });
     },
   }, {
+    "next/dynamic": () => () => null,
     react: hooks.react, "@/i18n/ui/use-ui-copy": { useUiText: () => key => key },
     "@/lib/track": { track() {} }, "@/lib/scroll-to-paywall": { getLastPaywallSource: () => "direct" },
   });
@@ -406,6 +407,7 @@ test("a restored result obtains a quote and opens checkout once with the owner a
   assert.equal(purchase.locale, "ja");
   assert.equal(purchase.product, "full_access");
   assert.equal(purchase.displayed_price_minor, 699);
+  assert.equal(purchase.supports_sheet, true);
   assert.ok(purchase.checkout_attempt_id);
   assert.deepEqual(redirects, ["/mock-stripe"]);
   hooks.unmount();

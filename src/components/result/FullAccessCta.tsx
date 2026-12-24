@@ -26,7 +26,21 @@ import { getLastPaywallSource } from "@/lib/scroll-to-paywall";
 import { track } from "@/lib/track";
 import { trackingPageFromPathname } from "@/lib/tracking-page";
 import { displayedFullAccessPrice, useFullAccessQuote, type FullAccessQuoteState } from "@/lib/use-full-access-quote";
-import { useEffect, useState, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+
+const FullAccessCheckoutSheet = dynamic(() => import("@/components/checkout/FullAccessCheckoutSheet"), {
+  ssr: false,
+});
+
+type SheetSession = {
+  clientSecret: string;
+  completeUrl: string;
+  amount: number;
+  emailKnown: boolean;
+  opener: HTMLButtonElement | null;
+  request: Record<string, unknown>;
+};
 
 function readCookie(name: string): string | null {
   const prefix = `${name}=`;
@@ -99,9 +113,17 @@ export function FullAccessCta({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewNotice, setPreviewNotice] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [sheet, setSheet] = useState<SheetSession | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const supportsSheet = locale === "ja" && product === "full_access" && salesChannel === "web";
   const needsQuote = product === "full_access" && !previewMode;
   const ownPriceState = useFullAccessQuote(needsQuote && !priceState, locale, ownerToken);
   const { quote, failed: priceFailed } = priceState ?? ownPriceState;
+  const currentSheet = supportsSheet && sheet && sheet.request.owner_token === ownerToken &&
+    sheet.request.return_to === returnTo && quote?.market === "ja" && sheet.amount === quote.amountMinor
+    ? sheet : null;
   const resolvedPaywallVersion =
     paywallVersion ?? accessPaywallVersionForLocale(locale);
   const resolvedUnauthHref =
@@ -124,7 +146,11 @@ export function FullAccessCta({
   // そのままだと「読み込み中」で押せないボタンが残るので、復元されたら押せる状態に戻す。
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
-      if (event.persisted) setLoading(false);
+      if (event.persisted) {
+        setLoading(false);
+        setSheetOpen(false);
+        setSheet(null);
+      }
     };
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
@@ -138,6 +164,10 @@ export function FullAccessCta({
     }
     if (needsQuote && !quote) {
       if (priceFailed) window.location.reload();
+      return;
+    }
+    if (currentSheet) {
+      setSheetOpen(true);
       return;
     }
     setLoading(true);
@@ -163,34 +193,39 @@ export function FullAccessCta({
         checkout_attempt_id: checkoutAttemptId,
       },
     });
+    return requestCheckout({
+      ...(ownerToken ? { owner_token: ownerToken } : {}),
+      ...(returnTo ? { return_to: returnTo } : {}),
+      // /aisho からの購入は閲覧中のペア (?a=&b=) ごと戻せるようサーバへ渡す
+      // (サーバ側で実在タイプIDのみ success/cancel URL に反映する)。
+      ...(returnTo === "aisho"
+        ? (() => {
+            const q = new URLSearchParams(window.location.search);
+            const a = q.get("a");
+            const b = q.get("b");
+            return a && b ? { aisho_a: a, aisho_b: b } : {};
+          })()
+        : {}),
+      paywall_source: paywallSource,
+      checkout_attempt_id: checkoutAttemptId,
+      locale,
+      product,
+      ...displayedFullAccessPrice(quote),
+      ...(salesChannel === "line" ? { sales_channel: "line" } : {}),
+      ...(ttclid ? { ttclid } : {}),
+      ...(ttp ? { ttp } : {}),
+      paywall_version: resolvedPaywallVersion,
+      ...(placement ? { paywall_placement: placement } : {}),
+      ...(supportsSheet ? { supports_sheet: true } : {}),
+    });
+  }
+
+  async function requestCheckout(body: Record<string, unknown>) {
     try {
       const res = await fetch("/api/checkout/create-full-access-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...(ownerToken ? { owner_token: ownerToken } : {}),
-          ...(returnTo ? { return_to: returnTo } : {}),
-          // /aisho からの購入は閲覧中のペア (?a=&b=) ごと戻せるようサーバへ渡す
-          // (サーバ側で実在タイプIDのみ success/cancel URL に反映する)。
-          ...(returnTo === "aisho"
-            ? (() => {
-                const q = new URLSearchParams(window.location.search);
-                const a = q.get("a");
-                const b = q.get("b");
-                return a && b ? { aisho_a: a, aisho_b: b } : {};
-              })()
-            : {}),
-          paywall_source: paywallSource,
-          checkout_attempt_id: checkoutAttemptId,
-          locale,
-          product,
-          ...displayedFullAccessPrice(quote),
-          ...(salesChannel === "line" ? { sales_channel: "line" } : {}),
-          ...(ttclid ? { ttclid } : {}),
-          ...(ttp ? { ttp } : {}),
-          paywall_version: resolvedPaywallVersion,
-          ...(placement ? { paywall_placement: placement } : {}),
-        }),
+        body: JSON.stringify(body),
       });
       // 旧カードならクエリ付きでキャッシュを避けて現行カードへ復帰する。
       // 既に課金済みなら通常の再読込で本文表示へ戻す。
@@ -219,7 +254,20 @@ export function FullAccessCta({
         setLoading(false);
         return;
       }
-      const data = (await res.json()) as { url?: unknown };
+      const data = await res.json();
+      if (data.checkoutUi === "sheet" && data.clientSecret) {
+        setSheet({
+          clientSecret: data.clientSecret,
+          completeUrl: data.completeUrl,
+          amount: data.amount,
+          emailKnown: data.emailKnown === true,
+          opener: buttonRef.current,
+          request: body,
+        });
+        setSheetOpen(true);
+        setLoading(false);
+        return;
+      }
       if (typeof data.url === "string" && data.url.length > 0) {
         onCheckoutRedirect?.();
         redirectToFullAccessCheckout(data.url);
@@ -240,6 +288,7 @@ export function FullAccessCta({
   return (
     <div className="w-full">
       <button
+        ref={buttonRef}
         type="button"
         onClick={handleClick}
         disabled={loading || (needsQuote && !quote && !priceFailed)}
@@ -257,6 +306,24 @@ export function FullAccessCta({
             ? uiText("もう一度ためす →")
             : children}
       </button>
+      {sheetOpen && currentSheet && (
+        <FullAccessCheckoutSheet
+          amount={currentSheet.amount}
+          emailKnown={currentSheet.emailKnown}
+          opener={currentSheet.opener}
+          getSession={async () => ({ clientSecret: currentSheet.clientSecret })}
+          onClose={closeSheet}
+          onLeave={onCheckoutRedirect}
+          onConfirmed={() => window.location.assign(currentSheet.completeUrl)}
+          onFallback={() => {
+            closeSheet();
+            setSheet(null);
+            setLoading(true);
+            // Stripe のセッション作成条件が変わるため、別の試行として送る。
+            void requestCheckout({ ...currentSheet.request, checkout_attempt_id: createCheckoutAttemptId(), sheet_fallback: true });
+          }}
+        />
+      )}
       {error && (
         <p className="mt-3 text-center text-[13px] font-bold text-[#E5544B]">
           {error}

@@ -90,6 +90,7 @@ import {
 import { checkoutKeyCopyAssignment } from "@/lib/checkout-key-copy-test";
 import { checkoutImageAssignment } from "@/lib/checkout-image-test";
 import { normalizeCheckoutAttemptId } from "@/lib/checkout-measurement";
+import { checkoutUiAssignment, getCheckoutBaseUrl } from "@/lib/checkout-sheet";
 import { signCheckoutCancellation } from "@/lib/checkout-cancel-signature";
 import {
   fullAccessMarketForRequest,
@@ -160,15 +161,6 @@ function accessProductPriceForCheckout(
     );
   }
   return LEGACY_JA_ACCESS_PRICES.premium_bundle;
-}
-
-// Preview はデプロイごとにホスト名が変わるため、固定の NEXT_PUBLIC_SITE_URL を
-// success_url / cancel_url に使うと別デプロイへ戻ってしまう。Preview だけは実際に
-// Checkout を発行したリクエストの origin を使い、本番は正規ドメインを維持する。
-function getCheckoutBaseUrl(request: NextRequest): string {
-  return process.env.VERCEL_ENV === "preview"
-    ? request.nextUrl.origin
-    : BASE_URL;
 }
 
 // 日本版コースの元値・実売価格・固定額クーポンの対応表。完全版の通常購入は
@@ -603,6 +595,12 @@ export async function POST(request: NextRequest) {
       { error: "Invalid checkout attempt" },
       { status: 400 },
     );
+  }
+  if (body.supports_sheet !== undefined && typeof body.supports_sheet !== "boolean") {
+    return NextResponse.json({ error: "Invalid supports_sheet" }, { status: 400 });
+  }
+  if (body.sheet_fallback !== undefined && typeof body.sheet_fallback !== "boolean") {
+    return NextResponse.json({ error: "Invalid sheet_fallback" }, { status: 400 });
   }
   if (body.ui_mode !== undefined && body.ui_mode !== "embedded") {
     return NextResponse.json({ error: "Invalid ui mode" }, { status: 400 });
@@ -1389,6 +1387,27 @@ export async function POST(request: NextRequest) {
   }
 
   // ===== Stripe Session 作成 =====
+  const automaticTaxEnabled = process.env.STRIPE_AUTOMATIC_TAX_ENABLED === "true";
+  // URL の固定部分だけを除き、Stripe の置換記号とキャンセル時の署名・アンカーを残す。
+  const sheetSuccessPath = successUrl.slice(checkoutBaseUrl.length);
+  const sheetCancelPath = cancelUrl.slice(checkoutBaseUrl.length);
+  // 群の人数が偏らないよう、シートを使える条件は群を決める前にまとめて確かめる。
+  const { useSheet, metadata: checkoutUiMetadata } = checkoutUiAssignment({
+    eligible:
+      body.supports_sheet === true &&
+      usesPlainJapaneseFullAccessCheckout && checkoutLocale === "ja" &&
+      !!ownerToken && !paypayRedirect && !embedded && !automaticTaxEnabled &&
+      sheetSuccessPath.length <= 500 && sheetCancelPath.length <= 500,
+    userId,
+    fallback: body.sheet_fallback === true,
+  });
+  const paymentMetadata = {
+    ...(useSheet
+      ? { payment_method: "sheet", checkout_ui: "sheet" }
+      : { payment_method: paypayRedirect ? "paypay" : embedded ? "card_embedded" : "redirect" }),
+    ...checkoutUiMetadata,
+  };
+
   // クライアントのバッファ送信とは独立した、サーバー正本のCheckout受付イベント。
   // CTAイベントがページ遷移で欠けても、Stripe作成数を上回る入口を必ず残す。
   // 記録はStripeの呼び出しより先に始め、完了はStripeの作成と同時に待つ
@@ -1420,11 +1439,7 @@ export async function POST(request: NextRequest) {
             stripe_mode: process.env.STRIPE_SECRET_KEY?.startsWith("sk_live_")
               ? "live"
               : "test",
-            payment_method: paypayRedirect
-              ? "paypay"
-              : embedded
-                ? "card_embedded"
-                : "redirect",
+            ...paymentMetadata,
           },
         });
       if (requestEventError && requestEventError.code !== "23505") {
@@ -1447,15 +1462,13 @@ export async function POST(request: NextRequest) {
   let stripeSession;
   let stripeCreateMs = 0;
   try {
-    const automaticTaxEnabled =
-      process.env.STRIPE_AUTOMATIC_TAX_ENABLED === "true";
     const sessionParams: CheckoutSessionCreateParams = {
       mode: "payment", // 買い切り (subscription ではない)
       line_items: lineItems,
       ...(regionalQuote
         ? { currency: checkoutPricing.currency, adaptive_pricing: { enabled: false } }
         : {}),
-      // payment_method_types は固定せず、Stripe Dashboard で有効な決済手段を
+      // 通常のリダイレクトでは payment_method_types は固定せず、Stripe Dashboard で有効な決済手段を
       // 通貨・国・端末に応じて動的表示する。韓国では現地カード、Kakao Pay、
       // Naver Pay、Samsung Pay、PAYCO をDashboard側で有効化する。
       ...(automaticTaxEnabled
@@ -1468,7 +1481,7 @@ export async function POST(request: NextRequest) {
       ...(userId ? { client_reference_id: userId } : {}),
       ...(customerEmail ? { customer_email: customerEmail } : {}),
       // 左上のストア記号を、サイトと同じカラフルな丸ロゴへ置き換える。
-      ...(BASE_URL.startsWith("https://")
+      ...(!useSheet && BASE_URL.startsWith("https://")
         ? {
             branding_settings: {
               // Stripeアカウント共通の公開名に依存せず、各言語の店舗名を表示する。
@@ -1488,7 +1501,7 @@ export async function POST(request: NextRequest) {
           }
         : {}),
       // 支払い直前の補足コピーがある商品だけ表示する。
-      ...(submitMessage
+      ...(!useSheet && submitMessage
         ? {
             custom_text: {
               submit: {
@@ -1503,6 +1516,12 @@ export async function POST(request: NextRequest) {
         checkout_attempt_id: checkoutAttemptId,
         user_id: userId ?? "",
         owner_token: ownerToken,
+        ...checkoutUiMetadata,
+        ...(useSheet ? {
+          checkout_ui: "sheet",
+          sheet_success_path: sheetSuccessPath,
+          sheet_cancel_path: sheetCancelPath,
+        } : {}),
         product,
         // サーバ側で固定し、クライアント入力には依存させない。
         // 現行の日本版・韓国版完全版は同じ権限を付与する。
@@ -1557,7 +1576,14 @@ export async function POST(request: NextRequest) {
         ...(ttp ? { ttp } : {}),
       },
       locale: checkoutLocale,
-      ...(embedded
+      ...(useSheet
+        ? {
+            ui_mode: "elements" as const,
+            return_url: `${checkoutBaseUrl}/api/checkout/sheet-return?session_id={CHECKOUT_SESSION_ID}`,
+            // PayPay は現在の SDK の型に未収録。
+            payment_method_types: ["paypay", "card"] as CheckoutSessionCreateParams["payment_method_types"],
+          }
+        : embedded
         ? {
             ui_mode: "embedded_page" as const,
             redirect_on_completion: "never" as const,
@@ -1637,11 +1663,7 @@ export async function POST(request: NextRequest) {
       placement: paywallPlacement,
       return_to: returnTo,
       locale: checkoutLocale,
-      payment_method: paypayRedirect
-        ? "paypay"
-        : embedded
-          ? "card_embedded"
-          : "redirect",
+      ...paymentMetadata,
       stripe_mode: stripeSession.livemode ? "live" : "test",
     },
   };
@@ -1670,7 +1692,14 @@ export async function POST(request: NextRequest) {
   // 旧クライアント (キャッシュ済みJS) がこのフィールドを読むため応答からは外さない。
   const response = NextResponse.json({
     sessionId: stripeSession.id,
-    ...(embedded
+    ...(useSheet
+      ? {
+          clientSecret: stripeSession.client_secret,
+          checkoutUi: "sheet",
+          emailKnown: !!customerEmail,
+          completeUrl: `/api/checkout/sheet-return?session_id=${stripeSession.id}`,
+        }
+      : embedded
       ? { clientSecret: stripeSession.client_secret }
       : { url: stripeSession.url }),
     amount:

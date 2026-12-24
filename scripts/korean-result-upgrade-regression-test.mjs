@@ -64,6 +64,7 @@ async function checkout({ full = true, selfReport = false, premium = false, purc
     '@/lib/supabase-server': { supabaseAdmin: db },
   }, { VERCEL: '1', FULL_ACCESS_JA_PRICE: jaPrice });
   const common = {
+    '@/lib/checkout-sheet': compile('src/lib/checkout-sheet.ts', { 'server-only': {}, 'node:crypto': { createHash } }),
     "@/lib/third-party-measurement": compile("src/lib/third-party-measurement.ts", {}),
     '@/lib/full-access-pricing': pricing,
     '@/lib/full-access-checkout-server': server,
