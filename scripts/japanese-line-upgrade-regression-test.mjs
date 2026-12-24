@@ -108,6 +108,8 @@ async function checkout({ full = true, premium = false, line = true, saved = ans
     insert: async () => ({ error: null }),
   }; } };
   const route = compile('src/app/api/checkout/create-full-access-session/route.ts', {
+    '@/lib/checkout-sheet': compile('src/lib/checkout-sheet.ts', { 'server-only': {}, 'node:crypto': crypto },
+      { process: { env: { NEXT_PUBLIC_SITE_URL: siteUrl } } }),
     'next/server': { NextResponse, after: task => task() }, 'node:crypto': crypto,
     '@/lib/full-access-pricing': pricing,
     '@/lib/full-access-checkout-server': compile('src/lib/full-access-checkout-server.ts', {
