@@ -18,3 +18,9 @@ export function platformRequestCountry(_request: NextRequest): string | null {
   const country = getCloudflareContext().cf?.country;
   return typeof country === "string" && country ? country.toUpperCase() : null;
 }
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function platformRequestRegionCode(_request: NextRequest): string | null {
+  const region = getCloudflareContext().cf?.regionCode;
+  return typeof region === "string" && region ? region : null;
+}

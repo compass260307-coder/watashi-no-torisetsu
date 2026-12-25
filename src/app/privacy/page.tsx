@@ -60,6 +60,9 @@ export default function PrivacyPage() {
         <h3>3. 本サービスの利用において自動的に取得する情報</h3>
         <ul>
           <li>IP アドレス</li>
+          <li>
+            診断したときの、おおよその地域（IP アドレスから推定した国および都道府県）
+          </li>
           <li>ブラウザの種類・バージョン</li>
           <li>デバイス情報（OS、画面サイズ等）</li>
           <li>アクセス日時、アクセスしたページの URL</li>
@@ -333,7 +336,7 @@ export default function PrivacyPage() {
         <hr />
 
         <p>制定日: 2026 年 6 月 1 日</p>
-        <p>最終改定日: 2026 年 12 月 4 日</p>
+        <p>最終改定日: 2026 年 12 月 25 日</p>
       </LegalDocument>
     </>
   );

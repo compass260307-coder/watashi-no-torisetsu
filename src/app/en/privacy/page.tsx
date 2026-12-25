@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function EnglishPrivacyPage() {
   return (
-    <EnLegalDocument title="Privacy Policy" lastUpdated="December 20, 2026">
+    <EnLegalDocument title="Privacy Policy" lastUpdated="December 25, 2026">
       <p>
         Ryunosuke Futami / the Alice Personalities Operations Team (“Operator”) handles personal information used in the English version of Alice Personalities (“Service”) as described below.
       </p>
@@ -45,6 +45,7 @@ export default function EnglishPrivacyPage() {
       <h3>Information generated automatically</h3>
       <ul>
         <li>IP address, access time, pages visited, and referring page;</li>
+        <li>approximate location estimated from the IP address when you take the test (country and, in Japan, prefecture);</li>
         <li>browser, operating system, device, and screen information;</li>
         <li>cookies, local storage, and usage or error events;</li>
         <li>campaign and referral identifiers; and</li>

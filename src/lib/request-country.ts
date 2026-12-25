@@ -15,3 +15,8 @@ export function hasPlatformRequestCountry(): boolean {
 export function platformRequestCountry(request: NextRequest): string | null {
   return request.headers.get("x-vercel-ip-country");
 }
+
+/** 配信基盤が判定した接続元の地域コード (ISO 3166-2 の国コードを除いた部分。東京都は "13")。分からないときは null。 */
+export function platformRequestRegionCode(request: NextRequest): string | null {
+  return request.headers.get("x-vercel-ip-country-region");
+}
