@@ -29,6 +29,7 @@ import {
   normalizeProfileAgeGroup,
   normalizeProfileGender,
 } from "@/lib/diagnosis-profile";
+import { saveDiagnosisLocation } from "@/lib/diagnosis-location-store";
 import { saveUserDemographics } from "@/lib/diagnosis-profile-store";
 import { sendDetailedReportEmail } from "@/lib/email";
 import { isUndiagnosedPlaceholderUser } from "@/lib/placeholder-user";
@@ -398,7 +399,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await saveUserDemographics(savedUser.id, demographics);
+    await Promise.all([
+      saveUserDemographics(savedUser.id, demographics),
+      saveDiagnosisLocation(savedUser.id, request),
+    ]);
 
     // Every supported locale follows the same post-diagnosis delivery path.
     if (postDiagnosisReportEmail) {
@@ -470,7 +474,10 @@ export async function POST(request: NextRequest) {
       diagnosis_completed_at: diagnosisCompletedAt,
     });
 
-    await saveUserDemographics(user.id, demographics);
+    await Promise.all([
+      saveUserDemographics(user.id, demographics),
+      saveDiagnosisLocation(user.id, request),
+    ]);
 
     return NextResponse.json({
       userId: user.id,

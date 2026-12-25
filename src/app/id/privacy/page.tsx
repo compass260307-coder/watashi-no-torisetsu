@@ -20,7 +20,7 @@ export default function IndonesianPrivacyPage() {
   return (
     <LegalDocument
       title="Kebijakan Privasi"
-      lastUpdated="30 November 2026"
+      lastUpdated="25 Desember 2026"
       locale="id"
     >
       <p>
@@ -63,6 +63,7 @@ export default function IndonesianPrivacyPage() {
       <h3>3. Informasi yang dikumpulkan secara otomatis</h3>
       <ul>
         <li>Alamat IP.</li>
+        <li>Perkiraan lokasi saat mengikuti tes, berdasarkan alamat IP (negara dan, di Jepang, prefektur).</li>
         <li>Jenis dan versi browser.</li>
         <li>Perangkat, sistem operasi, dan ukuran layar.</li>
         <li>Waktu akses dan URL halaman yang dibuka.</li>
@@ -238,7 +239,7 @@ export default function IndonesianPrivacyPage() {
 
       <hr />
       <p>Ditetapkan: 1 Juni 2026</p>
-      <p>Terakhir direvisi: 2 Desember 2026</p>
+      <p>Terakhir direvisi: 25 Desember 2026</p>
     </LegalDocument>
   );
 }

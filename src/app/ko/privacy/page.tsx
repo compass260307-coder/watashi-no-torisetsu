@@ -34,7 +34,7 @@ export default function KoreanPrivacyPage() {
   return (
     <KoreanLegalDocument
       title="개인정보처리방침"
-      lastUpdated="2026년 11월 30일"
+      lastUpdated="2026년 12월 25일"
     >
       <p>
         앨리스 진단 운영팀(이하 “운영자”)은 “앨리스 진단” 한국어
@@ -77,6 +77,7 @@ export default function KoreanPrivacyPage() {
       <h3>자동으로 생성되는 정보</h3>
       <ul>
         <li>IP 주소, 접속 일시, 방문 페이지와 이전 페이지 정보</li>
+        <li>진단 시 IP 주소로 추정한 대략적인 지역(국가, 일본의 경우 도도부현)</li>
         <li>브라우저, 운영체제, 기기와 화면 정보</li>
         <li>쿠키(Cookie), Local Storage 및 서비스 이용 기록</li>
         <li>유입 경로와 캠페인 식별자</li>
@@ -322,7 +323,7 @@ export default function KoreanPrivacyPage() {
 
       <hr />
       <p>시행일: 2026년 7월 18일</p>
-      <p>최종 개정일: 2026년 12월 2일</p>
+      <p>최종 개정일: 2026년 12월 25일</p>
     </KoreanLegalDocument>
   );
 }
