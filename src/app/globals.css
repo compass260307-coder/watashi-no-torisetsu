@@ -2082,3 +2082,10 @@ html[data-a11y-focus] .peer:focus-visible ~ [aria-hidden="true"] {
     }
   }
 }
+
+/* 診断ページ冒頭のA/B: 静的HTMLには両方が入るので、最初の描画から片方だけを見せる。
+   群が決まらないときは b (今の冒頭)。src/lib/diagnosis-hero-test.ts */
+html:not([data-diagnosis-hero="a"]) .diagnosis-hero-a,
+html[data-diagnosis-hero="a"] .diagnosis-hero-b {
+  display: none;
+}

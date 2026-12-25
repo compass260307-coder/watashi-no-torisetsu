@@ -61,12 +61,14 @@ export function DiagnosisHero({
   subtitle = "ビッグファイブ（Big Five）性格特性モデル",
   imageSrc = diagnosisHero,
   imageAlt = "ワタシのトリセツのマスコット",
+  imagePriority = true,
   steps,
 }: {
   title?: string;
   subtitle?: string;
   imageSrc?: string | StaticImageData;
   imageAlt?: string;
+  imagePriority?: boolean;
   steps?: DiagnosisHeroStep[];
 } = {}) {
   if (steps && steps.length > 0) {
@@ -207,7 +209,7 @@ export function DiagnosisHero({
             width={1448}
             height={1086}
             sizes="(min-width: 768px) 460px, (min-width: 452px) 420px, calc(100vw - 32px)"
-            priority
+            priority={imagePriority}
             className="mx-auto h-auto w-full max-w-[420px] md:w-[460px] md:max-w-none"
           />
         </div>

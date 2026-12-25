@@ -3,6 +3,11 @@
 import { canMeasure } from "@/lib/third-party-measurement";
 import { isMotionReduced } from "@/lib/a11y-style";
 import { DiagnosisHero } from "@/components/diagnosis/DiagnosisHero";
+import {
+  DIAGNOSIS_HERO_A_SUBTITLE,
+  diagnosisHeroMetadata,
+  readDiagnosisHeroGroup,
+} from "@/lib/diagnosis-hero-test";
 import { DiagnosisProgressBar } from "@/components/diagnosis/DiagnosisProgressBar";
 import { DiagnosisShareBand } from "@/components/diagnosis/DiagnosisShareBand";
 import { QuestionCard } from "@/components/diagnosis/QuestionCard";
@@ -185,6 +190,7 @@ const subscribeNothing = () => () => {};
 const readQuestionSetParam = () =>
   new URLSearchParams(window.location.search).get(QUESTION_SET_QUERY_KEY);
 const readQuestionSetParamOnServer = () => null;
+const readDiagnosisHeroGroupOnServer = () => null;
 
 export default function DiagnosisPageContent({
   settings, header, footer, consentNotice,
@@ -213,6 +219,13 @@ export default function DiagnosisPageContent({
   // 従来の送信内容を変えない (undefined のキーは JSON 化で落ちる)。
   const trackedQuestionSet = settings.questionSet ? questionSetId : undefined;
   const copy = settings.copy;
+  // 冒頭のA/B (日本語だけ)。静的HTMLと初回ハイドレーションは null で両方を描き、
+  // globals.css が <html data-diagnosis-hero> を見て片方だけを見せる。
+  const heroGroup = useSyncExternalStore(
+    subscribeNothing,
+    locale === "ja" ? readDiagnosisHeroGroup : readDiagnosisHeroGroupOnServer,
+    readDiagnosisHeroGroupOnServer,
+  );
   const isKorean = locale === "ko";
   const isEnglish = locale === "en";
   const isIndonesian = locale === "id";
@@ -446,6 +459,7 @@ export default function DiagnosisPageContent({
         acqCampaign: acq?.campaign?.slice(0, 100) ?? null,
         acqMedium: acq?.medium?.slice(0, 100) ?? null,
         inApp: detectInAppBrowser(navigator.userAgent) ?? "none",
+        ...(locale === "ja" ? diagnosisHeroMetadata() : {}),
       },
     });
   }, [locale, settings.questionSet, settings.startedStorageKey]);
@@ -859,13 +873,27 @@ export default function DiagnosisPageContent({
         />
       )}
       {/* page 0 の最上部にだけ 16P 風ヒーロー (マスコット + 見出し)。 */}
-      {currentPage === 0 && (
-        <DiagnosisHero
-          title={copy.heroTitle}
-          subtitle={copy.heroSubtitle}
-          imageAlt={copy.heroImageAlt}
-          steps={copy.heroSteps}
-        />
+      {currentPage === 0 && locale === "ja" && heroGroup !== "b" && (
+        // 質問の上の余白 (24px) は、当時 main が持っていたぶんをここで取る。
+        <div className="diagnosis-hero-a pb-6">
+          <DiagnosisHero
+            title={copy.heroTitle}
+            subtitle={DIAGNOSIS_HERO_A_SUBTITLE}
+            imageAlt={copy.heroImageAlt}
+            // 静的HTMLでは先読みさせない (b の人にも大きな絵を読み込ませないため)。
+            imagePriority={heroGroup === "a"}
+          />
+        </div>
+      )}
+      {currentPage === 0 && (locale !== "ja" || heroGroup !== "a") && (
+        <div className={locale === "ja" ? "diagnosis-hero-b" : undefined}>
+          <DiagnosisHero
+            title={copy.heroTitle}
+            subtitle={copy.heroSubtitle}
+            imageAlt={copy.heroImageAlt}
+            steps={copy.heroSteps}
+          />
+        </div>
       )}
       {/* 最初のページ (page 0) には進捗バーを出さない (ヒーローに集中させる)。 */}
       {currentPage !== 0 && (
