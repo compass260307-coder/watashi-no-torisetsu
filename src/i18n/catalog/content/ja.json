@@ -8708,6 +8708,7 @@
   "lib/detailed-report-content/types.ts#REPORT_CHAPTER_TITLES:6": "キャリアパス",
   "lib/detailed-report-content/types.ts#REPORT_CHAPTER_TITLES:7": "仕事における傾向",
   "lib/detailed-report-content/types.ts#REPORT_CHAPTER_TITLES:8": "まとめ",
+  "lib/diagnosis-hero-test.ts#DIAGNOSIS_HERO_A_SUBTITLE:1": "ビッグファイブ理論で分かる32タイプ",
   "lib/diagnosis-seo.ts#DIAGNOSIS_SEO_TITLE:1": "無料性格診断",
   "lib/diagnosis-seo.ts#DIAGNOSIS_SEO_DESCRIPTION:1": "50問に答えるだけ、約3分でできる登録不要・無料の性格診断テスト。ビッグファイブ理論(Big Five)で5つの性格特性と10の傾向を測り、あなたらしさを32タイプで分かりやすく紹介します。",
   "lib/diagnosis.ts#REASON_HIGH.E:1": "人と関わることでエネルギーが湧くタイプ",
