@@ -6,8 +6,8 @@ import type { AppResultLocale } from "@/i18n/result";
 import type { AnswerValue } from "@/lib/types";
 import type { FriendQuestionV2 } from "@/lib/friend-questions-v2";
 
-// 日本語の友達診断の1ページ目の上に出す「3つの手順」（2026-12-08 本人の指示。自己診断の手順の表と同じ部品）。
-// 自己診断の heroSteps と同じ形（スマホは titleSp を1行で、PC は title と body）。絵は自己診断の手順の絵をそのまま使う
+// 日本語の友達診断の1ページ目の上に出す「3つの手順」（2026-12-08 本人の指示。DiagnosisHero の steps で出す）。
+// スマホは titleSp を1行で、PC は title と body を出す。絵は DiagnosisHero の手順の絵を使う
 // （1: チェックリスト、2: 結果のグラフと本、3: ふきだし）。
 // 2つ目は、答えた結果が本人に届くことを先に伝える（文は 2026-12-08 本人の指定）。
 export function friendHeroStepsJa(name: string) {

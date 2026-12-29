@@ -12,9 +12,9 @@ import stepThree from "../../../public/mascot/diagnosis-step-3.webp";
 //   - 横幅はフッター・質問カードと同じ max-w-[1080px] に揃える。
 //   - 最初のページ (page 0) の最上部にだけ置き、スクロールで流れて進捗バーが上端に残る。
 //
-// steps を渡すと、イラストの代わりに「3つの手順」を出す (2026-11-25)。
-//   スマホでは大きなイラストに押されて 1 問目の回答の○が最初の画面に入らず、
-//   1 問も答えずに離れる人が多かったため。手順は 1 枚の表にまとめて、
+// steps を渡すと、イラストの代わりに「3つの手順」を出す。使うのは日本語の友達診断だけ
+//   (自己診断は2026-12-29の本人判断でイラストに戻した。docs/ENDED_AB_TESTS.md の diagnosis-hero)。
+//   スマホでは大きなイラストに押されて 1 問目の回答の○が最初の画面に入らないため、手順は 1 枚の表にまとめて、
 //   1 問目の○まで最初の画面に収める。PC は説明文つきの 3 枚のカード。
 //   スマホは文字が多すぎたので、titleSp があれば「番号 + 1 行」だけにする (説明文は PC だけ)。
 //   見た目は落ち着かせる: 淡い帯・白い表・色は 1 色・絵はフェルトの小物
@@ -61,14 +61,12 @@ export function DiagnosisHero({
   subtitle = "ビッグファイブ（Big Five）性格特性モデル",
   imageSrc = diagnosisHero,
   imageAlt = "ワタシのトリセツのマスコット",
-  imagePriority = true,
   steps,
 }: {
   title?: string;
   subtitle?: string;
   imageSrc?: string | StaticImageData;
   imageAlt?: string;
-  imagePriority?: boolean;
   steps?: DiagnosisHeroStep[];
 } = {}) {
   if (steps && steps.length > 0) {
@@ -209,7 +207,7 @@ export function DiagnosisHero({
             width={1448}
             height={1086}
             sizes="(min-width: 768px) 460px, (min-width: 452px) 420px, calc(100vw - 32px)"
-            priority={imagePriority}
+            priority
             className="mx-auto h-auto w-full max-w-[420px] md:w-[460px] md:max-w-none"
           />
         </div>

@@ -16,8 +16,6 @@ export interface DiagnosisCopy {
   heroTitle: string;
   heroSubtitle: string;
   heroImageAlt: string;
-  // 冒頭に出す「3つの手順」。省略した言語は、これまでどおりイラストを出す。
-  heroSteps?: { label: string; title: string; titleSp?: string; body: string }[];
   nicknameLabel: string;
   // ニックネームの見出しの横に出す「必須」の印。省略した言語では出さない。
   nicknameRequiredBadge?: string;
